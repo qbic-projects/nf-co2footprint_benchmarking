@@ -1,10 +1,5 @@
 # Evaluation of energy measurements on Thanos during different pipeline runs
 
-## TODO:
-- [x] Calculate average energy during idle
-- [ ] Compare predictions with plugin with energy expended during run
-- [ ] Make plots to showcase this
-
 ## Usage:
 ```bash
 git clone https://github.com/qbic-projects/EnergyMeasurements.git
