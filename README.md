@@ -6,7 +6,9 @@ git clone https://github.com/qbic-projects/EnergyMeasurements.git
 cd EnergyMeasurements
 uv sync
 ```
-You can then run the scripts in evaluation and summary:
+You can then run the scripts in `calculation`, `evaluation` and `summary`:
+### ichnos_emissions.ipynb
+- Calculate the emissions from the trace file with `Ichnos`
 
 ### summary.ipynb
 - Aim to make a summary table with
