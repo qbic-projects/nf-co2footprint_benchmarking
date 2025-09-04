@@ -16,3 +16,6 @@ You can then run the scripts in evaluation and summary:
 
 ### plotting.ipynb
 - Visulatize difference between plugin and wall-plug measurements
+
+## Server info
+- Info about Thanos is contained in its directory under measurements
