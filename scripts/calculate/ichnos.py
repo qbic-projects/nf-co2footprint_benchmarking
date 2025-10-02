@@ -98,7 +98,7 @@ class Runner:
         measurements_dir = measurements_dir or normpath(join(self.work_dir, "..", "out", "measurements"))
 
         # Walk through measurements directory
-        for root, folders, files in tqdm(os.walk(measurements_dir), "Calculating ichnos emissions:"):
+        for root, folders, files in tqdm(os.walk(measurements_dir), "Calculating ichnos emissions"):
             
             # Skip directory, if no execution trace file is found
             trace_files = [file for file in files if file.startswith("execution_trace")]
