@@ -1,0 +1,304 @@
+#!/usr/bin/env python
+
+import os
+import subprocess
+import re
+import asyncio
+from typing import Optional
+from datetime import datetime, timedelta
+from bleak import BleakScanner
+from spb012ble.device import VoltcraftSEM6000, DeviceNotFound, Mode
+from .Recorder import Recorder
+
+
+async def scan_for_devices(search_name: str, device_address: Optional[str] = None):
+    device_name = None
+    if not device_address:
+        print("Scanning for BLE devices...")
+        devices = await BleakScanner.discover(timeout=5.0)
+
+        for device in devices:
+            if device.name and search_name in device.name:
+                device_name = device.name
+                device_address = device.address
+                break
+
+        if not device_address:
+            raise DeviceNotFound(f"No device named '{search_name}' found.")
+
+    return device_address, device_name
+
+async def list_all_devices():
+    devices = await BleakScanner.discover()
+    for d in devices:
+        print(d)
+
+async def connect_to_device(
+    device_address: Optional[str] = None, device_name: Optional[str] = None
+):
+    if device_address:
+        # Step 2: Connect using VoltcraftSEM6000
+        print(f"Connecting to device {device_name} ({device_address})...")
+        meter = VoltcraftSEM6000(address=device_address)
+        await meter.connect()
+        print("Connected!")
+
+        await meter.setMode(Mode.ON)
+        print("Switched ON.")
+    else:
+        raise ValueError("No device given.")
+
+    return meter
+
+
+async def record_measurements(
+    meter: VoltcraftSEM6000,
+    duration: str,
+    interval: float = 0.5,
+    export_path: str = "../out/measurments.tsv",
+) -> str:
+    """
+    Record measurements from the meter for a specified duration.
+
+    Args:
+        meter: Connected VoltcraftSEM6000 instance
+        duration: Duration string in format '1h10m', '45m', '30s', etc.
+
+    Returns:
+        String of export path.
+    """
+    # Parse duration string
+    pattern = re.compile(r"((?P<hours>\d+)h)?((?P<minutes>\d+)m)?((?P<seconds>\d+)s)?")
+    match = pattern.fullmatch(duration)
+    if not match:
+        raise ValueError(f"Invalid duration format: {duration}")
+    parts = match.groupdict()
+    run_duration = timedelta(
+        hours=int(parts["hours"] or 0),
+        minutes=int(parts["minutes"] or 0),
+        seconds=int(parts["seconds"] or 0),
+    )
+
+    print(f"Recording measurements for {run_duration}:")
+
+    # Write header to TSV
+    columns = [
+        "timestamp",
+        "on",
+        "power_mW",
+        "voltage_V",
+        "current_mA",
+        "frequency_Hz",
+        "powerFactor",
+        "totalEnergy_Wh",
+    ]
+    with open(export_path, "w") as f:
+        f.write("\t".join(columns) + "\n")
+
+    next_time = datetime.now()
+
+    end_time = datetime.now() + run_duration
+    while datetime.now() < end_time:
+        try:
+            (
+                stamp,
+                onOff,
+                power,
+                voltage,
+                current,
+                frequency,
+                powerFactor,
+                totalEnergy,
+            ) = await meter.measure()
+            row = [
+                stamp.isoformat(),
+                onOff,
+                power,
+                voltage,
+                current,
+                frequency,
+                powerFactor,
+                totalEnergy,
+            ]
+
+            # Append to TSV
+            with open(export_path, "a") as f:
+                f.write("\t".join(map(str, row)) + "\n")
+        except asyncio.TimeoutError:
+            # Skip missed measurement
+            pass
+
+        # Wait until the next absolute time
+        next_time += timedelta(seconds=interval)
+        now = datetime.now()
+        sleep_time = (next_time - now).total_seconds()
+        if sleep_time > 0:
+            await asyncio.sleep(sleep_time)
+        else:
+            # We're behind schedule, immediately continue
+            next_time = now
+
+    print(f"Finished recording. Exported results to {export_path}.")
+
+    return export_path
+
+class Runner:
+    def __init__(self, recorder: Recorder, user: str, address: str, ssh_pass: list[str]) -> None:
+        self.recorder = recorder
+        self.user = user
+        self.address = address
+        self.ssh_pass = ssh_pass
+
+    async def measure_over_time(
+        self,
+        measurement_out_folder: str,
+        duration: str = "1h",
+        name: str = "idle"
+    ):
+        """
+        Continuously record power/energy measurements for a given duration.
+
+        Args:
+            measurement_out_folder: Local base folder to store the measurement file.
+            duration: How long to record (e.g. "1h", "30m").
+            name: Label for this measurement run; used as subfolder and file prefix.
+
+        Returns:
+            Path to the exported .tsv measurement file.
+        """
+        # Create a timestamped export path inside <measurement_out_folder>/<name>/
+        timestamp = datetime.now()
+        export_path = os.path.join(measurement_out_folder, name, f"{name}_{timestamp}.tsv")
+
+        # Run the recorder for the given duration and store the result
+        export_path = await self.recorder.record_measurements(
+            duration=duration, interval=0.5, export_path=export_path
+        )
+        return export_path
+
+
+    async def measure_pipeline(
+        self,
+        pipeline: dict[str, str],
+        remote_run_dir: str,
+        remote_home_dir: str,
+        local_target_dir: str,
+    ):
+        """
+        Launch a pipeline on a remote server and record power/energy usage until it finishes.
+
+        Args:
+            pipeline: Dict with at least keys 'name' and 'cmd'
+                    describing the pipeline name and the command to run.
+            user: Remote SSH username.
+            address: Remote host address (hostname or IP).
+            remote_run_dir: Directory on the remote host where the pipeline will run.
+            remote_home_dir: Remote home directory of the user (for PATH export).
+            local_target_dir: Local base folder where measurements are stored.
+
+        Returns:
+            Path to the local .tsv file with recorded energy data.
+
+        Raises:
+            Exception: If the pipeline fails (detected by specific output lines).
+        """
+
+        # Create and enter the remote run directory; add home dir to PATH
+        setup_cmd = f'mkdir {remote_run_dir}; cd {remote_run_dir}; export PATH="{remote_home_dir}:$PATH"'
+
+        # Prepare a local file path for energy measurements
+        timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        export_path = os.path.join(
+            local_target_dir, pipeline["name"], f"{pipeline['name']}_{timestamp}.tsv"
+        )
+
+        # Start recording energy in the background for up to 24 hours
+        measure_task = asyncio.create_task(
+            self.recorder.record_measurements(
+                duration="24h", interval=0.5, export_path=export_path
+            )
+        )
+
+        # Launch the remote pipeline via sshpass + ssh
+        try:
+            command = self.ssh_pass + [
+                "ssh",
+                f"{self.user}@{self.address}",
+                f"{setup_cmd}; {pipeline['cmd']} --outdir out_{pipeline['name']}; exit",
+            ]
+            process = await asyncio.create_subprocess_exec(
+                *command, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+            )
+
+            stdout, stderr = await process.communicate()
+
+            # Stop recording as soon as the pipeline ends
+            self.recorder.stop()
+            
+            if process.returncode != 0:
+                print(f"❌ Failed with code {process.returncode}:")
+                print("\nSTDOUT:\n" + stdout.decode())
+                print("\nSTDERR:\n" + stderr.decode())
+
+            # Wait until energy recording finishes and reset the flag
+            export_path = await measure_task
+            self.recorder.start()
+        finally:
+            # Ensure the measurement task is cancelled if an error occurs
+            measure_task.cancel()
+
+        return export_path
+
+
+    def fetch_remote_files(
+        self,
+        local_target_dir: str,
+        pipeline: dict[str, str],
+        fetch_glob: str,
+    ):
+        """
+        Copy nf-co2footprint trace files and Nextflow execution trace files
+        from the remote server to the local machine.
+
+        Args:
+            local_target_dir: Local directory on your machine where the copied
+                files will be stored.
+            pipeline: Dict with at least key 'name' to locate and name results locally.
+            fetch_glob: Glob expression to search for remote files,
+                e.g. "/home-link/<user>/measurements/*trace_file*".
+
+        Raises:
+            RuntimeError: If the rsync copy fails.
+        """
+        
+
+        target_dir = os.path.join(local_target_dir, pipeline["name"])
+        os.makedirs(target_dir, exist_ok=True)
+
+        process = subprocess.Popen(
+            self.ssh_pass + ["rsync", "-q", "-au", f"{self.user}@{self.address}:{fetch_glob}", target_dir]
+        )
+        process.wait()
+
+        if process.returncode != 0:
+            raise RuntimeError(
+                f"rsync failed for pipeline '{pipeline['name']}' "
+                f"(exit code {process.returncode})"
+            )
+
+        print(f"✅ Files for pipeline '{pipeline['name']}' copied successfully.")
+        # No explicit return → returns None on success
+
+
+async def main():
+    device_address, device_name = await scan_for_devices(
+        search_name="SEM6000"
+    )  # , device_address="AA:BB:CC:DD:EE:FF")
+
+    meter = await connect_to_device(device_address, device_name)
+
+    out_path = await record_measurements(meter, "1min", 0.5, "example_measurments.tsv")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

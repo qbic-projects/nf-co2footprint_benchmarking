@@ -1,0 +1,355 @@
+import os
+import re
+from os.path import join
+from datetime import datetime
+from dateutil import parser
+import pandas as pd
+import yaml
+
+from tqdm import tqdm
+
+
+def summarize_energy_measurement_table(
+    path: str, baseline_W: float = 0.0
+) -> pd.DataFrame:
+    """
+    Summarize one measurement TSV by computing runtime and energy statistics.
+
+    Parameters
+    ----------
+    path : str
+        Path to the measurement file.
+    baseline_W : float, optional
+        Baseline power (W) to subtract from each reading.
+
+    Returns
+    -------
+    pd.DataFrame
+        One-row DataFrame with runtime, energy consumption, and averages.
+    """
+    df = pd.read_csv(path, sep="\t")
+
+    # Convert power to W and subtract baseline
+    df["power_W"] = df["power_mW"] / 1000
+    df["energy_consumption[W]"] = df["power_W"] - baseline_W
+
+    summary = {
+        "type": "measurement",
+        "machine": os.path.split(os.path.split(os.path.dirname(path))[0])[1],
+        "pipeline": os.path.basename(path).split("_")[0],
+        "timestamp": pd.to_datetime(df["timestamp"][0])
+        .round("min")
+        .replace(tzinfo=None)
+        + pd.Timedelta(hours=2),
+        "runtime[s]": 0,
+        "energy_consumption[Wh]": df["energy_consumption[W]"].sum() / (60 * 60 * 2),
+        "start": parser.parse(df["timestamp"][0]),
+        "end": parser.parse(df["timestamp"][len(df) - 1]),
+        "runtime": 0,
+        "total_energy_consumption[Wh]": df["power_W"].sum()
+        / (
+            60 * 60 * 2
+        ),  # Measurement interval: 0.5s -> Watt value counts half towards 1 Ws <- 60 in 1 Wmin <- 60 in 1 Wh
+        "avg_power[W]": df["energy_consumption[W]"].mean(),
+        "avg_total_power[W]": df["power_W"].mean(),
+        "avg_current[A]": df["current_mA"].mean() / 1000,
+        "avg_voltage[V]": df["voltage_V"].mean(),
+        "path": os.path.abspath(path),
+    }
+
+    # Calculate runtime
+    summary["runtime[s]"] = (summary["end"] - summary["start"]).total_seconds()
+
+    return pd.DataFrame({k: [v] for k, v in summary.items()})
+
+
+def scale_units(
+    value: float | str, scale: str | None, unit: str, targetScale: str
+) -> float:
+    if isinstance(value, str):
+        split = value.split(" ")
+        value = float(split[0])
+        if unit is None:
+            unit = split[1][1:]
+        if scale is None:
+            scale = split[1].removesuffix(unit)
+
+    if scale is None:
+        raise Exception(
+            "Must give a String argument for value, if no scale is known. Passing the unit is also helpful."
+        )
+
+    scalingFactor = 1024 if unit == "B" else 1000
+
+    scales = ["p", "n", "u", "m", "", "k", "M", "G", "T", "P", "E"]
+
+    scaleIndex = scales.index(scale)
+    targetScaleIndex = scales.index(targetScale)
+
+    difference = targetScaleIndex - scaleIndex
+
+    return value / scalingFactor**difference
+
+
+def scale_time(value: float, unit: str = "ms", targetUnit: str = "s") -> float:
+    units = ["ns", "mus", "ms", "s", "min", "h", "days", "weeks", "months", "years"]
+    steps = [1000.0, 1000.0, 1000.0, 60.0, 60.0, 24.0, 7.0, 4.35, 12.0]
+
+    start = units.index(unit)
+    target = units.index(targetUnit)
+
+    if target > start:
+        for step in steps[start:target]:
+            value /= step
+    elif target < start:
+        for step in steps[target:start]:
+            value *= step
+
+    return value
+
+
+def summarize_co2trace(path: str) -> pd.DataFrame:
+    """
+    Summarize a single nf-co2footprint plugin trace file into one aggregated row.
+
+    The function reads a tab-separated plugin trace file and computes
+    overall runtime, total energy consumption (in Wh), and total CO₂e
+    emissions (in g). It also extracts machine and pipeline information
+    from the directory structure and parses the timestamp from the file name.
+
+    Args:
+        path (str): Full path to a nf-co2footprint plugin trace file
+            (e.g. ".../<machine>/<pipeline>/co2trace_2025-09-22_12-15-00.txt").
+
+    Returns:
+        pd.DataFrame: A one-row DataFrame with the following columns:
+            - type: constant string "plugin"
+            - machine: name of the machine (taken from parent folder)
+            - pipeline: name of the pipeline run (taken from folder name)
+            - timestamp: timestamp (rounded to the nearest minute)
+            - runtime[s]: total runtime in seconds
+            - energy_consumption[Wh]: total energy consumption in watt-hours
+            - CO2e[g]: total CO₂-equivalent emissions in grams
+            - powerdraw_cpu[W]: CPU power draw in watts (from first row)
+    """
+    df = pd.read_csv(path, sep="\t")
+
+    # Extract pipeline run name and machine name from the file path
+    name = os.path.split(os.path.dirname(path))[1]
+    machine = os.path.split(os.path.split(os.path.dirname(path))[0])[1]
+
+    # Extract and parse timestamp from the file name (after the 2nd underscore)
+    timestamp = datetime.strptime(
+        "_".join(os.path.basename(path).removesuffix(".txt").split("_")[2:]),
+        "%Y-%m-%d_%H-%M-%S",
+    )
+
+    # Initialize summary dictionary with default values
+    summary = {
+        "type": "plugin",
+        "machine": machine,
+        "pipeline": name,
+        "timestamp": pd.to_datetime(timestamp).round("min"),
+        "runtime[s]": 0.0,
+        "energy_consumption[Wh]": 0.0,
+        "CO2e[g]": 0.0,
+    }
+
+    # Store the CPU power draw (take the numeric part of the first row's "powerdraw_cpu" column)
+    summary["powerdraw_cpu[W]"] = float(df["powerdraw_cpu"][0].split(" ")[0])
+
+    # Loop over each process/task row to sum up energy, CO2e and runtime
+    for i, row in df.iterrows():
+
+        # Convert energy consumption to Wh and add to total
+        energy = scale_units(row["energy_consumption"], None, "Wh", "")
+        summary["energy_consumption[Wh]"] += energy
+
+        # Convert CO2e emissions to grams and add to total
+        co2 = scale_units(row["CO2e"], None, "g", "")
+        summary["CO2e[g]"] += co2
+
+        # Parse and convert process runtime (e.g. "2 m 5 s") to seconds
+        time = 0.0
+        for t in row["realtime"].split(" "):
+            m = re.match(r"^(\d*)", t)
+            if m:
+                v = float(m[0])
+                time += scale_time(v, t.removeprefix(m[0]), targetUnit="s")
+        summary["runtime[s]"] += time
+
+    # Wrap each value in a list so that pd.DataFrame creates a single-row DataFrame
+    summary = {key: [value] for key, value in summary.items()}
+
+    return pd.DataFrame(summary)
+
+
+def match_value(string: str) -> float:
+    """
+    Extract the leading numeric value from a string and convert it to float.
+
+    Handles numbers with optional decimal point and scientific notation,
+    e.g. "12.3 kWh" or "4.5e-3 g".
+
+    Examples:
+        >>> match_value("12.3 kWh")
+        12.3
+        >>> match_value("4.5e-3 g")
+        0.0045
+        >>> match_value("42 W")
+        42.0
+    """
+    matches = re.match(r"^(\d+\.?\d*e?-?\+?\d*)", string)
+    assert matches
+    return float(matches[0])
+
+
+def summarize_ichnos(path: str, machine: str, pipeline: str) -> pd.DataFrame:
+    """
+    Summarize an IchnosCF (OperationalCarbon) YAML-based summary file.
+
+    The function parses energy consumption and carbon emissions
+    (operational and embodied), converts energy values from kWh to Wh,
+    and returns a one-row pandas DataFrame.
+
+    Args:
+        path (str): Full path to an Ichnos summary file, e.g.
+            ".../ichnos_2025-09-22_12-15-00-summary.txt".
+        machine (str): Machine name (must be provided explicitly).
+        pipeline (str): Pipeline/run name (must be provided explicitly).
+
+    Returns:
+        pd.DataFrame: A single-row DataFrame with columns:
+            - type: "ichnos"
+            - machine: machine name
+            - pipeline: pipeline/run name
+            - timestamp: datetime of the run
+            - power_model: power model used (linear / baseline / minmax)
+            - energy_consumption[Wh]: total energy consumption incl. PUE (Wh)
+            - CO2e[g]: operational carbon emissions (g)
+            - embodied_CO2e[g]: embodied carbon emissions (g)
+    """
+
+    # Parse timestamp from file name (last two underscore-separated parts)
+    timestamp = datetime.strptime(
+        "_".join(os.path.basename(path).removesuffix("-summary.txt").split("_")[-2:]),
+        "%Y-%m-%d_%H-%M-%S",
+    )
+
+    # Read YAML content of the Ichnos summary file
+    with open(path, "r") as in_file:
+        info = yaml.safe_load(in_file)
+
+    # Flatten nested YAML structure into a single dictionary
+    raw = {}
+    for arr in info.values():
+        for entry in arr:
+            raw.update(entry)
+
+    # Total energy consumption in Wh (CPU + memory energy, including PUE)
+    energy_consumption = (
+        match_value(raw["Energy Consumption (inc. PUE)"])
+        + match_value(raw["Memory Energy Consumption (inc. PUE)"])
+    ) * 10**3
+
+    # Power model name (take last underscore-separated part)
+    raw_pm = raw.get("power model selected", None)
+    power_model = raw_pm.split("_")[-1] if isinstance(raw_pm, str) else None
+
+    # Build summary DataFrame
+    summary = {
+        "type": "ichnos",
+        "machine": machine,
+        "pipeline": pipeline,
+        "timestamp": timestamp,
+        "power_model": power_model,
+        "energy_consumption[Wh]": energy_consumption,
+        "CO2e[g]": match_value(raw["Operational Carbon Emissions"]),
+        "embodied_CO2e[g]": match_value(raw["Embodied Carbon Emissions"]),
+    }
+
+    return pd.DataFrame({k: [v] for k, v in summary.items()})
+
+
+def determine_baseline(machine_path: str, baseline_name: str) -> float:
+    dir_path = join(machine_path, baseline_name)
+    assert os.path.isdir(dir_path), f"No directory with idle measurements found at {dir_path}"
+    table_files = [
+        join(dir_path, f) for f in os.listdir(dir_path) if f.endswith(".tsv")
+    ]
+
+    idle_runs_df = pd.DataFrame()
+    for table_file in table_files:
+        # summarize each baseline (idle) run and append to idle_runs_df
+        idle_runs_df = pd.concat(
+            [idle_runs_df, summarize_energy_measurement_table(table_file)]
+        )
+
+    # average idle power used as baseline
+    return idle_runs_df["avg_power[W]"].mean()
+
+def select_from_list(array: list, selector, modifier = lambda x: x) -> list:
+    return [modifier(element) for element in array if selector(element)]
+
+def save_clean_df(df: pd.DataFrame, save_path: str, sorting_value: str) -> pd.DataFrame:
+    df = df.sort_values(sorting_value)
+    df = df.reset_index(drop=True)
+
+    # save combined summary as TSV
+    df.to_csv(save_path, sep="\t", index=False)
+
+    return df
+
+
+def summarize_energy_measurements_tables(
+        measurement_out_dir: str,
+        machines: list[str],
+        idle_name: str = "login",
+        idle_runs: list[str] = ["idle", "login"],
+        ichnos_models: list[str] = ["ichnos_baseline", "ichnos_linear", "ichnos_minmax"],
+    ) -> list[pd.DataFrame]:
+    summary_wattmeter_df = pd.DataFrame()
+    summary_plugin_df = pd.DataFrame()
+    summary_ichnos_df = pd.DataFrame()
+
+    for machine in machines:
+        machine_path = join(measurement_out_dir, machine)
+
+        # --- 1. Determine baseline power for this machine -----------------
+        baseline_W = determine_baseline(machine_path, idle_name)
+
+        # --- 2. Summarize all pipeline runs for this machine ----------
+        pipelines = select_from_list(os.listdir(machine_path), lambda x: x not in idle_runs and os.path.isdir(join(machine_path, x)))
+
+        # summarize each run and append to the overall dataframe
+        for pipeline in tqdm(pipelines):
+            pipeline_path = join(machine_path, pipeline)
+            
+            # Measurements
+            measurement_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.endswith(".tsv"), lambda x: join(pipeline_path, x))
+            for measurement_path in measurement_paths:
+                summary_wattmeter_df = pd.concat([summary_wattmeter_df, summarize_energy_measurement_table(measurement_path, baseline_W)])
+
+            # Plugin
+            co2footprint_trace_paths = select_from_list( os.listdir(pipeline_path), lambda x: x.startswith("co2footprint_trace"), lambda x: join(pipeline_path, x))
+            for co2footprint_trace_path in co2footprint_trace_paths:
+                summary_plugin_df = pd.concat([summary_plugin_df, summarize_co2trace(co2footprint_trace_path)], ignore_index=True)
+
+            # Ichnos
+            # Use all given ichnos models
+            for ichnos_model in ichnos_models:
+                model_path = join(pipeline_path, ichnos_model)
+                if not os.path.isdir(model_path):
+                    continue
+
+                # Find all Ichnos summary files inside this model folder
+                trace_files = select_from_list(os.listdir(model_path), lambda x: x.startswith("ichnos_") and x.endswith("-summary.txt"), lambda x: join(model_path, x))
+                for trace_file in trace_files:
+                    summary_ichnos_df = pd.concat([summary_ichnos_df,summarize_ichnos(trace_file, machine=machine, pipeline=pipeline)], ignore_index=True,)
+
+    # --- 3. Finalize combined summary table -------------------------------
+    return [
+        save_clean_df(summary_wattmeter_df, join(measurement_out_dir, "..", "summaries", "summary_measurement_runs.tsv"), "start"),
+        save_clean_df(summary_plugin_df, join(measurement_out_dir, "..", "summaries", "summary_plugin_runs.tsv"), "timestamp"),
+        save_clean_df(summary_ichnos_df, join(measurement_out_dir, "..", "summaries", "summary_ichnos_runs.tsv"), "timestamp"),
+    ]
