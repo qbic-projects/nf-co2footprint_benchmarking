@@ -6,7 +6,7 @@ from dateutil import parser
 import pandas as pd
 import yaml
 
-from tqdm import tqdm
+from tqdm.auto import tqdm
 
 
 def summarize_energy_measurement_table(
