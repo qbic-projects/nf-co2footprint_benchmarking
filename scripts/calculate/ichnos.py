@@ -5,6 +5,7 @@ import os
 from os.path import join, normpath
 import yaml
 import subprocess
+from tqdm import tqdm
 
 class Runner:    
     def __init__(
@@ -85,8 +86,8 @@ class Runner:
                 config_file.write(yaml.dump(config))
 
         # Run Ichnos emission calculation using the config
-        process = subprocess.Popen(self.ichnos_emissions_cmd + ["-c", config_path])
-        process.wait()
+        process = subprocess.Popen(self.ichnos_emissions_cmd + ["-c", config_path], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        stdout, sterr = process.communicate()
 
 
     def calculate_emissions(
@@ -97,7 +98,7 @@ class Runner:
         measurements_dir = measurements_dir or normpath(join(self.work_dir, "..", "out", "measurements"))
 
         # Walk through measurements directory
-        for root, folders, files in os.walk(measurements_dir):
+        for root, folders, files in tqdm(os.walk(measurements_dir), "Calculating ichnos emissions:"):
             
             # Skip directory, if no execution trace file is found
             trace_files = [file for file in files if file.startswith("execution_trace")]
@@ -109,7 +110,7 @@ class Runner:
             head_path, machine = os.path.split(head_path)  # e.g. .../machine
 
             # For every trace file and every model name
-            for trace_file in trace_files:
+            for trace_file in tqdm(trace_files, f"in {root}"):
                 for model_name in model_names:
                     # build a config dictionary for this machine/workflow/trace and model
                     config = self.define_config(
