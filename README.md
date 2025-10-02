@@ -33,7 +33,7 @@ measurements/
         ├── ichnos_linear/
         ├── ichnos_minmax/
         ├── <pipeline_name>_<timestamp>.tsv        # Wattmeter measurements
-        ├── nextflow_trace_<timestamp>.txt         # Raw Nextflow execution trace
+        ├── execution_trace_<timestamp>.txt         # Raw Nextflow execution trace
         ├── co2footprint_trace_<timestamp>.tsv     # nf-co2footprint plugin output
 ```
 
@@ -48,7 +48,7 @@ measurements/
 
 ## 🌱 Ichnos Output
 
-Running the notebook `calculation/ichnos_emissions.ipynb` produces
+Running the second section in `scripts/benchmarking.ipynb` produces
 Ichnos output inside the corresponding pipeline folder:
 
 - **Summary files** – `ichnos_<timestamp>-summary.txt`
@@ -62,23 +62,28 @@ Each file is grouped by the processor power model used:
 
 ---
 
-## 📒 Notebooks
+## 📒 Scipts
 
-| Notebook | Purpose |
+| Script   | Purpose |
 |----------|---------|
-| `calculation/ichnos_emissions.ipynb` | Calculate emissions using Ichnos based on Nextflow execution traces. |
-| `summary/build_summaries.ipynb` | Generate combined `.tsv` summaries of Ichnos, nf-co2footprint and Wattmeter results. |
-| `evaluation/visualize_results.ipynb` | Create figures and analyses from the summary files. |
+| `measure/measuring.py` | Measurning runs on a remote machine with the WattMeter. |
+| `measure/Recorder.py` | Recorder interaction with the WattMeter. |
+| `calculate/ichnos.py` | Calculate emissions using Ichnos based on Nextflow execution traces. |
+| `summarize/summaries.py` | Generate combined `.tsv` summaries of Ichnos, nf-co2footprint and Wattmeter results. |
+| `evaluate/summary_stats.ipynb` | Summarize some stats. |
 
 ---
 
 ## ✅ Summary
 
-- Central folder: **`measurements/`**  
+- Central folder: **`out/measurements/`**  
 - Hierarchy: **server → pipeline → run**  
 - Data: raw Nextflow traces, nf-co2footprint results, wattmeter measurements, and Ichnos outputs.
 
-Use the provided notebooks to:
-1. Compute emissions (Ichnos)
-2. Combine and summarise measurements
-3. Create plots and evaluate energy and CO₂ footprints.
+Use the provided `scripts/benchmarking.ipynb` notebook to:
+1. Run a pipeline remotely and measure the electricity with a wattmeter
+2. Compute emissions (Ichnos)
+3. Combine and summarise measurements
+
+Then use `scripts/visualize_results.ipynb` to:
+4. Create plots and evaluate energy and CO₂ footprints.
