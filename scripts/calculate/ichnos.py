@@ -5,7 +5,7 @@ import os
 from os.path import join, normpath
 import yaml
 import subprocess
-from tqdm import tqdm
+from tqdm.auto import tqdm
 
 class Runner:    
     def __init__(
