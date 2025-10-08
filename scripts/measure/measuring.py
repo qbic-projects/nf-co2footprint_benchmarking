@@ -142,12 +142,23 @@ async def record_measurements(
 
     return export_path
 
+
+
+async def test_connection(ssh_pass:list[str], user:str, address:str):
+    command = ssh_pass + [ "ssh", f"{user}@{address}",'echo', 'Hello there!']
+    process = await asyncio.create_subprocess_exec(
+            *command, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+    )
+    return process
+
+
 class Runner:
     def __init__(self, recorder: Recorder, user: str, address: str, ssh_pass: list[str]) -> None:
         self.recorder = recorder
         self.user = user
         self.address = address
         self.ssh_pass = ssh_pass
+
 
     async def measure_over_time(
         self,
