@@ -158,6 +158,28 @@ class Runner:
         self.user = user
         self.address = address
         self.ssh_pass = ssh_pass
+        self.ssh_cmd = ssh_pass + ["ssh", f"{self.user}@{self.address}"]
+
+
+    async def setup_environment(self, remote_run_dir: str, remote_home_dir:str, local_target_dir: str, config: str|None, clean_start: bool = False):
+        # Commands
+        setup_cmd = f'mkdir {remote_run_dir}; cd {remote_run_dir}; export PATH="{remote_home_dir}:$PATH"'
+        clean_cmd = "rm -rf ./work; rm -rf ./nextflow"
+        config_cmd = f"echo {config} > {local_target_dir}/nextflow.config"
+
+        # Collection of executed commands
+        remote_commands = [setup_cmd]
+        if clean_start:
+            remote_commands.append(clean_cmd)
+        if config is not None:
+            remote_commands.append(config_cmd)
+
+        # Execution
+        command = self.ssh_cmd + ["; ".join(remote_commands)]
+        process = await asyncio.create_subprocess_exec(
+            *command, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+        )
+        return process.communicate()
 
 
     async def measure_over_time(
@@ -194,6 +216,8 @@ class Runner:
         remote_run_dir: str,
         remote_home_dir: str,
         local_target_dir: str,
+        config: str|None = None,
+        clean_start: bool = False
     ):
         """
         Launch a pipeline on a remote server and record power/energy usage until it finishes.
@@ -206,6 +230,8 @@ class Runner:
             remote_run_dir: Directory on the remote host where the pipeline will run.
             remote_home_dir: Remote home directory of the user (for PATH export).
             local_target_dir: Local base folder where measurements are stored.
+            config: Nextflow config file as a string
+            clean_start: Whether all files (except nextflow.config) should be deleted before the run to ensure that nothing is cached.
 
         Returns:
             Path to the local .tsv file with recorded energy data.
@@ -213,15 +239,11 @@ class Runner:
         Raises:
             Exception: If the pipeline fails (detected by specific output lines).
         """
-
-        # Create and enter the remote run directory; add home dir to PATH
-        setup_cmd = f'mkdir {remote_run_dir}; cd {remote_run_dir}; export PATH="{remote_home_dir}:$PATH"'
-
         # Prepare a local file path for energy measurements
         timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        export_path = os.path.join(
-            local_target_dir, pipeline["name"], f"{pipeline['name']}_{timestamp}.tsv"
-        )
+        export_path = os.path.join(local_target_dir, pipeline["name"], f"{pipeline['name']}_{timestamp}.tsv")
+
+        await self.setup_environment(remote_run_dir, remote_home_dir, local_target_dir, config, clean_start)
 
         # Start recording energy in the background for up to 24 hours
         measure_task = asyncio.create_task(
@@ -232,11 +254,7 @@ class Runner:
 
         # Launch the remote pipeline via sshpass + ssh
         try:
-            command = self.ssh_pass + [
-                "ssh",
-                f"{self.user}@{self.address}",
-                f"{setup_cmd}; {pipeline['cmd']} --outdir out_{pipeline['name']}; exit",
-            ]
+            command = self.ssh_cmd + [f"{pipeline['cmd']} --outdir out_{pipeline['name']}; exit"]
             process = await asyncio.create_subprocess_exec(
                 *command, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
             )
@@ -309,6 +327,7 @@ async def main():
     meter = await connect_to_device(device_address, device_name)
 
     out_path = await record_measurements(meter, "1min", 0.5, "example_measurments.tsv")
+    print(f"Results in: {out_path}")
 
 
 if __name__ == "__main__":
