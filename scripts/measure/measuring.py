@@ -143,7 +143,6 @@ async def record_measurements(
     return export_path
 
 
-
 async def test_connection(ssh_pass:list[str], user:str, address:str):
     command = ssh_pass + [ "ssh", f"{user}@{address}",'echo', 'Hello there!']
     process = await asyncio.create_subprocess_exec(
@@ -151,7 +150,8 @@ async def test_connection(ssh_pass:list[str], user:str, address:str):
     )
     return process
 
-
+def modify_threads(config: str, threads: int):
+    return config + f"\nprocess.cpus = {threads}"
 class Runner:
     def __init__(self, recorder: Recorder, user: str, address: str, ssh_pass: list[str]) -> None:
         self.recorder = recorder
@@ -165,7 +165,7 @@ class Runner:
         # Commands
         setup_cmd = f'mkdir {remote_run_dir}; cd {remote_run_dir}; export PATH="{remote_home_dir}:$PATH"'
         clean_cmd = "rm -rf ./work; rm -rf ./nextflow"
-        config_cmd = f"echo {config} > {local_target_dir}/nextflow.config"
+        config_cmd = f"echo \"{config}\" > {local_target_dir}/nextflow.config"
 
         # Collection of executed commands
         remote_commands = [setup_cmd]
@@ -217,7 +217,8 @@ class Runner:
         remote_home_dir: str,
         local_target_dir: str,
         config: str|None = None,
-        clean_start: bool = False
+        clean_start: bool = True,
+        cores: int = 0,
     ):
         """
         Launch a pipeline on a remote server and record power/energy usage until it finishes.
@@ -232,6 +233,7 @@ class Runner:
             local_target_dir: Local base folder where measurements are stored.
             config: Nextflow config file as a string
             clean_start: Whether all files (except nextflow.config) should be deleted before the run to ensure that nothing is cached.
+            cores: Number of cores to be used
 
         Returns:
             Path to the local .tsv file with recorded energy data.
@@ -251,10 +253,15 @@ class Runner:
                 duration="24h", interval=0.5, export_path=export_path
             )
         )
+        # Define pipeline command
+        pipeline_cmd = f"{pipeline['cmd']} --outdir out_{pipeline['name']}"
+        if cores > 0:
+            pipeline_cmd = f"taskset -c {','.join([str(i) for i in range(cores)])} " + pipeline_cmd
+        pipeline_cmd =  "; ".join([pipeline_cmd + "exit"])
 
         # Launch the remote pipeline via sshpass + ssh
         try:
-            command = self.ssh_cmd + [f"{pipeline['cmd']} --outdir out_{pipeline['name']}; exit"]
+            command = self.ssh_cmd + [pipeline_cmd]
             process = await asyncio.create_subprocess_exec(
                 *command, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
             )
