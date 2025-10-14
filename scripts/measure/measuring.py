@@ -151,21 +151,42 @@ async def test_connection(ssh_pass:list[str], user:str, address:str):
     return process
 
 def modify_threads(config: str, threads: int):
-    return config + f"\nprocess.cpus = {threads}"
+    """
+    Adds a line that overrides previous thread statements.
+    """
+    if threads > 0:
+        return config + f"\nprocess.cpus = {threads}"
+    else:
+        return config
+
+def modify_plugin_usage(config: str, use_plugin: bool= True):
+    """
+    Remove co2plugin from config, if it should not be used.
+    """
+    if not use_plugin:
+       lines = config.splitlines()
+       lines = [line for line in lines if "nf-co2footprint@" not in line]
+       return "\n".join(lines)
+    else:
+        return config
+
 class Runner:
     def __init__(self, recorder: Recorder, user: str, address: str, ssh_pass: list[str]) -> None:
         self.recorder = recorder
         self.user = user
         self.address = address
         self.ssh_pass = ssh_pass
-        self.ssh_cmd = ssh_pass + ["ssh", f"{self.user}@{self.address}"]
+        self.ssh_cmd = ssh_pass + ["ssh", f"{user}@{address}"]
 
 
-    async def setup_environment(self, remote_run_dir: str, remote_home_dir:str, local_target_dir: str, config: str|None, clean_start: bool = False):
+    async def configure_environment(self, remote_run_dir: str, config: str|None, clean_start: bool = False):
+        """
+        Configure the remote run directory to suit the needs for the run.
+        """
         # Commands
-        setup_cmd = f'mkdir {remote_run_dir}; cd {remote_run_dir}; export PATH="{remote_home_dir}:$PATH"'
+        setup_cmd = f"mkdir {remote_run_dir}; cd {remote_run_dir}"
         clean_cmd = "rm -rf ./work; rm -rf ./nextflow"
-        config_cmd = f"echo \"{config}\" > {local_target_dir}/nextflow.config"
+        config_cmd = f"cat > {remote_run_dir}/nextflow.config"
 
         # Collection of executed commands
         remote_commands = [setup_cmd]
@@ -177,9 +198,16 @@ class Runner:
         # Execution
         command = self.ssh_cmd + ["; ".join(remote_commands)]
         process = await asyncio.create_subprocess_exec(
-            *command, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+            *command, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, stdin=asyncio.subprocess.PIPE
         )
-        return process.communicate()
+        if config and process.stdin:
+            process.stdin.write(config.encode())
+        stdout, stderr = await process.communicate()
+        if process.returncode != 0:
+            print(f"❌ Error with code {process.returncode}:")
+            print("\nSTDOUT:\n" + stdout.decode())
+            print("\nSTDERR:\n" + stderr.decode())
+        return stdout, stderr
 
 
     async def measure_over_time(
@@ -245,7 +273,7 @@ class Runner:
         timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         export_path = os.path.join(local_target_dir, pipeline["name"], f"{pipeline['name']}_{timestamp}.tsv")
 
-        await self.setup_environment(remote_run_dir, remote_home_dir, local_target_dir, config, clean_start)
+        await self.configure_environment(remote_run_dir, config, clean_start)
 
         # Start recording energy in the background for up to 24 hours
         measure_task = asyncio.create_task(
@@ -253,15 +281,23 @@ class Runner:
                 duration="24h", interval=0.5, export_path=export_path
             )
         )
-        # Define pipeline command
+
+        # Define commands
         pipeline_cmd = f"{pipeline['cmd']} --outdir out_{pipeline['name']}"
         if cores > 0:
             pipeline_cmd = f"taskset -c {','.join([str(i) for i in range(cores)])} " + pipeline_cmd
-        pipeline_cmd =  "; ".join([pipeline_cmd + "exit"])
+        print(f"Executing {pipeline_cmd} on remote.")
 
         # Launch the remote pipeline via sshpass + ssh
         try:
-            command = self.ssh_cmd + [pipeline_cmd]
+            command = self.ssh_cmd + ["; ".join(
+                [
+                    f"cd {remote_run_dir}",
+                    f'export PATH="{remote_home_dir}:$PATH"',
+                    pipeline_cmd,
+                    "exit"
+                ]
+            )]
             process = await asyncio.create_subprocess_exec(
                 *command, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
             )

@@ -13,13 +13,14 @@ class Recorder:
     A class to record the energy consumption with a Voltcraft SEM600.
     """
 
-    def __init__(self, device_name: str, device_address: Optional[str] = None):
+    def __init__(self, device_name: str, device_address: Optional[str] = None, testing: bool = False):
         self.continue_recording = True
 
         self.device_name = device_name
         self.device_address = device_address
 
         self.meter = None
+        self.testing = testing
 
     async def connect_to_meter(
         self, device_name: Optional[str] = None, device_address: Optional[str] = None
@@ -31,6 +32,10 @@ class Recorder:
             device_name: Name of the device.
             device_address: address of the device
         """
+        if self.testing:
+            print("Just testing other stuff, not connecting.")
+            return self.meter
+        
         device_name = device_name if device_name else self.device_name
         device_address = device_address if device_address else self.device_address
 
@@ -102,7 +107,10 @@ class Recorder:
             ValueError if duration format is invalid.
         """
         meter = meter if meter else self.meter
-        if not meter:
+        if not meter:        
+            if self.testing:
+                print("Just testing, no measuring.")
+                return ""
             raise Exception("No meter defined.")
 
         # Parse duration string
