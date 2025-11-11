@@ -179,7 +179,7 @@ class Runner:
         self.ssh_cmd = ssh_pass + ["ssh", f"{user}@{address}"]
 
 
-    async def configure_environment(self, remote_run_dir: str, config: str|None, clean_start: bool = False):
+    async def configure_environment(self, remote_run_dir: str, config: str|None, clean_start: bool = False, out_dir: str = "out"):
         """
         Configure the remote run directory to suit the needs for the run.
         """
@@ -187,6 +187,7 @@ class Runner:
         setup_cmd = f"mkdir {remote_run_dir}; cd {remote_run_dir}"
         clean_cmd = "rm -rf ./work; rm -rf ./nextflow"
         config_cmd = f"cat > {remote_run_dir}/nextflow.config"
+        out_dir_cmd = f"mkdir {out_dir}"
 
         # Collection of executed commands
         remote_commands = [setup_cmd]
@@ -194,6 +195,8 @@ class Runner:
             remote_commands.append(clean_cmd)
         if config is not None:
             remote_commands.append(config_cmd)
+        if out_dir:
+            remote_commands.append(out_dir_cmd)
 
         # Execution
         command = self.ssh_cmd + ["; ".join(remote_commands)]
@@ -214,7 +217,8 @@ class Runner:
         self,
         measurement_out_folder: str,
         duration: str = "1h",
-        name: str = "idle"
+        name: str = "idle",
+        cmd: str|None = None
     ):
         """
         Continuously record power/energy measurements for a given duration.
@@ -223,6 +227,7 @@ class Runner:
             measurement_out_folder: Local base folder to store the measurement file.
             duration: How long to record (e.g. "1h", "30m").
             name: Label for this measurement run; used as subfolder and file prefix.
+            cmd: A command that is to be executed while measuring.
 
         Returns:
             Path to the exported .tsv measurement file.
@@ -232,9 +237,36 @@ class Runner:
         export_path = os.path.join(measurement_out_folder, name, f"{name}_{timestamp}.tsv")
 
         # Run the recorder for the given duration and store the result
-        export_path = await self.recorder.record_measurements(
-            duration=duration, interval=0.5, export_path=export_path
+        measure_task = asyncio.create_task(
+            self.recorder.record_measurements(
+                duration=duration, interval=0.5, export_path=export_path
+            )
         )
+        if cmd:
+            try:
+                command = self.ssh_cmd + ["; ".join([cmd, "exit"])]
+                process = await asyncio.create_subprocess_exec(
+                    *command, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+                )
+                stdout, stderr = await process.communicate()
+
+                # Stop recording as soon as the pipeline ends
+                self.recorder.stop()
+                
+                if process.returncode != 0:
+                    print(f"❌ Failed with code {process.returncode}:")
+                    print("\nSTDOUT:\n" + stdout.decode())
+                    print("\nSTDERR:\n" + stderr.decode())
+
+                # Wait until energy recording finishes and reset the flag
+                export_path = await measure_task
+                self.recorder.start()
+            finally:
+                # Ensure the measurement task is cancelled if an error occurs
+                measure_task.cancel()
+        else:
+            export_path = await measure_task
+
         return export_path
 
 
@@ -247,6 +279,7 @@ class Runner:
         config: str|None = None,
         clean_start: bool = True,
         cores: int = 0,
+        rapl_measurements: bool = True,
     ):
         """
         Launch a pipeline on a remote server and record power/energy usage until it finishes.
@@ -261,7 +294,8 @@ class Runner:
             local_target_dir: Local base folder where measurements are stored.
             config: Nextflow config file as a string
             clean_start: Whether all files (except nextflow.config) should be deleted before the run to ensure that nothing is cached.
-            cores: Number of cores to be used
+            cores: Number of cores to be used.
+            rapl_measurements: Whether or not to perform energy consumption measurements with RAPL/`perf`.
 
         Returns:
             Path to the local .tsv file with recorded energy data.
@@ -272,8 +306,9 @@ class Runner:
         # Prepare a local file path for energy measurements
         timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         export_path = os.path.join(local_target_dir, pipeline["name"], f"{pipeline['name']}_{timestamp}.tsv")
+        out_dir = f"out_{pipeline['name']}"
 
-        await self.configure_environment(remote_run_dir, config, clean_start)
+        await self.configure_environment(remote_run_dir, config, clean_start, out_dir)
 
         # Start recording energy in the background for up to 24 hours
         measure_task = asyncio.create_task(
@@ -283,7 +318,9 @@ class Runner:
         )
 
         # Define commands
-        pipeline_cmd = f"{pipeline['cmd']} --outdir out_{pipeline['name']}"
+        pipeline_cmd = f"{pipeline['cmd']} --outdir {out_dir}"
+        if rapl_measurements:
+            pipeline_cmd = f"perf stat --field-separator , -e power/energy-pkg/ -o {out_dir}/energy.csv" + " " + pipeline_cmd
         if cores > 0:
             pipeline_cmd = f"taskset -c {','.join([str(i) for i in range(cores)])} " + pipeline_cmd
         print(f"Executing {pipeline_cmd} on remote.")
