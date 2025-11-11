@@ -319,10 +319,10 @@ class Runner:
 
         # Define commands
         pipeline_cmd = f"{pipeline['cmd']} --outdir {out_dir}"
-        if rapl_measurements:
-            pipeline_cmd = f"perf stat --field-separator , -e power/energy-pkg/ -o {out_dir}/energy.csv" + " " + pipeline_cmd
         if cores > 0:
             pipeline_cmd = f"taskset -c {','.join([str(i) for i in range(cores)])} " + pipeline_cmd
+        if rapl_measurements:
+            pipeline_cmd = f"sudo perf stat --field-separator , -e power/energy-pkg/ -o {out_dir}/perf_energy_{timestamp}.csv " + pipeline_cmd
         print(f"Executing {pipeline_cmd} on remote.")
 
         # Launch the remote pipeline via sshpass + ssh
