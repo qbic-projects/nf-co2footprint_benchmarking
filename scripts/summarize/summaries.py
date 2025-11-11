@@ -151,6 +151,8 @@ def summarize_co2trace(path: str) -> pd.DataFrame:
         "pipeline": name,
         "timestamp": pd.to_datetime(timestamp).round("min"),
         "runtime[s]": 0.0,
+        "energy_consumption cpu [Wh]": 0.0,
+        "energy_consumption memory [Wh]": 0.0,
         "energy_consumption[Wh]": 0.0,
         "CO2e[g]": 0.0,
     }
@@ -162,8 +164,13 @@ def summarize_co2trace(path: str) -> pd.DataFrame:
     for i, row in df.iterrows():
 
         # Convert energy consumption to Wh and add to total
-        energy = scale_units(row["energy_consumption"], None, "Wh", "")
+        energy_consumption_cpu = scale_units(row["energy_consumption"], None, "Wh", "")
+        energy_consumption_memory = scale_units(row["rawEnergyMemory"], None, "Wh", "")
+        energy = scale_units(row["rawEnergyProcessor"], None, "Wh", "")
+
         summary["energy_consumption[Wh]"] += energy
+        summary["energy_consumption cpu [Wh]"] += energy_consumption_cpu
+        summary["energy_consumption memory [Wh]"] += energy_consumption_memory
 
         # Convert CO2e emissions to grams and add to total
         co2 = scale_units(row["CO2e"], None, "g", "")
@@ -247,10 +254,9 @@ def summarize_ichnos(path: str, machine: str, pipeline: str) -> pd.DataFrame:
             raw.update(entry)
 
     # Total energy consumption in Wh (CPU + memory energy, including PUE)
-    energy_consumption = (
-        match_value(raw["Energy Consumption (inc. PUE)"])
-        + match_value(raw["Memory Energy Consumption (inc. PUE)"])
-    ) * 10**3
+    energy_consumption_cpu = match_value(raw["Energy Consumption (inc. PUE)"]) * 10**3
+    energy_consumption_memory = match_value(raw["Memory Energy Consumption (inc. PUE)"]) * 10**3
+    energy_consumption = energy_consumption_cpu + energy_consumption_memory
 
     # Power model name (take last underscore-separated part)
     raw_pm = raw.get("power model selected", None)
@@ -263,6 +269,8 @@ def summarize_ichnos(path: str, machine: str, pipeline: str) -> pd.DataFrame:
         "pipeline": pipeline,
         "timestamp": timestamp,
         "power_model": power_model,
+        "energy_consumption CPU[Wh]": energy_consumption_cpu,
+        "energy_consumption memory[Wh]": energy_consumption_memory,
         "energy_consumption[Wh]": energy_consumption,
         "CO2e[g]": match_value(raw["Operational Carbon Emissions"]),
         "embodied_CO2e[g]": match_value(raw["Embodied Carbon Emissions"]),
