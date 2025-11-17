@@ -86,8 +86,17 @@ class Runner:
                 config_file.write(yaml.dump(config))
 
         # Run Ichnos emission calculation using the config
+        print(f"Executing {' '.join(self.ichnos_emissions_cmd + ['-c', config_path])}...")
         process = subprocess.Popen(self.ichnos_emissions_cmd + ["-c", config_path], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        stdout, sterr = process.communicate()
+        stdout, stderr = process.communicate()
+        
+        if process.returncode != 0:
+            print(f"❌ Error while executing Ichnos with code {process.returncode}:")
+            print("\nSTDOUT:\n" + stdout.decode())
+            print("\nSTDERR:\n" + stderr.decode())
+            print("\n")
+
+        return stdout, stderr
 
 
     def calculate_emissions(
@@ -120,4 +129,4 @@ class Runner:
                         model_name=model_name,
                     )
                     # run the Ichnos emission calculation
-                    self.calculate_emission(config, self.config_path)
+                    stdout, stderr = self.calculate_emission(config, self.config_path)

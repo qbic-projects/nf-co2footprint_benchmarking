@@ -236,7 +236,6 @@ def summarize_ichnos(path: str, machine: str, pipeline: str) -> pd.DataFrame:
             - CO2e[g]: operational carbon emissions (g)
             - embodied_CO2e[g]: embodied carbon emissions (g)
     """
-
     # Parse timestamp from file name (last two underscore-separated parts)
     timestamp = datetime.strptime(
         "_".join(os.path.basename(path).removesuffix("-summary.txt").split("_")[-2:]),
@@ -274,6 +273,53 @@ def summarize_ichnos(path: str, machine: str, pipeline: str) -> pd.DataFrame:
         "energy_consumption[Wh]": energy_consumption,
         "CO2e[g]": match_value(raw["Operational Carbon Emissions"]),
         "embodied_CO2e[g]": match_value(raw["Embodied Carbon Emissions"]),
+    }
+
+    return pd.DataFrame({k: [v] for k, v in summary.items()})
+
+def summarize_perf(path: str, machine: str, pipeline: str) -> pd.DataFrame:
+    """
+    Summarize a perf output file
+
+    The function parses energy consumption and carbon emissions
+    (operational and embodied), converts energy values from kWh to Wh,
+    and returns a one-row pandas DataFrame.
+
+    Args:
+        path (str): Full path to a perf file
+        machine (str): Machine name (must be provided explicitly).
+        pipeline (str): Pipeline/run name (must be provided explicitly).
+
+    Returns:
+        pd.DataFrame: A single-row DataFrame with columns:
+            - type: "perf"
+            - machine: machine name
+            - pipeline: pipeline/run name
+            - timestamp: datetime of the run
+            - energy_consumption[Wh]: total energy consumption incl. PUE (Wh)
+    """
+    # Extract and parse timestamp from the file name
+    timestamp = datetime.strptime(
+        os.path.basename(path).removeprefix('perf_energy_').removesuffix(".txt"),
+        "%Y-%m-%d_%H-%M-%S",
+    )
+    
+    with open(path, "r") as perf_file:
+        energy_line = None
+        while not energy_line:
+            line = perf_file.readline()
+            if "power/energy-pkg/" in line:
+                energy_line = line
+
+    # Extracts number from `2696.54 Joules power/energy-pkg/` and divides it by 3600 to convert from J to Wh
+    energy_consumption = float(energy_line.strip().split(" ")[0]) / 3600.0
+
+    summary = {
+        "type": "perf",
+        "machine": machine,
+        "pipeline": pipeline,
+        "timestamp": timestamp,
+        "energy_consumption[Wh]": energy_consumption,
     }
 
     return pd.DataFrame({k: [v] for k, v in summary.items()})
@@ -319,6 +365,7 @@ def summarize_energy_measurements_tables(
     summary_wattmeter_df = pd.DataFrame()
     summary_plugin_df = pd.DataFrame()
     summary_ichnos_df = pd.DataFrame()
+    summary_perf_df = pd.DataFrame()
 
     for machine in machines:
         machine_path = join(measurement_out_dir, machine)
@@ -353,11 +400,17 @@ def summarize_energy_measurements_tables(
                 # Find all Ichnos summary files inside this model folder
                 trace_files = select_from_list(os.listdir(model_path), lambda x: x.startswith("ichnos_") and x.endswith("-summary.txt"), lambda x: join(model_path, x))
                 for trace_file in trace_files:
-                    summary_ichnos_df = pd.concat([summary_ichnos_df,summarize_ichnos(trace_file, machine=machine, pipeline=pipeline)], ignore_index=True,)
+                    summary_ichnos_df = pd.concat([summary_ichnos_df,summarize_ichnos(trace_file, machine=machine, pipeline=pipeline)], ignore_index=True)
+
+            # Perf
+            perf_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.startswith("perf_energy_"), lambda x: join(pipeline_path, x))
+            for perf_path in perf_paths:
+                summary_perf_df = pd.concat([summary_perf_df, summarize_perf(perf_path, machine=machine, pipeline=pipeline)], ignore_index=True)
 
     # --- 3. Finalize combined summary table -------------------------------
     return [
         save_clean_df(summary_wattmeter_df, join(measurement_out_dir, "..", "summaries", "summary_measurement_runs.tsv"), "start"),
         save_clean_df(summary_plugin_df, join(measurement_out_dir, "..", "summaries", "summary_plugin_runs.tsv"), "timestamp"),
         save_clean_df(summary_ichnos_df, join(measurement_out_dir, "..", "summaries", "summary_ichnos_runs.tsv"), "timestamp"),
+        save_clean_df(summary_perf_df, join(measurement_out_dir, "..", "summaries", "summary_perf_runs.tsv"), "timestamp"),
     ]

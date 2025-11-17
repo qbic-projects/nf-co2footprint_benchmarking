@@ -1,33 +1,33 @@
 variantbenchmarking:
-  full: { "name": "variantbenchmarking", "cmd": "nextflow run nf-core/variantbenchmarking -r 1.3.0 -profile test_full,{container_engine}" }
+  full: { "name": "variantbenchmarking", "cmd": "nextflow run nf-core/variantbenchmarking -r 1.3.0 -profile test_full,{container}" }
 sarek:
-  full: { "name": "sarek", "cmd": "nextflow run nf-core/sarek -r 3.5.1 -profile test_full,{container_engine}", "runtimes": {"AWS": "<6h"} }
+  full: { "name": "sarek", "cmd": "nextflow run nf-core/sarek -r 3.5.1 -profile test_full,{container}", "runtimes": {"AWS": "<6h"} }
 rnaseq:
-  full: { "name": "rnaseq", "cmd": "nextflow run nf-core/rnaseq -r 3.21.0 -profile test_full,{container_engine}", "completed_on": ["ramses"], "runtimes": {"AWS": ">17h"} }
-  light: { "name": "rnaseq", "cmd": "nextflow run nf-core/rnaseq -r 3.21.0 -profile test,{container_engine}", "completed_on": ["ramses"] }
+  full: { "name": "rnaseq", "cmd": "nextflow run nf-core/rnaseq -r 3.21.0 -profile test_full,{container}", "completed_on": ["ramses"], "runtimes": {"AWS": ">17h"} }
+  light: { "name": "rnaseq", "cmd": "nextflow run nf-core/rnaseq -r 3.21.0 -profile test,{container}", "completed_on": ["ramses"] }
 lsmquant:
-  full: { "name": "lsmquant", "cmd": "nextflow run nf-core/lsmquant -r dev -profile test,{container_engine}" }
+  full: { "name": "lsmquant", "cmd": "nextflow run nf-core/lsmquant -r dev -profile test,{container}" }
 mhcquant:
-  full: { "name": "mhcquant", "cmd": "nextflow run nf-core/mhcquant -r 3.0.0 -profile test,{container_engine}", "completed_on": ["thanos"], "runtimes": {"thanos": "<1h"} }
+  full: { "name": "mhcquant", "cmd": "nextflow run nf-core/mhcquant -r 3.0.0 -profile test,{container}", "completed_on": ["thanos"], "runtimes": {"thanos": "<1h"} }
 pairgenomealign:
-  full: { "name": "pairgenomealign", "cmd": "nextflow run nf-core/pairgenomealign -r 2.2.1 -profile test_full,{container_engine}", "runtimes": {"ramses": ">1d"} }
-  light: { "name": "pairgenomealign - light", "cmd": "nextflow run nf-core/pairgenomealign -r 2.2.1 -profile test,{container_engine}", "completed_on": ["thanos"] }
+  full: { "name": "pairgenomealign", "cmd": "nextflow run nf-core/pairgenomealign -r 2.2.1 -profile test_full,{container}", "runtimes": {"ramses": ">1d"} }
+  light: { "name": "pairgenomealign - light", "cmd": "nextflow run nf-core/pairgenomealign -r 2.2.1 -profile test,{container}", "completed_on": ["thanos"] }
 epitopeprediction:
-  full: { "name": "epitopeprediction", "cmd": "nextflow run nf-core/epitopeprediction -r 3.0.0 -profile test_full,{container_engine}", "completed_on": ["thanos"] }
+  full: { "name": "epitopeprediction", "cmd": "nextflow run nf-core/epitopeprediction -r 3.0.0 -profile test_full,{container}", "completed_on": ["thanos"] }
 rnafusion:
-  full: { "name": "rnafusion", "cmd": "nextflow run nf-core/rnafusion -r 3.0.2 -profile test_full,{container_engine}", "runtimes": {"AWS": "~30min"} }
+  full: { "name": "rnafusion", "cmd": "nextflow run nf-core/rnafusion -r 3.0.2 -profile test_full,{container}", "runtimes": {"AWS": "~30min"} }
 detaxizer:
-  full: { "name": "detaxizer", "cmd": "nextflow run nf-core/detaxizer -r 1.2.0 -profile test_full,{container_engine}", "runtimes": {"AWS": "~30min"}, "completed_on": ["ramses"] }
+  full: { "name": "detaxizer", "cmd": "nextflow run nf-core/detaxizer -r 1.2.0 -profile test_full,{container}", "runtimes": {"AWS": "~30min"}, "completed_on": ["ramses"] }
 taxprofiler:
-  full: { "name": "taxprofiler", "cmd": "nextflow run nf-core/taxprofiler -r 1.0.1 -profile test_full,{container_engine}", "runtimes": {"AWS": "~1h"}, "completed_on": ["ramses"] }
+  full: { "name": "taxprofiler", "cmd": "nextflow run nf-core/taxprofiler -r 1.0.1 -profile test_full,{container}", "runtimes": {"AWS": "~1h"}, "completed_on": ["ramses"] }
 mag:
-  full: { "name": "mag", "cmd": "nextflow run nf-core/mag -r 5.2.0 -profile test_full,{container_engine}", "runtimes": {"AWS": "<6h"}, "completed_on": [] }
+  full: { "name": "mag", "cmd": "nextflow run nf-core/mag -r 5.2.0 -profile test_full,{container}", "runtimes": {"AWS": "<6h"}, "completed_on": [] }
 ampliseq:
-  full: { "name": "ampliseq", "cmd": "nextflow run nf-core/ampliseq -r 2.15.0 -profile test_full,{container_engine}", "completed_on": [], "runtimes": {"AWS": "<10min"} }
-  light: { "name": "ampliseq - light", "cmd": "nextflow run nf-core/ampliseq -r 2.14.0 -profile test,{container_engine}", "completed_on": ["thanos"] }
+  full: { "name": "ampliseq", "cmd": "nextflow run nf-core/ampliseq -r 2.15.0 -profile test_full,{container}", "completed_on": [], "runtimes": {"AWS": "<10min"} }
+  light: { "name": "ampliseq - light", "cmd": "nextflow run nf-core/ampliseq -r 2.14.0 -profile test,{container}", "completed_on": ["thanos"] }
 airrflow:
-  full: { "name": "airrflow", "cmd": "nextflow run nf-core/airrflow -r 4.3.1 -profile test_full,{container_engine}", "runtimes": {"AWS": ">20min"}, "completed_on": [] }
+  full: { "name": "airrflow", "cmd": "nextflow run nf-core/airrflow -r 4.3.1 -profile test_full,{container}", "runtimes": {"AWS": ">20min"}, "completed_on": [] }
 pangenome:
-  full: { "name": "pangenome", "cmd": "nextflow run nf-core/pangenome -r 1.1.2 -profile test_full,{container_engine}", "runtimes": {"AWS": "~45min"} }
+  full: { "name": "pangenome", "cmd": "nextflow run nf-core/pangenome -r 1.1.2 -profile test_full,{container}", "runtimes": {"AWS": "~45min"} }
 demo:
-  light: { "name": "demo", "cmd": "nextflow run nf-core/demo -r 1.0.2 -profile test,{container_engine}", "completed_on": ["thanos", "ramses"] }
+  light: { "name": "demo", "cmd": "nextflow run nf-core/demo -r 1.0.2 -profile test,{container}", "completed_on": ["thanos", "ramses"] }

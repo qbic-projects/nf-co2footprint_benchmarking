@@ -184,10 +184,10 @@ class Runner:
         Configure the remote run directory to suit the needs for the run.
         """
         # Commands
-        setup_cmd = f"mkdir {remote_run_dir}; cd {remote_run_dir}"
+        setup_cmd = f"mkdir -p {remote_run_dir}; cd {remote_run_dir}"
         clean_cmd = "rm -rf ./work; rm -rf ./nextflow"
         config_cmd = f"cat > {remote_run_dir}/nextflow.config"
-        out_dir_cmd = f"mkdir {out_dir}"
+        out_dir_cmd = f"mkdir -p {out_dir}"
 
         # Collection of executed commands
         remote_commands = [setup_cmd]
@@ -207,9 +207,10 @@ class Runner:
             process.stdin.write(config.encode())
         stdout, stderr = await process.communicate()
         if process.returncode != 0:
-            print(f"❌ Error with code {process.returncode}:")
+            print(f"❌ Error while configuring environment with code {process.returncode}:")
             print("\nSTDOUT:\n" + stdout.decode())
             print("\nSTDERR:\n" + stderr.decode())
+            print("\n")
         return stdout, stderr
 
 
@@ -324,8 +325,8 @@ class Runner:
         if cores > 0:
             pipeline_cmd = f"taskset -c {','.join([str(i) for i in range(cores)])} " + pipeline_cmd
         if rapl_measurements:
-            pipeline_cmd = f"sudo perf stat --field-separator , -e power/energy-pkg/ -o {out_dir}/perf_energy_{timestamp}.csv " + pipeline_cmd
-        print(f"Executing {pipeline_cmd} on remote.")
+            pipeline_cmd = f"perf stat -e power/energy-pkg/ -o {out_dir}/perf_energy_{timestamp}.txt " + pipeline_cmd
+        print(f"\nExecuting {pipeline_cmd} on remote.")
 
         # Launch the remote pipeline via sshpass + ssh
         try:
