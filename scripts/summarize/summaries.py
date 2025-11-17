@@ -324,10 +324,10 @@ def summarize_energy_measurements_tables(
         machine_path = join(measurement_out_dir, machine)
 
         # --- 1. Determine baseline power for this machine -----------------
-        baseline_W = determine_baseline(machine_path, idle_name)
+        baseline_W = determine_baseline(machine_path, background_name)
 
         # --- 2. Summarize all pipeline runs for this machine ----------
-        pipelines = select_from_list(os.listdir(machine_path), lambda x: x not in idle_runs and os.path.isdir(join(machine_path, x)))
+        pipelines = select_from_list(os.listdir(machine_path), lambda x: x not in background_runs and os.path.isdir(join(machine_path, x)))
 
         # summarize each run and append to the overall dataframe
         for pipeline in tqdm(pipelines):
