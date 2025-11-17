@@ -1,4 +1,7 @@
-# Experiments
+# Benchmarking-Experiments
+
+## Schema
+![Benchmarking schema](assets/Benchmarking-schema.png)
 
 ## Config
 ```config
