@@ -10,13 +10,13 @@ from tqdm.auto import tqdm
 class Runner:    
     def __init__(
             self,
-            work_dir: str,
+            base_dir: str,
             config_path: str | None = None,
             ichnos_dir: str | None = None,
         ) -> None:
-        self.work_dir = work_dir
-        self.config_path = config_path or join(work_dir, "config.yaml")
-        self.ichnos_dir = ichnos_dir or normpath(join(work_dir, "..", "dependencies", "ichnos"))
+        self.base_dir = base_dir
+        self.config_path = config_path or join(base_dir, "assets", "config.yaml")
+        self.ichnos_dir = ichnos_dir or normpath(join(base_dir, "dependencies", "ichnos"))
         self.ichnos_python_path = join(self.ichnos_dir, ".venv", "bin", "python")  # python from that venvs
         self.ichnos_emissions_cmd = [self.ichnos_python_path, self.ichnos_dir, "calculate-emissions"]
 
@@ -42,7 +42,7 @@ class Runner:
         config_path: str | None = None  # base YAML config to update
     ):
         # Fill in default paths if not provided
-        machine_path = machine_path or normpath(join(self.work_dir, "..", "out", "measurements", machine))
+        machine_path = machine_path or normpath(join(self.base_dir, "out", "measurements", machine))
         workflow_path = workflow_path or join(machine_path, workflow)
         config_path = config_path or self.config_path
 
@@ -95,7 +95,7 @@ class Runner:
             measurements_dir: str | None = None,
             model_names: list[str] = ["linear", "baseline", "minmax"],
         ):
-        measurements_dir = measurements_dir or normpath(join(self.work_dir, "..", "out", "measurements"))
+        measurements_dir = measurements_dir or normpath(join(self.base_dir, "out", "measurements"))
 
         # Walk through measurements directory
         for root, folders, files in tqdm(os.walk(measurements_dir), "Calculating ichnos emissions"):

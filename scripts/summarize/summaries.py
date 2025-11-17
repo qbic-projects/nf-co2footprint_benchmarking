@@ -312,8 +312,8 @@ def save_clean_df(df: pd.DataFrame, save_path: str, sorting_value: str) -> pd.Da
 def summarize_energy_measurements_tables(
         measurement_out_dir: str,
         machines: list[str],
-        idle_name: str = "login",
-        idle_runs: list[str] = ["idle", "login"],
+        background_name: str = "login",
+        background_runs: list[str] = ["idle", "login"],
         ichnos_models: list[str] = ["ichnos_baseline", "ichnos_linear", "ichnos_minmax"],
     ) -> list[pd.DataFrame]:
     summary_wattmeter_df = pd.DataFrame()

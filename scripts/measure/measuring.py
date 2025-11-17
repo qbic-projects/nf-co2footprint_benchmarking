@@ -280,6 +280,7 @@ class Runner:
         clean_start: bool = True,
         cores: int = 0,
         rapl_measurements: bool = True,
+        nextflow_path: str = "nextflow"
     ):
         """
         Launch a pipeline on a remote server and record power/energy usage until it finishes.
@@ -296,6 +297,7 @@ class Runner:
             clean_start: Whether all files (except nextflow.config) should be deleted before the run to ensure that nothing is cached.
             cores: Number of cores to be used.
             rapl_measurements: Whether or not to perform energy consumption measurements with RAPL/`perf`.
+            nextflow_path: Path to nextflow if needed.
 
         Returns:
             Path to the local .tsv file with recorded energy data.
@@ -318,7 +320,7 @@ class Runner:
         )
 
         # Define commands
-        pipeline_cmd = f"{pipeline['cmd']} --outdir {out_dir}"
+        pipeline_cmd = f"{nextflow_path} {pipeline['cmd'].replace("nextflow ", "")} --outdir {out_dir}"
         if cores > 0:
             pipeline_cmd = f"taskset -c {','.join([str(i) for i in range(cores)])} " + pipeline_cmd
         if rapl_measurements:
