@@ -398,7 +398,7 @@ def summarize_energy_measurements_tables(
                     continue
 
                 # Find all Ichnos summary files inside this model folder
-                trace_files = select_from_list(os.listdir(model_path), lambda x: x.startswith("ichnos_") and x.endswith("-summary.txt"), lambda x: join(model_path, x))
+                trace_files = select_from_list(os.listdir(model_path), lambda x: x.startswith("ichnos_") and x.endswith("-summary.txt") and not x.endswith("-detailed-summary.txt"), lambda x: join(model_path, x))
                 for trace_file in trace_files:
                     summary_ichnos_df = pd.concat([summary_ichnos_df,summarize_ichnos(trace_file, machine=machine, pipeline=pipeline)], ignore_index=True)
 

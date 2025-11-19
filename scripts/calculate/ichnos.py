@@ -118,7 +118,9 @@ class Runner:
         # Move files
         out_path = join(workflow_path, f"ichnos_{model_name}" or "ichnos")
         for file in os.listdir(self.ichnos_output_path):
-            if file.endswith("-summary.txt"):
+            if file.endswith("-detailed-summary.txt"):
+                shutil.move(join(self.ichnos_output_path, file), join(out_path, f"{out_prefix}-detailed-summary.txt"))
+            elif file.endswith("-summary.txt"):
                 shutil.move(join(self.ichnos_output_path, file), join(out_path, f"{out_prefix}-summary.txt"))
             elif file.endswith("-trace.csv"):
                 shutil.move(join(self.ichnos_output_path, file), join(out_path, f"{out_prefix}-trace.csv"))
