@@ -1,8 +1,10 @@
 #!/usr/bin/env python
 
+import shutil
 from typing import Any
 import os
 from os.path import join, normpath
+from bleach import clean
 import yaml
 import subprocess
 from tqdm.auto import tqdm
@@ -16,9 +18,20 @@ class Runner:
         ) -> None:
         self.base_dir = base_dir
         self.config_path = config_path or join(base_dir, "assets", "config.yaml")
+        
+        # Base paths
         self.ichnos_dir = ichnos_dir or normpath(join(base_dir, "dependencies", "ichnos"))
-        self.ichnos_python_path = join(self.ichnos_dir, ".venv", "bin", "python")  # python from that venvs
-        self.ichnos_emissions_cmd = [self.ichnos_python_path, self.ichnos_dir, "calculate-emissions"]
+
+        # Commands
+        uv_run = ["uv", "run", "python"]
+        self.ichnos_emissions_cmd = uv_run + ["-m", "src.scripts.IchnosCF"]
+        self.ichnos_nf_convert_cmd = uv_run + ["-m", "src.scripts.NFTracesToUniversal"]
+
+        # Fixed folders
+        self.ichnos_trace_dir = join(self.ichnos_dir, "data", "trace")
+        self.ichnos_universal_trace_dir = join(self.ichnos_dir, "data", "universal_traces")
+        self.ichnos_node_path = join(self.ichnos_dir, "node_config_models", "nodes.json")
+        self.ichnos_output_path = join(self.ichnos_dir, "output")
 
 
     def update(self):
@@ -29,7 +42,21 @@ class Runner:
         process.wait()
 
 
-    def define_config(
+    def clean(self, file_or_folder):
+        if (os.path.isfile(file_or_folder)):
+            os.remove(self.ichnos_node_path)
+        elif(os.path.isdir(file_or_folder)):
+            shutil.rmtree(file_or_folder)
+            os.makedirs(file_or_folder)
+
+    def cleanup_run(self):
+        clean(self.ichnos_node_path)
+        clean(self.ichnos_trace_dir)
+        clean(self.ichnos_universal_trace_dir)
+        clean(self.ichnos_output_path)
+
+
+    def prepare_run(
         self,
         workflow: str,  # name of the Nextflow workflow
         trace_file: str,  # trace file name or path
@@ -38,40 +65,78 @@ class Runner:
         model_name: str | None = None,  # custom power model name (optional)
         machine_path: str | None = None,  # path to machine measurement folder (optional)
         workflow_path: str | None = None,  # path to workflow folder (optional)
-        node_config_file: str | None = None,  # node config JSON (optional),
+        node_config_file: str | None = None,  # node config JSON (optional)
         config_path: str | None = None  # base YAML config to update
     ):
+        config_path = config_path or self.config_path
+
         # Fill in default paths if not provided
         machine_path = machine_path or normpath(join(self.base_dir, "out", "measurements", machine))
         workflow_path = workflow_path or join(machine_path, workflow)
-        config_path = config_path or self.config_path
 
         out_path = join(workflow_path, f"ichnos_{model_name}" or "ichnos")
         os.makedirs(out_path, exist_ok=True)  # create the output folder if it does not exist
-
-        node_config_file = node_config_file or join(machine_path, "node_config_ichnos.json")
-        model_name = f"{machine}_default_{model_name or 'linear'}"
-
-        # Allow trace_file to be a full path or just a filename
-        trace_file = (trace_file if os.path.isfile(trace_file) else join(workflow_path, trace_file))
 
         # Load base config and update with run-specific settings
         with open(config_path, "r") as config_file:
             config = yaml.safe_load(config_file)
 
-        config["workflow-name"] = workflow
-        config["trace-file"] = trace_file
-        config["node-config-file"] = node_config_file
-        config["model-name"] = model_name
-        config["out-folder"] = out_path
         config["pue"] = pue
+        config["model-name"] = f"{machine}_default_{model_name or 'linear'}"
 
-        # Derive output prefix from the trace filename (e.g. ichnos_2025_09)
-        trace_stamp = "_".join(trace_file.removesuffix(".txt").split("_")[-2:])
-        config["out-file-prefix"] = f"ichnos_{trace_stamp}"
+        trace_name = ".".join(os.path.basename(trace_file).split(".")[:-1])
+        trace_file = trace_file if os.path.isfile(trace_file) else join(workflow_path, trace_file)
+        shutil.copy(trace_file, os.path.join(self.ichnos_trace_dir, f"{trace_name}.csv"))
+        config["trace"] = trace_name
+        
+        node_config_file = node_config_file or join(machine_path, "node_config_ichnos.json")
+        shutil.copy(node_config_file, self.ichnos_node_path)
 
         return config
 
+
+    def move_run_results(
+        self,
+        workflow: str,  # name of the Nextflow workflow
+        trace_file: str,  # trace file name or path
+        machine: str,  # machine ID (used for paths and model name)
+        model_name: str | None = None,  # custom power model name (optional)
+        machine_path: str | None = None,  # path to machine measurement folder (optional)
+        workflow_path: str | None = None,  # path to workflow folder (optional)
+        config_path: str | None = None  # base YAML config to update
+    ):
+        
+        # Fill in default paths if not provided
+        machine_path = machine_path or normpath(join(self.base_dir, "out", "measurements", machine))
+        workflow_path = workflow_path or join(machine_path, workflow)
+        config_path = config_path or self.config_path
+
+        # Derive output prefix from the trace filename (e.g. ichnos_2025_09)
+        trace_stamp = "_".join(trace_file.removesuffix(".txt").split("_")[-2:])
+        out_prefix = f"ichnos_{trace_stamp}"
+        
+        # Move files
+        out_path = join(workflow_path, f"ichnos_{model_name}" or "ichnos")
+        for file in os.listdir(self.ichnos_output_path):
+            if file.endswith("-summary.txt"):
+                shutil.move(join(self.ichnos_output_path, file), join(out_path, f"{out_prefix}-summary.txt"))
+            elif file.endswith("-trace.csv"):
+                shutil.move(join(self.ichnos_output_path, file), join(out_path, f"{out_prefix}-trace.csv"))
+
+
+    def convert_nf_traces(self):
+        # Run Ichnos emission calculation using the config
+        print(f"Executing {self.ichnos_nf_convert_cmd}...")
+        process = subprocess.Popen(self.ichnos_nf_convert_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=self.ichnos_dir)
+        stdout, stderr = process.communicate()
+        
+        if process.returncode != 0:
+            print(f"❌ Error while executing Ichnos with code {process.returncode}:")
+            print("\nSTDOUT:\n" + stdout.decode())
+            print("\nSTDERR:\n" + stderr.decode())
+            print("\n")
+
+        return stdout, stderr
 
     def calculate_emission(
         self,
@@ -87,7 +152,7 @@ class Runner:
 
         # Run Ichnos emission calculation using the config
         print(f"Executing {' '.join(self.ichnos_emissions_cmd + ['-c', config_path])}...")
-        process = subprocess.Popen(self.ichnos_emissions_cmd + ["-c", config_path], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        process = subprocess.Popen(self.ichnos_emissions_cmd + ["-c", config_path], stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=self.ichnos_dir)
         stdout, stderr = process.communicate()
         
         if process.returncode != 0:
@@ -121,12 +186,27 @@ class Runner:
             # For every trace file and every model name
             for trace_file in tqdm(trace_files, f"in {root}"):
                 for model_name in model_names:
+                    # Clean any remaining files that could interfere with next run
+                    self.cleanup_run()
+
                     # build a config dictionary for this machine/workflow/trace and model
-                    config = self.define_config(
+                    config = self.prepare_run(
                         workflow=workflow,
                         trace_file=trace_file,
                         machine=machine,
                         model_name=model_name,
                     )
+
+                    # Convert nf-trace files to universal trace
+                    stdout, stderr = self.convert_nf_traces()
+                    
                     # run the Ichnos emission calculation
                     stdout, stderr = self.calculate_emission(config, self.config_path)
+                    
+                    # Move results to corect folder
+                    self.move_run_results(
+                        workflow=workflow,
+                        trace_file=trace_file,
+                        machine=machine,
+                        model_name=model_name
+                    )
