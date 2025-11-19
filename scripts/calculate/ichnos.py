@@ -8,6 +8,7 @@ from bleach import clean
 import yaml
 import subprocess
 from tqdm.auto import tqdm
+import pandas as pd
 
 class Runner:    
     def __init__(
@@ -82,7 +83,7 @@ class Runner:
             config = yaml.safe_load(config_file)
 
         config["pue"] = pue
-        config["model-name"] = f"{machine}_default_{model_name or 'linear'}"
+        config["model-name"] = f"default_{model_name or 'linear'}"
 
         trace_name = ".".join(os.path.basename(trace_file).split(".")[:-1])
         trace_file = trace_file if os.path.isfile(trace_file) else join(workflow_path, trace_file)
@@ -105,7 +106,6 @@ class Runner:
         workflow_path: str | None = None,  # path to workflow folder (optional)
         config_path: str | None = None  # base YAML config to update
     ):
-        
         # Fill in default paths if not provided
         machine_path = machine_path or normpath(join(self.base_dir, "out", "measurements", machine))
         workflow_path = workflow_path or join(machine_path, workflow)
@@ -137,6 +137,16 @@ class Runner:
             print("\n")
 
         return stdout, stderr
+    
+    def fix_universal_trace(self, config: dict, machine: str):
+        """
+        Only needed because Ichnos uses `hostname` which does nothing, when you are not on a Kubernetes cluster.
+        """
+        universal_trace_file = join(self.ichnos_universal_trace_dir, f"{config["trace"]}.csv")
+        df = pd.read_csv(universal_trace_file)
+        df["hostname"] = machine
+        df.to_csv(universal_trace_file)
+
 
     def calculate_emission(
         self,
@@ -199,7 +209,8 @@ class Runner:
 
                     # Convert nf-trace files to universal trace
                     stdout, stderr = self.convert_nf_traces()
-                    
+                    self.fix_universal_trace(config, machine)
+
                     # run the Ichnos emission calculation
                     stdout, stderr = self.calculate_emission(config, self.config_path)
                     
