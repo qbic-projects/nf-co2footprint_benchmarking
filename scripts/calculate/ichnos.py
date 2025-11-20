@@ -197,7 +197,8 @@ class Runner:
 
             # For every trace file and every model name
             for trace_file in tqdm(trace_files, f"in {root}"):
-                pd.read_csv(join(root, trace_file), sep="\t").to_csv(join(root, trace_file))
+                # Include this if the execution trace files are in tabular format
+                #pd.read_csv(join(root, trace_file), sep="\t").to_csv(join(root, trace_file))
                 for model_name in model_names:
                     # Clean any remaining files that could interfere with next run
                     self.cleanup_run()

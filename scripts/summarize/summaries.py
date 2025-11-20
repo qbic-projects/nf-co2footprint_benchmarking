@@ -165,12 +165,12 @@ def summarize_co2trace(path: str) -> pd.DataFrame:
 
         # Convert energy consumption to Wh and add to total
         energy = scale_units(row["energy_consumption"], None, "Wh", "")
-        #energy_consumption_memory = scale_units(row["rawEnergyMemory"], None, "Wh", "")
-        #energy_consumption_cpu = scale_units(row["rawEnergyProcessor"], None, "Wh", "")
+        energy_consumption_memory = scale_units(row["rawEnergyMemory"], None, "Wh", "")
+        energy_consumption_cpu = scale_units(row["rawEnergyProcessor"], None, "Wh", "")
 
         summary["energy_consumption[Wh]"] += energy
-        #summary["energy_consumption cpu [Wh]"] += energy_consumption_cpu
-        #summary["energy_consumption memory [Wh]"] += energy_consumption_memory
+        summary["energy_consumption cpu [Wh]"] += energy_consumption_cpu
+        summary["energy_consumption memory [Wh]"] += energy_consumption_memory
 
         # Convert CO2e emissions to grams and add to total
         co2 = scale_units(row["CO2e"], None, "g", "")
@@ -412,5 +412,5 @@ def summarize_energy_measurements_tables(
         save_clean_df(summary_wattmeter_df, join(measurement_out_dir, "..", "summaries", "summary_measurement_runs.tsv"), "start"),
         save_clean_df(summary_plugin_df, join(measurement_out_dir, "..", "summaries", "summary_plugin_runs.tsv"), "timestamp"),
         save_clean_df(summary_ichnos_df, join(measurement_out_dir, "..", "summaries", "summary_ichnos_runs.tsv"), "timestamp"),
-        #save_clean_df(summary_perf_df, join(measurement_out_dir, "..", "summaries", "summary_perf_runs.tsv"), "timestamp"),
+        save_clean_df(summary_perf_df, join(measurement_out_dir, "..", "summaries", "summary_perf_runs.tsv"), "timestamp"),
     ]
