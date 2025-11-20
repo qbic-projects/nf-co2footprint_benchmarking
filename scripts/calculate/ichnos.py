@@ -192,11 +192,12 @@ class Runner:
                 continue
 
             # Extract workflow and machine names from the folder structure
-            head_path, workflow = os.path.split(root)  # e.g. .../machine/workflow
-            head_path, machine = os.path.split(head_path)  # e.g. .../machine
+            machine_path, workflow = os.path.split(root)  # e.g. .../machine/workflow
+            measurements_path, machine = os.path.split(machine_path)  # e.g. .../machine
 
             # For every trace file and every model name
             for trace_file in tqdm(trace_files, f"in {root}"):
+                pd.read_csv(join(root, trace_file), sep="\t").to_csv(join(root, trace_file))
                 for model_name in model_names:
                     # Clean any remaining files that could interfere with next run
                     self.cleanup_run()
@@ -207,6 +208,8 @@ class Runner:
                         trace_file=trace_file,
                         machine=machine,
                         model_name=model_name,
+                        machine_path=machine_path,
+                        workflow_path=join(machine_path, workflow),
                     )
 
                     # Convert nf-trace files to universal trace
@@ -221,5 +224,7 @@ class Runner:
                         workflow=workflow,
                         trace_file=trace_file,
                         machine=machine,
-                        model_name=model_name
+                        model_name=model_name,
+                        machine_path=machine_path,
+                        workflow_path=join(machine_path, workflow),
                     )
