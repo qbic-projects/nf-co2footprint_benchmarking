@@ -5,6 +5,7 @@ from typing import Any
 import os
 from os.path import join, normpath
 from bleach import clean
+from sklearn import base
 import yaml
 import subprocess
 from tqdm.auto import tqdm
@@ -18,7 +19,9 @@ class Runner:
             ichnos_dir: str | None = None,
         ) -> None:
         self.base_dir = base_dir
-        self.config_path = config_path or join(base_dir, "assets", "config.yaml")
+        self.assets_dir = join(base_dir, "assets")
+        self.node_config_path = join(self.assets_dir, "node_config_ichnos.json")
+        self.config_path = config_path or join(self.assets_dir, "config.yaml")
         
         # Base paths
         self.ichnos_dir = ichnos_dir or normpath(join(base_dir, "dependencies", "ichnos"))
@@ -90,7 +93,7 @@ class Runner:
         shutil.copy(trace_file, os.path.join(self.ichnos_trace_dir, f"{trace_name}.csv"))
         config["trace"] = trace_name
         
-        node_config_file = node_config_file or join(machine_path, "node_config_ichnos.json")
+        node_config_file = node_config_file or self.node_config_path
         shutil.copy(node_config_file, self.ichnos_node_path)
 
         return config

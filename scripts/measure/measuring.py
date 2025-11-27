@@ -275,7 +275,7 @@ class Runner:
         self,
         pipeline: dict[str, str],
         remote_run_dir: str,
-        remote_home_dir: str,
+        remote_nextflow_home: str,
         local_target_dir: str,
         config: str|None = None,
         clean_start: bool = True,
@@ -292,7 +292,7 @@ class Runner:
             user: Remote SSH username.
             address: Remote host address (hostname or IP).
             remote_run_dir: Directory on the remote host where the pipeline will run.
-            remote_home_dir: Remote home directory of the user (for PATH export).
+            remote_nextflow_home: Remote  path to folder with nextflow executable (for PATH export).
             local_target_dir: Local base folder where measurements are stored.
             config: Nextflow config file as a string
             clean_start: Whether all files (except nextflow.config) should be deleted before the run to ensure that nothing is cached.
@@ -333,7 +333,7 @@ class Runner:
             command = self.ssh_cmd + ["; ".join(
                 [
                     f"cd {remote_run_dir}",
-                    f'export PATH="{remote_home_dir}:$PATH"',
+                    f'export PATH="{remote_nextflow_home}:$PATH"',
                     pipeline_cmd,
                     "exit"
                 ]
