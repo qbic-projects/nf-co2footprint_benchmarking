@@ -1,0 +1,49 @@
+# Experiments for benchmarking nf-co2footprint
+server_name: "ramses"
+version: "2.0"
+out_dir: "/Users/josuacarl/EnergyMeasurements/out"
+
+# Bluetooth Watt-Meter (Voltcraft SEM6000)
+device_address: "3BE08343-B278-1677-278E-56C8B01E7446"
+
+# Remote settings
+remote_nextflow_home: "/home-link/{user}"
+remote_run_dir: "/home-link/{user}/measurements"
+
+# Background measurements settings
+background_name: "perf"
+background_cmd: "perf stat -e power/energy-pkg/ -o perf_energy.txt sleep 10m"
+
+# Execution environment settings
+container: "singularity"
+
+# Experiments:
+runs:
+  - run_name: "standard"
+    pipeline_runs: [{"name": "demo", "test_size": "light"}, {"name": "ampliseq"}, {"name": "airrflow"}, {"name": "mhcquant"}]
+    repetitions: 10
+    rapl_measurements: True
+  - run_name: "1c-1t"
+    pipeline_runs: [{"name": "ampliseq"}, {"name": "mhcquant"}]
+    repetitions: 5
+    clean_start: True
+    cores: 1
+    threads: 1
+    rapl_measurements: True
+    nextflow_path: "/home-link/{user}/nextflow"
+  - run_name: "2c-2t"
+    pipeline_runs: [{"name": "ampliseq"}, {"name": "mhcquant"}]
+    repetitions: 5
+    clean_start: True
+    cores: 2
+    threads: 2
+    rapl_measurements: True
+    nextflow_path: "/home-link/{user}/nextflow"
+  - run_name: "2c-4t"
+    pipeline_runs: [{"name": "ampliseq"}, {"name": "mhcquant"}]
+    repetitions: 5
+    clean_start: True
+    cores: 2
+    threads: 4
+    rapl_measurements: True
+    nextflow_path: "/home-link/{user}/nextflow"
