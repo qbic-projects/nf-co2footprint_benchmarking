@@ -23,11 +23,11 @@ run_ichnos: True
 
 # Experiments:
 general:
-  pipeline_runs: [{"name": "demo", "test_size": "light"}, {"name": "ampliseq"}, {"name": "airrflow"}, {"name": "mhcquant"}]
+  pipeline_runs: [{"name": "demo", "test_size": "light"}, {"name": "detaxizer"}, {"name": "airrflow"}, {"name": "taxprofiler"}]
   repetitions: 3
 runs:
   - run_name: "standard"
-    repetitions: 10
+    repetitions: 6
 
   - run_name: "without-plugin"
     use_plugin: False
@@ -38,12 +38,12 @@ runs:
   - run_name: "100GB-memory"
     config_additions: "process.memory = '100G'"
 
-  - run_name: "2c-4t"
-    cores: 2
-    threads: 4
-  - run_name: "4c-4t"
-    cores: 4
-    threads: 4
-  - run_name: "4c-8t"
-    cores: 4
-    threads: 8
+  - run_name: "16-32"
+    cores: 16
+    threads: 32
+  - run_name: "32-32"
+    cores: 32
+    threads: 32
+  - run_name: "32-64"
+    cores: 32
+    threads: 64

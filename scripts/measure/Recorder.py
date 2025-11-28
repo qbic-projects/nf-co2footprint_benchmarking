@@ -189,7 +189,7 @@ class Recorder:
                 # We're behind schedule, immediately continue
                 next_time = now
 
-        print(f"Finished recording. Exported results to {export_path}.")
+        print(f"✅ Finished recording. Exported results to {export_path}.")
 
         return export_path
 

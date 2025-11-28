@@ -99,7 +99,7 @@ async def run_benchmark(
         # Do run and fetch results
         file_globs = ["pipeline_info/co2footprint_trace*" , "pipeline_info/execution_trace*"] + ["perf_energy*"] if rapl_measurements else []
         fetch_glob = f"{remote_run_dir}/out_{pipeline['name']}/" + "{"+ ",".join(file_globs) + "}"
-        for i in tqdm(range(repetitions), "Recording:"):
+        for i in tqdm(range(repetitions), "Recording runs"):
             export_paths.append(await machine_pipeline_runner.measure_pipeline(pipeline, remote_run_dir, remote_nextflow_home, run_out_dir, config, clean_start, cores, threads, rapl_measurements, nextflow_path))
             machine_pipeline_runner.fetch_remote_files(run_out_dir, pipeline, fetch_glob)
             machine_pipeline_runner.clean_remote_files(fetch_glob)
@@ -172,7 +172,7 @@ async def main(experiments_path: str, pipelines_path:str):
             **run_options
         )
 
-        if ichnos_runner:
+        if ichnos_runner is not None:
             print(f"Calculating ichnos estimations in {os.path.basename(export_paths[0])}")
             for export_path in export_paths:
                 ichnos_runner.calculate_emissions(export_path, verbose=False)
