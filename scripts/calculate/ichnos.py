@@ -4,8 +4,6 @@ import shutil
 from typing import Any
 import os
 from os.path import join, normpath
-from bleach import clean
-from sklearn import base
 import yaml
 import subprocess
 from tqdm.auto import tqdm
@@ -54,10 +52,10 @@ class Runner:
             os.makedirs(file_or_folder)
 
     def cleanup_run(self):
-        clean(self.ichnos_node_path)
-        clean(self.ichnos_trace_dir)
-        clean(self.ichnos_universal_trace_dir)
-        clean(self.ichnos_output_path)
+        self.clean(self.ichnos_node_path)
+        self.clean(self.ichnos_trace_dir)
+        self.clean(self.ichnos_universal_trace_dir)
+        self.clean(self.ichnos_output_path)
 
 
     def prepare_run(
@@ -183,11 +181,13 @@ class Runner:
             self,
             measurements_dir: str | None = None,
             model_names: list[str] = ["linear", "baseline", "minmax"],
+            verbose: bool = True
         ):
         measurements_dir = measurements_dir or normpath(join(self.base_dir, "out", "measurements"))
 
         # Walk through measurements directory
-        for root, folders, files in tqdm(os.walk(measurements_dir), "Calculating ichnos emissions"):
+        iterator = tqdm(os.walk(measurements_dir), "Calculating ichnos emissions") if verbose else os.walk(measurements_dir)
+        for root, folders, files in iterator:
             
             # Skip directory, if no execution trace file is found
             trace_files = [file for file in files if file.startswith("execution_trace")]
@@ -199,7 +199,8 @@ class Runner:
             measurements_path, machine = os.path.split(machine_path)  # e.g. .../machine
 
             # For every trace file and every model name
-            for trace_file in tqdm(trace_files, f"in {root}"):
+            trace_iterator = tqdm(trace_files, f"in {root}") if verbose else trace_files
+            for trace_file in trace_iterator:
                 # Include this if the execution trace files are in tabular format
                 #pd.read_csv(join(root, trace_file), sep="\t").to_csv(join(root, trace_file))
                 for model_name in model_names:

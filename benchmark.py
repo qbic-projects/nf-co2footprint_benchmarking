@@ -13,10 +13,9 @@ from os.path import join, abspath
 from tqdm.auto import tqdm
 import getpass
 import subprocess
-import yaml
 
 from scripts.measure.measuring import test_connection
-from scripts.helpers.helper import determine_environment
+from scripts.helpers.helper import determine_environment, format_dict, read_yaml, put_if_absent, merge_on_subset
 
 from scripts.measure.Recorder import Recorder
 from scripts.measure.measuring import Runner as Measurement_Runner, modify_threads, modify_plugin_usage
@@ -25,7 +24,8 @@ from scripts.calculate.ichnos import Runner as Ichnos_Runner
 
 # ARGUMENTS
 parser = argparse.ArgumentParser("nf-co2footprint benchmark")
-parser.add_argument("experiments", nargs=1)
+parser.add_argument("--experiments")
+parser.add_argument("--pipelines")
 
 # Helpers
 async def hello_connect(ssh_pass: list[str], user: str, address: str):
@@ -36,39 +36,6 @@ async def hello_connect(ssh_pass: list[str], user: str, address: str):
     stdout, stderr = await process.communicate()
     assert stdout == b"Hello there!\n"
     print(stdout.decode())
-
-def format_dict(mapping, replacements: dict):
-    """
-    Format all string values containing {} in a dictionary.
-    """
-    if isinstance(mapping, dict):
-        for key, value in mapping.items():
-            key = format_dict(key, replacements)
-            value = format_dict(value, replacements)
-    elif isinstance(mapping, list):
-        for item in mapping:
-            item = format_dict(item, replacements)
-    elif isinstance(mapping, str):
-        mapping = mapping.format(**replacements)
-    return mapping
-            
-
-def read_yaml(file_path: str) -> dict:
-    """
-    Read a yaml as a dictionary.
-    """
-    with open(file_path) as file:
-        mapping = yaml.safe_load(file)
-    assert isinstance(mapping, dict)
-    return mapping
-
-def put_if_absent(mapping: dict, key, value) -> dict:
-    """
-    Add a value if not already present to a dictionary.
-    """
-    if (key not in mapping):
-        mapping[key] = value
-    return mapping
 
 async def measure_idle(
         machine_pipeline_runner,
@@ -81,7 +48,7 @@ async def measure_idle(
     """
     for i in tqdm(range(3)):
         await machine_pipeline_runner.measure_over_time(machine_out_dir, "10m", background_name, background_cmd)
-        await asyncio.sleep(20*60)
+        await asyncio.sleep(10*60)
 
 async def run_benchmark(
         run_name: str,
@@ -101,6 +68,7 @@ async def run_benchmark(
         config_path: str = join(os.path.abspath("."), "assets", "nextflow.config"),
         rapl_measurements: bool = True,
         nextflow_path: str = "nextflow",
+        config_additions: str = "",
     ) -> list[str]:
     """
     Run a benchmarking experiment.
@@ -110,6 +78,7 @@ async def run_benchmark(
         config = config_file.read()
         config = modify_threads(config, threads)
         config = modify_plugin_usage(config, use_plugin)
+        config += config_additions
 
     export_paths = []
     run_out_dir = join(machine_out_dir, run_version, run_name)
@@ -124,20 +93,21 @@ async def run_benchmark(
             print(f"Pipeline run with path {pipeline_out} already exists. Skipping. Please move directory to rerun.")
             continue
 
-        print(f"Testing {pipeline}:")
         if "completed_on" not in pipeline or server_name not in pipeline["completed_on"]:
             print("⚠️ This pipeline did not yet run sucessfully on the selected machine.")
 
         # Do run and fetch results
-        fetch_glob = f"{remote_run_dir}/out_{pipeline['name']}/" + "{pipeline_info/co2footprint_trace*,pipeline_info/execution_trace*,perf_energy*}"
+        file_globs = ["pipeline_info/co2footprint_trace*" , "pipeline_info/execution_trace*"] + ["perf_energy*"] if rapl_measurements else []
+        fetch_glob = f"{remote_run_dir}/out_{pipeline['name']}/" + "{"+ ",".join(file_globs) + "}"
         for i in tqdm(range(repetitions), "Recording:"):
-            export_paths.append(await machine_pipeline_runner.measure_pipeline(pipeline, remote_run_dir, remote_nextflow_home, run_out_dir, config, clean_start, cores, rapl_measurements, nextflow_path))
-            machine_pipeline_runner.fetch_remote_files(machine_out_dir, pipeline, fetch_glob)
+            export_paths.append(await machine_pipeline_runner.measure_pipeline(pipeline, remote_run_dir, remote_nextflow_home, run_out_dir, config, clean_start, cores, threads, rapl_measurements, nextflow_path))
+            machine_pipeline_runner.fetch_remote_files(run_out_dir, pipeline, fetch_glob)
+            machine_pipeline_runner.clean_remote_files(fetch_glob)
     
     return export_paths
 
 
-async def main(experiments_path: str):
+async def main(experiments_path: str, pipelines_path:str):
     base_dir = abspath(".")
 
     # Determine environment parameters
@@ -152,54 +122,64 @@ async def main(experiments_path: str):
     experiment_options = format_dict(read_yaml(experiments_path), {"address": address, "user": user, "password": password})
     experiment_options = put_if_absent(experiment_options, "measurement_out_dir", join(experiment_options["out_dir"], "measurements"))
     experiment_options = put_if_absent(experiment_options, "machine_out_dir", join(experiment_options["measurement_out_dir"], experiment_options["server_name"]))
+
     
     # Test connection
     await hello_connect(ssh_pass_cmd, user, address)
     
     # Prepare recording
     recorder = Recorder(device_name="SEM6000", device_address=experiment_options["device_address"])
-    meter = await recorder.connect_to_meter()
+    await recorder.connect_to_meter()
 
     machine_pipeline_runner = Measurement_Runner(recorder, user, address, ssh_pass_cmd)
 
     # Obtain runnable pipelines
-    pipelines_base = read_yaml(base_dir)
+    pipelines_base = read_yaml(pipelines_path)
 
+    # Define ichnos runner
+    ichnos_runner = None
+    if experiment_options.get("run_ichnos", True):
+        ichnos_runner = Ichnos_Runner(base_dir)
 
     # EXPERIMENT 0: Measure Idle
-    await measure_idle(
-        machine_pipeline_runner=machine_pipeline_runner,
-        machine_out_dir=experiment_options["machine_out_dir"],
-        background_name=experiment_options["background_name"],
-        background_cmd=experiment_options["background_cmd"],
-    )
+    if experiment_options.get("measure_idle", True):
+        await measure_idle(
+            machine_pipeline_runner=machine_pipeline_runner,
+            machine_out_dir=experiment_options["machine_out_dir"],
+            background_name=experiment_options["background_name"],
+            background_cmd=experiment_options["background_cmd"],
+        )
 
 
     # EXPERIMENTS 1-X: Run multiple pipelines
-    for run_options in experiment_options["runs"].items():
+    for run_options in tqdm(experiment_options["runs"], "Completed runs:"):
         # Fill child with parent options, if missing
-        run_options = put_if_absent(run_options, "server_name", experiment_options["server_name"])
         run_options = put_if_absent(run_options, "run_name", experiment_options.get("name"))
         run_options = put_if_absent(run_options, "run_version", experiment_options["version"])
-        run_options = put_if_absent(run_options, "machine_out_dir", experiment_options["machine_out_dir"])
-        run_options = put_if_absent(run_options, "remote_run_dir", experiment_options["remote_run_dir"])
-        run_options = put_if_absent(run_options, "remote_nextflow_path", experiment_options["remote_nextflow_path"])
+        run_options = merge_on_subset(
+            run_options, experiment_options,
+            ["server_name", "machine_out_dir", "remote_run_dir", "remote_nextflow_home"]
+        )
 
+        # Add general options
+        run_options = experiment_options["general"] | run_options
+
+        # RUN
         export_paths = await run_benchmark(
             machine_pipeline_runner=machine_pipeline_runner,
             config_path=join(base_dir, "assets", "nextflow.config"),
-            pipelines=format_dict(pipelines_base, run_options),
+            pipelines=format_dict(pipelines_base, experiment_options | run_options),
             **run_options
         )
 
+        if ichnos_runner:
+            print(f"Calculating ichnos estimations in {os.path.basename(export_paths[0])}")
+            for export_path in export_paths:
+                ichnos_runner.calculate_emissions(export_path, verbose=False)
 
     # Disconnect from recorder
     await recorder.disconnect()
 
-    # Run ichnos
-    ichnos_runner = Ichnos_Runner(base_dir)
-    ichnos_runner.calculate_emissions(experiment_options["machine_out_dir"])
-
 if __name__ == "__main__":
     args = parser.parse_args()
-    _ = main(args.experiments)
+    asyncio.run(main(args.experiments, args.pipelines))

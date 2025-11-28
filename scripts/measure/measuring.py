@@ -179,7 +179,49 @@ class Runner:
         self.ssh_cmd = ssh_pass + ["ssh", f"{user}@{address}"]
 
 
-    async def configure_environment(self, remote_run_dir: str, config: str|None, clean_start: bool = False, out_dir: str = "out"):
+    async def get_cpu_list(self, cores: int, threads: int) -> list[str]:
+        """
+        Return a list of logical CPU IDs of length `threads`,
+        selecting CPUs either with or without hyperthreading.
+        args:
+            cores: Number of physical cores
+            threads: Number of threads
+        """
+        assert threads >= cores, f"The number of threads ({threads}) must be greater or equal to the number of cores ({cores})."
+        remaining_threads = threads - cores
+        cpu_list = []
+        for cpu_id in range(cores):
+            sibling_path = f"/sys/devices/system/cpu/cpu{cpu_id}/topology/thread_siblings_list"
+            command = self.ssh_cmd + ["cat", sibling_path]
+            process = await asyncio.create_subprocess_exec(
+                *command, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+            )
+            stdout, stderr = await process.communicate()
+            if process.returncode != 0:
+                raise RuntimeError(
+                    f"Failed fetch thread siblings of `{sibling_path}`. (exit code {process.returncode})" +
+                    f"\nSTDOUT: {stdout.decode()}\nSTDERR:{stderr.decode()}"
+                )
+            siblings = stdout.decode().strip().split(",")
+            
+            # Add first virtual core
+            cpu_list += [siblings.pop(0)]
+
+            # Add all virtual cores from a physical core until mutithreading is satisfied
+            if remaining_threads > 0:
+                while len(siblings) > remaining_threads:
+                    siblings.pop()
+                cpu_list += siblings            
+                remaining_threads -= len(siblings)
+            
+        if remaining_threads:
+            print(f"Not enough virtual cores in requested {cores} physical cores. Remaining threads: {remaining_threads} ")
+
+        return cpu_list
+
+
+
+    async def configure_environment(self, remote_run_dir: str, config: str|None, clean_start: bool = True, out_dir: str = "out"):
         """
         Configure the remote run directory to suit the needs for the run.
         """
@@ -280,8 +322,9 @@ class Runner:
         config: str|None = None,
         clean_start: bool = True,
         cores: int = 0,
+        threads : int = 0,
         rapl_measurements: bool = True,
-        nextflow_path: str = "nextflow"
+        nextflow_path: str = "nextflow",
     ):
         """
         Launch a pipeline on a remote server and record power/energy usage until it finishes.
@@ -297,6 +340,7 @@ class Runner:
             config: Nextflow config file as a string
             clean_start: Whether all files (except nextflow.config) should be deleted before the run to ensure that nothing is cached.
             cores: Number of cores to be used.
+            cores: Number of threads to be used.
             rapl_measurements: Whether or not to perform energy consumption measurements with RAPL/`perf`.
             nextflow_path: Path to nextflow if needed.
 
@@ -308,7 +352,8 @@ class Runner:
         """
         # Prepare a local file path for energy measurements
         timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        export_path = os.path.join(local_target_dir, pipeline["name"], f"{pipeline['name']}_{timestamp}.tsv")
+        export_dir = os.path.join(local_target_dir, pipeline["name"])
+        export_path = os.path.join(export_dir, f"{pipeline['name']}_{timestamp}.tsv")
         out_dir = f"out_{pipeline['name']}"
 
         await self.configure_environment(remote_run_dir, config, clean_start, out_dir)
@@ -323,7 +368,8 @@ class Runner:
         # Define commands
         pipeline_cmd = f"{nextflow_path} {pipeline['cmd'].replace("nextflow ", "")} --outdir {out_dir}"
         if cores > 0:
-            pipeline_cmd = f"taskset -c {','.join([str(i) for i in range(cores)])} " + pipeline_cmd
+            threads_list = await self.get_cpu_list(cores, threads)
+            pipeline_cmd = f"taskset -c {','.join(threads_list)} " + pipeline_cmd
         if rapl_measurements:
             pipeline_cmd = f"perf stat -e power/energy-pkg/ -o {out_dir}/perf_energy_{timestamp}.txt " + pipeline_cmd
         print(f"\nExecuting {pipeline_cmd} on remote.")
@@ -359,7 +405,7 @@ class Runner:
             # Ensure the measurement task is cancelled if an error occurs
             measure_task.cancel()
 
-        return export_path
+        return export_dir
 
 
     def fetch_remote_files(
@@ -399,6 +445,28 @@ class Runner:
             )
 
         print(f"✅ Files for pipeline '{pipeline['name']}' copied successfully.")
+        # No explicit return → returns None on success
+
+
+    def clean_remote_files(self, delete_glob:str):
+        """
+        Clean remote directories to avoid the duplication of files.
+        
+        Args:
+            delete_glob: Glob expression to search for remote files,
+                e.g. "/home-link/<user>/measurements/*trace_file*".
+        """
+        process = subprocess.Popen(
+            self.ssh_cmd + ["rm", "-rf", delete_glob]
+        )
+        process.wait()
+
+        if process.returncode != 0:
+            raise RuntimeError(
+                f"Failed to remove `{delete_glob}`. (exit code {process.returncode})"
+            )
+
+        print("✅ Files removed successfully.")
         # No explicit return → returns None on success
 
 
