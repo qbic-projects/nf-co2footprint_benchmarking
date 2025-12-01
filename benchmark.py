@@ -10,6 +10,7 @@ import argparse
 import asyncio
 import os
 from os.path import join, abspath
+import shutil
 from tqdm.auto import tqdm
 import getpass
 import subprocess
@@ -21,6 +22,8 @@ from scripts.measure.Recorder import Recorder
 from scripts.measure.measuring import Runner as Measurement_Runner, modify_threads, modify_plugin_usage
 
 from scripts.calculate.ichnos import Runner as Ichnos_Runner
+
+from scripts.summarize.summaries import summarize_energy_measurements_tables
 
 # ARGUMENTS
 parser = argparse.ArgumentParser("nf-co2footprint benchmark")
@@ -69,7 +72,7 @@ async def run_benchmark(
         rapl_measurements: bool = True,
         nextflow_path: str = "nextflow",
         config_additions: str = "",
-    ) -> list[str]:
+    ) -> tuple[str, list[str]]:
     """
     Run a benchmarking experiment.
     """
@@ -104,7 +107,7 @@ async def run_benchmark(
             machine_pipeline_runner.fetch_remote_files(run_out_dir, pipeline, fetch_glob)
             machine_pipeline_runner.clean_remote_files(fetch_glob)
     
-    return export_paths
+    return run_out_dir, export_paths
 
 
 async def main(experiments_path: str, pipelines_path:str):
@@ -149,6 +152,7 @@ async def main(experiments_path: str, pipelines_path:str):
             background_name=experiment_options["background_name"],
             background_cmd=experiment_options["background_cmd"],
         )
+    idle_dir = join(experiment_options["machine_out_dir"], experiment_options["background_name"])
 
 
     # EXPERIMENTS 1-X: Run multiple pipelines
@@ -164,18 +168,29 @@ async def main(experiments_path: str, pipelines_path:str):
         # Add general options
         run_options = experiment_options["general"] | run_options
 
+
         # RUN
-        export_paths = await run_benchmark(
+        run_dir, export_paths = await run_benchmark(
             machine_pipeline_runner=machine_pipeline_runner,
             config_path=join(base_dir, "assets", "nextflow.config"),
             pipelines=format_dict(pipelines_base, experiment_options | run_options),
             **run_options
         )
 
+        # Copy idle folder
+        background_dir = join(run_dir, "background")
+        if not os.path.isdir(join(background_dir, experiment_options["background_name"])):
+            shutil.copytree(idle_dir, background_dir)
+
+        # Run ichnos
         if ichnos_runner is not None:
             print(f"Calculating ichnos estimations in {os.path.basename(export_paths[0])}")
             for export_path in export_paths:
                 ichnos_runner.calculate_emissions(export_path, verbose=False)
+        
+        # Summarize
+        output_tables_dict = summarize_energy_measurements_tables([run_dir], run_options["server_name"], experiment_options["background_name"])
+
 
     # Disconnect from recorder
     await recorder.disconnect()
