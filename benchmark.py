@@ -25,6 +25,8 @@ from scripts.calculate.ichnos import Runner as Ichnos_Runner
 
 from scripts.summarize.summaries import summarize_energy_measurements_tables
 
+from scripts.visualize.visualize import plot_summary_box_arrows
+
 # ARGUMENTS
 parser = argparse.ArgumentParser("nf-co2footprint benchmark")
 parser.add_argument("--experiments")
@@ -189,7 +191,10 @@ async def main(experiments_path: str, pipelines_path:str):
                 ichnos_runner.calculate_emissions(export_path, verbose=False)
         
         # Summarize
-        output_tables_dict = summarize_energy_measurements_tables([run_dir], run_options["server_name"], experiment_options["background_name"])
+        summary_dir, summary_dataframes = summarize_energy_measurements_tables(run_dir, run_options["server_name"], experiment_options["background_name"])
+
+        # Plot
+        plot_summary_box_arrows(summary_dir)
 
 
     # Disconnect from recorder

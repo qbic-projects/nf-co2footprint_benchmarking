@@ -42,7 +42,7 @@ def summarize_energy_measurement_table(
         .replace(tzinfo=None)
         + pd.Timedelta(hours=2),
         "runtime[s]": 0,
-        "energy_consumption[Wh]": df["energy_consumption[W]"].sum() / (60 * 60 * 2),
+        "energy_consumption[Wh]": df["energy_consumption[W]"].sum() / (60 * 60 * 2), # Conversion  Wh
         "start": parser.parse(df["timestamp"][0]),
         "end": parser.parse(df["timestamp"][len(df) - 1]),
         "runtime": 0,
@@ -355,70 +355,65 @@ def save_clean_df(df: pd.DataFrame, save_path: str, sorting_value: str) -> pd.Da
 
 
 def summarize_energy_measurements_tables(
-        run_paths: list[str],
-        machines: list[str],
+        run_path: str,
+        machine: str,
         background_name: str|None = None,
         ichnos_models: list[str] = ["ichnos_baseline", "ichnos_linear", "ichnos_minmax"],
         ignored_pipelines: list[str] = ["idle", "login"],
-    ) -> dict[str, list[pd.DataFrame]]:
+    ) -> tuple[str, list[pd.DataFrame]]:
     summary_wattmeter_df = pd.DataFrame()
     summary_plugin_df = pd.DataFrame()
     summary_ichnos_df = pd.DataFrame()
     summary_perf_df = pd.DataFrame()
+    
+    # --- 1. Determine baseline power for this machine -----------------
+    background_path = join(run_path, "background")
+    if background_name is None:
+        background_name = os.listdir(background_path)[0]
 
-    out_tables = {}
-    for run_path in run_paths:
-        # Determin machine
-        machine = [machine for machine in machines if machine in run_path][0]
+    baseline_W = determine_baseline(background_path, machine, background_name)
+
+    # --- 2. Summarize all pipeline runs for this machine ----------
+    pipelines_path = join(run_path, "pipelines")
+    pipelines = select_from_list(os.listdir(pipelines_path), lambda x: x not in ignored_pipelines and os.path.isdir(join(pipelines_path, x)))
+
+    # summarize each run and append to the overall dataframe
+    for pipeline in tqdm(pipelines):
+        pipeline_path = join(pipelines_path, pipeline)
         
-        # --- 1. Determine baseline power for this machine -----------------
-        background_path = join(run_path, "background")
-        if background_name is None:
-            background_name = os.listdir(background_path)[0]
+        # Measurements
+        measurement_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.endswith(".tsv"), lambda x: join(pipeline_path, x))
+        for measurement_path in measurement_paths:
+            summary_wattmeter_df = pd.concat([summary_wattmeter_df, summarize_energy_measurement_table(measurement_path, machine, baseline_W)])
 
-        baseline_W = determine_baseline(background_path, machine, background_name)
+        # Plugin
+        co2footprint_trace_paths = select_from_list( os.listdir(pipeline_path), lambda x: x.startswith("co2footprint_trace"), lambda x: join(pipeline_path, x))
+        for co2footprint_trace_path in co2footprint_trace_paths:
+            summary_plugin_df = pd.concat([summary_plugin_df, summarize_co2trace(co2footprint_trace_path, machine)], ignore_index=True)
 
-        # --- 2. Summarize all pipeline runs for this machine ----------
-        pipelines_path = join(run_path, "pipelines")
-        pipelines = select_from_list(os.listdir(pipelines_path), lambda x: x not in ignored_pipelines and os.path.isdir(join(pipelines_path, x)))
+        # Ichnos
+        # Use all given ichnos models
+        for ichnos_model in ichnos_models:
+            model_path = join(pipeline_path, ichnos_model)
+            if not os.path.isdir(model_path):
+                continue
 
-        # summarize each run and append to the overall dataframe
-        for pipeline in tqdm(pipelines):
-            pipeline_path = join(pipelines_path, pipeline)
-            
-            # Measurements
-            measurement_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.endswith(".tsv"), lambda x: join(pipeline_path, x))
-            for measurement_path in measurement_paths:
-                summary_wattmeter_df = pd.concat([summary_wattmeter_df, summarize_energy_measurement_table(measurement_path, machine, baseline_W)])
+            # Find all Ichnos summary files inside this model folder
+            trace_files = select_from_list(os.listdir(model_path), lambda x: x.startswith("ichnos_") and x.endswith("-summary.txt") and not x.endswith("-detailed-summary.txt"), lambda x: join(model_path, x))
+            for trace_file in trace_files:
+                summary_ichnos_df = pd.concat([summary_ichnos_df,summarize_ichnos(trace_file, machine=machine, pipeline=pipeline)], ignore_index=True)
 
-            # Plugin
-            co2footprint_trace_paths = select_from_list( os.listdir(pipeline_path), lambda x: x.startswith("co2footprint_trace"), lambda x: join(pipeline_path, x))
-            for co2footprint_trace_path in co2footprint_trace_paths:
-                summary_plugin_df = pd.concat([summary_plugin_df, summarize_co2trace(co2footprint_trace_path, machine)], ignore_index=True)
-
-            # Ichnos
-            # Use all given ichnos models
-            for ichnos_model in ichnos_models:
-                model_path = join(pipeline_path, ichnos_model)
-                if not os.path.isdir(model_path):
-                    continue
-
-                # Find all Ichnos summary files inside this model folder
-                trace_files = select_from_list(os.listdir(model_path), lambda x: x.startswith("ichnos_") and x.endswith("-summary.txt") and not x.endswith("-detailed-summary.txt"), lambda x: join(model_path, x))
-                for trace_file in trace_files:
-                    summary_ichnos_df = pd.concat([summary_ichnos_df,summarize_ichnos(trace_file, machine=machine, pipeline=pipeline)], ignore_index=True)
-
-            # Perf
-            perf_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.startswith("perf_energy_"), lambda x: join(pipeline_path, x))
-            for perf_path in perf_paths:
-                summary_perf_df = pd.concat([summary_perf_df, summarize_perf(perf_path, machine=machine, pipeline=pipeline)], ignore_index=True)
+        # Perf
+        perf_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.startswith("perf_energy_"), lambda x: join(pipeline_path, x))
+        for perf_path in perf_paths:
+            summary_perf_df = pd.concat([summary_perf_df, summarize_perf(perf_path, machine=machine, pipeline=pipeline)], ignore_index=True)
 
     # --- 3. Finalize combined summary table -------------------------------
-        os.makedirs(join(run_path, "summaries"), exist_ok=True)
-        wattmeter_out = save_clean_df(summary_wattmeter_df, join(run_path, "summaries", "summary_measurement_runs.tsv"), "start"),
-        plugin_out = save_clean_df(summary_plugin_df, join(run_path, "summaries", "summary_plugin_runs.tsv"), "timestamp"),
-        ichnos_out = save_clean_df(summary_ichnos_df, join(run_path, "summaries", "summary_ichnos_runs.tsv"), "timestamp"),
-        perf_out = save_clean_df(summary_perf_df, join(run_path, "summaries", "summary_perf_runs.tsv"), "timestamp"),
+    summary_dir = join(run_path, "summaries")
+    os.makedirs(summary_dir, exist_ok=True)
+    wattmeter_out = save_clean_df(summary_wattmeter_df, join(summary_dir, "summary_measurement_runs.tsv"), "start")
+    plugin_out = save_clean_df(summary_plugin_df, join(summary_dir, "summary_plugin_runs.tsv"), "timestamp")
+    ichnos_out = save_clean_df(summary_ichnos_df, join(summary_dir, "summary_ichnos_runs.tsv"), "timestamp")
+    perf_out = save_clean_df(summary_perf_df, join(summary_dir, "summary_perf_runs.tsv"), "timestamp")
 
-        out_tables[run_path] = [wattmeter_out, plugin_out, ichnos_out, perf_out]
-    return out_tables
+    return summary_dir, [wattmeter_out, plugin_out, ichnos_out, perf_out]
