@@ -181,7 +181,7 @@ class Runner:
             self,
             measurements_dir: str | None = None,
             model_names: list[str] = ["linear", "baseline", "minmax"],
-            verbose: bool = True
+            verbose: bool = True,
         ):
         measurements_dir = measurements_dir or normpath(join(self.base_dir, "out", "measurements"))
 
@@ -195,7 +195,9 @@ class Runner:
                 continue
 
             # Extract workflow and machine names from the folder structure
-            machine_path, workflow = os.path.split(root)  # e.g. .../machine/workflow
+            run_path, workflow = os.path.split(root)  # e.g. ...machine/version/run/workflow
+            version_path, run = os.path.split(run_path)  # e.g. .../run
+            machine_path, version = os.path.split(version_path)  # e.g. .../version
             measurements_path, machine = os.path.split(machine_path)  # e.g. .../machine
 
             # For every trace file and every model name
@@ -214,7 +216,7 @@ class Runner:
                         machine=machine,
                         model_name=model_name,
                         machine_path=machine_path,
-                        workflow_path=join(machine_path, workflow),
+                        workflow_path=root,
                     )
 
                     # Convert nf-trace files to universal trace
@@ -231,5 +233,5 @@ class Runner:
                         machine=machine,
                         model_name=model_name,
                         machine_path=machine_path,
-                        workflow_path=join(machine_path, workflow),
+                        workflow_path=root,
                     )
