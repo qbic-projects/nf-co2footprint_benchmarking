@@ -1,10 +1,10 @@
 import time
 
 class Log:
-    def __init__(self, step_count: int, level: str, message: str, timestamp, duration) -> None:
+    def __init__(self, step_count: int, message: str, level: str, timestamp, duration) -> None:
         self.step_count = step_count
-        self.level = level
         self.message = message
+        self.level = level
         self.timestamp = timestamp
         self.duration = duration
     
@@ -16,7 +16,7 @@ class Log:
 
     def write(self, log_path):
         with open(log_path, "a") as log_file:
-            log_file.write(self.to_string())
+            log_file.write(self.to_string() + "\n")
 
 
 
@@ -45,4 +45,4 @@ class Logger:
             log.print()
         log.write(self.log_path)
         self.last_timestamp = time.time()
-        self.step += 1
+        self.step_count += 1

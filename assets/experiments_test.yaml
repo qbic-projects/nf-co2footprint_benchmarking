@@ -1,4 +1,5 @@
 # Experiments for benchmarking nf-co2footprint
+testing: True
 version: "2.0"
 out_dir: "/Users/josuacarl/EnergyMeasurements/out"
 server_name: "ramses"
@@ -11,10 +12,9 @@ remote_nextflow_home: "/home-link/{user}"
 remote_run_dir: "/home-link/{user}/measurements"
 
 # Background measurements settings
-measure_idle: False
+measure_idle: True
 background_name: "perf"
-background_cmd: "perf stat -e power/energy-pkg/ -o {background_name}_energy_{timestamp}.txt sleep 10m"
-background_glob: "*_energy_*.txt"
+background_cmd: "perf stat -e power/energy-pkg/ -o <background_name>_energy_<timestamp>.txt sleep 2s"
 
 # Execution environment settings
 containerization: "singularity"
@@ -24,7 +24,7 @@ run_ichnos: False
 
 # Experiments:
 general:
-  pipeline_runs: [{"name": "taxprofiler", "test_size": "light"}]
+  pipeline_runs: [{"name": "demo", "test_size": "light"}]
   repetitions: 1
 runs:
   - run_name: "test"

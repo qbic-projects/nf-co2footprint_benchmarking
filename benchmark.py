@@ -50,21 +50,26 @@ async def measure_idle(
         machine_out_dir: str,
         background_name: str = "idle",
         background_cmd: str|None = None,
-        background_glob: str|None = None,
+        testing: bool|None = None
     ):
     """
     Measure the idle power consumption of a machine, when a single or no command is run.
     """
     for i in tqdm(range(3)):
+        outfile = None
+        cmd = None
         if background_cmd:
             timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-            background_cmd.format(background_name=background_name, timestamp=timestamp)
-        await machine_pipeline_runner.measure_over_time(machine_out_dir, "10m", background_name, background_cmd)
-        await asyncio.sleep(10*60)
+            cmd = background_cmd.replace("<background_name>", background_name).replace("<timestamp>", timestamp)
+            outfile = [arg for arg in cmd.split() if background_name in arg and timestamp in arg][0]
+        await machine_pipeline_runner.measure_over_time(machine_out_dir, "10m", background_name, cmd)
+        if not testing:
+            # Sleep 10 min to give the workstation time to settle into idle
+            await asyncio.sleep(10*60)
 
-        if background_glob:
-            machine_pipeline_runner.fetch_remote_files(machine_out_dir, background_glob)
-            machine_pipeline_runner.clean_remote_files(background_glob)
+        if outfile:
+            machine_pipeline_runner.fetch_remote_files(join(machine_out_dir, background_name), outfile)
+            machine_pipeline_runner.clean_remote_files(outfile)
 
 async def run_benchmark(
         run_name: str,
@@ -155,7 +160,7 @@ async def main(experiments_path: str, pipelines_path:str):
     logger.log("Tested connection.")
 
     # Prepare recording
-    recorder = Recorder(device_name="SEM6000", device_address=experiment_options["device_address"])
+    recorder = Recorder(device_name="SEM6000", device_address=experiment_options["device_address"], testing=experiment_options.get("testing"))
     await recorder.connect_to_meter()
  
     logger.log("Connected to Recorder.")
@@ -183,7 +188,7 @@ async def main(experiments_path: str, pipelines_path:str):
             machine_out_dir=experiment_options["machine_out_dir"],
             background_name=experiment_options["background_name"],
             background_cmd=experiment_options["background_cmd"],
-            background_glob=experiment_options["background_glob"]
+            testing=experiment_options.get("testing")
         )
     idle_dir = join(experiment_options["machine_out_dir"], experiment_options["background_name"])
 
@@ -218,8 +223,8 @@ async def main(experiments_path: str, pipelines_path:str):
             logger.log("Ran pipeline.")
 
             # Copy idle folder
-            background_dir = join(run_dir, "background")
-            if not os.path.isdir(join(background_dir, experiment_options["background_name"])):
+            background_dir = join(run_dir, "background", experiment_options["background_name"])
+            if not os.path.isdir(background_dir):
                 shutil.copytree(idle_dir, background_dir)
 
             logger.log("Copied idle folder.")
@@ -257,8 +262,3 @@ async def main(experiments_path: str, pipelines_path:str):
 if __name__ == "__main__":
     args = parser.parse_args()
     asyncio.run(main(args.experiments, args.pipelines))
-
-# TODO: Implement checkpoints:
-# If run breaks, wait 1m and try again
-# Folder & file creation can be checkpoint
-# Catch all errors no matter during main() execution

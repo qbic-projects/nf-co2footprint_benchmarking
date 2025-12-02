@@ -13,7 +13,7 @@ class Recorder:
     A class to record the energy consumption with a Voltcraft SEM600.
     """
 
-    def __init__(self, device_name: str, device_address: Optional[str] = None, testing: bool = False):
+    def __init__(self, device_name: str, device_address: Optional[str] = None, testing: bool|None = None):
         self.continue_recording = True
 
         self.device_name = device_name
