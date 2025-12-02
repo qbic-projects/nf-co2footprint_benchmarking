@@ -14,6 +14,7 @@ import shutil
 from tqdm.auto import tqdm
 import getpass
 import subprocess
+from datetime import datetime
 
 from scripts.measure.measuring import test_connection
 from scripts.helpers.helper import determine_environment, format_dict, read_yaml, put_if_absent, merge_on_subset
@@ -52,6 +53,9 @@ async def measure_idle(
     Measure the idle power consumption of a machine, when a single or no command is run.
     """
     for i in tqdm(range(3)):
+        if background_cmd:
+            timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+            background_cmd.format(background_name=background_name, timestamp=timestamp)
         await machine_pipeline_runner.measure_over_time(machine_out_dir, "10m", background_name, background_cmd)
         await asyncio.sleep(10*60)
 
@@ -105,7 +109,12 @@ async def run_benchmark(
         file_globs = ["pipeline_info/co2footprint_trace*" , "pipeline_info/execution_trace*"] + ["perf_energy*"] if rapl_measurements else []
         fetch_glob = f"{remote_run_dir}/out_{pipeline['name']}/" + "{"+ ",".join(file_globs) + "}"
         for i in tqdm(range(repetitions), "Recording runs"):
-            export_paths.append(await machine_pipeline_runner.measure_pipeline(pipeline, remote_run_dir, remote_nextflow_home, run_out_dir, config, clean_start, cores, threads, rapl_measurements, nextflow_path))
+            export_paths.append(
+                await machine_pipeline_runner.measure_pipeline(
+                    pipeline, remote_run_dir, remote_nextflow_home, run_out_dir,
+                    config, clean_start, cores, threads, rapl_measurements, nextflow_path
+                )
+            )
             machine_pipeline_runner.fetch_remote_files(run_out_dir, pipeline, fetch_glob)
             machine_pipeline_runner.clean_remote_files(fetch_glob)
     
@@ -203,3 +212,8 @@ async def main(experiments_path: str, pipelines_path:str):
 if __name__ == "__main__":
     args = parser.parse_args()
     asyncio.run(main(args.experiments, args.pipelines))
+
+# TODO: Implement checkpoints:
+# If run breaks, wait 1m and try again
+# Folder & file creation can be checkpoint
+# Catch all errors no matter during main() execution

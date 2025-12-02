@@ -2,7 +2,9 @@ import os
 import re
 from os.path import join
 from datetime import datetime
+from typing import Callable
 from dateutil import parser
+import numpy as np
 import pandas as pd
 import yaml
 
@@ -10,7 +12,7 @@ from tqdm.auto import tqdm
 
 
 def summarize_energy_measurement_table(
-    path: str, machine: str, baseline_W: float = 0.0
+    path: str, machine: str = "", baseline_W: float = 0.0
 ) -> pd.DataFrame:
     """
     Summarize one measurement TSV by computing runtime and energy statistics.
@@ -150,8 +152,8 @@ def summarize_co2trace(path: str, machine: str) -> pd.DataFrame:
         "pipeline": name,
         "timestamp": pd.to_datetime(timestamp).round("min"),
         "runtime[s]": 0.0,
-        "energy_consumption cpu [Wh]": 0.0,
-        "energy_consumption memory [Wh]": 0.0,
+        "energy_consumption CPU[Wh]": 0.0,
+        "energy_consumption memory[Wh]": 0.0,
         "energy_consumption[Wh]": 0.0,
         "CO2e[g]": 0.0,
     }
@@ -168,8 +170,8 @@ def summarize_co2trace(path: str, machine: str) -> pd.DataFrame:
         energy_consumption_cpu = scale_units(row["rawEnergyProcessor"], None, "Wh", "")
 
         summary["energy_consumption[Wh]"] += energy
-        summary["energy_consumption cpu [Wh]"] += energy_consumption_cpu
-        summary["energy_consumption memory [Wh]"] += energy_consumption_memory
+        summary["energy_consumption CPU[Wh]"] += energy_consumption_cpu
+        summary["energy_consumption memory[Wh]"] += energy_consumption_memory
 
         # Convert CO2e emissions to grams and add to total
         co2 = scale_units(row["CO2e"], None, "g", "")
@@ -276,7 +278,7 @@ def summarize_ichnos(path: str, machine: str, pipeline: str) -> pd.DataFrame:
 
     return pd.DataFrame({k: [v] for k, v in summary.items()})
 
-def summarize_perf(path: str, machine: str, pipeline: str) -> pd.DataFrame:
+def summarize_perf(path: str, machine: str = "", pipeline: str = "", baseline_W: float = 0.0) -> pd.DataFrame:
     """
     Summarize a perf output file
 
@@ -295,7 +297,11 @@ def summarize_perf(path: str, machine: str, pipeline: str) -> pd.DataFrame:
             - machine: machine name
             - pipeline: pipeline/run name
             - timestamp: datetime of the run
-            - energy_consumption[Wh]: total energy consumption incl. PUE (Wh)
+            - runtime[s]: total runtime in seconds
+            - avg_power[s]: average power consumption in W
+            - energy_consumption CPU[Wh]: energy consumption from CPU
+            - energy_consumption[Wh]: total energy consumption (Wh)
+            - total_energy_consumption[Wh]: total energy consumption without background subtraction (Wh)
     """
     # Extract and parse timestamp from the file name
     timestamp = datetime.strptime(
@@ -305,41 +311,44 @@ def summarize_perf(path: str, machine: str, pipeline: str) -> pd.DataFrame:
     
     with open(path, "r") as perf_file:
         energy_line = None
-        while not energy_line:
+        runtime_line = None
+        while not (energy_line and runtime_line):
             line = perf_file.readline()
             if "power/energy-pkg/" in line:
                 energy_line = line
+            elif "seconds time elapsed" in line:
+                runtime_line = line
 
-    # Extracts number from `2696.54 Joules power/energy-pkg/` and divides it by 3600 to convert from J to Wh
-    energy_consumption = float(energy_line.strip().split(" ")[0]) / 3600.0
-
+    # Extracts number from `2696.54 Joules power/energy-pkg/` and 
+    runtime = float(runtime_line.replace("seconds time elapsed", "").strip())
+    energy_consumption = float(energy_line.strip().split(" ")[0]) 
+    
     summary = {
         "type": "perf",
         "machine": machine,
         "pipeline": pipeline,
         "timestamp": timestamp,
-        "energy_consumption[Wh]": energy_consumption,
+        "runtime[s]": runtime,
+        "avg_power[W]": energy_consumption / runtime,
+        "energy_consumption CPU[Wh]": (energy_consumption - (baseline_W * runtime))  / 3600.0,
+        "energy_consumption[Wh]": (energy_consumption - (baseline_W * runtime))  / 3600.0,
+        "total_energy_consumption[Wh]": energy_consumption / 3600.0,        # divide by 3600 to convert from J to Wh
     }
 
     return pd.DataFrame({k: [v] for k, v in summary.items()})
 
 
-def determine_baseline(run_dir: str, machine: str, baseline_name: str) -> float:
-    dir_path = join(run_dir, baseline_name)
+def determine_baseline(background_dir: str, baseline_name: str, summary_method: Callable, selection_method: Callable) -> float:
+    dir_path = join(background_dir, baseline_name)
     assert os.path.isdir(dir_path), f"No directory with idle measurements found at {dir_path}"
-    table_files = [
-        join(dir_path, f) for f in os.listdir(dir_path) if f.endswith(".tsv")
-    ]
+    files = [join(dir_path, f) for f in os.listdir(dir_path) if selection_method(f)]
 
-    idle_runs_df = pd.DataFrame()
-    for table_file in table_files:
-        # summarize each baseline (idle) run and append to idle_runs_df
-        idle_runs_df = pd.concat(
-            [idle_runs_df, summarize_energy_measurement_table(table_file, machine)]
-        )
-
+    # summarize each baseline (idle) run and append to idle_runs_df
+    avg_powers = np.array([summary_method(file).get("avg_power[W]") for file in files]).flatten() # type: ignore
+    
     # average idle power used as baseline
-    return idle_runs_df["avg_power[W]"].mean()
+    return avg_powers.mean()
+
 
 def select_from_list(array: list, selector, modifier = lambda x: x) -> list:
     return [modifier(element) for element in array if selector(element)]
@@ -371,7 +380,8 @@ def summarize_energy_measurements_tables(
     if background_name is None:
         background_name = os.listdir(background_path)[0]
 
-    baseline_W = determine_baseline(background_path, machine, background_name)
+    baseline_W = determine_baseline(background_path, background_name, summarize_energy_measurement_table, lambda f: f.startswith(background_name) and f.endswith(".tsv"))
+    baseline_perf_W = determine_baseline(background_path, background_name, summarize_perf, lambda f: f.startswith(f"{background_name}_energy_") and f.endswith(".txt"))
 
     # --- 2. Summarize all pipeline runs for this machine ----------
     pipelines_path = join(run_path, "pipelines")
@@ -406,7 +416,7 @@ def summarize_energy_measurements_tables(
         # Perf
         perf_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.startswith("perf_energy_"), lambda x: join(pipeline_path, x))
         for perf_path in perf_paths:
-            summary_perf_df = pd.concat([summary_perf_df, summarize_perf(perf_path, machine=machine, pipeline=pipeline)], ignore_index=True)
+            summary_perf_df = pd.concat([summary_perf_df, summarize_perf(perf_path, machine=machine, pipeline=pipeline, baseline_W=baseline_perf_W)], ignore_index=True)
 
     # --- 3. Finalize combined summary table -------------------------------
     summary_dir = join(run_path, "summaries")

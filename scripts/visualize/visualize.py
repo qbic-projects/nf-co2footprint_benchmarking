@@ -3,6 +3,7 @@ from os.path import join
 from datetime import datetime
 
 from matplotlib.axes import Axes
+import matplotlib.patches as mpatches
 import numpy as np
 from numpy.polynomial import Polynomial
 import pandas as pd
@@ -36,7 +37,7 @@ def plot_turbostress_readings(
         for i, file_path in enumerate(turbostress_files):
             df = pd.read_csv(file_path)
             df = df[df["test"] == "CPUStress"]
-            df["replicate"] = f"{machine} {i}"
+            df["Replicate"] = f"{machine} {i}"
             turbostress_df = pd.concat([turbostress_df, df])
         turbostress_df = turbostress_df.reset_index()
         turbostress_df["load"] = turbostress_df["load"].astype(int)
@@ -70,7 +71,7 @@ def combine_summary_dataframes(
         measurement_summary: str = "summary_measurement_runs.tsv",
         ichnos_summary:str = "summary_ichnos_runs.tsv",
         perf_summary:str = "summary_perf_runs.tsv",
-        generation = "Generation method",
+        hue = "Generation method",
         x_label = "Pipeline",
         y_label = "Energy consumption[Wh]",
     ) -> pd.DataFrame:
@@ -84,13 +85,13 @@ def combine_summary_dataframes(
     # Concatenate
     df = pd.concat([plugin_df, measurement_df, ichnos_df, perf_df])
 
-    # Rename columns and types≈
-    rename_type = {"plugin": "nf-co2footprint (linear TDP)", "measurement": "Watt-Meter", "ichnos": "Ichnos (linear fit)", "perf": "RAPL"}
-    df["type"] = df["type"].apply(lambda x: rename_type.get(x))
+    # Rename columns and types
     df["pipeline"] = df["pipeline"].apply(lambda x: f"\\verb|{x}|")
-    df = df.rename(columns={"energy_consumption[Wh]": y_label, 
+    df = df.rename(columns={"energy_consumption[Wh]": y_label,
+                            "energy_consumption CPU[Wh]": "Energy consumption CPU[Wh]",
+                            "energy_consumption memory[Wh]": "Energy consumption memory[Wh]",
                             "pipeline": x_label, 
-                            "type": generation})
+                            "type": hue})
     
     return df.reset_index()
 
@@ -113,11 +114,8 @@ def plot_inset_subplot(inset_label: str, df: pd.DataFrame, x_label: str, y_label
 
     # Zoom: choose limits tight around the first group (determines dimensions of inset)
     ymin = 0
-    ymax = df_inset[y_label].max() * 1.15
+    ymax = df_inset[y_label].max() * 1.175
     ax_inset.set_ylim(ymin, ymax)
-
-    # Keep only left x-tick label
-    ax_inset.set_xticklabels([inset_label])
 
     # Style border
     for spine in ax_inset.spines.values():
@@ -136,6 +134,8 @@ def plot_summary_box_arrows(
         measurement_summary: str = "summary_measurement_runs.tsv",
         ichnos_summary:str = "summary_ichnos_runs.tsv",
         perf_summary:str = "summary_perf_runs.tsv",
+        arrow_tuples: list[tuple[str, str]] = [("plugin", "measurement"), ("ichnos", "measurement"), ("RAPL","measurement")],
+        rename_generation_methods: dict[str, str] = {"plugin": "nf-co2footprint (linear TDP)", "measurement": "Watt-Meter (w/o baseline)", "ichnos": "Ichnos (linear fit)", "perf": "RAPL (w/o baseline)"},
         show: bool = False
     ):
     matplotlib.rc('text', usetex = True)
@@ -143,26 +143,30 @@ def plot_summary_box_arrows(
     hue = "Generation method"
     x_label = "Pipeline"
     y_label = "Energy consumption[Wh]"
-    df = combine_summary_dataframes(run_folder, plugin_summary, measurement_summary, ichnos_summary, perf_summary, hue, x_label, y_label)
+    cpu_col = "Energy consumption CPU[Wh]"
+    mem_col = "Energy consumption memory[Wh]"
 
-    ### MAIN PLOT ###
-    fig, ax = plt.subplots(figsize=(12,6))
-    ax = sns.barplot(x=x_label, y=y_label, hue=hue, data=df, ax=ax, errorbar=("pi", 95), capsize=0.1, estimator="median", err_kws={'linewidth': 1.5})
+    df = combine_summary_dataframes(run_folder, plugin_summary, measurement_summary, ichnos_summary, perf_summary, hue, x_label, y_label)
+    df[hue] = df[hue].apply(lambda x: rename_generation_methods.get(x))
+    arrow_tuples = [(rename_generation_methods.get(comparator, comparator), rename_generation_methods.get(measurement, measurement)) for comparator, measurement in arrow_tuples]
 
     pipelines = df[x_label].unique()
     generation_methods = df[hue].unique()
 
+    ### MAIN PLOT ###
+    fig, ax = plt.subplots(figsize=(12,6))
+    ax = sns.barplot(x=x_label, y=y_label, hue=hue, data=df, ax=ax, errorbar=("pi", 95), capsize=0.1, err_kws={'linewidth': 1.5})
+    
     #### INSET AXIS (ZOOM) ###
     inset_label = '\\verb|demo|'
     ax_inset = plot_inset_subplot(inset_label, df, x_label, y_label, hue=hue, ax=ax)
-
 
     # Collect the generated bars on the axis as BBoxes of their rectangles
     gen_i = 0
     bar_boxes = []
     pipeline_boxes = []
     for patch in ax.patches:
-        if isinstance(patch, Rectangle) and patch.get_xy() != (0, 0):
+        if isinstance(patch, Rectangle) and patch.get_xy() != (0, 0) and patch.get_alpha() is None:
             pipeline_boxes.append(patch.get_bbox())
         if len(pipeline_boxes) == len(pipelines):
             bar_boxes.append([generation_methods[gen_i]] + pipeline_boxes)
@@ -171,16 +175,47 @@ def plot_summary_box_arrows(
     cols = [hue] + pipelines.tolist()
     bar_df = pd.DataFrame(bar_boxes, columns=cols).set_index(hue)
 
+    ### DEFINE CPU/MEMORY Overlay ###
+    # compute medians per (generation, pipeline)
+    cpu_medians = {}
+    mem_medians = {}
+    for gen in generation_methods:
+        for p in pipelines:
+            subset = df[(df[x_label] == p) & (df[hue] == gen)]
+            cpu_medians[(gen, p)] = 0.0 if subset.empty or subset[cpu_col].isna().all(axis=None) else float(np.nanmedian(subset[cpu_col]))
+            mem_medians[(gen, p)] = 0.0 if subset.empty or subset[mem_col].isna().all(axis=None) else float(np.nanmedian(subset[mem_col]))    
+
+    # iterate the bar_df (index is generation method; columns are pipelines)
+    for gen_method, row in bar_df.iterrows():
+        for p in pipelines:
+            bbox = row[p]   # this is a matplotlib.transforms.Bbox
+            # compute rectangle position/width in data coordinates
+            x0 = bbox.x0
+            width = bbox.x1 - bbox.x0
+
+            cpu_h = cpu_medians.get((gen_method, p), 0.0)
+            mem_h = mem_medians.get((gen_method, p), 0.0)
+
+            # choose which axis to draw on (inset or main)
+            # if you want the inset to also show hatch overlays for its pipeline, check
+            target_ax = ax_inset if p == inset_label else ax
+
+            # Draw CPU rectangle (bottom at 0)
+            if cpu_h > 0:
+                cpu_rect = Rectangle((x0, 0.0), width, cpu_h, facecolor='none', edgecolor="black", linewidth=0.1, alpha=0.15, hatch="//", zorder=5, transform=target_ax.transData)
+                target_ax.add_patch(cpu_rect)
+
+            # Draw Memory rectangle (bottom at cpu_h)
+            if mem_h > 0:
+                mem_rect = Rectangle((x0, cpu_h), width, mem_h, facecolor='none', edgecolor="black", linewidth=0.1, alpha=0.15, hatch="\\\\", zorder=6, transform=target_ax.transData)
+                target_ax.add_patch(mem_rect)
 
     ### PAIRWISE AVG Difference ###
     for pipeline in pipelines:
         pipeline_data = df[df[x_label] == pipeline]
 
         # Iterate over groupings (plugin -> measurements <- ichnos)
-        for (i_comp, i_meas) in [(0, 1), (2, 1), (3,1)]:
-            compared_method = generation_methods[i_comp]
-            measurement_method = generation_methods[i_meas]
-
+        for compared_method, measurement_method in arrow_tuples:
             comp_vals = pipeline_data[pipeline_data[hue] == compared_method].sort_values("timestamp")[y_label].values
             meas_vals = pipeline_data[pipeline_data[hue] == measurement_method].sort_values("timestamp")[y_label].values
 
@@ -188,8 +223,8 @@ def plot_summary_box_arrows(
                 continue
 
             relative_diffs = [(y-x) / y for x, y in zip(comp_vals, meas_vals) if x != 0]
-            percent_diff = np.mean(relative_diffs) * 100
 
+            percent_diff = np.mean(relative_diffs) * 100
             label = f"{percent_diff:+.0f}\\%"  
 
             compared_bar = bar_df[pipeline][compared_method]
@@ -218,6 +253,29 @@ def plot_summary_box_arrows(
             # Add pairwise average difference
             plot_ax.text(x_center, base_y_arrow + 0.025, label, ha='center', va='bottom', fontsize=11)
     
+    # Legend
+    cpu_patch = mpatches.Patch(
+        facecolor='none',        # transparent
+        edgecolor='black',
+        hatch='///',
+        label='CPU energy',
+        alpha=0.25
+    )
+
+    mem_patch = mpatches.Patch(
+        facecolor='none',
+        edgecolor='black',
+        hatch='\\\\\\',
+        label='Memory energy',
+        alpha=0.25
+    )
+    handles, labels = ax.get_legend_handles_labels()
+
+    # Append CPU/memory handles AFTER hue-related ones
+    handles.extend([cpu_patch, mem_patch])
+    labels.extend(['CPU energy', 'Memory energy'])
+
+    ax.legend(handles, labels, title=hue)
     y_max = df[y_label].max() * 1.05
     ax.set_ylim(0, y_max)
     ax.set_xlabel(x_label, labelpad=10)
