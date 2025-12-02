@@ -1,0 +1,48 @@
+import time
+
+class Log:
+    def __init__(self, step_count: int, level: str, message: str, timestamp, duration) -> None:
+        self.step_count = step_count
+        self.level = level
+        self.message = message
+        self.timestamp = timestamp
+        self.duration = duration
+    
+    def to_string(self):
+        return f"[{self.level}] {self.timestamp} (Step {self.step_count}): {self.message}"
+
+    def print(self):
+        print(self.to_string())
+
+    def write(self, log_path):
+        with open(log_path, "a") as log_file:
+            log_file.write(self.to_string())
+
+
+
+class Logger:
+    def __init__(self, log_path: str) -> None:
+        self.log_path = log_path
+        self.last_timestamp = time.time()
+        self.step_count = 0
+        self.runtimes = {}
+
+    def log(self, message:str, level: str="INFO", verbosity:int=0, min_verbosity:int=1):
+        """
+        Saves the time difference between last and current step
+
+        :param message: printed message at this timestep
+        :type message: str
+        :param verbosity: verbosity of process, defaults to 0
+        :type verbosity: int, optional
+        :param min_verbosity: minimal verbosity to display output, defaults to 1
+        :type min_verbosity: int, optional
+        """
+        timestamp = time.time()
+        log = Log(self.step_count, message, level, timestamp, timestamp - self.last_timestamp)
+        self.runtimes[self.step_count] = log
+        if verbosity >= min_verbosity:
+            log.print()
+        log.write(self.log_path)
+        self.last_timestamp = time.time()
+        self.step += 1

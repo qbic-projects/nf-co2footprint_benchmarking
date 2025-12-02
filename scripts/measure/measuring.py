@@ -410,8 +410,7 @@ class Runner:
 
     def fetch_remote_files(
         self,
-        local_target_dir: str,
-        pipeline: dict[str, str],
+        target_dir: str,
         fetch_glob: str,
     ):
         """
@@ -419,7 +418,7 @@ class Runner:
         from the remote server to the local machine.
 
         Args:
-            local_target_dir: Local directory on your machine where the copied
+            target_dir: Local directory on your machine where the copied
                 files will be stored.
             pipeline: Dict with at least key 'name' to locate and name results locally.
             fetch_glob: Glob expression to search for remote files,
@@ -428,9 +427,6 @@ class Runner:
         Raises:
             RuntimeError: If the rsync copy fails.
         """
-        
-
-        target_dir = os.path.join(local_target_dir, pipeline["name"])
         os.makedirs(target_dir, exist_ok=True)
 
         process = subprocess.Popen(
@@ -440,11 +436,11 @@ class Runner:
 
         if process.returncode != 0:
             raise RuntimeError(
-                f"rsync failed for pipeline '{pipeline['name']}' "
+                f"rsync failed for glob '{fetch_glob}' "
                 f"(exit code {process.returncode})"
             )
 
-        print(f"✅ Files for pipeline '{pipeline['name']}' copied successfully.")
+        print(f"✅ Files for glob '{fetch_glob}' copied successfully.")
         # No explicit return → returns None on success
 
 

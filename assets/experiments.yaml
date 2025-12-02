@@ -14,6 +14,7 @@ remote_run_dir: "/home-link/{user}/measurements"
 measure_idle: True
 background_name: "perf"
 background_cmd: "perf stat -e power/energy-pkg/ -o {background_name}_energy_{timestamp}.txt sleep 10m"
+background_glob: "*_energy_*.txt"
 
 # Execution environment settings
 containerization: "singularity"

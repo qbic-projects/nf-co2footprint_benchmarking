@@ -16,6 +16,8 @@ import getpass
 import subprocess
 from datetime import datetime
 
+from scripts.logging.logging import Logger
+
 from scripts.measure.measuring import test_connection
 from scripts.helpers.helper import determine_environment, format_dict, read_yaml, put_if_absent, merge_on_subset
 
@@ -47,7 +49,8 @@ async def measure_idle(
         machine_pipeline_runner,
         machine_out_dir: str,
         background_name: str = "idle",
-        background_cmd: str|None = None
+        background_cmd: str|None = None,
+        background_glob: str|None = None,
     ):
     """
     Measure the idle power consumption of a machine, when a single or no command is run.
@@ -58,6 +61,10 @@ async def measure_idle(
             background_cmd.format(background_name=background_name, timestamp=timestamp)
         await machine_pipeline_runner.measure_over_time(machine_out_dir, "10m", background_name, background_cmd)
         await asyncio.sleep(10*60)
+
+        if background_glob:
+            machine_pipeline_runner.fetch_remote_files(machine_out_dir, background_glob)
+            machine_pipeline_runner.clean_remote_files(background_glob)
 
 async def run_benchmark(
         run_name: str,
@@ -115,45 +122,59 @@ async def run_benchmark(
                     config, clean_start, cores, threads, rapl_measurements, nextflow_path
                 )
             )
-            machine_pipeline_runner.fetch_remote_files(run_out_dir, pipeline, fetch_glob)
+            machine_pipeline_runner.fetch_remote_files(join(run_out_dir, pipeline["name"]), fetch_glob)
             machine_pipeline_runner.clean_remote_files(fetch_glob)
     
     return run_out_dir, export_paths
 
 
 async def main(experiments_path: str, pipelines_path:str):
+    # Determine environment parameters
     base_dir = abspath(".")
 
-    # Determine environment parameters
     env = determine_environment()
     address         = env.get("BENCHMARKING_ADDRESS")   or input("Address:")
     user            = env.get("BENCHMARKING_USER")      or input("Username:")
     password        = env.get("BENCHMARKING_PASSWORD")  or getpass.getpass()
     ssh_pass_path   = env.get("BENCHMARKING_SSHPASS")   or subprocess.check_output(["which", "sshpass"]).strip().decode()
     ssh_pass_cmd = [ssh_pass_path, "-p", password] 
+
     
-    # Define run options
+    # Define experiment options
     experiment_options = format_dict(read_yaml(experiments_path), {"address": address, "user": user, "password": password})
     experiment_options = put_if_absent(experiment_options, "measurement_out_dir", join(experiment_options["out_dir"], "measurements"))
     experiment_options = put_if_absent(experiment_options, "machine_out_dir", join(experiment_options["measurement_out_dir"], experiment_options["server_name"]))
+
+    logger = Logger(join(experiment_options["out_dir"], "benchmarking.log"))
+    logger.log("Defined environment.")
 
     
     # Test connection
     await hello_connect(ssh_pass_cmd, user, address)
     
+    logger.log("Tested connection.")
+
     # Prepare recording
     recorder = Recorder(device_name="SEM6000", device_address=experiment_options["device_address"])
     await recorder.connect_to_meter()
+ 
+    logger.log("Connected to Recorder.")
 
     machine_pipeline_runner = Measurement_Runner(recorder, user, address, ssh_pass_cmd)
 
+    logger.log("Defined pipeline runner.")
+
     # Obtain runnable pipelines
     pipelines_base = read_yaml(pipelines_path)
+
+    logger.log("Read pipelines.")
 
     # Define ichnos runner
     ichnos_runner = None
     if experiment_options.get("run_ichnos", True):
         ichnos_runner = Ichnos_Runner(base_dir)
+
+        logger.log("Defined Ichnos runner.")
 
     # EXPERIMENT 0: Measure Idle
     if experiment_options.get("measure_idle", True):
@@ -162,52 +183,76 @@ async def main(experiments_path: str, pipelines_path:str):
             machine_out_dir=experiment_options["machine_out_dir"],
             background_name=experiment_options["background_name"],
             background_cmd=experiment_options["background_cmd"],
+            background_glob=experiment_options["background_glob"]
         )
     idle_dir = join(experiment_options["machine_out_dir"], experiment_options["background_name"])
+
+    logger.log("Measured background.")
 
 
     # EXPERIMENTS 1-X: Run multiple pipelines
     for run_options in tqdm(experiment_options["runs"], "Completed runs:"):
-        # Fill child with parent options, if missing
-        run_options = put_if_absent(run_options, "run_name", experiment_options.get("name"))
-        run_options = put_if_absent(run_options, "run_version", experiment_options["version"])
-        run_options = merge_on_subset(
-            run_options, experiment_options,
-            ["server_name", "machine_out_dir", "remote_run_dir", "remote_nextflow_home"]
-        )
+        try:
+            # Fill child with parent options, if missing
+            run_options = put_if_absent(run_options, "run_name", experiment_options.get("name"))
+            run_options = put_if_absent(run_options, "run_version", experiment_options["version"])
+            run_options = merge_on_subset(
+                run_options, experiment_options,
+                ["server_name", "machine_out_dir", "remote_run_dir", "remote_nextflow_home"]
+            )
 
-        # Add general options
-        run_options = experiment_options["general"] | run_options
+            # Add general options
+            run_options = experiment_options["general"] | run_options
+
+            logger.log("Defined run options.")
 
 
-        # RUN
-        run_dir, export_paths = await run_benchmark(
-            machine_pipeline_runner=machine_pipeline_runner,
-            config_path=join(base_dir, "assets", "nextflow.config"),
-            pipelines=format_dict(pipelines_base, experiment_options | run_options),
-            **run_options
-        )
+            # RUN
+            run_dir, export_paths = await run_benchmark(
+                machine_pipeline_runner=machine_pipeline_runner,
+                config_path=join(base_dir, "assets", "nextflow.config"),
+                pipelines=format_dict(pipelines_base, experiment_options | run_options),
+                **run_options
+            )
 
-        # Copy idle folder
-        background_dir = join(run_dir, "background")
-        if not os.path.isdir(join(background_dir, experiment_options["background_name"])):
-            shutil.copytree(idle_dir, background_dir)
+            logger.log("Ran pipeline.")
 
-        # Run ichnos
-        if ichnos_runner is not None:
-            print(f"Calculating ichnos estimations in {os.path.basename(export_paths[0])}")
-            for export_path in export_paths:
-                ichnos_runner.calculate_emissions(export_path, verbose=False)
+            # Copy idle folder
+            background_dir = join(run_dir, "background")
+            if not os.path.isdir(join(background_dir, experiment_options["background_name"])):
+                shutil.copytree(idle_dir, background_dir)
+
+            logger.log("Copied idle folder.")
+
+            # Run ichnos
+            if ichnos_runner is not None:
+                print(f"Calculating ichnos estimations in {os.path.basename(export_paths[0])}")
+                for export_path in export_paths:
+                    ichnos_runner.calculate_emissions(export_path, verbose=False)
         
-        # Summarize
-        summary_dir, summary_dataframes = summarize_energy_measurements_tables(run_dir, run_options["server_name"], experiment_options["background_name"])
+            logger.log("Estimated with Ichnos.")
 
-        # Plot
-        plot_summary_box_arrows(summary_dir)
+            # Summarize
+            summary_dir, summary_dataframes = summarize_energy_measurements_tables(run_dir, run_options["server_name"], experiment_options["background_name"])
+            
+            logger.log("Summarized pipeline.")
 
+            # Plot
+            plot_summary_box_arrows(summary_dir)
+
+            logger.log("Added plot.")
+
+        except Exception as e:
+            logger.log(str(e), "ERROR", verbosity=2)
+            logger.log(str(run_options), "INFO", verbosity=1)
+            continue
+
+        logger.log("Finished pipeline run.")
 
     # Disconnect from recorder
     await recorder.disconnect()
+
+    logger.log("Finished experiment.")
 
 if __name__ == "__main__":
     args = parser.parse_args()
