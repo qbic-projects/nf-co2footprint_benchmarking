@@ -1,7 +1,7 @@
 import os
 import yaml
 
-def determine_environment() -> dict[str, str]|os._Environ:
+def read_env() -> dict[str, str]:
     """
     Determines the environement, depending on whether a file is found at `.env`.
     """
@@ -13,7 +13,7 @@ def determine_environment() -> dict[str, str]|os._Environ:
                 env[split[0].strip()] = split[1].strip()
             return env
     else:
-        return os.environ
+        return {}
     
 
 def format_dict(mapping, replacements: dict):

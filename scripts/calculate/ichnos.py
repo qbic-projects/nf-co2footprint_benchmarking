@@ -129,7 +129,6 @@ class Runner:
 
     def convert_nf_traces(self):
         # Run Ichnos emission calculation using the config
-        print(f"Executing {self.ichnos_nf_convert_cmd}...")
         process = subprocess.Popen(self.ichnos_nf_convert_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=self.ichnos_dir)
         stdout, stderr = process.communicate()
         
@@ -164,7 +163,6 @@ class Runner:
                 config_file.write(yaml.dump(config))
 
         # Run Ichnos emission calculation using the config
-        print(f"Executing {' '.join(self.ichnos_emissions_cmd + ['-c', config_path])}...")
         process = subprocess.Popen(self.ichnos_emissions_cmd + ["-c", config_path], stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=self.ichnos_dir)
         stdout, stderr = process.communicate()
         

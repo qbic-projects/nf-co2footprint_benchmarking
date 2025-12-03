@@ -27,11 +27,11 @@ plt.rcParams.update( rc_params )
 
 ### Turbostress plot
 def plot_turbostress_readings(
-        machine_fits: dict[str, list[float]],
+        machine_fits: dict[str, dict],
         turbostress_path: str = os.path.join("dependencies", "ichnos", "data", "ts"),
         degree: int = 2
     ):
-    for machine, coefficients in machine_fits.items():
+    for machine, fits in machine_fits.items():
         turbostress_df = pd.DataFrame()
         turbostress_files = [join(turbostress_path, filename) for filename in os.listdir(turbostress_path) if filename.startswith(f"ts-{machine}")]
         for i, file_path in enumerate(turbostress_files):
@@ -48,19 +48,27 @@ def plot_turbostress_readings(
         X = turbostress_df.get("load").to_numpy() # type: ignore
         y = turbostress_df.get("PkgWatt").to_numpy() # type: ignore
 
+        # Fit polynomial function
+        poly = Polynomial.fit(X, y, degree)
+        y_fit = poly(X)
+        plt.plot(X, y_fit, color="red", label=f"Fit of degree {degree}")
+
         # Plot Ichnos fit
+        coefficients = fits["ichnos"]
         coefficients.reverse()
         poly = Polynomial(coefficients)
         y_coeff = poly(X)
         plt.plot(X, y_coeff, label="Ichnos fit")
 
-        # Fit polynomial function
-        poly = Polynomial.fit(X, y, degree)
-        y_fit = poly(X)
-        plt.plot(X, y_fit, color="red", label=f"Fit of degree {degree}")
-        
+        # Plot TDP method
+        plt.plot([0, 100], [0, fits["tdp"]], color="purple", label="linear TDP")
 
         sns.scatterplot(data=turbostress_df, x="load", y="PkgWatt", hue="Replicate")
+
+        plt.xlabel("Load [%]")
+        plt.ylabel("Pkg energy [W]")
+        plt.title(machine.capitalize())
+        plt.tight_layout()
         plt.show()
 
 

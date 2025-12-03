@@ -19,7 +19,7 @@ from datetime import datetime
 from scripts.logging.logging import Logger
 
 from scripts.measure.measuring import test_connection
-from scripts.helpers.helper import determine_environment, format_dict, read_yaml, put_if_absent, merge_on_subset
+from scripts.helpers.helper import read_env, format_dict, read_yaml, put_if_absent, merge_on_subset
 
 from scripts.measure.Recorder import Recorder
 from scripts.measure.measuring import Runner as Measurement_Runner, modify_threads, modify_plugin_usage
@@ -132,16 +132,18 @@ async def run_benchmark(
     
     return run_out_dir, export_paths
 
+def get_env_var(name: str, env: dict):
+    return os.environ.get(name) or env.get(name)
 
 async def main(experiments_path: str, pipelines_path:str):
     # Determine environment parameters
     base_dir = abspath(".")
 
-    env = determine_environment()
-    address         = env.get("BENCHMARKING_ADDRESS")   or input("Address:")
-    user            = env.get("BENCHMARKING_USER")      or input("Username:")
-    password        = env.get("BENCHMARKING_PASSWORD")  or getpass.getpass()
-    ssh_pass_path   = env.get("BENCHMARKING_SSHPASS")   or subprocess.check_output(["which", "sshpass"]).strip().decode()
+    env = read_env()
+    address         = get_env_var("BENCHMARKING_ADDRESS", env)   or input("Address:")
+    user            = get_env_var("BENCHMARKING_USER", env)      or input("Username:")
+    password        = get_env_var("BENCHMARKING_PASSWORD", env)  or getpass.getpass()
+    ssh_pass_path   = get_env_var("BENCHMARKING_SSHPASS", env)   or subprocess.check_output(["which", "sshpass"]).strip().decode()
     ssh_pass_cmd = [ssh_pass_path, "-p", password] 
 
     
@@ -174,13 +176,6 @@ async def main(experiments_path: str, pipelines_path:str):
 
     logger.log("Read pipelines.")
 
-    # Define ichnos runner
-    ichnos_runner = None
-    if experiment_options.get("run_ichnos", True):
-        ichnos_runner = Ichnos_Runner(base_dir)
-
-        logger.log("Defined Ichnos runner.")
-
     # EXPERIMENT 0: Measure Idle
     if experiment_options.get("measure_idle", True):
         await measure_idle(
@@ -211,41 +206,47 @@ async def main(experiments_path: str, pipelines_path:str):
 
             logger.log("Defined run options.")
 
+            steps: list[str] = run_options.pop("steps", ["run", "ichnos", "summary", "plot"])
+            run_dir = run_options.pop("run_dir", None)
+            summary_dir = run_options.pop("summary_dir", join(run_dir, "summaries") if run_dir else None)
+            for step in steps:
+                match step:
+                    case "run":
+                        run_dir, export_paths = await run_benchmark(
+                            machine_pipeline_runner=machine_pipeline_runner,
+                            config_path=join(base_dir, "assets", "nextflow.config"),
+                            pipelines=format_dict(pipelines_base, experiment_options | run_options),
+                            **run_options
+                        )
 
-            # RUN
-            run_dir, export_paths = await run_benchmark(
-                machine_pipeline_runner=machine_pipeline_runner,
-                config_path=join(base_dir, "assets", "nextflow.config"),
-                pipelines=format_dict(pipelines_base, experiment_options | run_options),
-                **run_options
-            )
+                        logger.log("Ran pipeline.")
 
-            logger.log("Ran pipeline.")
+                        # Copy idle folder
+                        background_dir = join(run_dir, "background", experiment_options["background_name"])
+                        if not os.path.isdir(background_dir):
+                            shutil.copytree(idle_dir, background_dir)
 
-            # Copy idle folder
-            background_dir = join(run_dir, "background", experiment_options["background_name"])
-            if not os.path.isdir(background_dir):
-                shutil.copytree(idle_dir, background_dir)
+                        logger.log("Copied idle folder.")
 
-            logger.log("Copied idle folder.")
+                    case "ichnos":
+                        assert run_dir, "Parameter `run_dir` needs to be given when Ichnos is started without prior pipeline run."
+                        ichnos_runner = Ichnos_Runner(base_dir)
 
-            # Run ichnos
-            if ichnos_runner is not None:
-                print(f"Calculating ichnos estimations in {os.path.basename(export_paths[0])}")
-                for export_path in export_paths:
-                    ichnos_runner.calculate_emissions(export_path, verbose=False)
-        
-            logger.log("Estimated with Ichnos.")
-
-            # Summarize
-            summary_dir, summary_dataframes = summarize_energy_measurements_tables(run_dir, run_options["server_name"], experiment_options["background_name"])
+                        print(f"Calculating ichnos estimations in {run_dir}")
+                        ichnos_runner.calculate_emissions(run_dir, verbose=False)
             
-            logger.log("Summarized pipeline.")
+                        logger.log("Estimated with Ichnos.")
 
-            # Plot
-            plot_summary_box_arrows(summary_dir)
+                    case "summary":
+                        summary_dir, summary_dataframes = summarize_energy_measurements_tables(run_dir, run_options["server_name"], experiment_options["background_name"])
+                        
+                        logger.log("Summarized pipeline.")
 
-            logger.log("Added plot.")
+                    case "plot":
+                        assert summary_dir, "Parameter `summary_dir` or `run_dir` needs to be given when plotting is started without prior summary run."
+                        plot_summary_box_arrows(summary_dir)
+
+                        logger.log("Added plot.")
 
         except Exception as e:
             logger.log(str(e), "ERROR", verbosity=2)

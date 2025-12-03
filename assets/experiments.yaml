@@ -18,9 +18,6 @@ background_cmd: "perf stat -e power/energy-pkg/ -o <background_name>_energy_<tim
 # Execution environment settings
 containerization: "singularity"
 
-# Ichnos
-run_ichnos: True
-
 # Experiments:
 general:
   pipeline_runs: [{"name": "demo", "test_size": "light"}, {"name": "detaxizer"}, {"name": "airrflow"}, {"name": "taxprofiler"}]

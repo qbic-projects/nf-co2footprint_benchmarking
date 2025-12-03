@@ -1,7 +1,7 @@
 import time
 
 class Log:
-    def __init__(self, step_count: int, message: str, level: str, timestamp, duration) -> None:
+    def __init__(self, step_count: int|None = None, message: str|None = None, level: str|None = None, timestamp = None, duration = None) -> None:
         self.step_count = step_count
         self.message = message
         self.level = level
@@ -9,6 +9,8 @@ class Log:
         self.duration = duration
     
     def to_string(self):
+        if self.step_count is None and self.message is None and self.level is None and self.timestamp is None and self.duration is None:
+            return ""
         return f"[{self.level}] {self.timestamp} (Step {self.step_count}): {self.message}"
 
     def print(self):
@@ -27,16 +29,12 @@ class Logger:
         self.step_count = 0
         self.runtimes = {}
 
+        # write empty log
+        Log().write(log_path)
+
     def log(self, message:str, level: str="INFO", verbosity:int=0, min_verbosity:int=1):
         """
-        Saves the time difference between last and current step
-
-        :param message: printed message at this timestep
-        :type message: str
-        :param verbosity: verbosity of process, defaults to 0
-        :type verbosity: int, optional
-        :param min_verbosity: minimal verbosity to display output, defaults to 1
-        :type min_verbosity: int, optional
+        Saves the time difference between last and current step and logs an associated message
         """
         timestamp = time.time()
         log = Log(self.step_count, message, level, timestamp, timestamp - self.last_timestamp)
@@ -46,3 +44,5 @@ class Logger:
         log.write(self.log_path)
         self.last_timestamp = time.time()
         self.step_count += 1
+        
+        return log

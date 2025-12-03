@@ -19,12 +19,10 @@ background_cmd: "perf stat -e power/energy-pkg/ -o <background_name>_energy_<tim
 # Execution environment settings
 containerization: "singularity"
 
-# Ichnos
-run_ichnos: False
-
 # Experiments:
 general:
   pipeline_runs: [{"name": "demo", "test_size": "light"}]
   repetitions: 1
+  steps: ["run", "ichnos", "summary", "plot"]
 runs:
   - run_name: "test"
