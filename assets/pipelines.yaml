@@ -24,12 +24,13 @@ taxprofiler:
   light: { "name": "taxprofiler", "cmd": "nextflow run nf-core/taxprofiler -r 1.0.1 -profile test,{containerization}", "runtimes": {"AWS": "~1h"}, "completed_on": ["ramses"] }
   full: { "name": "taxprofiler", "cmd": "nextflow run nf-core/taxprofiler -r 1.0.1 -profile test_full,{containerization}", "runtimes": {"AWS": "~1h"}, "completed_on": ["ramses"] }
 mag:
+  light: { "name": "mag", "cmd": "nextflow run nf-core/mag -r 5.2.0 -profile test,{containerization}", "completed_on": [] }
   full: { "name": "mag", "cmd": "nextflow run nf-core/mag -r 5.2.0 -profile test_full,{containerization}", "runtimes": {"AWS": "<6h"}, "completed_on": [] }
 ampliseq:
   light: { "name": "ampliseq", "cmd": "nextflow run nf-core/ampliseq -r 2.15.0 -profile test,{containerization}", "completed_on": ["thanos"] }
   full: { "name": "ampliseq", "cmd": "nextflow run nf-core/ampliseq -r 2.15.0 -profile test_full,{containerization}", "completed_on": [], "runtimes": {"AWS": "<10min"} }
 airrflow:
-  light: { "name": "airrflow", "cmd": "nextflow run nf-core/airrflow -r 4.3.1 -profile test,{containerization}", "runtimes": {"AWS": ">20min"}, "completed_on": [] }
+  light: { "name": "airrflow", "cmd": "nextflow run nf-core/airrflow -r 4.3.1 -profile test,{containerization}", "completed_on": [] }
   full: { "name": "airrflow", "cmd": "nextflow run nf-core/airrflow -r 4.3.1 -profile test_full,{containerization}", "runtimes": {"AWS": ">20min"}, "completed_on": [] }
 pangenome:
   full: { "name": "pangenome", "cmd": "nextflow run nf-core/pangenome -r 1.1.2 -profile test_full,{containerization}", "runtimes": {"AWS": "~45min"} }

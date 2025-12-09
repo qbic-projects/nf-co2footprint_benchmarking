@@ -238,6 +238,7 @@ async def main(experiments_path: str, pipelines_path:str):
                         logger.log("Estimated with Ichnos.")
 
                     case "summary":
+                        assert run_dir, "Parameter `run_dir` needs to be given when summary is started without prior pipeline run."
                         summary_dir, summary_dataframes = summarize_energy_measurements_tables(run_dir, run_options["server_name"], experiment_options["background_name"])
                         
                         logger.log("Summarized pipeline.")

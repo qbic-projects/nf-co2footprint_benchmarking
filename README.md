@@ -18,29 +18,97 @@ uv sync
 
 ---
 
+## Usage
+
+### Benchmarking
+To run a benchmarking test on a remote workstation via SSH you need to follow these steps:
+1. Install `sshpass`
+2. Make a file `.env` at the root of the project with the following content: 
+  ```
+  BENCHMARKING_ADDRESS    = myserver.xyz
+  BENCHMARKING_USER       = user
+  BENCHMARKING_SSHPASS    = /path/to/sshpass
+  ```
+3. Define a `experiments` file. The structure can be inferred from [experiments.yaml](assets/experiments.yaml) or the parameter descriptions below.
+4. If you want to connect to a `Voltcraft SEM6000` Wattmeter within range activate bluetooth, otherwise make sure `testing: True` is passed in the experiment definition.
+5. Run your benchmarking experiment with:
+  ```bash
+  uv run python benchmark.py --experiments assets/experiments.yaml --pipelines assets/pipelines.yaml
+  ```
+  you may be prompted about your password if `BENCHMARKING_PASSWORD` was not passed as an environement parameter.
+
+### Experiment file
+Available parameters:
+```yaml
+- testing: <True/False>; Whether this is a test run. In a test run, it will not connect to the Bluetooth Wattmeter and will not enter `sleep 10m` during idle measurements.
+- version: <version>
+- out_dir: <out>
+- server_name: <server>
+- device_address: <hardware_address> of the Voltcraft SEM6000 device
+- remote_nextflow_home: <dir> where the `nextflow` executable lies.
+- remote_run_dir: <dir> where the run should be put on the remote machine.
+- measure_idle: <True/False>; Whether to measure a background before running a pipeline.
+- background_name: <name> of the background
+- background_cmd: <cmd>; A command that is to be executed while measuring the background.
+- containerization: <engine>; A containerization engine that is to be used for pipeline runs (e.g. "singularity").
+
+- general: 
+  - *<settings>: Settings for experiments that are applied for all runs.
+- runs:
+  - run_name: Name of an experiment run.
+    *<settings>: Settings for a run.
+
+&<settings>
+- steps: <list>; Which steps are to be completed in order. Default ["run", "ichnos", "summary", "plot"].
+  - "run": Run a the pipeline
+  - "ichnos": Run ichnos on pipeline results. Requires `run_dir` setting if previous step was not executed.
+  - "summary": Summarize run and ichnos results. Requires `run_dir`, `server_name` and `background_name` settings if previous steps were not executed.
+  - "plot": Plot the summary. Requires `summary_dir` if previous step was not executed beforehand.
+- pipeline_runs: <list>; A list of pipelines with their name (+ test_size). If no test_size is given, "full" is assumed.
+- repetitions: <number> of repetions of one pipeline
+- use_plugin: <True/False>; Whether to activate the plugin or not.
+- config_additions: <string>; A string that is appended to the end of the `nextflow.config` file that is used during a run.
+- cores: <num>; Number of physical cores that are to be used.
+- threads: <num>; Number of threads/virtual cores that are to be used. When hyperthreading is available, virtual cores are maximally distributed across the available physical cores. E.g. 16 cores, 16 threads results in 1 thread on each physical core.
+```
+
+### Config
+The standard nextflow config can be found at [nextflow.config](assets/nextflow.config).
+
+### Pipelines
+The available pipelines for experiments is to be listed in [pipelines.yaml](assets/pipelines.yaml).
+
+---
+
 ## 📂 Data Organisation
 
-All measurement results are stored in the `measurements/` directory with the
-structure:
+All measurement results are stored in the `out/` directory with the structure:
 
 ```text
-measurements/
-└── <server_name>/           # e.g. thanos
-    └── <pipeline_name>/     # e.g. demo
-        ├── ichnos_baseline/
-        │   ├── ichnos_<timestamp>-summary.txt
-        │   ├── ichnos_<timestamp>-trace.csv
-        ├── ichnos_linear/
-        ├── ichnos_minmax/
-        ├── <pipeline_name>_<timestamp>.tsv        # Wattmeter measurements
-        ├── execution_trace_<timestamp>.txt         # Raw Nextflow execution trace
-        ├── co2footprint_trace_<timestamp>.tsv     # nf-co2footprint plugin output
+out
+├── benchmarking.log
+└── measurements/
+    └── <server_name>/ # e.g. ramses
+        └── <version>/ # e.g 2.0
+            └── <run_name>/  # e.g. standard
+                ├── background/
+                ├── figures/
+                ├── pipelines/
+                ├── <pipeline_name>/     # e.g. demo
+                │   ├── ichnos_baseline/
+                │   │   ├── ichnos_<timestamp>-summary.txt
+                │   │   ├── ichnos_<timestamp>-trace.csv
+                │   ├── ichnos_linear/
+                │   ├── ichnos_minmax/
+                │   ├── <pipeline_name>_<timestamp>.tsv        # Wattmeter measurements
+                │   ├── execution_trace_<timestamp>.txt         # Raw Nextflow execution trace
+                │   ├── co2footprint_trace_<timestamp>.tsv     # nf-co2footprint plugin output
+                └── summaries/
 ```
 
 **Key points**
 
-- **Server-specific folders** – one folder per machine (e.g. `measurements/thanos`).
-- **Pipeline-specific folders** – one folder per pipeline/run (e.g. `measurements/thanos/demo`).
+- Folder structure follows a hierarchical approach to separate **servers**, **runs**, **pipelines**, and allow **versioning**
 - **Timestamped files** – all files include a timestamp  
   `%Y-%m-%d_%H-%M-%S` to associate them with a single pipeline run.
 
@@ -71,17 +139,19 @@ Each file is grouped by the processor power model used:
 | `calculate/ichnos.py` | Calculate emissions using Ichnos based on Nextflow execution traces. |
 | `summarize/summaries.py` | Generate combined `.tsv` summaries of Ichnos, nf-co2footprint and Wattmeter results. |
 | `evaluate/summary_stats.ipynb` | Summarize some stats. |
+| `visualize/visualize.ipynb` | Proved standardized visualization approaches. |
+| `logging/logging.ipynb` | Write logs on benchmarking runs. |
 
 ---
 
 ## ✅ Summary
 
-- Central folder: **`out/measurements/`**  
-- Hierarchy: **server → pipeline → run**  
-- Data: raw Nextflow traces, nf-co2footprint results, wattmeter measurements, and Ichnos outputs.
+- Central folder: **`out/`**  
+- Hierarchy: **server → version → run_name → pipelines → run**  
+- Data: raw Nextflow traces, nf-co2footprint results, Wattmeter measurements, and Ichnos outputs.
 
 Use the provided `scripts/benchmarking.ipynb` notebook to:
-1. Run a pipeline remotely and measure the electricity with a wattmeter
+1. Run a pipeline remotely and measure the electricity with a Wattmeter
 2. Compute emissions (Ichnos)
 3. Combine and summarise measurements
 
