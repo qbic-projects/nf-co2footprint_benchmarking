@@ -11,7 +11,7 @@ class Log:
     def to_string(self):
         if self.step_count is None and self.message is None and self.level is None and self.timestamp is None and self.duration is None:
             return ""
-        return f"[{self.level}] {self.timestamp} (Step {self.step_count}): {self.message}"
+        return f"[{self.level}] {self.timestamp} " + f"(Step {self.step_count})" if self.step_count else "" +f": {self.message}"
 
     def print(self):
         print(self.to_string())
@@ -32,17 +32,18 @@ class Logger:
         # write empty log
         Log().write(log_path)
 
-    def log(self, message:str, level: str="INFO", verbosity:int=0, min_verbosity:int=1):
+    def log(self, message:str, step: bool = False, level: str="INFO", verbosity:int=0, min_verbosity:int=1):
         """
         Saves the time difference between last and current step and logs an associated message
         """
         timestamp = time.time()
-        log = Log(self.step_count, message, level, timestamp, timestamp - self.last_timestamp)
+        log = Log(self.step_count if step else None, message, level, timestamp, timestamp - self.last_timestamp)
         self.runtimes[self.step_count] = log
         if verbosity >= min_verbosity:
             log.print()
         log.write(self.log_path)
         self.last_timestamp = time.time()
-        self.step_count += 1
+        if step:
+            self.step_count += 1
         
         return log

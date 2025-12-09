@@ -261,7 +261,8 @@ class Runner:
         measurement_out_folder: str,
         duration: str = "1h",
         name: str = "idle",
-        cmd: str|None = None
+        cmd: str|None = None,
+        timestamp = None,
     ):
         """
         Continuously record power/energy measurements for a given duration.
@@ -275,8 +276,9 @@ class Runner:
         Returns:
             Path to the exported .tsv measurement file.
         """
+        if timestamp is None:
+            timestamp = datetime.now()
         # Create a timestamped export path inside <measurement_out_folder>/<name>/
-        timestamp = datetime.now()
         export_path = os.path.join(measurement_out_folder, name, f"{name}_{timestamp}.tsv")
 
         # Run the recorder for the given duration and store the result

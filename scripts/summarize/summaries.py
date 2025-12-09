@@ -340,13 +340,13 @@ def summarize_perf(path: str, machine: str = "", pipeline: str = "", baseline_W:
 
 def determine_baseline(background_dir: str, baseline_name: str, summary_method: Callable, selection_method: Callable) -> float:
     dir_path = join(background_dir, baseline_name)
-    assert os.path.isdir(dir_path), f"No directory with idle measurements found at {dir_path}"
+    assert os.path.isdir(dir_path), f"No directory with background measurements found at {dir_path}"
     files = [join(dir_path, f) for f in os.listdir(dir_path) if selection_method(f)]
 
-    # summarize each baseline (idle) run and append to idle_runs_df
+    # summarize each baseline (background) run and append to background_runs_df
     avg_powers = np.array([summary_method(file).get("avg_power[W]") for file in files]).flatten() # type: ignore
     
-    # average idle power used as baseline
+    # average background power used as baseline
     return avg_powers.mean()
 
 
