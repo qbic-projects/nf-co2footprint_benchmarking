@@ -14,6 +14,8 @@ import seaborn as sns
 from matplotlib.patches import Rectangle
 from mpl_toolkits.axes_grid1.inset_locator import inset_axes, mark_inset
 
+from scripts.summarize.summaries import scale_units
+
 # Python evirons have problem on MacOS to catch LaTex path
 os.environ["PATH"] = (os.environ["PATH"] + ":/Library/TeX/texbin")
 
@@ -44,6 +46,8 @@ def plot_turbostress_readings(
 
         turbostress_df = turbostress_df.sort_values("load")
 
+        sns.scatterplot(data=turbostress_df, x="load", y="PkgWatt", hue="Replicate")
+
         # Convert to 1D Array
         X = turbostress_df.get("load").to_numpy() # type: ignore
         y = turbostress_df.get("PkgWatt").to_numpy() # type: ignore
@@ -63,7 +67,9 @@ def plot_turbostress_readings(
         # Plot TDP method
         plt.plot([0, 100], [0, fits["tdp"]], color="purple", label="linear TDP")
 
-        sns.scatterplot(data=turbostress_df, x="load", y="PkgWatt", hue="Replicate")
+        # Plot log
+        y_0 = np.mean(y[:3])
+        plt.plot(X, np.log(X) * fits["tdp"] + y_0)
 
         plt.xlabel("Load [%]")
         plt.ylabel("Pkg energy [W]")
@@ -295,5 +301,120 @@ def plot_summary_box_arrows(
     if not os.path.isdir(figures_dir):
         os.makedirs(figures_dir)
     plt.savefig(join(figures_dir, f"summary_box_arrows_{timestamp}.png"), dpi=600)
+    if show:
+        plt.show()
+
+
+def plot_trace_box(
+        pipeline_folder: str,
+        show: bool = False
+    ):
+    matplotlib.rc('text', usetex = True)
+
+    x_label = "name"
+    y_label = "Energy consumption[Wh]"
+    cpu_col = "Energy consumption CPU[Wh]"
+    mem_col = "Energy consumption memory[Wh]"
+
+    dfs = []
+    for file in os.listdir(pipeline_folder):
+        if file.startswith("co2footprint_trace"):
+            trace_file = join(pipeline_folder, file)
+            df = pd.read_csv(trace_file, sep="\t")
+            df = df.rename(columns={"rawEnergyProcessor": cpu_col, "rawEnergyMemory": mem_col})
+            df[mem_col] = df[mem_col].apply(lambda x: scale_units(x, None, "Wh", ""))
+            df[cpu_col] = df[cpu_col].apply(lambda x: scale_units(x, None, "Wh", ""))
+
+
+            df = df.groupby(x_label).sum()
+            df = df.reset_index()
+            df[x_label] = [f"{row[x_label].split(":")[-1]}" for i, row in df.iterrows()] #  - {row['task_id']}
+
+            df = df[[x_label, cpu_col, mem_col]]
+            df[y_label] = df[cpu_col] + df[mem_col]
+
+            dfs.append(df)
+
+    df = pd.concat(dfs)
+    df.groupby(x_label).mean()
+
+    df = df[df[y_label] > 1.0]
+
+    names = df[x_label].unique()
+
+    ### MAIN PLOT ###
+    fig, ax = plt.subplots(figsize=(18,9))
+    ax = sns.barplot(x=x_label, y=y_label, data=df, ax=ax, errorbar=("pi", 95), capsize=0.1, err_kws={'linewidth': 1.5})
+    
+    # Collect the generated bars on the axis as BBoxes of their rectangles
+    bar_boxes = {}
+    name_i = 0
+    for patch in ax.patches:
+        if isinstance(patch, Rectangle) and patch.get_xy() != (0, 0) and patch.get_alpha() is None:
+            bar_boxes[names[name_i]] = patch.get_bbox()
+            name_i += 1
+
+    ### DEFINE CPU/MEMORY Overlay ###
+    # compute medians per (generation, pipeline)
+    cpu_medians = {}
+    mem_medians = {}
+    for name in names:
+        subset = df[(df[x_label] == name)]
+        cpu_medians[name] = 0.0 if subset.empty or subset[cpu_col].isna().all(axis=None) else float(np.nanmedian(subset[cpu_col]))
+        mem_medians[name] = 0.0 if subset.empty or subset[mem_col].isna().all(axis=None) else float(np.nanmedian(subset[mem_col]))    
+
+    # iterate the bar_df (index is generation method; columns are pipelines)
+    for name, bbox in bar_boxes.items():
+        # compute rectangle position/width in data coordinates
+        x0 = bbox.x0
+        width = bbox.x1 - bbox.x0
+
+        cpu_h = cpu_medians.get(name, 0.0)
+        mem_h = mem_medians.get(name, 0.0)
+
+        # Draw CPU rectangle (bottom at 0)
+        if cpu_h > 0:
+            cpu_rect = Rectangle((x0, 0.0), width, cpu_h, facecolor='none', edgecolor="black", linewidth=0.1, alpha=0.15, hatch="//", zorder=5, transform=ax.transData)
+            ax.add_patch(cpu_rect)
+
+        # Draw Memory rectangle (bottom at cpu_h)
+        if mem_h > 0:
+            mem_rect = Rectangle((x0, cpu_h), width, mem_h, facecolor='none', edgecolor="black", linewidth=0.1, alpha=0.15, hatch="\\\\", zorder=6, transform=ax.transData)
+            ax.add_patch(mem_rect)
+    
+    # Legend
+    cpu_patch = mpatches.Patch(
+        facecolor='none',        # transparent
+        edgecolor='black',
+        hatch='///',
+        label='CPU energy',
+        alpha=0.25
+    )
+
+    mem_patch = mpatches.Patch(
+        facecolor='none',
+        edgecolor='black',
+        hatch='\\\\\\',
+        label='Memory energy',
+        alpha=0.25
+    )
+    handles, labels = ax.get_legend_handles_labels()
+
+    # Append CPU/memory handles AFTER hue-related ones
+    handles.extend([cpu_patch, mem_patch])
+    labels.extend(['CPU energy', 'Memory energy'])
+
+    y_max = df[y_label].max() * 1.05
+    ax.set_ylim(0, y_max)
+    ax.set_xlabel(x_label, labelpad=10)
+    ax.set_ylabel(y_label, labelpad=10)
+    plt.xticks(ha='right', size = 8, rotation=45)
+    plt.tight_layout()
+
+    timestamp = datetime.now()
+    figures_dir = join(pipeline_folder, "..", "..", "figures")
+    if not os.path.isdir(figures_dir):
+        os.makedirs(figures_dir)
+    plt.savefig(join(figures_dir, f"trace_box_{timestamp}.png"), dpi=600)
     if show:
         plt.show()
