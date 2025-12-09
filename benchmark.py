@@ -109,7 +109,7 @@ async def run_benchmark(
         pipeline = pipeline.get(pipeline_run.get("test_size", "full"))
         assert isinstance(pipeline, dict)
 
-        pipeline_out = join(run_out_dir, pipeline["name"])
+        pipeline_out = join(run_out_dir, 'pipelines', pipeline["name"])
         if os.path.exists(pipeline_out):
             print(f"Pipeline run with path {pipeline_out} already exists. Skipping. Please move directory to rerun.")
             continue
@@ -251,7 +251,7 @@ async def main(experiments_path: str, pipelines_path:str):
 
         except Exception as e:
             logger.log(str(e), "ERROR", verbosity=2)
-            logger.log(str(run_options), "INFO", verbosity=1)
+            logger.log("Run options: " + str(run_options), "INFO", verbosity=1)
             continue
 
         logger.log("Finished pipeline run.")

@@ -353,6 +353,7 @@ class Runner:
         # Prepare a local file path for energy measurements
         timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         export_dir = os.path.join(local_target_dir, "pipelines", pipeline["name"])
+        os.makedirs(export_dir, exist_ok=True)
         export_path = os.path.join(export_dir, f"{pipeline['name']}_{timestamp}.tsv")
         out_dir = f"out_{pipeline['name']}"
 
