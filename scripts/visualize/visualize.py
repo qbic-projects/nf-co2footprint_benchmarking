@@ -151,16 +151,22 @@ def combine_summary_dataframes(
         hue = "Generation method",
         x_label = "Pipeline",
         y_label = "Energy consumption[Wh]",
-    ) -> pd.DataFrame:
+    ) -> pd.DataFrame|None:
     # Read all dataframes
-    plugin_df = pd.read_csv(join(run_folder, plugin_summary), sep="\t")
-    measurement_df = pd.read_csv(join(run_folder, measurement_summary), sep="\t")
-    ichnos_df = pd.read_csv(join(run_folder, ichnos_summary), sep="\t")
-    ichnos_df = ichnos_df[ichnos_df["power_model"] == "linear"]         # Select only linear Ichnos model
-    perf_df = pd.read_csv(join(run_folder, perf_summary), sep="\t")
+    
+    dfs: list[pd.DataFrame] = []
+    for summary_file in [plugin_summary, measurement_summary, ichnos_summary, perf_summary]:
+        summary_path = join(run_folder, summary_file)
+        if not os.path.isfile(summary_path):
+            return None
+        else:
+            df = pd.read_csv(summary_path, sep="\t")
+            # Select only linear Ichnos model
+            if "power_model" in df.columns:
+                df = df[df["power_model"] == "linear"]
 
     # Concatenate
-    df = pd.concat([plugin_df, measurement_df, ichnos_df, perf_df])
+    df = pd.concat(dfs)
 
     # Rename columns and types
     df["pipeline"] = df["pipeline"].apply(lambda x: f"\\verb|{x}|")
@@ -224,6 +230,10 @@ def plot_summary_box_arrows(
     mem_col = "Energy consumption memory[Wh]"
 
     df = combine_summary_dataframes(run_folder, plugin_summary, measurement_summary, ichnos_summary, perf_summary, hue, x_label, y_label)
+    if df is None:
+        print("Aborting plot because at least one summary dataframe is missing.")
+        return None
+
     df[hue] = df[hue].apply(lambda x: rename_generation_methods.get(x))
     arrow_tuples = [(rename_generation_methods.get(comparator, comparator), rename_generation_methods.get(measurement, measurement)) for comparator, measurement in arrow_tuples]
 
