@@ -13,6 +13,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from matplotlib.patches import Rectangle
 from mpl_toolkits.axes_grid1.inset_locator import inset_axes, mark_inset
+from scipy.ndimage import gaussian_filter1d
 
 from scripts.summarize.summaries import scale_units
 
@@ -27,11 +28,70 @@ rc_params = {
 sns.set_theme(palette="Set2", color_codes=True, rc=rc_params)
 plt.rcParams.update( rc_params )
 
+### Single pipeline profile
+def plot_single_pipeline_profile(
+    pipeline_name: str,  # name of the pipeline (used in plot title)
+    path_pipeline_dir: str,  # directory containing .tsv run files
+    sigma_smoothing: float = 10.0,  # smoothing factor for Gaussian filter
+):
+
+    matplotlib.rc("text", usetex=True)  # enable LaTeX rendering for text
+
+    # collect all .tsv files in the given directory
+    run_paths = [
+        join(path_pipeline_dir, filename)
+        for filename in os.listdir(path_pipeline_dir)
+        if filename.endswith(".tsv")
+    ]
+
+    dfs = []  # list of DataFrames, one per run
+    for i, run_path in enumerate(run_paths):
+        df = pd.read_csv(run_path, sep="\t").reset_index(drop=False)
+        df["power_W"] = df["power_mW"] / 1000  # convert mW to W
+        df["run_id"] = i  # add run ID
+        dfs.append(df)
+
+    # combine all power columns side by side
+    wide = pd.concat([df["power_W"] for df in dfs], axis=1)
+
+    avg_df = wide.mean(axis=1, skipna=True).reset_index()
+    std_df = wide.std(axis=1, skipna=True).reset_index()
+    avg_df["run_id"] = "average"
+    avg_df["std"] = std_df[0]
+    avg_df = avg_df.rename(columns={0: "power_W", "index": "index"})
+
+    sns.set_theme(style="darkgrid", palette="muted", color_codes=True)
+
+    fig, ax = plt.subplots(figsize=(18, 9))
+    for i, df in enumerate(dfs):
+        ax.plot(
+            df["index"] / 2, df["power_W"], alpha=0.5, linewidth=1, label=f"Run {i+1}"
+        )
+
+    smooth_mean = gaussian_filter1d(avg_df["power_W"], sigma=sigma_smoothing)
+    smooth_std = gaussian_filter1d(avg_df["std"], sigma=sigma_smoothing)
+    ax.plot(avg_df["index"] / 2, smooth_mean, linewidth=3, label="Average (smoothed)")
+    ax.fill_between(
+        avg_df["index"] / 2,
+        smooth_mean - smooth_std,
+        smooth_mean + smooth_std,
+        alpha=0.3,
+        label="Standard deviation",
+    )
+
+    ax.set_xlabel("Duration [s]")
+    ax.set_ylabel("Powerdraw [W]")
+
+    plt.title(f"Power draw during \\verb|{pipeline_name.capitalize()}|")
+    plt.legend()
+    plt.show()
+
 ### Turbostress plot
 def plot_turbostress_readings(
         machine_fits: dict[str, dict],
         turbostress_path: str = os.path.join("dependencies", "ichnos", "data", "ts"),
-        degree: int = 2
+        degree: int = 2,
+        custom_function = None
     ):
     for machine, fits in machine_fits.items():
         turbostress_df = pd.DataFrame()
@@ -46,7 +106,6 @@ def plot_turbostress_readings(
 
         turbostress_df = turbostress_df.sort_values("load")
 
-        sns.scatterplot(data=turbostress_df, x="load", y="PkgWatt", hue="Replicate")
 
         # Convert to 1D Array
         X = turbostress_df.get("load").to_numpy() # type: ignore
@@ -67,12 +126,16 @@ def plot_turbostress_readings(
         # Plot TDP method
         plt.plot([0, 100], [0, fits["tdp"]], color="purple", label="linear TDP")
 
-        # Plot log
-        y_0 = np.mean(y[:3])
-        plt.plot(X, np.log(X) * fits["tdp"] + y_0)
+        # Plot custom function
+        if custom_function:
+            y_try = custom_function(X, fits["tdp"])
+            plt.plot(X, y_try, label="Function")
+
+        sns.scatterplot(data=turbostress_df, x="load", y="PkgWatt", hue="Replicate")
 
         plt.xlabel("Load [%]")
         plt.ylabel("Pkg energy [W]")
+        
         plt.title(machine.capitalize())
         plt.tight_layout()
         plt.show()
