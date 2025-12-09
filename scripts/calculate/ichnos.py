@@ -193,8 +193,9 @@ class Runner:
                 continue
 
             # Extract workflow and machine names from the folder structure
-            run_path, workflow = os.path.split(root)  # e.g. ...machine/version/run/workflow
-            version_path, run = os.path.split(run_path)  # e.g. .../run
+            run_path, workflow = os.path.split(root)  # e.g. ...machine/version/run/pipelines/workflow
+            pipelines_path, pipelines = os.path.split(run_path)
+            version_path, run = os.path.split(pipelines_path)  # e.g. .../run
             machine_path, version = os.path.split(version_path)  # e.g. .../version
             measurements_path, machine = os.path.split(machine_path)  # e.g. .../machine
 

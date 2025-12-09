@@ -321,7 +321,11 @@ def summarize_perf(path: str, machine: str = "", pipeline: str = "", baseline_W:
 
     # Extracts number from `2696.54 Joules power/energy-pkg/` and 
     runtime = float(runtime_line.replace("seconds time elapsed", "").strip())
-    energy_consumption = float(energy_line.strip().split(" ")[0]) 
+    energy_str = energy_line.strip().split(" ")[0]
+    try:
+        energy_consumption = float(energy_str)
+    except ValueError:
+        energy_consumption = np.nan
     
     summary = {
         "type": "perf",
@@ -343,22 +347,27 @@ def determine_baseline(background_dir: str, baseline_name: str, summary_method: 
     assert os.path.isdir(dir_path), f"No directory with background measurements found at {dir_path}"
     files = [join(dir_path, f) for f in os.listdir(dir_path) if selection_method(f)]
 
-    # summarize each baseline (background) run and append to background_runs_df
-    avg_powers = np.array([summary_method(file).get("avg_power[W]") for file in files]).flatten() # type: ignore
-    
-    # average background power used as baseline
-    return avg_powers.mean()
+    if files:
+        # summarize each baseline (background) run and append to background_runs_df
+        avg_powers = np.array([summary_method(file).get("avg_power[W]") for file in files]).flatten() # type: ignore
+        np.nan_to_num(avg_powers)
+        
+        # average background power used as baseline
+        return avg_powers.mean()
+    else:
+        return 0.0
 
 
 def select_from_list(array: list, selector, modifier = lambda x: x) -> list:
     return [modifier(element) for element in array if selector(element)]
 
 def save_clean_df(df: pd.DataFrame, save_path: str, sorting_value: str) -> pd.DataFrame:
-    df = df.sort_values(sorting_value)
-    df = df.reset_index(drop=True)
+    if df is not None and not df.empty:
+        df = df.sort_values(sorting_value)
+        df = df.reset_index(drop=True)
 
-    # save combined summary as TSV
-    df.to_csv(save_path, sep="\t", index=False)
+        # save combined summary as TSV
+        df.to_csv(save_path, sep="\t", index=False)
 
     return df
 

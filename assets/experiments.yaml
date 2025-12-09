@@ -11,7 +11,7 @@ remote_nextflow_home: "/home-link/{user}"
 remote_run_dir: "/home-link/{user}/measurements"
 
 # Background measurements settings
-measure_background: True
+measure_background: False
 background_name: "perf"
 background_cmd: "perf stat -e power/energy-pkg/ -o <background_name>_energy_<timestamp>.txt sleep 10m"
 

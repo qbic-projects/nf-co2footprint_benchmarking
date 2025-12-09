@@ -232,12 +232,12 @@ async def main(experiments_path: str, pipelines_path:str):
 
                         # Copy background
                         background_dir_run = join(run_dir, "background", experiment_options["background_name"])
-                        if not os.path.isdir(background_dir_run):
-                            if background_files:
-                                os.makedirs(background_dir_run)
-                                for background_file in background_files:
-                                    shutil.copy2(background_file, background_dir_run)
-                            else:
+                        if background_files:
+                            os.makedirs(background_dir_run, exist_ok=True)
+                            for background_file in background_files:
+                                shutil.copy2(background_file, background_dir_run)
+                        else:
+                            if not os.path.isdir(background_dir_run):
                                 shutil.copytree(background_dir, background_dir_run)
 
                         logger.log("Copied background folder.", step=True)
