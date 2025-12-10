@@ -164,13 +164,14 @@ def combine_summary_dataframes(
             # Select only linear Ichnos model
             if "power_model" in df.columns:
                 df = df[df["power_model"] == "linear"]
+            dfs.append(df)
 
     # Concatenate
     df = pd.concat(dfs)
 
     # Rename columns and types
     df["pipeline"] = df["pipeline"].apply(lambda x: f"\\verb|{x}|")
-    df = df.rename(columns={"energy_consumption[Wh]": y_label,
+    df = df.rename(columns={"total_energy_consumption[Wh]": y_label,
                             "energy_consumption CPU[Wh]": "Energy consumption CPU[Wh]",
                             "energy_consumption memory[Wh]": "Energy consumption memory[Wh]",
                             "pipeline": x_label, 

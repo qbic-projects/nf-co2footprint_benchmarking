@@ -110,7 +110,7 @@ def scale_time(value: float, unit: str = "ms", targetUnit: str = "s") -> float:
     return value
 
 
-def summarize_co2trace(path: str, machine: str) -> pd.DataFrame:
+def summarize_co2trace(path: str, machine: str, baseline_W: float) -> pd.DataFrame:
     """
     Summarize a single nf-co2footprint plugin trace file into one aggregated row.
 
@@ -122,6 +122,8 @@ def summarize_co2trace(path: str, machine: str) -> pd.DataFrame:
     Args:
         path (str): Full path to a nf-co2footprint plugin trace file
             (e.g. ".../<machine>/<pipeline>/co2trace_2025-09-22_12-15-00.txt").
+        machine (str):
+        baseline_W:
 
     Returns:
         pd.DataFrame: A one-row DataFrame with the following columns:
@@ -185,6 +187,8 @@ def summarize_co2trace(path: str, machine: str) -> pd.DataFrame:
                 v = float(m[0])
                 time += scale_time(v, t.removeprefix(m[0]), targetUnit="s")
         summary["runtime[s]"] += time
+    
+    summary["total_energy_consumption[Wh]"] = summary["energy_consumption[Wh]"] + (baseline_W * summary["runtime[s]"] / 3600) # s -> h
 
     # Wrap each value in a list so that pd.DataFrame creates a single-row DataFrame
     summary = {key: [value] for key, value in summary.items()}
@@ -212,7 +216,7 @@ def match_value(string: str) -> float:
     return float(matches[0])
 
 
-def summarize_ichnos(path: str, machine: str, pipeline: str) -> pd.DataFrame:
+def summarize_ichnos(path: str, machine: str, pipeline: str, baseline_W: float = 0.0) -> pd.DataFrame:
     """
     Summarize an IchnosCF (OperationalCarbon) YAML-based summary file.
 
@@ -225,6 +229,7 @@ def summarize_ichnos(path: str, machine: str, pipeline: str) -> pd.DataFrame:
             ".../ichnos_2025-09-22_12-15-00-summary.txt".
         machine (str): Machine name (must be provided explicitly).
         pipeline (str): Pipeline/run name (must be provided explicitly).
+        baseline_W (float): Baseline Wattage that is measure via powermeter
 
     Returns:
         pd.DataFrame: A single-row DataFrame with columns:
@@ -237,6 +242,10 @@ def summarize_ichnos(path: str, machine: str, pipeline: str) -> pd.DataFrame:
             - CO2e[g]: operational carbon emissions (g)
             - embodied_CO2e[g]: embodied carbon emissions (g)
     """
+    trace_file = path.replace("-summary.txt", "-trace.csv")
+    trace_df = pd.read_csv(trace_file)
+    runtime_h = (trace_df["end"] - trace_df["start"]).sum() / 3600000 # ms -> h
+
     # Parse timestamp from file name (last two underscore-separated parts)
     timestamp = datetime.strptime(
         "_".join(os.path.basename(path).removesuffix("-summary.txt").split("_")[-2:]),
@@ -271,7 +280,8 @@ def summarize_ichnos(path: str, machine: str, pipeline: str) -> pd.DataFrame:
         "power_model": power_model,
         "energy_consumption CPU[Wh]": energy_consumption_cpu,
         "energy_consumption memory[Wh]": energy_consumption_memory,
-        "energy_consumption[Wh]": energy_consumption,
+        "energy_consumption[Wh]": energy_consumption - baseline_W * runtime_h,
+        "total_energy_consumption[Wh]": energy_consumption,
         "CO2e[g]": match_value(raw["Operational Carbon Emissions"]),
         "embodied_CO2e[g]": match_value(raw["Embodied Carbon Emissions"]),
     }
@@ -408,7 +418,7 @@ def summarize_energy_measurements_tables(
         # Plugin
         co2footprint_trace_paths = select_from_list( os.listdir(pipeline_path), lambda x: x.startswith("co2footprint_trace"), lambda x: join(pipeline_path, x))
         for co2footprint_trace_path in co2footprint_trace_paths:
-            summary_plugin_df = pd.concat([summary_plugin_df, summarize_co2trace(co2footprint_trace_path, machine)], ignore_index=True)
+            summary_plugin_df = pd.concat([summary_plugin_df, summarize_co2trace(co2footprint_trace_path, machine, baseline_W)], ignore_index=True)
 
         # Ichnos
         # Use all given ichnos models

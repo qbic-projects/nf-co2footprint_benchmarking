@@ -3,6 +3,11 @@
 ## Schema
 ![Benchmarking schema](assets/Benchmarking-schema.png)
 
+## Preparation
+- Only the benchmarking user should be present on the platform
+- The workstation must be emptied of other processes
+- The fan speed should be set to 100% to avoid variations in cooling power
+
 ## Config
 ```config
 plugins {
