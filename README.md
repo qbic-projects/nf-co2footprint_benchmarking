@@ -13,6 +13,7 @@ Clone the repository and install the dependencies:
 ```bash
 git clone https://github.com/qbic-projects/EnergyMeasurements.git
 cd EnergyMeasurements
+git submodule update --init --recursive
 uv sync
 ```
 
