@@ -170,7 +170,7 @@ async def main(experiments_path: str, pipelines_path:str):
     logger.log("Tested connection.", step=True)
 
     # Prepare recording
-    recorder = Recorder(device_name="SEM6000", device_address=experiment_options["device_address"], testing=experiment_options.get("testing"))
+    recorder = Recorder(device_name="SEM6000", device_address=experiment_options.get("device_address"), testing=experiment_options.get("testing"))
     await recorder.connect_to_meter()
  
     logger.log("Connected to Recorder.", step=True)
@@ -185,14 +185,14 @@ async def main(experiments_path: str, pipelines_path:str):
     logger.log("Read pipelines.", step=True)
 
     # EXPERIMENT 0: Measure Idle
-    background_dir = join(experiment_options["machine_out_dir"], experiment_options["background_name"])
+    background_dir = join(experiment_options["machine_out_dir"], experiment_options.get("background_name", "idle"))
     background_files = None
     if experiment_options.get("measure_background", True):
         background_files = await measure_background(
             machine_pipeline_runner=machine_pipeline_runner,
             machine_out_dir=experiment_options["machine_out_dir"],
-            background_name=experiment_options["background_name"],
-            background_cmd=experiment_options["background_cmd"],
+            background_name=experiment_options.get("background_name", "idle"),
+            background_cmd=experiment_options.get("background_cmd"),
             testing=experiment_options.get("testing")
         )
 

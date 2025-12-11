@@ -21,8 +21,9 @@ containerization: "singularity"
 
 # Experiments:
 general:
-  pipeline_runs: [{"name": "demo", "test_size": "light"}]
+  pipeline_runs: [{"name": "airrflow", "test_size": "full"}, {"name": "rnaseq", "test_size": "full"}, {"name": "nanoseq", "test_size": "full"}]
   repetitions: 1
-  steps: ["run", "ichnos", "summary", "plot"]
+  use_plugin: False
+
 runs:
-  - run_name: "test"
+  - run_name: "test_longer_pipelines"
