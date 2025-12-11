@@ -148,9 +148,6 @@ def combine_summary_dataframes(
         measurement_summary: str = "summary_measurement_runs.tsv",
         ichnos_summary:str = "summary_ichnos_runs.tsv",
         perf_summary:str = "summary_perf_runs.tsv",
-        hue = "Generation method",
-        x_label = "Pipeline",
-        y_label = "Energy consumption[Wh]",
     ) -> pd.DataFrame|None:
     # Read all dataframes
     
@@ -171,11 +168,12 @@ def combine_summary_dataframes(
 
     # Rename columns and types
     df["pipeline"] = df["pipeline"].apply(lambda x: f"\\verb|{x}|")
-    df = df.rename(columns={"total_energy_consumption[Wh]": y_label,
+    df = df.rename(columns={"total_energy_consumption[Wh]": "Total energy consumption[Wh]",
+                            "energy_consumption[Wh]": "Energy consumption[Wh]",
                             "energy_consumption CPU[Wh]": "Energy consumption CPU[Wh]",
                             "energy_consumption memory[Wh]": "Energy consumption memory[Wh]",
-                            "pipeline": x_label, 
-                            "type": hue})
+                            "pipeline": "Pipeline", 
+                            "type": "Generation method"})
     
     return df.reset_index()
 
@@ -226,11 +224,12 @@ def plot_summary_box_arrows(
 
     hue = "Generation method"
     x_label = "Pipeline"
-    y_label = "Energy consumption[Wh]"
+    y_label = "Total energy consumption[Wh]"
+    background_adjusted_col = "Energy consumption[Wh]"
     cpu_col = "Energy consumption CPU[Wh]"
     mem_col = "Energy consumption memory[Wh]"
 
-    df = combine_summary_dataframes(run_folder, plugin_summary, measurement_summary, ichnos_summary, perf_summary, hue, x_label, y_label)
+    df = combine_summary_dataframes(run_folder, plugin_summary, measurement_summary, ichnos_summary, perf_summary)
     if df is None:
         print("Aborting plot because at least one summary dataframe is missing.")
         return None
@@ -255,7 +254,7 @@ def plot_summary_box_arrows(
     pipeline_boxes = []
     for patch in ax.patches:
         if isinstance(patch, Rectangle) and patch.get_xy() != (0, 0) and patch.get_alpha() is None:
-            pipeline_boxes.append(patch.get_bbox())
+            pipeline_boxes.append(patch)
         if len(pipeline_boxes) == len(pipelines):
             bar_boxes.append([generation_methods[gen_i]] + pipeline_boxes)
             pipeline_boxes = []
@@ -267,19 +266,24 @@ def plot_summary_box_arrows(
     # compute medians per (generation, pipeline)
     cpu_medians = {}
     mem_medians = {}
-    for gen in generation_methods:
+    for gen_method in generation_methods:
         for p in pipelines:
-            subset = df[(df[x_label] == p) & (df[hue] == gen)]
-            cpu_medians[(gen, p)] = 0.0 if subset.empty or subset[cpu_col].isna().all(axis=None) else float(np.nanmedian(subset[cpu_col]))
-            mem_medians[(gen, p)] = 0.0 if subset.empty or subset[mem_col].isna().all(axis=None) else float(np.nanmedian(subset[mem_col]))    
+            subset = df[(df[x_label] == p) & (df[hue] == gen_method)]
+            cpu_medians[(gen_method, p)] = 0.0 if subset.empty or subset[cpu_col].isna().all(axis=None) else float(np.nanmedian(subset[cpu_col]))
+            mem_medians[(gen_method, p)] = 0.0 if subset.empty or subset[mem_col].isna().all(axis=None) else float(np.nanmedian(subset[mem_col]))    
 
     # iterate the bar_df (index is generation method; columns are pipelines)
     for gen_method, row in bar_df.iterrows():
         for p in pipelines:
-            bbox = row[p]   # this is a matplotlib.transforms.Bbox
+            patch = row[p]
+            bbox = patch.get_bbox()
+
             # compute rectangle position/width in data coordinates
             x0 = bbox.x0
-            width = bbox.x1 - bbox.x0
+            x1 = bbox.x1
+            width =  x1 - x0
+            center = x0 + width/2
+            facecolor = patch.get_facecolor()
 
             cpu_h = cpu_medians.get((gen_method, p), 0.0)
             mem_h = mem_medians.get((gen_method, p), 0.0)
@@ -287,6 +291,21 @@ def plot_summary_box_arrows(
             # choose which axis to draw on (inset or main)
             # if you want the inset to also show hatch overlays for its pipeline, check
             target_ax = ax_inset if p == inset_label else ax
+
+            # Add background bar
+            background_adjusted = df[(df[x_label] == p) & (df[hue] == gen_method)][background_adjusted_col]
+            background_adjusted_median = background_adjusted.median()
+            background_adjusted_lower = background_adjusted.quantile(0.025)
+            background_adjusted_upper = background_adjusted.quantile(0.975)
+            background_adjusted = background_adjusted.values
+            assert isinstance(background_adjusted, np.ndarray)
+
+            target_ax.bar(center, background_adjusted_median, width, facecolor=facecolor)
+            target_ax.errorbar(
+                center, background_adjusted_median,
+                [[background_adjusted_median - background_adjusted_lower], [background_adjusted_upper - background_adjusted_median]],
+                capsize=2, linewidth=1.5, color="grey"
+            )
 
             # Draw CPU rectangle (bottom at 0)
             if cpu_h > 0:
@@ -315,8 +334,8 @@ def plot_summary_box_arrows(
             percent_diff = np.mean(relative_diffs) * 100
             label = f"{percent_diff:+.0f}\\%"  
 
-            compared_bar = bar_df[pipeline][compared_method]
-            measured_bar = bar_df[pipeline][measurement_method]
+            compared_bar = bar_df[pipeline][compared_method].get_bbox()
+            measured_bar = bar_df[pipeline][measurement_method].get_bbox()
 
             x_compared = (compared_bar.x0 + compared_bar.x1) / 2
             x_measured = (measured_bar.x0 + measured_bar.x1) / 2
