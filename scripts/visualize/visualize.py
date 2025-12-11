@@ -216,8 +216,8 @@ def plot_summary_box_arrows(
         measurement_summary: str = "summary_measurement_runs.tsv",
         ichnos_summary:str = "summary_ichnos_runs.tsv",
         perf_summary:str = "summary_perf_runs.tsv",
-        arrow_tuples: list[tuple[str, str]] = [("plugin", "measurement"), ("ichnos", "measurement"), ("RAPL","measurement")],
-        rename_generation_methods: dict[str, str] = {"plugin": "nf-co2footprint (linear TDP)", "measurement": "Watt-Meter (w/o baseline)", "ichnos": "Ichnos (linear fit)", "perf": "RAPL (w/o baseline)"},
+        arrow_tuples: list[tuple[str, str]] = [("plugin", "measurement"), ("ichnos", "measurement")],
+        rename_generation_methods: dict[str, str] = {"plugin": "nf-co2footprint (linear TDP)", "measurement": "Watt-Meter", "ichnos": "Ichnos (linear fit)", "perf": "RAPL"},
         show: bool = False
     ):
     matplotlib.rc('text', usetex = True)

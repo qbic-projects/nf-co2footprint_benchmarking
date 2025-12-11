@@ -11,7 +11,7 @@ import yaml
 from tqdm.auto import tqdm
 
 
-def summarize_energy_measurement_table(
+def summarize_wattmeter(
     path: str, machine: str = "", baseline_W: float = 0.0
 ) -> pd.DataFrame:
     """
@@ -110,7 +110,7 @@ def scale_time(value: float, unit: str = "ms", targetUnit: str = "s") -> float:
     return value
 
 
-def summarize_co2trace(path: str, machine: str, baseline_W: float) -> pd.DataFrame:
+def summarize_co2trace(path: str, machine: str, background_Wh: float) -> pd.DataFrame:
     """
     Summarize a single nf-co2footprint plugin trace file into one aggregated row.
 
@@ -123,7 +123,7 @@ def summarize_co2trace(path: str, machine: str, baseline_W: float) -> pd.DataFra
         path (str): Full path to a nf-co2footprint plugin trace file
             (e.g. ".../<machine>/<pipeline>/co2trace_2025-09-22_12-15-00.txt").
         machine (str):
-        baseline_W:
+        background_Wh:
 
     Returns:
         pd.DataFrame: A one-row DataFrame with the following columns:
@@ -188,7 +188,7 @@ def summarize_co2trace(path: str, machine: str, baseline_W: float) -> pd.DataFra
                 time += scale_time(v, t.removeprefix(m[0]), targetUnit="s")
         summary["runtime[s]"] += time
     
-    summary["total_energy_consumption[Wh]"] = summary["energy_consumption[Wh]"] + (baseline_W * summary["runtime[s]"] / 3600) # s -> h
+    summary["total_energy_consumption[Wh]"] = summary["energy_consumption[Wh]"] + background_Wh # s -> h
 
     # Wrap each value in a list so that pd.DataFrame creates a single-row DataFrame
     summary = {key: [value] for key, value in summary.items()}
@@ -216,7 +216,7 @@ def match_value(string: str) -> float:
     return float(matches[0])
 
 
-def summarize_ichnos(path: str, machine: str, pipeline: str, baseline_W: float = 0.0) -> pd.DataFrame:
+def summarize_ichnos(path: str, machine: str, pipeline: str, background_Wh: float = 0.0) -> pd.DataFrame:
     """
     Summarize an IchnosCF (OperationalCarbon) YAML-based summary file.
 
@@ -229,7 +229,7 @@ def summarize_ichnos(path: str, machine: str, pipeline: str, baseline_W: float =
             ".../ichnos_2025-09-22_12-15-00-summary.txt".
         machine (str): Machine name (must be provided explicitly).
         pipeline (str): Pipeline/run name (must be provided explicitly).
-        baseline_W (float): Baseline Wattage that is measure via powermeter
+        background_Wh (float): Baseline Energy during pipeline run that is measure via powermeter
 
     Returns:
         pd.DataFrame: A single-row DataFrame with columns:
@@ -242,10 +242,6 @@ def summarize_ichnos(path: str, machine: str, pipeline: str, baseline_W: float =
             - CO2e[g]: operational carbon emissions (g)
             - embodied_CO2e[g]: embodied carbon emissions (g)
     """
-    trace_file = path.replace("-summary.txt", "-trace.csv")
-    trace_df = pd.read_csv(trace_file)
-    runtime_h = (trace_df["end"] - trace_df["start"]).sum() / 3600000 # ms -> h
-
     # Parse timestamp from file name (last two underscore-separated parts)
     timestamp = datetime.strptime(
         "_".join(os.path.basename(path).removesuffix("-summary.txt").split("_")[-2:]),
@@ -280,7 +276,7 @@ def summarize_ichnos(path: str, machine: str, pipeline: str, baseline_W: float =
         "power_model": power_model,
         "energy_consumption CPU[Wh]": energy_consumption_cpu,
         "energy_consumption memory[Wh]": energy_consumption_memory,
-        "energy_consumption[Wh]": energy_consumption - baseline_W * runtime_h,
+        "energy_consumption[Wh]": energy_consumption - background_Wh,
         "total_energy_consumption[Wh]": energy_consumption,
         "CO2e[g]": match_value(raw["Operational Carbon Emissions"]),
         "embodied_CO2e[g]": match_value(raw["Embodied Carbon Emissions"]),
@@ -399,7 +395,7 @@ def summarize_energy_measurements_tables(
     if background_name is None:
         background_name = os.listdir(background_path)[0]
 
-    baseline_W = determine_baseline(background_path, background_name, summarize_energy_measurement_table, lambda f: f.startswith(background_name) and f.endswith(".tsv"))
+    baseline_W = determine_baseline(background_path, background_name, summarize_wattmeter, lambda f: f.startswith(background_name) and f.endswith(".tsv"))
     baseline_perf_W = determine_baseline(background_path, background_name, summarize_perf, lambda f: f.startswith(f"{background_name}_energy_") and f.endswith(".txt"))
 
     # --- 2. Summarize all pipeline runs for this machine ----------
@@ -409,16 +405,23 @@ def summarize_energy_measurements_tables(
     # summarize each run and append to the overall dataframe
     for pipeline in tqdm(pipelines):
         pipeline_path = join(pipelines_path, pipeline)
-        
+
+        # Global pipeline stats
+        pipeline_runtimes_s = []
+
         # Measurements
         measurement_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.endswith(".tsv"), lambda x: join(pipeline_path, x))
         for measurement_path in measurement_paths:
-            summary_wattmeter_df = pd.concat([summary_wattmeter_df, summarize_energy_measurement_table(measurement_path, machine, baseline_W)])
+            wattmeter_df = summarize_wattmeter(measurement_path, machine, baseline_W)
+            pipeline_runtimes_s.append(wattmeter_df["runtime[s]"].mean())
+            summary_wattmeter_df = pd.concat([summary_wattmeter_df, wattmeter_df], ignore_index=True)
+
+        background_Whs = baseline_W * np.array(pipeline_runtimes_s) / 3600 # J -> Wh
 
         # Plugin
         co2footprint_trace_paths = select_from_list( os.listdir(pipeline_path), lambda x: x.startswith("co2footprint_trace"), lambda x: join(pipeline_path, x))
-        for co2footprint_trace_path in co2footprint_trace_paths:
-            summary_plugin_df = pd.concat([summary_plugin_df, summarize_co2trace(co2footprint_trace_path, machine, baseline_W)], ignore_index=True)
+        for i, co2footprint_trace_path in enumerate(co2footprint_trace_paths):
+            summary_plugin_df = pd.concat([summary_plugin_df, summarize_co2trace(co2footprint_trace_path, machine, background_Wh=background_Whs[i])], ignore_index=True)
 
         # Ichnos
         # Use all given ichnos models
@@ -429,8 +432,8 @@ def summarize_energy_measurements_tables(
 
             # Find all Ichnos summary files inside this model folder
             trace_files = select_from_list(os.listdir(model_path), lambda x: x.startswith("ichnos_") and x.endswith("-summary.txt") and not x.endswith("-detailed-summary.txt"), lambda x: join(model_path, x))
-            for trace_file in trace_files:
-                summary_ichnos_df = pd.concat([summary_ichnos_df,summarize_ichnos(trace_file, machine=machine, pipeline=pipeline, baseline_W=baseline_W)], ignore_index=True)
+            for i, trace_file in enumerate(trace_files):
+                summary_ichnos_df = pd.concat([summary_ichnos_df,summarize_ichnos(trace_file, machine=machine, pipeline=pipeline, background_Wh=background_Whs[i])], ignore_index=True)
 
         # Perf
         perf_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.startswith("perf_energy_"), lambda x: join(pipeline_path, x))
