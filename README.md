@@ -48,7 +48,7 @@ Available parameters:
 - device_address: <hardware_address> of the Voltcraft SEM6000 device
 - remote_nextflow_home: <dir> where the `nextflow` executable lies.
 - remote_run_dir: <dir> where the run should be put on the remote machine.
-- measure_idle: <True/False>; Whether to measure a background before running a pipeline.
+- measure_background: <True/False>; Whether to measure a background before running a pipeline.
 - background_name: <name> of the background
 - background_cmd: <cmd>; A command that is to be executed while measuring the background.
 - containerization: <engine>; A containerization engine that is to be used for pipeline runs (e.g. "singularity").
