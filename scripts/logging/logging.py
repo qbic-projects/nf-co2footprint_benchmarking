@@ -11,7 +11,7 @@ class Log:
     def to_string(self):
         if self.step_count is None and self.message is None and self.level is None and self.timestamp is None and self.duration is None:
             return ""
-        return f"[{self.level}] {self.timestamp} " + f"(Step {self.step_count})" if self.step_count else "" +f": {self.message}"
+        return f"[{self.level}] {self.timestamp} " + (f"(Step {self.step_count})" if self.step_count else "") + f": {self.message}"
 
     def print(self):
         print(self.to_string())

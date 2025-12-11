@@ -2,7 +2,7 @@ import os
 import re
 from os.path import join
 from datetime import datetime
-from typing import Callable
+from typing import Any, Callable, List
 from dateutil import parser
 import numpy as np
 import pandas as pd
@@ -376,6 +376,11 @@ def save_clean_df(df: pd.DataFrame, save_path: str, sorting_value: str) -> pd.Da
 
     return df
 
+def array_get_default(arr: List[Any]|np.ndarray[Any], i: int, default: Any) -> Any:
+    if i >= len(arr) - 1:
+        return default
+    else:
+        arr[i]
 
 def summarize_energy_measurements_tables(
         run_path: str,
@@ -415,12 +420,13 @@ def summarize_energy_measurements_tables(
             pipeline_runtimes_s.append(wattmeter_df["runtime[s]"].mean())
             summary_wattmeter_df = pd.concat([summary_wattmeter_df, wattmeter_df], ignore_index=True)
 
-        background_Whs = baseline_W * np.array(pipeline_runtimes_s) / 3600 # J -> Wh
 
         # Plugin
         co2footprint_trace_paths = select_from_list( os.listdir(pipeline_path), lambda x: x.startswith("co2footprint_trace"), lambda x: join(pipeline_path, x))
+        background_Whs = baseline_W * np.array(pipeline_runtimes_s) / 3600 # J -> Wh
         for i, co2footprint_trace_path in enumerate(co2footprint_trace_paths):
-            summary_plugin_df = pd.concat([summary_plugin_df, summarize_co2trace(co2footprint_trace_path, machine, background_Wh=background_Whs[i])], ignore_index=True)
+            background_Wh = array_get_default(background_Whs, i, 0.0)
+            summary_plugin_df = pd.concat([summary_plugin_df, summarize_co2trace(co2footprint_trace_path, machine, background_Wh=background_Wh)], ignore_index=True)
 
         # Ichnos
         # Use all given ichnos models
@@ -432,7 +438,8 @@ def summarize_energy_measurements_tables(
             # Find all Ichnos summary files inside this model folder
             trace_files = select_from_list(os.listdir(model_path), lambda x: x.startswith("ichnos_") and x.endswith("-summary.txt") and not x.endswith("-detailed-summary.txt"), lambda x: join(model_path, x))
             for i, trace_file in enumerate(trace_files):
-                summary_ichnos_df = pd.concat([summary_ichnos_df,summarize_ichnos(trace_file, machine=machine, pipeline=pipeline, background_Wh=background_Whs[i])], ignore_index=True)
+                background_Wh = array_get_default(background_Whs, i, 0.0)
+                summary_ichnos_df = pd.concat([summary_ichnos_df,summarize_ichnos(trace_file, machine=machine, pipeline=pipeline, background_Wh=background_Wh)], ignore_index=True)
 
         # Perf
         perf_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.startswith("perf_energy_"), lambda x: join(pipeline_path, x))
