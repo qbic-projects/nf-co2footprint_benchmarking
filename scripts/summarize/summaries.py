@@ -340,7 +340,6 @@ def summarize_perf(path: str, machine: str = "", pipeline: str = "", baseline_W:
         "timestamp": timestamp,
         "runtime[s]": runtime,
         "avg_power[W]": energy_consumption / runtime,
-        "energy_consumption CPU[Wh]": (energy_consumption - (baseline_W * runtime))  / 3600.0,
         "energy_consumption[Wh]": (energy_consumption - (baseline_W * runtime))  / 3600.0,
         "total_energy_consumption[Wh]": energy_consumption / 3600.0,        # divide by 3600 to convert from J to Wh
     }
