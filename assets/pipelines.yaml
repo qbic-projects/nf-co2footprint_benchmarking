@@ -36,3 +36,6 @@ pangenome:
   full: { "name": "pangenome", "cmd": "nextflow run nf-core/pangenome -r 1.1.2 -profile test_full,{containerization}", "runtimes": {"AWS": "~45min"} }
 demo:
   light: { "name": "demo", "cmd": "nextflow run nf-core/demo -r 1.0.2 -profile test,{containerization}", "completed_on": ["thanos", "ramses"] }
+nanoseq:
+  light: { "name": "nanoseq", "cmd": "nextflow run nf-core/nanoseq -r 3.1.0 -profile test,{containerization}"}
+  full: { "name": "nanoseq", "cmd": "nextflow run nf-core/nanoseq -r 3.1.0 -profile test_full,{containerization}"}

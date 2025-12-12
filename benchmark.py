@@ -98,47 +98,62 @@ async def run_benchmark(
         rapl_measurements: bool = True,
         nextflow_path: str = "nextflow",
         config_additions: str = "",
+        retries: int = 1
     ) -> tuple[str, list[str]]:
     """
     Run a benchmarking experiment.
     """
-    # Supply config
-    with open(config_path, "r") as config_file:
-        config = config_file.read()
-        config = modify_threads(config, threads)
-        config = modify_plugin_usage(config, use_plugin)
-        config += config_additions
+    try:
+        # Supply config
+        with open(config_path, "r") as config_file:
+            config = config_file.read()
+            config = modify_threads(config, threads)
+            config = modify_plugin_usage(config, use_plugin)
+            config += config_additions
 
-    export_paths = []
-    run_out_dir = join(machine_out_dir, run_version, run_name)
-    for pipeline_run in pipeline_runs:
-        pipeline = pipelines.get(pipeline_run["name"])
-        assert isinstance(pipeline, dict)
-        pipeline = pipeline.get(pipeline_run.get("test_size", "full"))
-        assert isinstance(pipeline, dict)
+        export_paths = []
+        run_out_dir = join(machine_out_dir, run_version, run_name)
+        for pipeline_run in pipeline_runs:
+            pipeline = pipelines.get(pipeline_run["name"])
+            assert isinstance(pipeline, dict)
+            pipeline = pipeline.get(pipeline_run.get("test_size", "full"))
+            assert isinstance(pipeline, dict)
 
-        pipeline_out = join(run_out_dir, 'pipelines', pipeline["name"])
-        if os.path.exists(pipeline_out):
-            print(f"Pipeline run with path {pipeline_out} already exists. Skipping. Please move directory to rerun.")
-            continue
+            pipeline_out = join(run_out_dir, 'pipelines', pipeline["name"])
+            if os.path.exists(pipeline_out):
+                print(f"Pipeline run with path {pipeline_out} already exists. Skipping. Please move directory to rerun.")
+                continue
 
-        if "completed_on" not in pipeline or server_name not in pipeline["completed_on"]:
-            print("⚠️ This pipeline did not yet run sucessfully on the selected machine.")
+            if "completed_on" not in pipeline or server_name not in pipeline["completed_on"]:
+                print("⚠️ This pipeline did not yet run sucessfully on the selected machine.")
 
-        # Do run and fetch results
-        file_globs = ["pipeline_info/co2footprint_trace*" , "pipeline_info/execution_trace*"] + ["perf_energy*"] if rapl_measurements else []
-        fetch_glob = f"{remote_run_dir}/out_{pipeline['name']}/" + "{"+ ",".join(file_globs) + "}"
-        for i in tqdm(range(repetitions), "Recording runs"):
-            export_paths.append(
-                await machine_pipeline_runner.measure_pipeline(
-                    pipeline, remote_run_dir, remote_nextflow_home, run_out_dir,
-                    config, clean_start, cores, threads, rapl_measurements, nextflow_path
+            # Do run and fetch results
+            file_globs = ["pipeline_info/co2footprint_trace*" , "pipeline_info/execution_trace*"] + ["perf_energy*"] if rapl_measurements else []
+            fetch_glob = f"{remote_run_dir}/out_{pipeline['name']}/" + "{"+ ",".join(file_globs) + "}"
+            for i in tqdm(range(repetitions), "Recording runs"):
+                export_paths.append(
+                    await machine_pipeline_runner.measure_pipeline(
+                        pipeline, remote_run_dir, remote_nextflow_home, run_out_dir,
+                        config, clean_start, cores, threads, rapl_measurements, nextflow_path
+                    )
                 )
+                machine_pipeline_runner.fetch_remote_files(join(run_out_dir, 'pipelines', pipeline["name"]), fetch_glob)
+                machine_pipeline_runner.clean_remote_files(fetch_glob)
+        
+        return run_out_dir, export_paths
+    except Exception as e:
+        if retries == 0:
+            raise e
+        else:
+            print(f"{run_name} run failed, retrying in 10min.")
+            await asyncio.sleep(10*60) # Sleep 10 minutes
+            return await run_benchmark(
+                run_name, run_version, machine_pipeline_runner, server_name,
+                machine_out_dir, pipelines, remote_run_dir, remote_nextflow_home,
+                pipeline_runs, repetitions, clean_start, cores, threads, use_plugin,
+                config_path, rapl_measurements, nextflow_path, config_additions, retries - 1
             )
-            machine_pipeline_runner.fetch_remote_files(join(run_out_dir, 'pipelines', pipeline["name"]), fetch_glob)
-            machine_pipeline_runner.clean_remote_files(fetch_glob)
-    
-    return run_out_dir, export_paths
+
 
 def get_env_var(name: str, env: dict):
     return os.environ.get(name) or env.get(name)
