@@ -102,6 +102,7 @@ async def run_benchmark(
         rapl_measurements: bool = True,
         nextflow_path: str = "nextflow",
         config_additions: str = "",
+        rapl_cmd: str = "perf stat -e power/energy-pkg/",
         retries: int = 1
     ) -> tuple[str, list[str]]:
     """
@@ -131,7 +132,7 @@ async def run_benchmark(
             print("⚠️ This pipeline did not yet run sucessfully on the selected machine.")
 
         # Do run and fetch results
-        file_globs = ["pipeline_info/co2footprint_trace*" , "pipeline_info/execution_trace*"] + ["perf_energy*"] if rapl_measurements else []
+        file_globs = ["pipeline_info/co2footprint_trace*" , "pipeline_info/execution_trace*"] + ["rapl_energy_*"] if rapl_measurements else []
         fetch_glob = f"{remote_run_dir}/out_{pipeline['name']}/" + "{"+ ",".join(file_globs) + "}"
         failed_repetitions = 0
         for i in tqdm(range(repetitions), "Recording runs"):
@@ -139,7 +140,7 @@ async def run_benchmark(
                 export_paths.append(
                     await machine_pipeline_runner.measure_pipeline(
                         pipeline, remote_run_dir, remote_nextflow_home, run_out_dir,
-                        config, clean_start, cores, threads, rapl_measurements, nextflow_path, retries
+                        config, clean_start, cores, threads, rapl_measurements, nextflow_path, rapl_cmd, retries
                     )
                 )
                 machine_pipeline_runner.fetch_remote_files(join(run_out_dir, 'pipelines', pipeline["name"]), fetch_glob)
@@ -147,6 +148,7 @@ async def run_benchmark(
             except Exception as e:
                 failed_repetitions += 1
                 print(e)
+                continue
         if failed_repetitions > 0:
             print(f"There were {failed_repetitions} failed repetitions of {pipeline}")
     

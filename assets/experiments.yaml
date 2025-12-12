@@ -10,10 +10,11 @@ device_address: "3BE08343-B278-1677-278E-56C8B01E7446"
 remote_nextflow_home: "/home-link/{user}"
 remote_run_dir: "/home-link/{user}/measurements"
 
+
 # Background measurements settings
-measure_background: False
-background_name: "perf"
-background_cmd: "perf stat -e power/energy-pkg/ -o <background_name>_energy_<timestamp>.txt sleep 10m"
+measure_background: True
+background_name: "rapl"
+background_cmd: "measure_PkgWatt.sh -o <background_name>_energy_<timestamp>.txt"
 
 # Execution environment settings
 containerization: "singularity"
@@ -21,7 +22,9 @@ containerization: "singularity"
 # Experiments:
 general:
   pipeline_runs: [{"name": "demo", "test_size": "light"}, {"name": "detaxizer"}, {"name": "taxprofiler"}]
+  steps: ["run", "ichnos"]
   repetitions: 3
+  rapl_cmd: "measure_PkgWatt.sh" # "perf stat -e power/energy-pkg/"
 runs:
   - run_name: "standard"
     repetitions: 6

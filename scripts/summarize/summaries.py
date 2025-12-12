@@ -311,7 +311,7 @@ def summarize_perf(path: str, machine: str = "", pipeline: str = "", baseline_W:
     """
     # Extract and parse timestamp from the file name
     timestamp = datetime.strptime(
-        os.path.basename(path).removeprefix('perf_energy_').removesuffix(".txt"),
+        os.path.basename(path).removeprefix('rapl_energy_').removesuffix(".txt"),
         "%Y-%m-%d_%H-%M-%S",
     )
     
@@ -442,7 +442,7 @@ def summarize_energy_measurements_tables(
                 summary_ichnos_df = pd.concat([summary_ichnos_df,summarize_ichnos(trace_file, machine=machine, pipeline=pipeline, background_Wh=background_Wh)], ignore_index=True)
 
         # Perf
-        perf_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.startswith("perf_energy_"), lambda x: join(pipeline_path, x))
+        perf_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.startswith("rapl_energy_"), lambda x: join(pipeline_path, x))
         for perf_path in perf_paths:
             summary_perf_df = pd.concat([summary_perf_df, summarize_perf(perf_path, machine=machine, pipeline=pipeline, baseline_W=baseline_perf_W)], ignore_index=True)
 

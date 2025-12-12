@@ -323,6 +323,7 @@ class Runner:
         threads : int = 0,
         rapl_measurements: bool = True,
         nextflow_path: str = "nextflow",
+        rapl_cmd: str = "perf stat -e power/energy-pkg/",
         retries: int = 1,
     ):
         """
@@ -342,6 +343,7 @@ class Runner:
             cores: Number of threads to be used.
             rapl_measurements: Whether or not to perform energy consumption measurements with RAPL/`perf`.
             nextflow_path: Path to nextflow if needed.
+            rapl_cmd:
             retries: Number of reties in case of failure
 
         Returns:
@@ -372,7 +374,7 @@ class Runner:
             threads_list = await self.get_cpu_list(cores, threads)
             pipeline_cmd = f"taskset -c {','.join(threads_list)} " + pipeline_cmd
         if rapl_measurements:
-            pipeline_cmd = f"perf stat -e power/energy-pkg/ -o {out_dir}/perf_energy_{timestamp}.txt " + pipeline_cmd
+            pipeline_cmd = f"{rapl_cmd} -o {out_dir}/rapl_energy_{timestamp}.txt " + pipeline_cmd
         print(f"\nExecuting {pipeline_cmd} on remote.")
 
         # Launch the remote pipeline via sshpass + ssh
@@ -410,7 +412,7 @@ class Runner:
                 await asyncio.sleep(10 * 60)
                 return self.measure_pipeline(
                     pipeline, remote_run_dir, remote_nextflow_home, local_target_dir, config, clean_start,
-                    cores, threads, rapl_measurements, nextflow_path, retries -1
+                    cores, threads, rapl_measurements, nextflow_path, rapl_cmd, retries -1
                 )
             else:
                 raise e
