@@ -9,9 +9,16 @@ class Log:
         self.duration = duration
     
     def to_string(self):
-        if self.step_count is None and self.message is None and self.level is None and self.timestamp is None and self.duration is None:
-            return ""
-        return f"[{self.level}] {self.timestamp} " + (f"(Step {self.step_count})" if self.step_count else "") + f": {self.message}"
+        log = ""
+        if self.level is not None:
+            log += f"[{self.level}] "
+        if self.step_count is not None:
+            log += f"(Step {self.step_count}) "
+        if self.timestamp is not None:
+            log += f"@{self.timestamp} "
+        if self.message is not None:
+            log += f": {self.message}"
+        return log
 
     def print(self):
         print(self.to_string())
@@ -21,16 +28,31 @@ class Log:
             log_file.write(self.to_string() + "\n")
 
 
-
 class Logger:
-    def __init__(self, log_path: str) -> None:
-        self.log_path = log_path
+    def __init__(self) -> None:
+        self.log_path = None
         self.last_timestamp = time.time()
         self.step_count = 0
         self.runtimes = {}
+        self.records = []
 
-        # write empty log
-        Log().write(log_path)
+    def set_path(self, log_path: str, dump_records: bool = True):
+        self.log_path = log_path
+        
+        # write header
+        Log(message=f"\nLog start at {time.time()}\n").write(log_path)
+
+        if dump_records:
+            while self.records:
+                log = self.records.pop(0)
+                log.write(self.log_path)
+
+    def record(self, log: Log):
+        if self.log_path:
+            log.write(self.log_path)
+        else:
+            self.records.append(log)
+
 
     def log(self, message:str, step: bool = False, level: str="INFO", verbosity:int=0, min_verbosity:int=1):
         """
@@ -41,7 +63,7 @@ class Logger:
         self.runtimes[self.step_count] = log
         if verbosity >= min_verbosity:
             log.print()
-        log.write(self.log_path)
+        self.record(log)
         self.last_timestamp = time.time()
         if step:
             self.step_count += 1

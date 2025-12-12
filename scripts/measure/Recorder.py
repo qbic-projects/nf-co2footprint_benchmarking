@@ -127,7 +127,6 @@ class Recorder:
             seconds=int(parts["seconds"] or 0),
         )
 
-        print(f"Recording measurements for {run_duration}:")
 
         # Enure directory is existent
         os.makedirs(os.path.dirname(export_path), exist_ok=True)
@@ -188,8 +187,6 @@ class Recorder:
             else:
                 # We're behind schedule, immediately continue
                 next_time = now
-
-        print(f"✅ Finished recording. Exported results to {export_path}.")
 
         return export_path
 

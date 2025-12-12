@@ -79,8 +79,6 @@ async def record_measurements(
         seconds=int(parts["seconds"] or 0),
     )
 
-    print(f"Recording measurements for {run_duration}:")
-
     # Write header to TSV
     columns = [
         "timestamp",
@@ -137,8 +135,6 @@ async def record_measurements(
         else:
             # We're behind schedule, immediately continue
             next_time = now
-
-    print(f"✅ Finished recording. Exported results to {export_path}.")
 
     return export_path
 
@@ -327,6 +323,7 @@ class Runner:
         threads : int = 0,
         rapl_measurements: bool = True,
         nextflow_path: str = "nextflow",
+        retries: int = 1,
     ):
         """
         Launch a pipeline on a remote server and record power/energy usage until it finishes.
@@ -345,6 +342,7 @@ class Runner:
             cores: Number of threads to be used.
             rapl_measurements: Whether or not to perform energy consumption measurements with RAPL/`perf`.
             nextflow_path: Path to nextflow if needed.
+            retries: Number of reties in case of failure
 
         Returns:
             Path to the local .tsv file with recorded energy data.
@@ -400,10 +398,22 @@ class Runner:
                 print(f"❌ Failed with code {process.returncode}:")
                 print("\nSTDOUT:\n" + stdout.decode())
                 print("\nSTDERR:\n" + stderr.decode())
+                raise Exception("Pipeline finished with error.")
 
             # Wait until energy recording finishes and reset the flag
             export_path = await measure_task
             self.recorder.start()
+        except Exception as e:
+            # Retry if pipeline fails
+            if retries > 0:
+                print("Pipeline run failed, retrying in 10 min.")
+                await asyncio.sleep(10 * 60)
+                return self.measure_pipeline(
+                    pipeline, remote_run_dir, remote_nextflow_home, local_target_dir, config, clean_start,
+                    cores, threads, rapl_measurements, nextflow_path, retries -1
+                )
+            else:
+                raise e
         finally:
             # Ensure the measurement task is cancelled if an error occurs
             measure_task.cancel()
@@ -443,7 +453,6 @@ class Runner:
                 f"(exit code {process.returncode})"
             )
 
-        print(f"✅ Files for glob '{fetch_glob}' copied successfully.")
         # No explicit return → returns None on success
 
 
@@ -465,7 +474,6 @@ class Runner:
                 f"Failed to remove `{delete_glob}`. (exit code {process.returncode})"
             )
 
-        print("✅ Files removed successfully.")
         # No explicit return → returns None on success
 
 
