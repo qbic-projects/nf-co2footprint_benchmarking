@@ -1,4 +1,4 @@
-import time
+from datetime import datetime
 
 class Log:
     def __init__(self, step_count: int|None = None, message: str|None = None, level: str|None = None, timestamp = None, duration = None) -> None:
@@ -15,9 +15,9 @@ class Log:
         if self.step_count is not None:
             log += f"(Step {self.step_count}) "
         if self.timestamp is not None:
-            log += f"@{self.timestamp} "
+            log += f"@{self.timestamp.strftime("%m.%d.%Y %H:%M:%S")} "
         if self.message is not None:
-            log += f": {self.message}"
+            log += f": {self.message}" if log else self.message
         return log
 
     def print(self):
@@ -31,7 +31,7 @@ class Log:
 class Logger:
     def __init__(self) -> None:
         self.log_path = None
-        self.last_timestamp = time.time()
+        self.last_timestamp = datetime.now()
         self.step_count = 0
         self.runtimes = {}
         self.records = []
@@ -40,7 +40,7 @@ class Logger:
         self.log_path = log_path
         
         # write header
-        Log(message=f"\nLog start at {time.time()}\n").write(log_path)
+        Log(message=f"\nLog start at {datetime.now().strftime("%m.%d.%Y %H:%M:%S")}\n").write(log_path)
 
         if dump_records:
             while self.records:
@@ -58,13 +58,13 @@ class Logger:
         """
         Saves the time difference between last and current step and logs an associated message
         """
-        timestamp = time.time()
+        timestamp = datetime.now()
         log = Log(self.step_count if step else None, message, level, timestamp, timestamp - self.last_timestamp)
         self.runtimes[self.step_count] = log
         if verbosity >= min_verbosity:
             log.print()
         self.record(log)
-        self.last_timestamp = time.time()
+        self.last_timestamp = timestamp
         if step:
             self.step_count += 1
         

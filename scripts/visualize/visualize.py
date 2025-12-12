@@ -389,7 +389,7 @@ def plot_summary_box_arrows(
     ax.set_ylabel(y_label, labelpad=10)
     plt.tight_layout()
 
-    timestamp = datetime.now()
+    timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     figures_dir = join(run_folder, "..", "figures")
     if not os.path.isdir(figures_dir):
         os.makedirs(figures_dir)
@@ -504,7 +504,7 @@ def plot_trace_box(
     plt.xticks(ha='right', size = 8, rotation=45)
     plt.tight_layout()
 
-    timestamp = datetime.now()
+    timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     figures_dir = join(pipeline_folder, "..", "..", "figures")
     if not os.path.isdir(figures_dir):
         os.makedirs(figures_dir)

@@ -70,12 +70,12 @@ async def measure_background(
             cmd = background_cmd.replace("<background_name>", background_name).replace("<timestamp>", timestamp)
             outfile = [arg for arg in cmd.split() if background_name in arg and timestamp in arg][0]
 
-        export_path = await machine_pipeline_runner.measure_over_time(machine_out_dir, "10s", background_name, cmd, timestamp)
+        export_path = await machine_pipeline_runner.measure_over_time(machine_out_dir, "10m", background_name, cmd, timestamp)
 
         if not testing:
             background_files.append(export_path)
             # Sleep 10 min to give the workstation time to settle into background
-            await asyncio.sleep(10*60)
+            await asyncio.sleep(10 * 60)
 
         if outfile:
             machine_pipeline_runner.fetch_remote_files(join(machine_out_dir, background_name), outfile)

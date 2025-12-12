@@ -273,7 +273,7 @@ class Runner:
             Path to the exported .tsv measurement file.
         """
         if timestamp is None:
-            timestamp = datetime.now()
+            timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         # Create a timestamped export path inside <measurement_out_folder>/<name>/
         export_path = os.path.join(measurement_out_folder, name, f"{name}_{timestamp}.tsv")
 

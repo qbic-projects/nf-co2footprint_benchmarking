@@ -1,6 +1,6 @@
 # Experiments for benchmarking nf-co2footprint
-testing: True
-version: "2.1"
+testing: False
+version: "3.x"
 out_dir: "/Users/josuacarl/EnergyMeasurements/out"
 server_name: "ramses"
 
@@ -12,7 +12,7 @@ remote_nextflow_home: "/home-link/{user}"
 remote_run_dir: "/home-link/{user}/measurements"
 
 # Background measurements settings
-measure_background: False
+measure_background: True
 background_name: "perf"
 background_cmd: "perf stat -e power/energy-pkg/ -o <background_name>_energy_<timestamp>.txt sleep 2s"
 
@@ -21,9 +21,8 @@ containerization: "singularity"
 
 # Experiments:
 general:
-  pipeline_runs: [{"name": "airrflow", "test_size": "full"}, {"name": "rnaseq", "test_size": "full"}, {"name": "nanoseq", "test_size": "full"}]
+  pipeline_runs: [{"name": "demo", "test_size": "light"}, {"name": "airrflow", "test_size": "light"}]
   repetitions: 1
-  use_plugin: False
 
 runs:
   - run_name: "test_longer_pipelines"
