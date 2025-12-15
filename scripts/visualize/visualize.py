@@ -213,8 +213,8 @@ def plot_inset_subplot(inset_label: str, df: pd.DataFrame, x_label: str, y_label
 def plot_summary_box_arrows(
         run_folder: str,
         plugin_summary: str = "summary_plugin_runs.tsv",
-        measurement_summary: str = "summary_measurement_runs.tsv",
-        ichnos_summary:str = "summary_ichnos_runs.tsv",
+        measurement_summary: str = "summary_wattmeter_runs.tsv",
+        ichnos_summary:str = "summary_ichnos_linear_runs.tsv",
         rapl_summary:str = "summary_rapl_runs.tsv",
         arrow_tuples: list[tuple[str, str]] = [("plugin", "measurement"), ("ichnos", "measurement")],
         rename_generation_methods: dict[str, str] = {"plugin": "nf-co2footprint (linear TDP)", "measurement": "Watt-Meter", "ichnos": "Ichnos (linear fit)", "rapl": "RAPL"},

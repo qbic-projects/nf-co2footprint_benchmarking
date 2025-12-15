@@ -115,10 +115,10 @@ def save_clean_df(df: pd.DataFrame, save_path: str, sorting_value: str) -> pd.Da
     return df
 
 def list_get_default(arr: List[Any]|np.ndarray[Any], i: int, default: Any) -> Any:
-    if i >= len(arr) - 1:
-        return default
-    else:
+    if i < len(arr):
         return arr[i]
+    else:
+        return default
 
 def check_num_runs(found_path_lists: dict[str, list[str]]):    
     num_runs = {label: len(path_list) for label, path_list in found_path_lists.items()}

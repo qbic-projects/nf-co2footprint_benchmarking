@@ -132,7 +132,7 @@ async def run_benchmark(
             print("⚠️ This pipeline did not yet run sucessfully on the selected machine.")
 
         # Do run and fetch results
-        file_globs = ["pipeline_info/co2footprint_trace*" , "pipeline_info/execution_trace*"] + ["rapl_energy_*"] if rapl_measurements else []
+        file_globs = ["pipeline_info/execution_trace*"] + ["pipeline_info/co2footprint_trace*"] if use_plugin else [] + ["rapl_energy_*"] if rapl_measurements else []
         fetch_glob = f"{remote_run_dir}/out_{pipeline['name']}/" + "{"+ ",".join(file_globs) + "}"
         failed_repetitions = 0
         for i in tqdm(range(repetitions), "Recording runs"):
