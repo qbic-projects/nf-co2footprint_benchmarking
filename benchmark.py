@@ -250,7 +250,7 @@ async def main(experiments_path: str, pipelines_path:str):
                             )
 
                             metadata_recorder.record(step, True, {"run_dir": run_dir, "export_paths": export_paths})
-                            logger.log("Ran pipeline.", step=True)
+                            logger.log("Ran pipelines.", step=True)
 
                             # Copy background
                             background_dir_run = join(run_dir, "background", experiment_options["background_name"])

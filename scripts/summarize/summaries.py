@@ -114,11 +114,20 @@ def save_clean_df(df: pd.DataFrame, save_path: str, sorting_value: str) -> pd.Da
 
     return df
 
-def array_get_default(arr: List[Any]|np.ndarray[Any], i: int, default: Any) -> Any:
+def list_get_default(arr: List[Any]|np.ndarray[Any], i: int, default: Any) -> Any:
     if i >= len(arr) - 1:
         return default
     else:
         return arr[i]
+
+def check_num_runs(found_path_lists: dict[str, list[str]]):    
+    num_runs = {label: len(path_list) for label, path_list in found_path_lists.items()}
+    assert len(set(num_runs.values())) == 1, f"Not all runs have equal length: {num_runs}"
+
+def add_filled(d: dict, label: str, arr: list):
+    if arr:
+        d[label] = arr
+    return d
 
 # Baseline determination
 def determine_baseline(background_dir: str, baseline_name: str, summary_method: Callable, selection_method: Callable) -> float:
@@ -166,19 +175,13 @@ def summarize_wattmeter(
         "type": "measurement",
         "machine": machine,
         "pipeline": os.path.basename(path).split("_")[0],
-        "timestamp": pd.to_datetime(df["timestamp"][0])
-        .round("min")
-        .replace(tzinfo=None)
-        + pd.Timedelta(hours=2),
+        "timestamp": pd.to_datetime(df["timestamp"][0]).round("s").replace(tzinfo=None) + pd.Timedelta(hours=1),
         "runtime[s]": 0,
         "energy_consumption[Wh]": df["energy_consumption[W]"].sum() / (60 * 60 * 2), # Conversion  Wh
         "start": parser.parse(df["timestamp"][0]),
         "end": parser.parse(df["timestamp"][len(df) - 1]),
         "runtime": 0,
-        "total_energy_consumption[Wh]": df["power_W"].sum()
-        / (
-            60 * 60 * 2
-        ),  # Measurement interval: 0.5s -> Watt value counts half towards 1 Ws <- 60 in 1 Wmin <- 60 in 1 Wh
+        "total_energy_consumption[Wh]": df["power_W"].sum() / (60 * 60 * 2),  # Measurement interval: 0.5s -> Watt value counts half towards 1 Ws <- 60 in 1 Wmin <- 60 in 1 Wh
         "avg_power[W]": df["energy_consumption[W]"].mean(),
         "avg_total_power[W]": df["power_W"].mean(),
         "avg_current[A]": df["current_mA"].mean() / 1000,
@@ -492,7 +495,6 @@ def summarize_rapl(path: str, machine: str = "", pipeline: str = "", background_
         return summarize_tubostat(path, machine, pipeline, background_W, runtime_single_measurement)
     else:
         return summarize_perf(path, machine, pipeline, background_W)
-    
 
 
 # GENERAL summary method
@@ -519,11 +521,6 @@ def summarize_energy_measurements_tables(
     :return: The path to the summary directory & a dictionary with all dataframes that were created.
     :rtype: tuple[str, dict[str, DataFrame]]
     """
-    summary_wattmeter_df = pd.DataFrame()
-    summary_plugin_df = pd.DataFrame()
-    summary_ichnos_df = pd.DataFrame()
-    summary_rapl_df = pd.DataFrame()
-    
     # --- 1. Determine baseline power for this machine -----------------
     background_path = join(run_path, "background")
     if background_name is None:
@@ -532,33 +529,27 @@ def summarize_energy_measurements_tables(
     background_W = determine_baseline(background_path, background_name, summarize_wattmeter, lambda f: f.startswith(background_name) and f.endswith(".tsv"))
     background_rapl_W = determine_baseline(background_path, background_name, summarize_rapl, lambda f: f.startswith(f"{background_name}_energy_") and f.endswith(".txt"))
 
-    # --- 2. Summarize all pipeline runs for this machine ----------
+    # --- 2. Summarize all pipeline runs for this machine ----------    
     pipelines_path = join(run_path, "pipelines")
     pipelines = select_from_list(os.listdir(pipelines_path), lambda x: x not in ignored_pipelines and os.path.isdir(join(pipelines_path, x)))
 
     # summarize each run and append to the overall dataframe
+    summary_dfs: dict[str, pd.DataFrame] = {}
     for pipeline in tqdm(pipelines):
         pipeline_path = join(pipelines_path, pipeline)
 
-        # Global pipeline stats
-        pipeline_runtimes_s = []
+        # Determine paths & check consistent length
+        measurement_paths = {}
 
-        # Measurements
-        measurement_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.endswith(".tsv"), lambda x: join(pipeline_path, x))
-        for measurement_path in measurement_paths:
-            wattmeter_df = summarize_wattmeter(measurement_path, machine, background_W)
-            pipeline_runtimes_s.append(wattmeter_df["runtime[s]"].mean())
-            summary_wattmeter_df = pd.concat([summary_wattmeter_df, wattmeter_df], ignore_index=True)
+        wattmeter_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.endswith(".tsv"), lambda x: join(pipeline_path, x))
+        measurement_paths = add_filled(measurement_paths, "wattmeter", wattmeter_paths)
 
-
-        # Plugin
         co2footprint_trace_paths = select_from_list( os.listdir(pipeline_path), lambda x: x.startswith("co2footprint_trace"), lambda x: join(pipeline_path, x))
-        background_Whs = background_W * np.array(pipeline_runtimes_s) / 3600 # J -> Wh
-        for i, co2footprint_trace_path in enumerate(co2footprint_trace_paths):
-            background_Wh = array_get_default(background_Whs, i, 0.0)
-            summary_plugin_df = pd.concat([summary_plugin_df, summarize_co2trace(co2footprint_trace_path, machine, background_Wh=background_Wh)], ignore_index=True)
+        measurement_paths = add_filled(measurement_paths, "plugin", co2footprint_trace_paths)
 
-        # Ichnos
+        rapl_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.startswith("rapl_energy_"), lambda x: join(pipeline_path, x))
+        measurement_paths = add_filled(measurement_paths, "rapl", rapl_paths)
+
         # Use all given ichnos models
         for ichnos_model in ichnos_models:
             model_path = join(pipeline_path, ichnos_model)
@@ -566,25 +557,50 @@ def summarize_energy_measurements_tables(
                 continue
 
             # Find all Ichnos summary files inside this model folder
-            trace_files = select_from_list(os.listdir(model_path), lambda x: x.startswith("ichnos_") and x.endswith("-summary.txt") and not x.endswith("-detailed-summary.txt"), lambda x: join(model_path, x))
-            for i, trace_file in enumerate(trace_files):
-                background_Wh = array_get_default(background_Whs, i, 0.0)
-                summary_ichnos_df = pd.concat([summary_ichnos_df,summarize_ichnos(trace_file, machine=machine, pipeline=pipeline, background_Wh=background_Wh)], ignore_index=True)
+            ichnos_paths = select_from_list(os.listdir(model_path), lambda x: x.startswith("ichnos_") and x.endswith("-summary.txt") and not x.endswith("-detailed-summary.txt"), lambda x: join(model_path, x))            
+            measurement_paths = add_filled(measurement_paths, ichnos_model, ichnos_paths)
 
-        # Perf
-        rapl_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.startswith("rapl_energy_"), lambda x: join(pipeline_path, x))
-        for rapl_path in rapl_paths:
-            summary_rapl_df = pd.concat([summary_rapl_df, summarize_rapl(rapl_path, machine=machine, pipeline=pipeline, background_W=background_rapl_W)], ignore_index=True)
+        check_num_runs(measurement_paths)
+
+        # Global pipeline stats
+        pipeline_runtimes_s = []
+
+        # Collect lines for final tables
+        background_Whs = []
+        for label, paths in measurement_paths.items():
+            if label not in summary_dfs:
+                summary_dfs[label] = pd.DataFrame()
+
+            match label.split("_")[0]:
+                case "wattmeter":
+                    for path in paths:
+                        wattmeter_df = summarize_wattmeter(path, machine, background_W)
+                        pipeline_runtimes_s.append(wattmeter_df["runtime[s]"].mean())
+                        summary_dfs[label] = pd.concat([summary_dfs[label], wattmeter_df], ignore_index=True)
+
+                    # Check & calculate background energy consumption
+                    background_Whs = background_W * np.array(pipeline_runtimes_s) / 3600 # J -> Wh
+
+                case "plugin":
+                    for i, path in enumerate(paths):
+                        summary_dfs[label] = pd.concat([summary_dfs[label], summarize_co2trace(path, machine, background_Wh=list_get_default(background_Whs, i, 0.0))], ignore_index=True)
+                
+                case "ichnos":                    
+                    for i, trace_file in enumerate(paths):
+                        summary_dfs[label] = pd.concat([summary_dfs[label],summarize_ichnos(trace_file, machine=machine, pipeline=pipeline, background_Wh=list_get_default(background_Whs, i, 0.0))], ignore_index=True)
+                
+                case "rapl":
+                    for path in paths:
+                        summary_dfs[label] = pd.concat([summary_dfs[label], summarize_rapl(path, machine=machine, pipeline=pipeline, background_W=background_rapl_W)], ignore_index=True)
+        
 
     # --- 3. Finalize combined summary table -------------------------------
     summary_dir = join(run_path, "summaries")
     os.makedirs(summary_dir, exist_ok=True)
-    wattmeter_out = save_clean_df(summary_wattmeter_df, join(summary_dir, "summary_measurement_runs.tsv"), "start")
-    plugin_out = save_clean_df(summary_plugin_df, join(summary_dir, "summary_plugin_runs.tsv"), "timestamp")
-    ichnos_out = save_clean_df(summary_ichnos_df, join(summary_dir, "summary_ichnos_runs.tsv"), "timestamp")
-    rapl_out = save_clean_df(summary_rapl_df, join(summary_dir, "summary_rapl_runs.tsv"), "timestamp")
+    for label, df in summary_dfs.items():
+        save_clean_df(df, join(summary_dir, f"summary_{label}_runs.tsv"), "timestamp")
 
-    return summary_dir, {"wattmeter": wattmeter_out, "plugin": plugin_out, "ichnos": ichnos_out, "rapl": rapl_out}
+    return summary_dir, summary_dfs
 
 
 def summarize_folder(

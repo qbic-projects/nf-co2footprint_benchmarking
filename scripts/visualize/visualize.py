@@ -147,12 +147,12 @@ def combine_summary_dataframes(
         plugin_summary: str = "summary_plugin_runs.tsv",
         measurement_summary: str = "summary_measurement_runs.tsv",
         ichnos_summary:str = "summary_ichnos_runs.tsv",
-        perf_summary:str = "summary_perf_runs.tsv",
+        rapl_summary:str = "summary_rapl_runs.tsv",
     ) -> pd.DataFrame|None:
     # Read all dataframes
     
     dfs: list[pd.DataFrame] = []
-    for summary_file in [plugin_summary, measurement_summary, ichnos_summary, perf_summary]:
+    for summary_file in [plugin_summary, measurement_summary, ichnos_summary, rapl_summary]:
         summary_path = join(run_folder, summary_file)
         if not os.path.isfile(summary_path):
             return None
@@ -215,9 +215,9 @@ def plot_summary_box_arrows(
         plugin_summary: str = "summary_plugin_runs.tsv",
         measurement_summary: str = "summary_measurement_runs.tsv",
         ichnos_summary:str = "summary_ichnos_runs.tsv",
-        perf_summary:str = "summary_perf_runs.tsv",
+        rapl_summary:str = "summary_rapl_runs.tsv",
         arrow_tuples: list[tuple[str, str]] = [("plugin", "measurement"), ("ichnos", "measurement")],
-        rename_generation_methods: dict[str, str] = {"plugin": "nf-co2footprint (linear TDP)", "measurement": "Watt-Meter", "ichnos": "Ichnos (linear fit)", "perf": "RAPL"},
+        rename_generation_methods: dict[str, str] = {"plugin": "nf-co2footprint (linear TDP)", "measurement": "Watt-Meter", "ichnos": "Ichnos (linear fit)", "rapl": "RAPL"},
         show: bool = False
     ):
     matplotlib.rc('text', usetex = True)
@@ -229,7 +229,7 @@ def plot_summary_box_arrows(
     cpu_col = "Energy consumption CPU[Wh]"
     mem_col = "Energy consumption memory[Wh]"
 
-    df = combine_summary_dataframes(run_folder, plugin_summary, measurement_summary, ichnos_summary, perf_summary)
+    df = combine_summary_dataframes(run_folder, plugin_summary, measurement_summary, ichnos_summary, rapl_summary)
     if df is None:
         print("Aborting plot because at least one summary dataframe is missing.")
         return None

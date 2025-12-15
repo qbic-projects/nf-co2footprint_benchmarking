@@ -10,12 +10,12 @@ class Log:
     
     def to_string(self):
         log = ""
+        if self.timestamp is not None:
+            log += f"{self.timestamp.strftime("%m.%d.%Y %H:%M:%S")} "
         if self.level is not None:
             log += f"[{self.level}] "
         if self.step_count is not None:
             log += f"(Step {self.step_count}) "
-        if self.timestamp is not None:
-            log += f"@{self.timestamp.strftime("%m.%d.%Y %H:%M:%S")} "
         if self.message is not None:
             log += f": {self.message}" if log else self.message
         return log
@@ -40,7 +40,7 @@ class Logger:
         self.log_path = log_path
         
         # write header
-        Log(message=f"\nLog start at {datetime.now().strftime("%m.%d.%Y %H:%M:%S")}\n").write(log_path)
+        Log(message=f"\nLog start at {datetime.now().strftime("%d.%m.%Y %H:%M:%S")}\n").write(log_path)
 
         if dump_records:
             while self.records:
