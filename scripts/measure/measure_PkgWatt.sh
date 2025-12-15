@@ -1,5 +1,5 @@
 #!/bin/bash
-# TODO: add proper way to integrate script
+
 # Measures the Watts via turbostat ever 0.5s during a command execution
 # Usage: measure_PkgWatt -o <outfile> <COMMAND>
 

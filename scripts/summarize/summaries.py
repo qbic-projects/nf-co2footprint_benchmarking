@@ -7,12 +7,139 @@ from dateutil import parser
 import numpy as np
 import pandas as pd
 import yaml
+import argparse
 
 from tqdm.auto import tqdm
 
+### HELPERS
+def scale_units(
+    value: float | str, scale: str | None, unit: str, targetScale: str
+) -> float:
+    """
+    Scale a quantity along a scale with a unit. Only returns the numeric value.
+    
+    :param value: The numeric value.
+    :type value: float | str
+    :param scale: The scale of the quantity.
+    :type scale: str | None
+    :param unit: The unit string that is to be converted.
+    :type unit: str
+    :param targetScale: The target scale that is to be converted to.
+    :type targetScale: str
+    :return: The numberic value of a scaled quantity.
+    :rtype: float
+    """
+    if isinstance(value, str):
+        split = value.split(" ")
+        value = float(split[0])
+        if unit is None:
+            unit = split[1][1:]
+        if scale is None:
+            scale = split[1].removesuffix(unit)
 
+    if scale is None:
+        raise Exception(
+            "Must give a String argument for value, if no scale is known. Passing the unit is also helpful."
+        )
+
+    scalingFactor = 1024 if unit == "B" else 1000
+
+    scales = ["p", "n", "u", "m", "", "k", "M", "G", "T", "P", "E"]
+
+    scaleIndex = scales.index(scale)
+    targetScaleIndex = scales.index(targetScale)
+
+    difference = targetScaleIndex - scaleIndex
+
+    return value / scalingFactor**difference
+
+
+def scale_time(value: float, unit: str = "ms", targetUnit: str = "s") -> float:
+    """
+    Scale a time value to a target time Unit.
+    
+    :param value: Numeric value.
+    :type value: float
+    :param unit: The current unit of time (default: "ms").
+    :type unit: str
+    :param targetUnit: The targeted unit of time (default: "s")
+    :type targetUnit: str
+    :return: The numeric value after the conversion.
+    :rtype: float
+    """
+    units = ["ns", "mus", "ms", "s", "min", "h", "days", "weeks", "months", "years"]
+    steps = [1000.0, 1000.0, 1000.0, 60.0, 60.0, 24.0, 7.0, 4.35, 12.0]
+
+    start = units.index(unit)
+    target = units.index(targetUnit)
+
+    if target > start:
+        for step in steps[start:target]:
+            value /= step
+    elif target < start:
+        for step in steps[target:start]:
+            value *= step
+
+    return value
+
+def match_value(string: str) -> float:
+    """
+    Extract the leading numeric value from a string and convert it to float.
+
+    Handles numbers with optional decimal point and scientific notation,
+    e.g. "12.3 kWh" or "4.5e-3 g".
+
+    Examples:
+        >>> match_value("12.3 kWh")
+        12.3
+        >>> match_value("4.5e-3 g")
+        0.0045
+        >>> match_value("42 W")
+        42.0
+    """
+    matches = re.match(r"^(\d+\.?\d*e?-?\+?\d*)", string)
+    assert matches
+    return float(matches[0])
+
+def select_from_list(array: list, selector, modifier = lambda x: x) -> list:
+    return [modifier(element) for element in array if selector(element)]
+
+def save_clean_df(df: pd.DataFrame, save_path: str, sorting_value: str) -> pd.DataFrame:
+    if df is not None and not df.empty:
+        df = df.sort_values(sorting_value)
+        df = df.reset_index(drop=True)
+
+        # save combined summary as TSV
+        df.to_csv(save_path, sep="\t", index=False)
+
+    return df
+
+def array_get_default(arr: List[Any]|np.ndarray[Any], i: int, default: Any) -> Any:
+    if i >= len(arr) - 1:
+        return default
+    else:
+        return arr[i]
+
+# Baseline determination
+def determine_baseline(background_dir: str, baseline_name: str, summary_method: Callable, selection_method: Callable) -> float:
+    dir_path = join(background_dir, baseline_name)
+    assert os.path.isdir(dir_path), f"No directory with background measurements found at {dir_path}"
+    files = [join(dir_path, f) for f in os.listdir(dir_path) if selection_method(f)]
+
+    if files:
+        # summarize each baseline (background) run and append to background_runs_df
+        avg_powers = np.array([summary_method(file).get("avg_power[W]") for file in files]).flatten() # type: ignore
+        np.nan_to_num(avg_powers)
+        
+        # average background power used as baseline
+        return avg_powers.mean()
+    else:
+        return 0.0
+
+
+### single SUMMARY methods
 def summarize_wattmeter(
-    path: str, machine: str = "", baseline_W: float = 0.0
+    path: str, machine: str = "", background_W: float = 0.0
 ) -> pd.DataFrame:
     """
     Summarize one measurement TSV by computing runtime and energy statistics.
@@ -21,7 +148,7 @@ def summarize_wattmeter(
     ----------
     path : str
         Path to the measurement file.
-    baseline_W : float, optional
+    background_W : float, optional
         Baseline power (W) to subtract from each reading.
 
     Returns
@@ -33,7 +160,7 @@ def summarize_wattmeter(
 
     # Convert power to W and subtract baseline
     df["power_W"] = df["power_mW"] / 1000
-    df["energy_consumption[W]"] = df["power_W"] - baseline_W
+    df["energy_consumption[W]"] = df["power_W"] - background_W
 
     summary = {
         "type": "measurement",
@@ -63,51 +190,6 @@ def summarize_wattmeter(
     summary["runtime[s]"] = (summary["end"] - summary["start"]).total_seconds()
 
     return pd.DataFrame({k: [v] for k, v in summary.items()})
-
-
-def scale_units(
-    value: float | str, scale: str | None, unit: str, targetScale: str
-) -> float:
-    if isinstance(value, str):
-        split = value.split(" ")
-        value = float(split[0])
-        if unit is None:
-            unit = split[1][1:]
-        if scale is None:
-            scale = split[1].removesuffix(unit)
-
-    if scale is None:
-        raise Exception(
-            "Must give a String argument for value, if no scale is known. Passing the unit is also helpful."
-        )
-
-    scalingFactor = 1024 if unit == "B" else 1000
-
-    scales = ["p", "n", "u", "m", "", "k", "M", "G", "T", "P", "E"]
-
-    scaleIndex = scales.index(scale)
-    targetScaleIndex = scales.index(targetScale)
-
-    difference = targetScaleIndex - scaleIndex
-
-    return value / scalingFactor**difference
-
-
-def scale_time(value: float, unit: str = "ms", targetUnit: str = "s") -> float:
-    units = ["ns", "mus", "ms", "s", "min", "h", "days", "weeks", "months", "years"]
-    steps = [1000.0, 1000.0, 1000.0, 60.0, 60.0, 24.0, 7.0, 4.35, 12.0]
-
-    start = units.index(unit)
-    target = units.index(targetUnit)
-
-    if target > start:
-        for step in steps[start:target]:
-            value /= step
-    elif target < start:
-        for step in steps[target:start]:
-            value *= step
-
-    return value
 
 
 def summarize_co2trace(path: str, machine: str, background_Wh: float) -> pd.DataFrame:
@@ -196,26 +278,6 @@ def summarize_co2trace(path: str, machine: str, background_Wh: float) -> pd.Data
     return pd.DataFrame(summary)
 
 
-def match_value(string: str) -> float:
-    """
-    Extract the leading numeric value from a string and convert it to float.
-
-    Handles numbers with optional decimal point and scientific notation,
-    e.g. "12.3 kWh" or "4.5e-3 g".
-
-    Examples:
-        >>> match_value("12.3 kWh")
-        12.3
-        >>> match_value("4.5e-3 g")
-        0.0045
-        >>> match_value("42 W")
-        42.0
-    """
-    matches = re.match(r"^(\d+\.?\d*e?-?\+?\d*)", string)
-    assert matches
-    return float(matches[0])
-
-
 def summarize_ichnos(path: str, machine: str, pipeline: str, background_Wh: float = 0.0) -> pd.DataFrame:
     """
     Summarize an IchnosCF (OperationalCarbon) YAML-based summary file.
@@ -284,12 +346,11 @@ def summarize_ichnos(path: str, machine: str, pipeline: str, background_Wh: floa
 
     return pd.DataFrame({k: [v] for k, v in summary.items()})
 
-def summarize_perf(path: str, machine: str = "", pipeline: str = "", baseline_W: float = 0.0) -> pd.DataFrame:
+def summarize_perf(path: str, machine: str = "", pipeline: str = "", background_W: float = 0.0) -> pd.DataFrame:
     """
     Summarize a perf output file
 
-    The function parses energy consumption and carbon emissions
-    (operational and embodied), converts energy values from kWh to Wh,
+    The function parses energy consumption, converts energy values from kWh to Wh,
     and returns a one-row pandas DataFrame.
 
     Args:
@@ -340,67 +401,136 @@ def summarize_perf(path: str, machine: str = "", pipeline: str = "", baseline_W:
         "timestamp": timestamp,
         "runtime[s]": runtime,
         "avg_power[W]": energy_consumption / runtime,
-        "energy_consumption[Wh]": (energy_consumption - (baseline_W * runtime))  / 3600.0,
+        "energy_consumption[Wh]": (energy_consumption - (background_W * runtime))  / 3600.0,
         "total_energy_consumption[Wh]": energy_consumption / 3600.0,        # divide by 3600 to convert from J to Wh
     }
 
     return pd.DataFrame({k: [v] for k, v in summary.items()})
 
 
-def determine_baseline(background_dir: str, baseline_name: str, summary_method: Callable, selection_method: Callable) -> float:
-    dir_path = join(background_dir, baseline_name)
-    assert os.path.isdir(dir_path), f"No directory with background measurements found at {dir_path}"
-    files = [join(dir_path, f) for f in os.listdir(dir_path) if selection_method(f)]
+def summarize_tubostat(path: str, machine: str = "", pipeline: str = "", background_W: float = 0.0, runtime_single_measurement: float = 0.5) -> pd.DataFrame:
+    """
+    Summarize a turbostat output file
 
-    if files:
-        # summarize each baseline (background) run and append to background_runs_df
-        avg_powers = np.array([summary_method(file).get("avg_power[W]") for file in files]).flatten() # type: ignore
-        np.nan_to_num(avg_powers)
-        
-        # average background power used as baseline
-        return avg_powers.mean()
+    The function parses energy consumption, converts energy values from kWh to Wh,
+    and returns a one-row pandas DataFrame.
+
+    Args:
+        path (str): Full path to a perf file
+        machine (str): Machine name (must be provided explicitly).
+        pipeline (str): Pipeline/run name (must be provided explicitly).
+        background_W (float): The average background Wattage.
+        runtime_single_measurement (float): The runtime of a single measurement in seconds (default: 0.5).
+
+    Returns:
+        pd.DataFrame: A single-row DataFrame with columns:
+            - type: "perf"
+            - machine: machine name
+            - pipeline: pipeline/run name
+            - timestamp: datetime of the run
+            - runtime[s]: total runtime in seconds
+            - avg_power[s]: average power consumption in W
+            - energy_consumption CPU[Wh]: energy consumption from CPU
+            - energy_consumption[Wh]: total energy consumption (Wh)
+            - total_energy_consumption[Wh]: total energy consumption without background subtraction (Wh)
+    """
+    # Extract and parse timestamp from the file name
+    timestamp = datetime.strptime(
+        os.path.basename(path).removeprefix('rapl_energy_').removesuffix(".txt"),
+        "%Y-%m-%d_%H-%M-%S",
+    )
+
+    summary = {
+        "type": "rapl",
+        "machine": machine,
+        "pipeline": pipeline,
+        "timestamp": timestamp,
+        "runtime[s]": 0.0,
+        "energy_consumption[Wh]": 0.0,
+        "total_energy_consumption[Wh]": 0.0,        # divide by 3600 to convert from J to Wh
+    }
+    
+    power_measurements = []
+    with open(path, "r") as turbostat_file:
+
+        # Skip first line
+        for line in turbostat_file.readlines()[1:]:
+            power = float(line.strip())
+            power_measurements.append(power)
+            summary["runtime[s]"] += runtime_single_measurement
+            summary["energy_consumption[Wh]"] += (runtime_single_measurement * (power - background_W)) / 3600.0
+            summary["total_energy_consumption[Wh]"] += (runtime_single_measurement * power) / 3600.0
+
+    power_measurements = np.array(power_measurements)
+    summary["avg_power[W]"] = power_measurements.mean()
+
+    # Extracts number from `2696.54 Joules power/energy-pkg/` and 
+
+    return pd.DataFrame({k: [v] for k, v in summary.items()})
+
+def summarize_rapl(path: str, machine: str = "", pipeline: str = "", background_W: float = 0.0, runtime_single_measurement: float = 0.5) -> pd.DataFrame:
+    """
+    Wrapper method for summary of turbostat or perf readings.
+    
+    :param path: Description
+    :type path: str
+    :param machine: Description
+    :type machine: str
+    :param pipeline: Description
+    :type pipeline: str
+    :param background_W: Description
+    :type background_W: float
+    :param runtime_single_measurement: Description
+    :type runtime_single_measurement: float
+    :return: Description
+    :rtype: DataFrame
+    """
+    with open(path, "r") as rapl_file:
+        first_line = rapl_file.readline()
+    
+    if first_line.strip() == "PkgWatt":
+        return summarize_tubostat(path, machine, pipeline, background_W, runtime_single_measurement)
     else:
-        return 0.0
+        return summarize_perf(path, machine, pipeline, background_W)
+    
 
 
-def select_from_list(array: list, selector, modifier = lambda x: x) -> list:
-    return [modifier(element) for element in array if selector(element)]
-
-def save_clean_df(df: pd.DataFrame, save_path: str, sorting_value: str) -> pd.DataFrame:
-    if df is not None and not df.empty:
-        df = df.sort_values(sorting_value)
-        df = df.reset_index(drop=True)
-
-        # save combined summary as TSV
-        df.to_csv(save_path, sep="\t", index=False)
-
-    return df
-
-def array_get_default(arr: List[Any]|np.ndarray[Any], i: int, default: Any) -> Any:
-    if i >= len(arr) - 1:
-        return default
-    else:
-        arr[i]
-
+# GENERAL summary method
 def summarize_energy_measurements_tables(
         run_path: str,
         machine: str,
         background_name: str|None = None,
         ichnos_models: list[str] = ["ichnos_baseline", "ichnos_linear", "ichnos_minmax"],
-        ignored_pipelines: list[str] = ["idle", "login"],
-    ) -> tuple[str, list[pd.DataFrame]]:
+        ignored_pipelines: list[str] = [],
+    ) -> tuple[str, dict[str, pd.DataFrame]]:
+    """
+    Summarize the energy measurements from a benchmarking run.
+    
+    :param run_path: Path to the benchmarking run.
+    :type run_path: str
+    :param machine: Machine name of the run.
+    :type machine: str
+    :param background_name: Name of the background run (default: None).
+    :type background_name: str | None
+    :param ichnos_models: Which models of Ichnos should be determined (default: ["ichnos_baseline", "ichnos_linear", "ichnos_minmax"]).
+    :type ichnos_models: list[str]
+    :param ignored_pipelines: Pipelines that are to be ignored during summary (default: ["idle", "login"]).
+    :type ignored_pipelines: list[str]
+    :return: The path to the summary directory & a dictionary with all dataframes that were created.
+    :rtype: tuple[str, dict[str, DataFrame]]
+    """
     summary_wattmeter_df = pd.DataFrame()
     summary_plugin_df = pd.DataFrame()
     summary_ichnos_df = pd.DataFrame()
-    summary_perf_df = pd.DataFrame()
+    summary_rapl_df = pd.DataFrame()
     
     # --- 1. Determine baseline power for this machine -----------------
     background_path = join(run_path, "background")
     if background_name is None:
         background_name = os.listdir(background_path)[0]
 
-    baseline_W = determine_baseline(background_path, background_name, summarize_wattmeter, lambda f: f.startswith(background_name) and f.endswith(".tsv"))
-    baseline_perf_W = determine_baseline(background_path, background_name, summarize_perf, lambda f: f.startswith(f"{background_name}_energy_") and f.endswith(".txt"))
+    background_W = determine_baseline(background_path, background_name, summarize_wattmeter, lambda f: f.startswith(background_name) and f.endswith(".tsv"))
+    background_rapl_W = determine_baseline(background_path, background_name, summarize_rapl, lambda f: f.startswith(f"{background_name}_energy_") and f.endswith(".txt"))
 
     # --- 2. Summarize all pipeline runs for this machine ----------
     pipelines_path = join(run_path, "pipelines")
@@ -416,14 +546,14 @@ def summarize_energy_measurements_tables(
         # Measurements
         measurement_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.endswith(".tsv"), lambda x: join(pipeline_path, x))
         for measurement_path in measurement_paths:
-            wattmeter_df = summarize_wattmeter(measurement_path, machine, baseline_W)
+            wattmeter_df = summarize_wattmeter(measurement_path, machine, background_W)
             pipeline_runtimes_s.append(wattmeter_df["runtime[s]"].mean())
             summary_wattmeter_df = pd.concat([summary_wattmeter_df, wattmeter_df], ignore_index=True)
 
 
         # Plugin
         co2footprint_trace_paths = select_from_list( os.listdir(pipeline_path), lambda x: x.startswith("co2footprint_trace"), lambda x: join(pipeline_path, x))
-        background_Whs = baseline_W * np.array(pipeline_runtimes_s) / 3600 # J -> Wh
+        background_Whs = background_W * np.array(pipeline_runtimes_s) / 3600 # J -> Wh
         for i, co2footprint_trace_path in enumerate(co2footprint_trace_paths):
             background_Wh = array_get_default(background_Whs, i, 0.0)
             summary_plugin_df = pd.concat([summary_plugin_df, summarize_co2trace(co2footprint_trace_path, machine, background_Wh=background_Wh)], ignore_index=True)
@@ -442,9 +572,9 @@ def summarize_energy_measurements_tables(
                 summary_ichnos_df = pd.concat([summary_ichnos_df,summarize_ichnos(trace_file, machine=machine, pipeline=pipeline, background_Wh=background_Wh)], ignore_index=True)
 
         # Perf
-        perf_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.startswith("rapl_energy_"), lambda x: join(pipeline_path, x))
-        for perf_path in perf_paths:
-            summary_perf_df = pd.concat([summary_perf_df, summarize_perf(perf_path, machine=machine, pipeline=pipeline, baseline_W=baseline_perf_W)], ignore_index=True)
+        rapl_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.startswith("rapl_energy_"), lambda x: join(pipeline_path, x))
+        for rapl_path in rapl_paths:
+            summary_rapl_df = pd.concat([summary_rapl_df, summarize_rapl(rapl_path, machine=machine, pipeline=pipeline, background_W=background_rapl_W)], ignore_index=True)
 
     # --- 3. Finalize combined summary table -------------------------------
     summary_dir = join(run_path, "summaries")
@@ -452,6 +582,57 @@ def summarize_energy_measurements_tables(
     wattmeter_out = save_clean_df(summary_wattmeter_df, join(summary_dir, "summary_measurement_runs.tsv"), "start")
     plugin_out = save_clean_df(summary_plugin_df, join(summary_dir, "summary_plugin_runs.tsv"), "timestamp")
     ichnos_out = save_clean_df(summary_ichnos_df, join(summary_dir, "summary_ichnos_runs.tsv"), "timestamp")
-    perf_out = save_clean_df(summary_perf_df, join(summary_dir, "summary_perf_runs.tsv"), "timestamp")
+    rapl_out = save_clean_df(summary_rapl_df, join(summary_dir, "summary_rapl_runs.tsv"), "timestamp")
 
-    return summary_dir, [wattmeter_out, plugin_out, ichnos_out, perf_out]
+    return summary_dir, {"wattmeter": wattmeter_out, "plugin": plugin_out, "ichnos": ichnos_out, "rapl": rapl_out}
+
+
+def summarize_folder(
+    dir_path: str,
+    machine: str,
+    background_name: str|None = None,
+    ichnos_models: list[str] = ["ichnos_baseline", "ichnos_linear", "ichnos_minmax"],
+    ignored_pipelines: list[str] = []
+    ) -> List[tuple[str, dict[str, pd.DataFrame]]]:
+    """
+    Summarize the energy measurements from several benchmarking runs.
+    
+    :param dir_path: Path to the benchmarking runs.
+    :type dir_path: str
+    :param machine: Machine name of the run.
+    :type machine: str
+    :param background_name: Name of the background run (default: None).
+    :type background_name: str | None
+    :param ichnos_models: Which models of Ichnos should be determined (default: ["ichnos_baseline", "ichnos_linear", "ichnos_minmax"]).
+    :type ichnos_models: list[str]
+    :param ignored_pipelines: Pipelines that are to be ignored during summary (default: ["idle", "login"]).
+    :type ignored_pipelines: list[str]
+    :return: The path to the summary directory & a dictionary with all dataframes that were created.
+    :rtype: tuple[str, dict[str, DataFrame]]
+    """
+    results = []
+    for root, folders, files in os.walk(dir_path):
+        if os.path.isdir(join(root, "background")) and os.path.isdir(join(root, "pipelines")):
+            print(f"Summarizing {root}...")
+            result = summarize_energy_measurements_tables(root, machine, background_name, ichnos_models, ignored_pipelines)
+            results.append(result)
+    return results
+
+
+# CLI
+argparser = argparse.ArgumentParser("Benchmarking summarizer")
+argparser.add_argument("-d", "--dir")
+argparser.add_argument("-p", "--path")
+argparser.add_argument("-m", "--machine", required=True)
+argparser.add_argument("-bg", "--background", default=None)
+argparser.add_argument("-ic", "--ichnos", nargs="+", default=["ichnos_baseline", "ichnos_linear", "ichnos_minmax"])
+argparser.add_argument("-i", "--ignored", nargs="+", default=[])
+
+if __name__ == "__main__":
+    args = argparser.parse_args()
+    assert args.dir or args.path, "One path, either to a experiment directory or run directory must be given."
+
+    if args.path:
+        results = summarize_energy_measurements_tables(args.path, args.machine, args.background, args.ichnos, args.ignored)
+    elif args.dir:
+        results = summarize_folder(args.dir, args.machine, args.background, args.ichnos, args.ignored)
