@@ -142,25 +142,14 @@ def plot_turbostress_readings(
 
 
 ### Results plot
-def combine_summary_dataframes(
-        run_folder: str,
-        plugin_summary: str = "summary_plugin_runs.tsv",
-        measurement_summary: str = "summary_measurement_runs.tsv",
-        ichnos_summary:str = "summary_ichnos_runs.tsv",
-        rapl_summary:str = "summary_rapl_runs.tsv",
-    ) -> pd.DataFrame|None:
+def combine_summary_dataframes(paths: list[str]) -> pd.DataFrame|None:
     # Read all dataframes
-    
     dfs: list[pd.DataFrame] = []
-    for summary_file in [plugin_summary, measurement_summary, ichnos_summary, rapl_summary]:
-        summary_path = join(run_folder, summary_file)
-        if not os.path.isfile(summary_path):
+    for path in paths:
+        if not os.path.isfile(path):
             return None
         else:
-            df = pd.read_csv(summary_path, sep="\t")
-            # Select only linear Ichnos model
-            if "power_model" in df.columns:
-                df = df[df["power_model"] == "linear"]
+            df = pd.read_csv(path, sep="\t")
             dfs.append(df)
 
     # Concatenate
@@ -168,12 +157,7 @@ def combine_summary_dataframes(
 
     # Rename columns and types
     df["pipeline"] = df["pipeline"].apply(lambda x: f"\\verb|{x}|")
-    df = df.rename(columns={"total_energy_consumption[Wh]": "Total energy consumption[Wh]",
-                            "energy_consumption[Wh]": "Energy consumption[Wh]",
-                            "energy_consumption CPU[Wh]": "Energy consumption CPU[Wh]",
-                            "energy_consumption memory[Wh]": "Energy consumption memory[Wh]",
-                            "pipeline": "Pipeline", 
-                            "type": "Generation method"})
+    df.columns = [" ".join(col.capitalize().split("_")) for col in df.columns]
     
     return df.reset_index()
 
@@ -213,11 +197,10 @@ def plot_inset_subplot(inset_label: str, df: pd.DataFrame, x_label: str, y_label
 def plot_summary_box_arrows(
         run_folder: str,
         plugin_summary: str = "summary_plugin_runs.tsv",
-        measurement_summary: str = "summary_wattmeter_runs.tsv",
+        wattmeter_summary: str = "summary_wattmeter_runs.tsv",
         ichnos_summary:str = "summary_ichnos_linear_runs.tsv",
         rapl_summary:str = "summary_rapl_runs.tsv",
         arrow_tuples: list[tuple[str, str]] = [("plugin", "measurement"), ("ichnos", "measurement")],
-        rename_generation_methods: dict[str, str] = {"plugin": "nf-co2footprint (linear TDP)", "measurement": "Watt-Meter", "ichnos": "Ichnos (linear fit)", "rapl": "RAPL"},
         show: bool = False
     ):
     matplotlib.rc('text', usetex = True)
@@ -229,13 +212,10 @@ def plot_summary_box_arrows(
     cpu_col = "Energy consumption CPU[Wh]"
     mem_col = "Energy consumption memory[Wh]"
 
-    df = combine_summary_dataframes(run_folder, plugin_summary, measurement_summary, ichnos_summary, rapl_summary)
+    df = combine_summary_dataframes([join(run_folder, summary) for summary in [plugin_summary, wattmeter_summary, ichnos_summary, rapl_summary]])
     if df is None:
         print("Aborting plot because at least one summary dataframe is missing.")
         return None
-
-    df[hue] = df[hue].apply(lambda x: rename_generation_methods.get(x))
-    arrow_tuples = [(rename_generation_methods.get(comparator, comparator), rename_generation_methods.get(measurement, measurement)) for comparator, measurement in arrow_tuples]
 
     pipelines = df[x_label].unique()
     generation_methods = df[hue].unique()

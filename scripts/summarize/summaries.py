@@ -172,7 +172,7 @@ def summarize_wattmeter(
     df["energy_consumption[W]"] = df["power_W"] - background_W
 
     summary = {
-        "type": "measurement",
+        "generation_method": "Watt-Meter",
         "machine": machine,
         "pipeline": os.path.basename(path).split("_")[0],
         "timestamp": pd.to_datetime(df["timestamp"][0]).round("s").replace(tzinfo=None) + pd.Timedelta(hours=1),
@@ -234,7 +234,7 @@ def summarize_co2trace(path: str, machine: str, background_Wh: float) -> pd.Data
 
     # Initialize summary dictionary with default values
     summary = {
-        "type": "plugin",
+        "generation_method": "nf-co2footprint (linear TDP)",
         "machine": machine,
         "pipeline": name,
         "timestamp": pd.to_datetime(timestamp).round("min"),
@@ -334,7 +334,7 @@ def summarize_ichnos(path: str, machine: str, pipeline: str, background_Wh: floa
 
     # Build summary DataFrame
     summary = {
-        "type": "ichnos",
+        "generation_method": f"Ichnos ({power_model} fit)",
         "machine": machine,
         "pipeline": pipeline,
         "timestamp": timestamp,
@@ -398,7 +398,7 @@ def summarize_perf(path: str, machine: str = "", pipeline: str = "", background_
         energy_consumption = np.nan
     
     summary = {
-        "type": "perf",
+        "generation_method": "RAPL (perf stats)",
         "machine": machine,
         "pipeline": pipeline,
         "timestamp": timestamp,
@@ -444,7 +444,7 @@ def summarize_tubostat(path: str, machine: str = "", pipeline: str = "", backgro
     )
 
     summary = {
-        "type": "rapl",
+        "generation_method": "RAPL (turbostat)",
         "machine": machine,
         "pipeline": pipeline,
         "timestamp": timestamp,
