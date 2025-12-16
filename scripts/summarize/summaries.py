@@ -148,7 +148,7 @@ def determine_baseline(background_dir: str, baseline_name: str, summary_method: 
 
 ### single SUMMARY methods
 def summarize_wattmeter(
-    path: str, machine: str = "", background_W: float = 0.0
+    path: str, run_name: str = "", machine: str = "", background_W: float = 0.0
 ) -> pd.DataFrame:
     """
     Summarize one measurement TSV by computing runtime and energy statistics.
@@ -173,6 +173,7 @@ def summarize_wattmeter(
 
     summary = {
         "generation_method": "Watt-Meter",
+        "run": run_name,
         "machine": machine,
         "pipeline": os.path.basename(path).split("_")[0],
         "timestamp": pd.to_datetime(df["timestamp"][0]).round("s").replace(tzinfo=None) + pd.Timedelta(hours=1),
@@ -195,7 +196,7 @@ def summarize_wattmeter(
     return pd.DataFrame({k: [v] for k, v in summary.items()})
 
 
-def summarize_co2trace(path: str, machine: str, background_Wh: float) -> pd.DataFrame:
+def summarize_co2trace(path: str, run_name: str, machine: str, background_Wh: float) -> pd.DataFrame:
     """
     Summarize a single nf-co2footprint plugin trace file into one aggregated row.
 
@@ -235,6 +236,7 @@ def summarize_co2trace(path: str, machine: str, background_Wh: float) -> pd.Data
     # Initialize summary dictionary with default values
     summary = {
         "generation_method": "nf-co2footprint (linear TDP)",
+        "run": run_name,
         "machine": machine,
         "pipeline": name,
         "timestamp": pd.to_datetime(timestamp).round("min"),
@@ -281,7 +283,7 @@ def summarize_co2trace(path: str, machine: str, background_Wh: float) -> pd.Data
     return pd.DataFrame(summary)
 
 
-def summarize_ichnos(path: str, machine: str, pipeline: str, background_Wh: float = 0.0) -> pd.DataFrame:
+def summarize_ichnos(path: str, run_name: str, machine: str, pipeline: str, background_Wh: float = 0.0) -> pd.DataFrame:
     """
     Summarize an IchnosCF (OperationalCarbon) YAML-based summary file.
 
@@ -335,6 +337,7 @@ def summarize_ichnos(path: str, machine: str, pipeline: str, background_Wh: floa
     # Build summary DataFrame
     summary = {
         "generation_method": f"Ichnos ({power_model} fit)",
+        "run": run_name,
         "machine": machine,
         "pipeline": pipeline,
         "timestamp": timestamp,
@@ -349,7 +352,7 @@ def summarize_ichnos(path: str, machine: str, pipeline: str, background_Wh: floa
 
     return pd.DataFrame({k: [v] for k, v in summary.items()})
 
-def summarize_perf(path: str, machine: str = "", pipeline: str = "", background_W: float = 0.0) -> pd.DataFrame:
+def summarize_perf(path: str, run_name: str = "", machine: str = "", pipeline: str = "", background_W: float = 0.0) -> pd.DataFrame:
     """
     Summarize a perf output file
 
@@ -411,7 +414,7 @@ def summarize_perf(path: str, machine: str = "", pipeline: str = "", background_
     return pd.DataFrame({k: [v] for k, v in summary.items()})
 
 
-def summarize_tubostat(path: str, machine: str = "", pipeline: str = "", background_W: float = 0.0, runtime_single_measurement: float = 0.5) -> pd.DataFrame:
+def summarize_tubostat(path: str, run_name: str = "", machine: str = "", pipeline: str = "", background_W: float = 0.0, runtime_single_measurement: float = 0.5) -> pd.DataFrame:
     """
     Summarize a turbostat output file
 
@@ -445,6 +448,7 @@ def summarize_tubostat(path: str, machine: str = "", pipeline: str = "", backgro
 
     summary = {
         "generation_method": "RAPL (turbostat)",
+        "run": run_name,
         "machine": machine,
         "pipeline": pipeline,
         "timestamp": timestamp,
@@ -471,7 +475,7 @@ def summarize_tubostat(path: str, machine: str = "", pipeline: str = "", backgro
 
     return pd.DataFrame({k: [v] for k, v in summary.items()})
 
-def summarize_rapl(path: str, machine: str = "", pipeline: str = "", background_W: float = 0.0, runtime_single_measurement: float = 0.5) -> pd.DataFrame:
+def summarize_rapl(path: str, run_name: str = "", machine: str = "", pipeline: str = "", background_W: float = 0.0, runtime_single_measurement: float = 0.5) -> pd.DataFrame:
     """
     Wrapper method for summary of turbostat or perf readings.
     
@@ -492,9 +496,9 @@ def summarize_rapl(path: str, machine: str = "", pipeline: str = "", background_
         first_line = rapl_file.readline()
     
     if first_line.strip() == "PkgWatt":
-        return summarize_tubostat(path, machine, pipeline, background_W, runtime_single_measurement)
+        return summarize_tubostat(path, run_name, machine, pipeline, background_W, runtime_single_measurement)
     else:
-        return summarize_perf(path, machine, pipeline, background_W)
+        return summarize_perf(path, run_name, machine, pipeline, background_W)
 
 
 # GENERAL summary method
@@ -521,6 +525,8 @@ def summarize_energy_measurements_tables(
     :return: The path to the summary directory & a dictionary with all dataframes that were created.
     :rtype: tuple[str, dict[str, DataFrame]]
     """
+    run_name = os.path.basename(run_path)
+
     # --- 1. Determine baseline power for this machine -----------------
     background_path = join(run_path, "background")
     if background_name is None:
@@ -574,7 +580,7 @@ def summarize_energy_measurements_tables(
             match label.split("_")[0]:
                 case "wattmeter":
                     for path in paths:
-                        wattmeter_df = summarize_wattmeter(path, machine, background_W)
+                        wattmeter_df = summarize_wattmeter(path, run_name, machine, background_W)
                         pipeline_runtimes_s.append(wattmeter_df["runtime[s]"].mean())
                         summary_dfs[label] = pd.concat([summary_dfs[label], wattmeter_df], ignore_index=True)
 
@@ -583,15 +589,15 @@ def summarize_energy_measurements_tables(
 
                 case "plugin":
                     for i, path in enumerate(paths):
-                        summary_dfs[label] = pd.concat([summary_dfs[label], summarize_co2trace(path, machine, background_Wh=list_get_default(background_Whs, i, 0.0))], ignore_index=True)
+                        summary_dfs[label] = pd.concat([summary_dfs[label], summarize_co2trace(path, run_name, machine, background_Wh=list_get_default(background_Whs, i, 0.0))], ignore_index=True)
                 
                 case "ichnos":                    
-                    for i, trace_file in enumerate(paths):
-                        summary_dfs[label] = pd.concat([summary_dfs[label],summarize_ichnos(trace_file, machine=machine, pipeline=pipeline, background_Wh=list_get_default(background_Whs, i, 0.0))], ignore_index=True)
+                    for i, path in enumerate(paths):
+                        summary_dfs[label] = pd.concat([summary_dfs[label],summarize_ichnos(path, run_name, machine=machine, pipeline=pipeline, background_Wh=list_get_default(background_Whs, i, 0.0))], ignore_index=True)
                 
                 case "rapl":
                     for path in paths:
-                        summary_dfs[label] = pd.concat([summary_dfs[label], summarize_rapl(path, machine=machine, pipeline=pipeline, background_W=background_rapl_W)], ignore_index=True)
+                        summary_dfs[label] = pd.concat([summary_dfs[label], summarize_rapl(path, run_name, machine=machine, pipeline=pipeline, background_W=background_rapl_W)], ignore_index=True)
         
 
     # --- 3. Finalize combined summary table -------------------------------
