@@ -30,7 +30,7 @@ CMD=("$@")
 # --- Begin logging ---
 echo "PkgWatt" > "$OUTFILE"
 
-turbostat --interval 0.5 --quiet --no-msr --show PkgWatt | stdbuf -oL awk '/^[0-9]/ { print $0; }' >> "$OUTFILE" & ts_pid=$!
+turbostat --interval 0.5 --quiet --no-msr --show PkgWatt | stdbuf -oL awk '/^[0-9]/ { print $1; }' >> "$OUTFILE" & ts_pid=$!
 
 # --- Run the command ---
 "${CMD[@]}"

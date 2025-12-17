@@ -317,7 +317,7 @@ class Runner:
         remote_run_dir: str,
         remote_nextflow_home: str,
         local_target_dir: str,
-        config: str|None = None,
+        config: str = "",
         clean_start: bool = True,
         cores: int = 0,
         threads : int = 0,
@@ -325,6 +325,7 @@ class Runner:
         nextflow_path: str = "nextflow",
         rapl_cmd: str = "perf stat -e power/energy-pkg/",
         retries: int = 1,
+        timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S"),
     ):
         """
         Launch a pipeline on a remote server and record power/energy usage until it finishes.
@@ -352,12 +353,14 @@ class Runner:
         Raises:
             Exception: If the pipeline fails (detected by specific output lines).
         """
+        # Add universal timestamp to config
+        config = f"params.trace_report_suffix = '{timestamp}'" + "\n\n" + config
+
         # Prepare a local file path for energy measurements
-        timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         export_dir = os.path.join(local_target_dir, "pipelines", pipeline["name"])
         os.makedirs(export_dir, exist_ok=True)
-        export_path = os.path.join(export_dir, f"{pipeline['name']}_{timestamp}.tsv")
-        out_dir = f"out_{pipeline['name']}"
+        export_path = os.path.join(export_dir, f"wattmeter_{pipeline['name']}_{timestamp}.tsv")
+        out_dir = "out"
 
         await self.configure_environment(remote_run_dir, config, clean_start, out_dir)
 
@@ -412,7 +415,7 @@ class Runner:
                 await asyncio.sleep(10 * 60)
                 return self.measure_pipeline(
                     pipeline, remote_run_dir, remote_nextflow_home, local_target_dir, config, clean_start,
-                    cores, threads, rapl_measurements, nextflow_path, rapl_cmd, retries -1
+                    cores, threads, rapl_measurements, nextflow_path, rapl_cmd, retries -1, timestamp
                 )
             else:
                 raise e
@@ -420,7 +423,15 @@ class Runner:
             # Ensure the measurement task is cancelled if an error occurs
             measure_task.cancel()
 
-        return export_dir
+        # Define glob requests that should fetch the correct result files
+        file_globs = [f"pipeline_info/execution_trace_{timestamp}*"]
+        if "id 'nf-co2footprint" in config:
+            file_globs.append(f"pipeline_info/co2footprint_trace_{timestamp}*")
+        if rapl_measurements:
+            file_globs.append(f"rapl_energy_{timestamp}*")
+        fetch_glob = f"{remote_run_dir}/out/" + "{"+ ",".join(file_globs) + "}"
+                
+        return export_dir, fetch_glob
 
 
     def fetch_remote_files(

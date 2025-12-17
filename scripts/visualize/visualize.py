@@ -224,11 +224,11 @@ def plot_summary_box_arrows(
 
     ### MAIN PLOT ###
     fig, ax = plt.subplots(figsize=(12,6))
-    ax = sns.barplot(x=x_label, y=y_label, hue=hue, data=df, ax=ax, errorbar=("pi", 95), capsize=0.1, err_kws={'linewidth': 1.5})
+    ax = sns.barplot(x=x_label, y=y_label, hue=hue, data=df, ax=ax, capsize=0.1, err_kws={'linewidth': 1.5})
     
     #### INSET AXIS (ZOOM) ###
     inset_label = '\\verb|demo|'
-    ax_inset, ymax = plot_inset_subplot(sns.barplot, inset_label, df, x_label, y_label, hue=hue, ax=ax, errorbar=("pi", 95), capsize=0.1, estimator="median", err_kws={'linewidth': 1.5})
+    ax_inset, ymax = plot_inset_subplot(sns.barplot, inset_label, df, x_label, y_label, hue=hue, ax=ax, capsize=0.1, estimator="median", err_kws={'linewidth': 1.5})
 
     # Collect the generated bars on the axis as BBoxes of their rectangles
     gen_i = 0
@@ -419,7 +419,7 @@ def plot_trace_box(
 
     ### MAIN PLOT ###
     fig, ax = plt.subplots(figsize=(18,9))
-    ax = sns.barplot(x=x_label, y=y_label, data=df, ax=ax, errorbar=("pi", 95), capsize=0.1, err_kws={'linewidth': 1.5})
+    ax = sns.barplot(x=x_label, y=y_label, data=df, ax=ax, capsize=0.1, err_kws={'linewidth': 1.5})
     
     # Collect the generated bars on the axis as BBoxes of their rectangles
     bar_boxes = {}
@@ -516,6 +516,7 @@ def plot_cross_comparison(
 
     ax_inset = None
     inset_max = 0.0
+    y_max = 0.0
     for i, summary in enumerate(summaries):
         summary_paths = [os.path.join(version_path, run, "summaries", summary) for run in runs]
         df = combine_summary_dataframes(summary_paths)
@@ -533,7 +534,7 @@ def plot_cross_comparison(
             assert ax_inset
             ax_inset, inset_max = plot_inset_subplot(plot_method, inset_label, df, x_label, y_label, hue=hue, ax=ax, ax_inset=ax_inset, ymax=inset_max, **plot_kwargs)
             
-        y_max = df[y_label].max() * 1.05
+        y_max = max(df[y_label].max() * 1.05, y_max)
         
         ax.set_ylim(0, y_max)
         ax.set_xlabel(x_label, labelpad=10)
@@ -544,6 +545,7 @@ def plot_cross_comparison(
 
         ax.legend(unique.values(), unique.keys())
 
+    plt.title("Cross comparison of permutation runs")
     plt.tight_layout()
 
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
@@ -585,11 +587,11 @@ def plot_plugin_impact(
 
     ### MAIN PLOT ###
     fig, ax = plt.subplots(figsize=(12,6))
-    ax = sns.barplot(x=x_label, y=y_label, hue=hue, data=df, ax=ax, errorbar=("pi", 95), capsize=0.1, err_kws={'linewidth': 1.5})
+    ax = sns.barplot(x=x_label, y=y_label, hue=hue, data=df, ax=ax, capsize=0.1, err_kws={'linewidth': 1.5})
     
     #### INSET AXIS (ZOOM) ###
     inset_label = '\\verb|demo|'
-    ax_inset, ymax = plot_inset_subplot(sns.barplot, inset_label, df, x_label, y_label, hue=hue, ax=ax, errorbar=("pi", 95), capsize=0.1, estimator="median", err_kws={'linewidth': 1.5})
+    ax_inset, ymax = plot_inset_subplot(sns.barplot, inset_label, df, x_label, y_label, hue=hue, ax=ax, capsize=0.1, estimator="median", err_kws={'linewidth': 1.5})
 
     # Collect the generated bars on the axis as BBoxes of their rectangles
     hue_i = 0

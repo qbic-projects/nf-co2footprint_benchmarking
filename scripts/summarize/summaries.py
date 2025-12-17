@@ -461,7 +461,7 @@ def summarize_tubostat(path: str, run_name: str = "", machine: str = "", pipelin
     with open(path, "r") as turbostat_file:
 
         # Skip first line
-        for line in turbostat_file.readlines()[1:]:
+        for line in turbostat_file.readlines()[1::2]:
             power = float(line.strip())
             power_measurements.append(power)
             summary["runtime[s]"] += runtime_single_measurement
@@ -532,8 +532,8 @@ def summarize_energy_measurements_tables(
     if background_name is None:
         background_name = os.listdir(background_path)[0]
 
-    background_W = determine_baseline(background_path, background_name, summarize_wattmeter, lambda f: f.startswith(background_name) and f.endswith(".tsv"))
-    background_rapl_W = determine_baseline(background_path, background_name, summarize_rapl, lambda f: f.startswith(f"{background_name}_energy_") and f.endswith(".txt"))
+    background_W = determine_baseline(background_path, background_name, summarize_wattmeter, lambda f: f.startswith(f"wattmeter_{background_name}") and f.endswith(".tsv"))
+    background_rapl_W = determine_baseline(background_path, background_name, summarize_rapl, lambda f: f.startswith(f"rapl_{background_name}_energy_") and f.endswith(".txt"))
 
     # --- 2. Summarize all pipeline runs for this machine ----------    
     pipelines_path = join(run_path, "pipelines")
@@ -553,7 +553,7 @@ def summarize_energy_measurements_tables(
         co2footprint_trace_paths = select_from_list( os.listdir(pipeline_path), lambda x: x.startswith("co2footprint_trace"), lambda x: join(pipeline_path, x))
         measurement_paths = add_filled(measurement_paths, "plugin", co2footprint_trace_paths)
 
-        rapl_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.startswith("rapl_energy_"), lambda x: join(pipeline_path, x))
+        rapl_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.startswith("rapl_"), lambda x: join(pipeline_path, x))
         measurement_paths = add_filled(measurement_paths, "rapl", rapl_paths)
 
         # Use all given ichnos models

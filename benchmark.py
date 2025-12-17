@@ -55,7 +55,7 @@ async def measure_background(
         machine_out_dir: str,
         background_name: str = "idle",
         background_cmd: str|None = None,
-        testing: bool|None = None
+        testing: bool|None = None,
     ):
     """
     Measure the background power consumption of a machine, when a single or no command is run.
@@ -67,7 +67,7 @@ async def measure_background(
         timestamp = None
         if background_cmd:
             timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-            cmd = background_cmd.replace("<background_name>", background_name).replace("<timestamp>", timestamp)
+            cmd = background_cmd.replace("<background_file>", f"rapl_{background_name}_{timestamp}.txt")
             outfile = [arg for arg in cmd.split() if background_name in arg and timestamp in arg][0]
 
         export_path = await machine_pipeline_runner.measure_over_time(machine_out_dir, "10m", background_name, cmd, timestamp)
@@ -132,19 +132,16 @@ async def run_benchmark(
             print("⚠️ This pipeline did not yet run sucessfully on the selected machine.")
 
         # Do run and fetch results
-        file_globs = ["pipeline_info/execution_trace*"] + ["pipeline_info/co2footprint_trace*"] if use_plugin else [] + ["rapl_energy_*"] if rapl_measurements else []
-        fetch_glob = f"{remote_run_dir}/out_{pipeline['name']}/" + "{"+ ",".join(file_globs) + "}"
         failed_repetitions = 0
         for i in tqdm(range(repetitions), "Recording runs"):
+            timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
             try:
-                export_paths.append(
-                    await machine_pipeline_runner.measure_pipeline(
-                        pipeline, remote_run_dir, remote_nextflow_home, run_out_dir,
-                        config, clean_start, cores, threads, rapl_measurements, nextflow_path, rapl_cmd, retries
-                    )
+                export_path, fetch_glob = await machine_pipeline_runner.measure_pipeline(
+                    pipeline, remote_run_dir, remote_nextflow_home, run_out_dir,
+                    config, clean_start, cores, threads, rapl_measurements, nextflow_path, rapl_cmd, retries, timestamp
                 )
+                export_paths.append(export_path)
                 machine_pipeline_runner.fetch_remote_files(join(run_out_dir, 'pipelines', pipeline["name"]), fetch_glob)
-                machine_pipeline_runner.clean_remote_files(fetch_glob)
             except Exception as e:
                 failed_repetitions += 1
                 print(e)
@@ -160,6 +157,7 @@ def get_env_var(name: str, env: dict):
 
 async def main(experiments_path: str, pipelines_path:str):
     step = "setup"
+    timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     try:
         # Determine environment parameters
         base_dir = abspath(".")
@@ -177,7 +175,6 @@ async def main(experiments_path: str, pipelines_path:str):
         experiment_options = put_if_absent(experiment_options, "measurement_out_dir", join(experiment_options["out_dir"], "measurements"))
         experiment_options = put_if_absent(experiment_options, "machine_out_dir", join(experiment_options["measurement_out_dir"], experiment_options["server_name"]))
 
-        timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         metadata_recorder.set_path(join(experiment_options["out_dir"], f"metadata_{timestamp}.tsv"))
         logger.set_path(join(experiment_options["out_dir"], "benchmarking.log"))
         logger.log("Defined environment.", step=True)
@@ -243,6 +240,7 @@ async def main(experiments_path: str, pipelines_path:str):
                     match step:
                         case "run":
                             run_dir, export_paths = await run_benchmark(
+                                
                                 machine_pipeline_runner=machine_pipeline_runner,
                                 config_path=join(base_dir, "assets", "nextflow.config"),
                                 pipelines=format_dict(pipelines_base, experiment_options | run_options),
