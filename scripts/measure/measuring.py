@@ -223,7 +223,13 @@ class Runner:
         """
         # Commands
         setup_cmd = f"mkdir -p {remote_run_dir}; cd {remote_run_dir}; export PATH=\"{remote_nextflow_home}:$PATH\""
-        clean_cmd = "nextflow log -q | while IFS= read -r line; do nextflow clean -quiet -force -keep-logs  $line; done"
+        clean_cmd = "nextflow log -q | while IFS= read -r run_name; do " +\
+                        "nextflow clean -quiet -force -keep-logs $run_name; " +\
+                        "line=$(cat .nextflow/history | grep $run_name); " +\
+                        'history=$(sed "/$line/d" .nextflow/history); ' +\
+                        'echo $history >| .nextflow/history; ' +\
+                        'echo $line >> .nextflow/history.bak;' +\
+                    "done"
         pull_cmd = f"nextflow pull {pipeline['repo']}/{pipeline['name']} -r {pipeline['revision']}"
         drop_cmd = f"nextflow drop {pipeline['repo']}/{pipeline['name']} -r {pipeline['revision']}"
         config_cmd = f"cat > {remote_run_dir}/nextflow.config"
@@ -378,7 +384,6 @@ class Runner:
             pipeline_cmd = f"taskset -c {','.join(threads_list)} " + pipeline_cmd
         if rapl_measurements:
             pipeline_cmd = f"{rapl_cmd} -o {out_dir}/rapl_energy_{timestamp}.txt " + pipeline_cmd
-        print(f"\nExecuting {pipeline_cmd} on remote.")
 
         # Prepare execution
         await self.configure_environment(pipeline, remote_run_dir, config, remote_nextflow_home, clean_start, pull_state, out_dir)
@@ -391,6 +396,7 @@ class Runner:
         )
 
         # Launch the remote pipeline via sshpass + ssh
+        print(f"\nExecuting {pipeline_cmd} on remote.")
         try:
             command = self.ssh_cmd + ["; ".join(
                 [

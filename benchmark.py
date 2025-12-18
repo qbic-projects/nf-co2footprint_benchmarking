@@ -210,7 +210,7 @@ async def main(experiments_path: str):
 
 
         # EXPERIMENTS 1-X: Run multiple pipelines
-        for run_options in tqdm(experiment_options["runs"], "Completed runs:"):
+        for run_options in tqdm(experiment_options["runs"], "Completed runs"):
             try:
                 # Fill child with parent options, if missing
                 run_options = put_if_absent(run_options, "run_name", experiment_options.get("name"))
@@ -229,7 +229,6 @@ async def main(experiments_path: str):
                 run_dir = run_options.pop("run_dir", None)
                 summary_dir = run_options.pop("summary_dir", join(run_dir, "summaries") if run_dir else None)
                 for step in steps:
-                    print(step)
                     match step:
                         case "run":
                             run_dir, export_paths = await run_benchmark(
