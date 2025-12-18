@@ -46,7 +46,7 @@ async def hello_connect(ssh_pass: list[str], user: str, address: str):
     """
     process = await test_connection(ssh_pass, user, address)
     stdout, stderr = await process.communicate()
-    assert stdout == b"Hello there!\n"
+    assert stdout == b"Hello there!\n", f"No connection to the server '{user}@{address}' could be established."
     print(stdout.decode())
 
 async def measure_background(
@@ -98,6 +98,7 @@ async def run_benchmark(
         threads: int = 0,
         use_plugin: bool = True,
         config_path: str = join(os.path.abspath("."), "assets", "nextflow.config"),
+        turbostat_path: str = join(os.path.abspath("."), "scripts", "measure", "measure_PkgWatt.sh"),
         rapl_measurements: bool = True,
         nextflow_path: str = "nextflow",
         config_additions: str = "",
@@ -113,6 +114,9 @@ async def run_benchmark(
         config = modify_threads(config, threads)
         config = modify_plugin_usage(config, use_plugin)
         config += config_additions
+
+    with open(turbostat_path, "r") as turbostat_file:
+        turbostat = turbostat_file.read()
 
     export_paths = []
     run_out_dir = join(machine_out_dir, run_version, run_name)
@@ -133,7 +137,7 @@ async def run_benchmark(
             try:
                 export_path, fetch_glob = await machine_pipeline_runner.measure_pipeline(
                     pipeline_run, remote_run_dir, remote_nextflow_home, run_out_dir,
-                    config, clean_start, pull_state, cores, threads, rapl_measurements, nextflow_path, rapl_cmd, retries, timestamp
+                    config, turbostat, clean_start, pull_state, cores, threads, rapl_measurements, nextflow_path, rapl_cmd, retries, timestamp
                 )
                 export_paths.append(export_path)
                 machine_pipeline_runner.fetch_remote_files(join(run_out_dir, 'pipelines', pipeline_run["name"]), fetch_glob)
@@ -234,6 +238,7 @@ async def main(experiments_path: str):
                             run_dir, export_paths = await run_benchmark(
                                 machine_pipeline_runner=machine_pipeline_runner,
                                 config_path=join(base_dir, "assets", "nextflow.config"),
+                                turbostat_path=join(base_dir, "scripts", "measure", "measure_PkgWatt.sh"),
                                 **run_options
                             )
 
