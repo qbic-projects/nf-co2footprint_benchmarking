@@ -228,10 +228,10 @@ class Runner:
                         "line=$(cat .nextflow/history | grep $run_name); " +\
                         'history=$(sed "/$line/d" .nextflow/history); ' +\
                         'echo $history >| .nextflow/history; ' +\
-                        'echo $line >> .nextflow/history.bak;' +\
+                        'echo $line >> .nextflow/history.bak; ' +\
                     "done"
         pull_cmd = f"nextflow pull {pipeline['repo']}/{pipeline['name']} -r {pipeline['revision']}"
-        drop_cmd = f"nextflow drop {pipeline['repo']}/{pipeline['name']} -r {pipeline['revision']}"
+        drop_cmd = f"nextflow drop {pipeline['repo']}/{pipeline['name']}"
         config_cmd = f"cat > {remote_run_dir}/nextflow.config"
         out_dir_cmd = f"mkdir -p {out_dir}"
 
