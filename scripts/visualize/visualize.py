@@ -166,11 +166,12 @@ def combine_summary_dataframes(paths: list[str]) -> pd.DataFrame|None:
 
 def plot_inset_subplot(plot_method, inset_label: str, df: pd.DataFrame, x_label: str, y_label: str, hue: str, ax: Axes, ax_inset: Axes|None = None, ymax: float= 0.0, **kwargs) -> tuple[Axes, float]:
     # Extract inset dataframe
+    num_x = len(df[x_label].unique())
     df_inset = df[df[x_label] == inset_label]
 
     # Create an inset axis
     if ax_inset is None:
-        ax_inset = inset_axes(ax, width="25%", height="33%", loc='lower left', borderpad=4)
+        ax_inset = inset_axes(ax, width=f"{100/(num_x + 1)}%", height="33%", loc='lower left', borderpad=3.5)
 
     ax_inset = plot_method(x=x_label, y=y_label, hue=hue, data=df_inset, ax=ax_inset, legend=False, **kwargs)
     assert isinstance(ax_inset, Axes)
@@ -188,17 +189,17 @@ def plot_inset_subplot(plot_method, inset_label: str, df: pd.DataFrame, x_label:
 
     # Style border
     for spine in ax_inset.spines.values():
-        spine.set_edgecolor("black")
+        spine.set_edgecolor("grey")
         spine.set_linewidth(1.2)
 
     # Draw connector lines between inset and original axis
-    mark_inset(ax, ax_inset, loc1=3, loc2=4, fc="none", ec="0.4", lw=0.75)
+    mark_inset(ax, ax_inset, loc1=3, loc2=4, facecolor="none", edgecolor="grey", linewidth=0.75, capstyle="projecting")
     
     return ax_inset, ymax
 
 
 def plot_summary_box_arrows(
-        run_folder: str,
+        run_folder: str|list[str],
         plugin_summary: str = "summary_plugin_runs.tsv",
         wattmeter_summary: str = "summary_wattmeter_runs.tsv",
         ichnos_summary:str = "summary_ichnos_linear_runs.tsv",
@@ -215,7 +216,15 @@ def plot_summary_box_arrows(
     cpu_col = "Energy consumption CPU[Wh]"
     mem_col = "Energy consumption memory[Wh]"
 
-    df = combine_summary_dataframes([join(run_folder, summary) for summary in [plugin_summary, wattmeter_summary, ichnos_summary, rapl_summary]])
+    if isinstance(run_folder, list):
+       df = pd.concat([
+           combine_summary_dataframes([join(df, summary) for summary in [plugin_summary, wattmeter_summary, ichnos_summary, rapl_summary]])
+           for df in run_folder
+        ])
+       run_folder = run_folder[0]
+    else:
+        df = combine_summary_dataframes([join(run_folder, summary) for summary in [plugin_summary, wattmeter_summary, ichnos_summary, rapl_summary]])
+       
     if df is None:
         print("Aborting plot because at least one summary dataframe is missing.")
         return None
