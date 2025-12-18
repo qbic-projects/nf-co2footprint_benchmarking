@@ -65,8 +65,10 @@ Available parameters:
   - "ichnos": Run ichnos on pipeline results. Requires `run_dir` setting if previous step was not executed.
   - "summary": Summarize run and ichnos results. Requires `run_dir`, `server_name` and `background_name` settings if previous steps were not executed.
   - "plot": Plot the summary. Requires `summary_dir` if previous step was not executed beforehand.
-- pipeline_runs: <list>; A list of pipelines with their name (+ test_size). If no test_size is given, "full" is assumed.
+- pipeline_default: <dict>; A default setting for pipelines
+- pipeline_runs: <list>; A list of pipelines with their name and revision and other parameters that are not specified in `pipeline_default`
 - repetitions: <number> of repetions of one pipeline
+- pull_state: <str>; Whether or not to download requirements beforehand: "pull" if yes, "drop" for fresh download.
 - use_plugin: <True/False>; Whether to activate the plugin or not.
 - config_additions: <string>; A string that is appended to the end of the `nextflow.config` file that is used during a run.
 - cores: <num>; Number of physical cores that are to be used.

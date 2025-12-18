@@ -172,7 +172,7 @@ def summarize_wattmeter(
     df["energy_consumption[W]"] = df["power_W"] - background_W
 
     summary = {
-        "generation_method": "Watt-Meter",
+        "observation_method": "Watt-Meter",
         "run": run_name,
         "machine": machine,
         "pipeline": os.path.basename(path).split("_")[0],
@@ -235,7 +235,7 @@ def summarize_co2trace(path: str, run_name: str, machine: str, background_Wh: fl
 
     # Initialize summary dictionary with default values
     summary = {
-        "generation_method": "nf-co2footprint (linear TDP)",
+        "observation_method": "nf-co2footprint (linear TDP)",
         "run": run_name,
         "machine": machine,
         "pipeline": name,
@@ -336,7 +336,7 @@ def summarize_ichnos(path: str, run_name: str, machine: str, pipeline: str, back
 
     # Build summary DataFrame
     summary = {
-        "generation_method": f"Ichnos ({power_model} fit)",
+        "observation_method": f"Ichnos ({power_model} fit)",
         "run": run_name,
         "machine": machine,
         "pipeline": pipeline,
@@ -401,7 +401,7 @@ def summarize_perf(path: str, run_name: str = "", machine: str = "", pipeline: s
         energy_consumption = np.nan
     
     summary = {
-        "generation_method": "RAPL (perf stats)",
+        "observation_method": "RAPL (perf stats)",
         "machine": machine,
         "pipeline": pipeline,
         "timestamp": timestamp,
@@ -447,7 +447,7 @@ def summarize_tubostat(path: str, run_name: str = "", machine: str = "", pipelin
     )
 
     summary = {
-        "generation_method": "RAPL (turbostat)",
+        "observation_method": "RAPL (turbostat)",
         "run": run_name,
         "machine": machine,
         "pipeline": pipeline,

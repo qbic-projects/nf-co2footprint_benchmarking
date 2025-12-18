@@ -217,13 +217,15 @@ class Runner:
 
 
 
-    async def configure_environment(self, remote_run_dir: str, config: str|None, clean_start: bool = True, out_dir: str = "out"):
+    async def configure_environment(self, pipeline: dict, remote_run_dir: str, config: str|None, remote_nextflow_home: str, clean_start: bool = True, pull_state: str = "pull", out_dir: str = "out"):
         """
         Configure the remote run directory to suit the needs for the run.
         """
         # Commands
-        setup_cmd = f"mkdir -p {remote_run_dir}; cd {remote_run_dir}"
-        clean_cmd = "rm -rf ./work; rm -rf ./nextflow"
+        setup_cmd = f"mkdir -p {remote_run_dir}; cd {remote_run_dir}; export PATH=\"{remote_nextflow_home}:$PATH\""
+        clean_cmd = "nextflow log -q | while IFS= read -r line; do nextflow clean -quiet -force -keep-logs  $line; done"
+        pull_cmd = f"nextflow pull {pipeline['repo']}/{pipeline['name']} -r {pipeline['revision']}"
+        drop_cmd = f"nextflow drop {pipeline['repo']}/{pipeline['name']} -r {pipeline['revision']}"
         config_cmd = f"cat > {remote_run_dir}/nextflow.config"
         out_dir_cmd = f"mkdir -p {out_dir}"
 
@@ -231,6 +233,11 @@ class Runner:
         remote_commands = [setup_cmd]
         if clean_start:
             remote_commands.append(clean_cmd)
+        match pull_state:
+            case "pull":
+                remote_commands.append(pull_cmd)
+            case "drop":
+                remote_commands.append(drop_cmd)
         if config is not None:
             remote_commands.append(config_cmd)
         if out_dir:
@@ -319,6 +326,7 @@ class Runner:
         local_target_dir: str,
         config: str = "",
         clean_start: bool = True,
+        pull_state: str = "pull",
         cores: int = 0,
         threads : int = 0,
         rapl_measurements: bool = True,
@@ -362,7 +370,18 @@ class Runner:
         export_path = os.path.join(export_dir, f"wattmeter_{pipeline['name']}_{timestamp}.tsv")
         out_dir = "out"
 
-        await self.configure_environment(remote_run_dir, config, clean_start, out_dir)
+        # Define commands
+        #pipeline_cmd = f"{pipeline['cmd'].replace("nextflow", nextflow_path)} --outdir {out_dir}"
+        pipeline_cmd = f"nextflow run {pipeline['repo']}/{pipeline['name']} -r {pipeline['revision']} -profile {pipeline['test_set']},{pipeline['containerization']} --outdir {out_dir}"
+        if cores > 0:
+            threads_list = await self.get_cpu_list(cores, threads)
+            pipeline_cmd = f"taskset -c {','.join(threads_list)} " + pipeline_cmd
+        if rapl_measurements:
+            pipeline_cmd = f"{rapl_cmd} -o {out_dir}/rapl_energy_{timestamp}.txt " + pipeline_cmd
+        print(f"\nExecuting {pipeline_cmd} on remote.")
+
+        # Prepare execution
+        await self.configure_environment(pipeline, remote_run_dir, config, remote_nextflow_home, clean_start, pull_state, out_dir)
 
         # Start recording energy in the background for up to 24 hours
         measure_task = asyncio.create_task(
@@ -370,15 +389,6 @@ class Runner:
                 duration="24h", interval=0.5, export_path=export_path
             )
         )
-
-        # Define commands
-        pipeline_cmd = f"{nextflow_path} {pipeline['cmd'].replace("nextflow ", "")} --outdir {out_dir}"
-        if cores > 0:
-            threads_list = await self.get_cpu_list(cores, threads)
-            pipeline_cmd = f"taskset -c {','.join(threads_list)} " + pipeline_cmd
-        if rapl_measurements:
-            pipeline_cmd = f"{rapl_cmd} -o {out_dir}/rapl_energy_{timestamp}.txt " + pipeline_cmd
-        print(f"\nExecuting {pipeline_cmd} on remote.")
 
         # Launch the remote pipeline via sshpass + ssh
         try:
@@ -414,7 +424,7 @@ class Runner:
                 print("Pipeline run failed, retrying in 10 min.")
                 await asyncio.sleep(10 * 60)
                 return self.measure_pipeline(
-                    pipeline, remote_run_dir, remote_nextflow_home, local_target_dir, config, clean_start,
+                    pipeline, remote_run_dir, remote_nextflow_home, local_target_dir, config, clean_start, pull_state,
                     cores, threads, rapl_measurements, nextflow_path, rapl_cmd, retries -1, timestamp
                 )
             else:

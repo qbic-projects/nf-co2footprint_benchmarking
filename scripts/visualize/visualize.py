@@ -3,6 +3,7 @@ from os.path import join
 from datetime import datetime
 
 from matplotlib.axes import Axes
+from matplotlib.legend_handler import HandlerTuple
 import matplotlib.patches as mpatches
 import numpy as np
 from numpy.polynomial import Polynomial
@@ -207,7 +208,7 @@ def plot_summary_box_arrows(
     ):
     matplotlib.rc('text', usetex = True)
 
-    hue = "Generation method"
+    hue = "Observation method"
     x_label = "Pipeline"
     y_label = "Total energy consumption[Wh]"
     background_adjusted_col = "Energy consumption[Wh]"
@@ -220,42 +221,43 @@ def plot_summary_box_arrows(
         return None
 
     pipelines = df[x_label].unique()
-    generation_methods = df[hue].unique()
+    observation_methods = df[hue].unique()
 
     ### MAIN PLOT ###
     fig, ax = plt.subplots(figsize=(12,6))
-    ax = sns.barplot(x=x_label, y=y_label, hue=hue, data=df, ax=ax, capsize=0.1, err_kws={'linewidth': 1.5})
+    plot_kwargs = {"estimator": "mean", "errorbar": "sd", "capsize": 0.1, "alpha": 0.75, "err_kws": {'linewidth': 1}}
+    ax = sns.barplot(x=x_label, y=y_label, hue=hue, data=df, ax=ax, **plot_kwargs)
     
     #### INSET AXIS (ZOOM) ###
     inset_label = '\\verb|demo|'
-    ax_inset, ymax = plot_inset_subplot(sns.barplot, inset_label, df, x_label, y_label, hue=hue, ax=ax, capsize=0.1, estimator="median", err_kws={'linewidth': 1.5})
+    ax_inset, ymax = plot_inset_subplot(sns.barplot, inset_label, df, x_label, y_label, hue=hue, ax=ax, **plot_kwargs)
 
     # Collect the generated bars on the axis as BBoxes of their rectangles
-    gen_i = 0
+    observation_i = 0
     bar_boxes = []
     pipeline_boxes = []
     for patch in ax.patches:
-        if isinstance(patch, Rectangle) and patch.get_xy() != (0, 0) and patch.get_alpha() is None:
+        if isinstance(patch, Rectangle) and patch.get_xy() != (0, 0):
             pipeline_boxes.append(patch)
         if len(pipeline_boxes) == len(pipelines):
-            bar_boxes.append([generation_methods[gen_i]] + pipeline_boxes)
+            bar_boxes.append([observation_methods[observation_i]] + pipeline_boxes)
             pipeline_boxes = []
-            gen_i += 1
+            observation_i += 1
     cols = [hue] + pipelines.tolist()
     bar_df = pd.DataFrame(bar_boxes, columns=cols).set_index(hue)
 
     ### DEFINE CPU/MEMORY Overlay ###
     # compute medians per (generation, pipeline)
-    cpu_medians = {}
-    mem_medians = {}
-    for gen_method in generation_methods:
+    cpu_estimators = {}
+    mem_estimators = {}
+    for observation_method in observation_methods:
         for p in pipelines:
-            subset = df[(df[x_label] == p) & (df[hue] == gen_method)]
-            cpu_medians[(gen_method, p)] = 0.0 if subset.empty or subset[cpu_col].isna().all(axis=None) else float(np.nanmedian(subset[cpu_col]))
-            mem_medians[(gen_method, p)] = 0.0 if subset.empty or subset[mem_col].isna().all(axis=None) else float(np.nanmedian(subset[mem_col]))    
+            subset = df[(df[x_label] == p) & (df[hue] == observation_method)]
+            cpu_estimators[(observation_method, p)] = 0.0 if subset.empty or subset[cpu_col].isna().all(axis=None) else float(np.nanmean(subset[cpu_col]))
+            mem_estimators[(observation_method, p)] = 0.0 if subset.empty or subset[mem_col].isna().all(axis=None) else float(np.nanmean(subset[mem_col]))    
 
     # iterate the bar_df (index is generation method; columns are pipelines)
-    for gen_method, row in bar_df.iterrows():
+    for observation_method, row in bar_df.iterrows():
         for p in pipelines:
             patch = row[p]
             bbox = patch.get_bbox()
@@ -267,26 +269,25 @@ def plot_summary_box_arrows(
             center = x0 + width/2
             facecolor = patch.get_facecolor()
 
-            cpu_h = cpu_medians.get((gen_method, p), 0.0)
-            mem_h = mem_medians.get((gen_method, p), 0.0)
+            cpu_h = cpu_estimators.get((observation_method, p), 0.0)
+            mem_h = mem_estimators.get((observation_method, p), 0.0)
 
             # choose which axis to draw on (inset or main)
             # if you want the inset to also show hatch overlays for its pipeline, check
             target_ax = ax_inset if p == inset_label else ax
 
             # Add background bar
-            background_adjusted = df[(df[x_label] == p) & (df[hue] == gen_method)][background_adjusted_col]
-            background_adjusted_median = background_adjusted.median()
-            background_adjusted_lower = background_adjusted.quantile(0.025)
-            background_adjusted_upper = background_adjusted.quantile(0.975)
+            background_adjusted = df[(df[x_label] == p) & (df[hue] == observation_method)][background_adjusted_col]
+            background_adjusted_estimator = background_adjusted.mean()
+            background_adjusted_deviation = background_adjusted.std()
             background_adjusted = background_adjusted.values
             assert isinstance(background_adjusted, np.ndarray)
 
-            target_ax.bar(center, background_adjusted_median, width, facecolor=facecolor)
+            target_ax.bar(center, background_adjusted_estimator, width, facecolor=facecolor)
             target_ax.errorbar(
-                center, background_adjusted_median,
-                [[background_adjusted_median - background_adjusted_lower], [background_adjusted_upper - background_adjusted_median]],
-                capsize=2, linewidth=1.5, color="grey"
+                center, background_adjusted_estimator,
+                [[background_adjusted_deviation], [background_adjusted_deviation]],
+                capsize=2, linewidth=1, color="grey"
             )
 
             # Draw CPU rectangle (bottom at 0)
@@ -305,8 +306,9 @@ def plot_summary_box_arrows(
 
         # Iterate over groupings (plugin -> measurements <- ichnos)
         for compared_method, measurement_method in arrow_tuples:
-            comp_vals = pipeline_data[pipeline_data[hue] == compared_method].sort_values("Timestamp")[y_label].values
-            meas_vals = pipeline_data[pipeline_data[hue] == measurement_method].sort_values("Timestamp")[y_label].values
+            difference_col = background_adjusted_col if compared_method == "nf-co2footprint (linear TDP)" else y_label
+            comp_vals = pipeline_data[pipeline_data[hue] == compared_method].sort_values("Timestamp")[difference_col].values
+            meas_vals = pipeline_data[pipeline_data[hue] == measurement_method].sort_values("Timestamp")[difference_col].values
 
             if len(comp_vals) == 0 or len(meas_vals) == 0:
                 continue
@@ -358,17 +360,47 @@ def plot_summary_box_arrows(
         label='Memory energy',
         alpha=0.25
     )
+
+    dynamic_patch = mpatches.Patch(
+        facecolor='grey',
+        edgecolor='none',
+        label='dynamic',
+        alpha=1.0
+    )
+
+    total_patch = mpatches.Patch(
+        facecolor='grey',
+        edgecolor='none',
+        label='background',
+        alpha=0.5
+    )
+
     handles, labels = ax.get_legend_handles_labels()
 
-    # Append CPU/memory handles AFTER hue-related ones
-    handles.extend([cpu_patch, mem_patch])
-    labels.extend(['CPU energy', 'Memory energy'])
+    first_legend = ax.legend(title=hue, handles=handles, labels=labels, frameon=True)
 
-    ax.legend(handles, labels, title=hue)
+    fig = ax.figure
+    fig.canvas.draw()
+    bbox1 = first_legend.get_window_extent()
+    bbox1_axes = bbox1.transformed(ax.transAxes.inverted())
+    y_bottom = bbox1_axes.y0
+
+    ax.legend(
+        title="Energy composition", handles=[(cpu_patch, mem_patch), (dynamic_patch, total_patch)], labels=['CPU / Memory', " Dynamic / Total"],
+        handler_map={tuple: HandlerTuple(ndivide=None, pad=0)}, loc="upper left", bbox_to_anchor=(0, y_bottom), frameon=True
+    )
+    ax.add_artist(first_legend)
+
+    # Limits
     y_max = df[y_label].max() * 1.05
     ax.set_ylim(0, y_max)
     ax.set_xlabel(x_label, labelpad=10)
     ax.set_ylabel(y_label, labelpad=10)
+
+    # Title
+    ax.set_title("Energy consumption across multiple workflows with selected average pairwise relative distances", fontdict={"size": 12})
+    
+    # Plot
     plt.tight_layout()
 
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")

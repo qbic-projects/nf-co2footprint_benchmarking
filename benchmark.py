@@ -35,7 +35,6 @@ from scripts.visualize.visualize import plot_summary_box_arrows
 # ARGUMENTS
 parser = argparse.ArgumentParser("nf-co2footprint benchmark")
 parser.add_argument("--experiments")
-parser.add_argument("--pipelines")
 
 logger = Logger()
 metadata_recorder = Metadata_Recorder()
@@ -87,14 +86,14 @@ async def run_benchmark(
         run_name: str,
         run_version: str,
         machine_pipeline_runner,
-        server_name: str,
         machine_out_dir: str,
-        pipelines: dict[str, dict],
         remote_run_dir: str,
         remote_nextflow_home: str,
         pipeline_runs: list[dict],
+        pipeline_default: dict = {},
         repetitions: int = 10,
         clean_start: bool = True,
+        pull_state: str = "pull",
         cores: int = 0,
         threads: int = 0,
         use_plugin: bool = True,
@@ -118,18 +117,14 @@ async def run_benchmark(
     export_paths = []
     run_out_dir = join(machine_out_dir, run_version, run_name)
     for pipeline_run in pipeline_runs:
-        pipeline = pipelines.get(pipeline_run["name"])
-        assert isinstance(pipeline, dict)
-        pipeline = pipeline.get(pipeline_run.get("test_size", "full"))
-        assert isinstance(pipeline, dict)
 
-        pipeline_out = join(run_out_dir, 'pipelines', pipeline["name"])
+        # Incorporate defaults into run
+        pipeline_run = pipeline_default | pipeline_run
+
+        pipeline_out = join(run_out_dir, 'pipelines', pipeline_run["name"])
         if os.path.exists(pipeline_out):
             print(f"Pipeline run with path {pipeline_out} already exists. Skipping. Please move directory to rerun.")
             continue
-
-        if "completed_on" not in pipeline or server_name not in pipeline["completed_on"]:
-            print("⚠️ This pipeline did not yet run sucessfully on the selected machine.")
 
         # Do run and fetch results
         failed_repetitions = 0
@@ -137,17 +132,17 @@ async def run_benchmark(
             timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
             try:
                 export_path, fetch_glob = await machine_pipeline_runner.measure_pipeline(
-                    pipeline, remote_run_dir, remote_nextflow_home, run_out_dir,
-                    config, clean_start, cores, threads, rapl_measurements, nextflow_path, rapl_cmd, retries, timestamp
+                    pipeline_run, remote_run_dir, remote_nextflow_home, run_out_dir,
+                    config, clean_start, pull_state, cores, threads, rapl_measurements, nextflow_path, rapl_cmd, retries, timestamp
                 )
                 export_paths.append(export_path)
-                machine_pipeline_runner.fetch_remote_files(join(run_out_dir, 'pipelines', pipeline["name"]), fetch_glob)
+                machine_pipeline_runner.fetch_remote_files(join(run_out_dir, 'pipelines', pipeline_run["name"]), fetch_glob)
             except Exception as e:
                 failed_repetitions += 1
                 print(e)
                 continue
         if failed_repetitions > 0:
-            print(f"There were {failed_repetitions} failed repetitions of {pipeline}")
+            print(f"There were {failed_repetitions} failed repetitions of {pipeline_run}")
     
     return run_out_dir, export_paths
 
@@ -155,7 +150,7 @@ async def run_benchmark(
 def get_env_var(name: str, env: dict):
     return os.environ.get(name) or env.get(name)
 
-async def main(experiments_path: str, pipelines_path:str):
+async def main(experiments_path: str):
     step = "setup"
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     try:
@@ -195,9 +190,6 @@ async def main(experiments_path: str, pipelines_path:str):
 
         logger.log("Defined pipeline runner.", step=True)
 
-        # Obtain runnable pipelines
-        pipelines_base = read_yaml(pipelines_path)
-
         logger.log("Read pipelines.", step=True)
 
         # EXPERIMENT 0: Measure Idle
@@ -225,7 +217,7 @@ async def main(experiments_path: str, pipelines_path:str):
                 run_options = put_if_absent(run_options, "run_version", experiment_options["version"])
                 run_options = merge_on_subset(
                     run_options, experiment_options,
-                    ["server_name", "machine_out_dir", "remote_run_dir", "remote_nextflow_home"]
+                    ["machine_out_dir", "remote_run_dir", "remote_nextflow_home"]
                 )
 
                 # Add general options
@@ -237,13 +229,12 @@ async def main(experiments_path: str, pipelines_path:str):
                 run_dir = run_options.pop("run_dir", None)
                 summary_dir = run_options.pop("summary_dir", join(run_dir, "summaries") if run_dir else None)
                 for step in steps:
+                    print(step)
                     match step:
                         case "run":
                             run_dir, export_paths = await run_benchmark(
-                                
                                 machine_pipeline_runner=machine_pipeline_runner,
                                 config_path=join(base_dir, "assets", "nextflow.config"),
-                                pipelines=format_dict(pipelines_base, experiment_options | run_options),
                                 **run_options
                             )
 
@@ -274,7 +265,7 @@ async def main(experiments_path: str, pipelines_path:str):
 
                         case "summary":
                             assert run_dir, "Parameter `run_dir` needs to be given when summary is started without prior pipeline run."
-                            summary_dir, summary_dataframes = summarize_energy_measurements_tables(run_dir, run_options["server_name"], experiment_options["background_name"])
+                            summary_dir, summary_dataframes = summarize_energy_measurements_tables(run_dir, experiment_options["server_name"], experiment_options["background_name"])
                             
                             metadata_recorder.record(step, True, {"summary_dir": summary_dir})
                             logger.log("Summarized pipeline.", step=True)
@@ -303,4 +294,4 @@ async def main(experiments_path: str, pipelines_path:str):
 
 if __name__ == "__main__":
     args = parser.parse_args()
-    asyncio.run(main(args.experiments, args.pipelines))
+    asyncio.run(main(args.experiments))

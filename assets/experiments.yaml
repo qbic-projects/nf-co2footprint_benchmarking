@@ -10,21 +10,20 @@ device_address: "3BE08343-B278-1677-278E-56C8B01E7446"
 remote_nextflow_home: "/home-link/{user}"
 remote_run_dir: "/home-link/{user}/measurements"
 
-
 # Background measurements settings
 measure_background: True
 background_name: "rapl"
 background_cmd: "/home-link/{user}/measure_PkgWatt.sh -o <background_file> sleep 10m"
 
-# Execution environment settings
-containerization: "singularity"
-
 # Experiments:
 general:
-  pipeline_runs: [{"name": "demo", "test_size": "light"}, {"name": "detaxizer"}, {"name": "taxprofiler"}]
-  steps: ["run", "ichnos"]
+  pipeline_default: {"repo": "nf-core", "test_set": "test_full", "containerization": "singularity"}
+  pipeline_runs: [{"name": "demo", "revision": "1.0.2", "test_set": "test"}, {"name": "detaxizer", "revision": "1.2.0"}, {"name": "taxprofiler", "revision": "1.0.1"}]
+  steps: ["run", "ichnos", "summary"]
+  pull_state: "pull"
   repetitions: 3
   rapl_cmd: "measure_PkgWatt.sh" # "perf stat -e power/energy-pkg/" # TODO: add proper way to integrate script
+
 runs:
   - run_name: "standard"
     repetitions: 6
