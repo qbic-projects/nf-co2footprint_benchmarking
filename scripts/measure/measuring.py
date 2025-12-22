@@ -227,17 +227,16 @@ class Runner:
             stdout, stderr = await process.communicate()
 
         if process.returncode != 0:
-            print(f"❌ Error while configuring environment with code {process.returncode}:")
-            print("\nSTDOUT:\n" + stdout.decode())
-            print("\nSTDERR:\n" + stderr.decode())
-            print("\n")
+            error = f"❌ Error while configuring environment with code {process.returncode}:" +\
+            "\nSTDOUT:\n" + stdout.decode() + "\nSTDERR:\n" + stderr.decode() + "\n"
+            raise Exception(f"Command finished with error.\n{error}")
         
         return prev_stdout + stdout.decode(), prev_stderr + stderr.decode()
 
 
     async def configure_environment(
             self, pipeline: dict, remote_run_dir: str, config: str|None, remote_nextflow_home: str,
-            clean_start: bool = True, pull_state: str = "pull", out_dir: str = "out", turbostat: str|None = None):
+            config_name: str = "nextflow.config", clean_start: bool = True, pull_state: str = "pull", out_dir: str = "out", turbostat: str|None = None):
         """
         Configure the remote run directory to suit the needs for the run.
         """
@@ -252,7 +251,7 @@ class Runner:
                     "done"
         pull_cmd = setup_cmd + f"nextflow pull {pipeline['repo']}/{pipeline['name']} -r {pipeline['revision']}"
         drop_cmd = setup_cmd + f"nextflow drop {pipeline['repo']}/{pipeline['name']}"
-        config_cmd = setup_cmd + f"cat > {remote_run_dir}/nextflow.config"
+        config_cmd = setup_cmd + f"mkdir -p {remote_run_dir}/configs; cat > {remote_run_dir}/configs/{config_name}"
         turbostat_cmd = setup_cmd + f"cat > {remote_run_dir}/measure_PkgWatt.sh; chmod +x {remote_run_dir}/measure_PkgWatt.sh"
         out_dir_cmd = setup_cmd + f"mkdir -p {out_dir}"
 
@@ -334,6 +333,88 @@ class Runner:
         return export_path
 
 
+    # Prepare execution
+    async def execute_pipeline_run(
+            self,
+            pipeline: dict[str, str],
+            remote_run_dir: str,
+            remote_nextflow_home: str,
+            export_dir: str,
+            config: str = "",
+            turbostat: str|None = None,
+            clean_start: bool = True,
+            pull_state: str = "pull",
+            cores: int = 0,
+            threads : int = 0,
+            rapl_cmd: str|None = "perf stat -e power/energy-pkg/",
+            timestamp: str = datetime.now().strftime("%Y-%m-%d_%H-%M-%S"),
+        ):
+        """
+        Launch a pipeline on a remote server and record power/energy usage until it finishes.
+
+        Args:
+            pipeline: Dict with at least keys 'name' and 'cmd' describing the pipeline name and the command to run.
+            remote_run_dir: Directory on the remote host where the pipeline will run.
+            remote_nextflow_home: Remote  path to folder with nextflow executable (for PATH export).
+            export_dir: Local folder where measurements are stored.
+            config: Nextflow config file as a string
+            clean_start: Whether all files (except nextflow.config) should be deleted before the run to ensure that nothing is cached.
+            pull_state: State of the pipeline at execution.
+            cores: Number of cores to be used.
+            threads: Number of threads to be used.
+            rapl_cmd: The command that is to be executed to do RAPL measurements.
+            timestamp: A timestamp for files.
+        """
+        # Add universal timestamp to config
+        modified_config = f"params.trace_report_suffix = '{timestamp}'" + "\n\n" + config
+
+        # Define file names
+        config_name = f"{pipeline['name']}_{timestamp}.config"
+        export_path = os.path.join(export_dir, f"wattmeter_{pipeline['name']}_{timestamp}.tsv")
+
+        # Define commands
+        pipeline_cmd = f"nextflow run {pipeline['repo']}/{pipeline['name']} -r {pipeline['revision']} -profile {pipeline['test_set']},{pipeline['containerization']} --outdir out -c configs/{config_name}"
+        if cores > 0:
+            threads_list = await self.get_cpu_list(cores, threads)
+            pipeline_cmd = f"taskset -c {','.join(threads_list)} " + pipeline_cmd
+        if rapl_cmd:
+            pipeline_cmd = f"{rapl_cmd} -o out/rapl_energy_{timestamp}.txt " + pipeline_cmd
+            if "measure_PkgWatt" not in rapl_cmd:
+                turbostat = None
+
+        # Define the pipeline command
+        command = "; ".join([
+            f"cd {remote_run_dir}",
+            f'export PATH="{remote_nextflow_home}:$PATH"',
+            pipeline_cmd,
+            "exit"
+        ])
+
+        await self.configure_environment(pipeline, remote_run_dir, modified_config, remote_nextflow_home, config_name, clean_start, pull_state, "out", turbostat)
+        
+        print(f"\nExecuting {pipeline_cmd} on remote.")
+        # Start recording energy in the background for up to 48 hours
+        measure_task = asyncio.create_task(
+            self.recorder.record_measurements(
+                duration="48h", interval=0.5, export_path=export_path
+            )
+        )
+        try:
+            await self.execute_remote_command(command)
+
+            # Stop recording as soon as the pipeline ends
+            self.recorder.stop()
+
+            # Wait until energy recording finishes and reset the flag
+            exported_path = await measure_task
+            self.recorder.start()
+        finally:
+            # Ensure the measurement task is cancelled if an error occurs
+            measure_task.cancel()
+        
+        return exported_path
+
+
     async def measure_pipeline(
         self,
         pipeline: dict[str, str],
@@ -346,120 +427,69 @@ class Runner:
         pull_state: str = "pull",
         cores: int = 0,
         threads : int = 0,
-        rapl_measurements: bool = True,
-        nextflow_path: str = "nextflow",
-        rapl_cmd: str = "perf stat -e power/energy-pkg/",
+        rapl_cmd: str|None = "perf stat -e power/energy-pkg/",
         retries: int = 1,
-        timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S"),
+        timestamps: list[str] = [datetime.now().strftime("%Y-%m-%d_%H-%M-%S")],
     ):
         """
-        Launch a pipeline on a remote server and record power/energy usage until it finishes.
+        Launch pipline on a remote server and record power/energy usage until it finishes. Can launch multiple parallel instances of the same workflow.
 
         Args:
-            pipeline: Dict with at least keys 'name' and 'cmd'
-                    describing the pipeline name and the command to run.
-            user: Remote SSH username.
-            address: Remote host address (hostname or IP).
+            pipeline: Dict with at least keys 'name' and 'cmd' describing the pipeline name and the command to run.
             remote_run_dir: Directory on the remote host where the pipeline will run.
             remote_nextflow_home: Remote  path to folder with nextflow executable (for PATH export).
             local_target_dir: Local base folder where measurements are stored.
             config: Nextflow config file as a string
             clean_start: Whether all files (except nextflow.config) should be deleted before the run to ensure that nothing is cached.
+            pull_state: State of the pipeline at execution.
             cores: Number of cores to be used.
-            cores: Number of threads to be used.
-            rapl_measurements: Whether or not to perform energy consumption measurements with RAPL/`perf`.
-            nextflow_path: Path to nextflow if needed.
-            rapl_cmd:
-            retries: Number of reties in case of failure
+            threads: Number of threads to be used.
+            rapl_cmd: The command that is to be executed to do RAPL measurements.
+            retries: Number of reties in case of failure.
+            timestamp: Timestamps for files.
 
         Returns:
-            Path to the local .tsv file with recorded energy data.
+            Path to the local storage folder and fetch globs for the files on remote.
 
         Raises:
-            Exception: If the pipeline fails (detected by specific output lines).
+            Exception: If any failure occurs. Retires a fixed number of times.
         """
-        # Add universal timestamp to config
-        config = f"params.trace_report_suffix = '{timestamp}'" + "\n\n" + config
-
-        # Prepare a local file path for energy measurements
-        export_dir = os.path.join(local_target_dir, "pipelines", pipeline["name"])
-        os.makedirs(export_dir, exist_ok=True)
-        export_path = os.path.join(export_dir, f"wattmeter_{pipeline['name']}_{timestamp}.tsv")
-        out_dir = "out"
-
-        # Define commands
-        #pipeline_cmd = f"{pipeline['cmd'].replace("nextflow", nextflow_path)} --outdir {out_dir}"
-        pipeline_cmd = f"nextflow run {pipeline['repo']}/{pipeline['name']} -r {pipeline['revision']} -profile {pipeline['test_set']},{pipeline['containerization']} --outdir {out_dir}"
-        if cores > 0:
-            threads_list = await self.get_cpu_list(cores, threads)
-            pipeline_cmd = f"taskset -c {','.join(threads_list)} " + pipeline_cmd
-        if rapl_measurements:
-            pipeline_cmd = f"{rapl_cmd} -o {out_dir}/rapl_energy_{timestamp}.txt " + pipeline_cmd
-            if "measure_PkgWatt" not in rapl_cmd:
-                turbostat = None
-
-        # Prepare execution
-        await self.configure_environment(pipeline, remote_run_dir, config, remote_nextflow_home, clean_start, pull_state, out_dir, turbostat)
-
-        # Start recording energy in the background for up to 24 hours
-        measure_task = asyncio.create_task(
-            self.recorder.record_measurements(
-                duration="24h", interval=0.5, export_path=export_path
-            )
-        )
-
-        # Launch the remote pipeline via sshpass + ssh
-        print(f"\nExecuting {pipeline_cmd} on remote.")
         try:
-            command = self.ssh_cmd + ["; ".join(
-                [
-                    f"cd {remote_run_dir}",
-                    f'export PATH="{remote_nextflow_home}:$PATH"',
-                    pipeline_cmd,
-                    "exit"
-                ]
-            )]
-            process = await asyncio.create_subprocess_exec(
-                *command, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
-            )
+            # Prepare a local file path for energy measurements
+            export_dir = os.path.join(local_target_dir, "pipelines", pipeline["name"])
+            os.makedirs(export_dir, exist_ok=True)
 
-            stdout, stderr = await process.communicate()
-
-            # Stop recording as soon as the pipeline ends
-            self.recorder.stop()
+            file_globs: list[str] = []
+            futures: list = []
+            for timestamp in timestamps:
+                # Define glob requests that should fetch the correct result files
+                file_globs.append(f"pipeline_info/execution_trace_{timestamp}*")
+                if "id 'nf-co2footprint" in config:
+                    file_globs.append(f"pipeline_info/co2footprint_trace_{timestamp}*")
+                if rapl_cmd:
+                    file_globs.append(f"rapl_energy_{timestamp}*")
+                futures.append(
+                    self.execute_pipeline_run(
+                        pipeline, remote_run_dir, remote_nextflow_home, export_dir, config, turbostat, clean_start, pull_state, cores, threads, rapl_cmd, timestamp
+                    )
+                )
             
-            if process.returncode != 0:
-                print(f"❌ Failed with code {process.returncode}:")
-                print("\nSTDOUT:\n" + stdout.decode())
-                print("\nSTDERR:\n" + stderr.decode())
-                raise Exception("Pipeline finished with error.")
-
-            # Wait until energy recording finishes and reset the flag
-            export_path = await measure_task
-            self.recorder.start()
+            # Parallel execution of pipelines
+            await asyncio.gather(*futures)
+    
         except Exception as e:
             # Retry if pipeline fails
             if retries > 0:
-                print("Pipeline run failed, retrying in 10 min.")
+                print(f"Pipeline run failed with exception `{str(e)}`, retrying in 10 min.")
                 await asyncio.sleep(10 * 60)
                 return self.measure_pipeline(
                     pipeline, remote_run_dir, remote_nextflow_home, local_target_dir, config, turbostat, clean_start, pull_state,
-                    cores, threads, rapl_measurements, nextflow_path, rapl_cmd, retries -1, timestamp
+                    cores, threads, rapl_cmd, retries -1, timestamps
                 )
             else:
                 raise e
-        finally:
-            # Ensure the measurement task is cancelled if an error occurs
-            measure_task.cancel()
 
-        # Define glob requests that should fetch the correct result files
-        file_globs = [f"pipeline_info/execution_trace_{timestamp}*"]
-        if "id 'nf-co2footprint" in config:
-            file_globs.append(f"pipeline_info/co2footprint_trace_{timestamp}*")
-        if rapl_measurements:
-            file_globs.append(f"rapl_energy_{timestamp}*")
         fetch_glob = f"{remote_run_dir}/out/" + "{"+ ",".join(file_globs) + "}"
-                
         return export_dir, fetch_glob
 
 

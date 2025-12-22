@@ -414,7 +414,7 @@ def summarize_perf(path: str, run_name: str = "", machine: str = "", pipeline: s
     return pd.DataFrame({k: [v] for k, v in summary.items()})
 
 
-def summarize_tubostat(path: str, run_name: str = "", machine: str = "", pipeline: str = "", background_W: float = 0.0, runtime_single_measurement: float = 0.5) -> pd.DataFrame:
+def summarize_turbostat(path: str, run_name: str = "", machine: str = "", pipeline: str = "", background_W: float = 0.0, runtime_single_measurement: float = 0.5) -> pd.DataFrame:
     """
     Summarize a turbostat output file
 
@@ -496,7 +496,7 @@ def summarize_rapl(path: str, run_name: str = "", machine: str = "", pipeline: s
         first_line = rapl_file.readline()
     
     if first_line.strip() == "PkgWatt":
-        return summarize_tubostat(path, run_name, machine, pipeline, background_W, runtime_single_measurement)
+        return summarize_turbostat(path, run_name, machine, pipeline, background_W, runtime_single_measurement)
     else:
         return summarize_perf(path, run_name, machine, pipeline, background_W)
 

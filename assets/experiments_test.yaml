@@ -13,8 +13,8 @@ remote_run_dir: "/home-link/{user}/measurements"
 
 # Background measurements settings
 measure_background: False
-background_name: "perf"
-background_cmd: "perf stat -e power/energy-pkg/ -o <background_file> sleep 2s"
+background_name: "rapl"
+background_cmd: "./measure_PkgWatt.sh -o <background_file> sleep 2s"
 
 # Execution environment settings
 containerization: "singularity"
@@ -25,7 +25,9 @@ general:
   pipeline_runs: [{"name": "demo", "revision": "1.0.2", "test_set": "test"}]
   pull_state: "pull"
   repetitions: 1
-  rapl_cmd: "measure_PkgWatt.sh"
+  rapl_cmd: "./measure_PkgWatt.sh"
+  parallel_runs: 1
 
 runs:
   - run_name: "test"
+    parallel_runs: 2

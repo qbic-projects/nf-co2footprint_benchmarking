@@ -16,6 +16,7 @@ from tqdm.auto import tqdm
 import getpass
 import subprocess
 from datetime import datetime
+from datetime import timedelta
 
 from scripts.logging.logging import Logger
 from scripts.logging.metadata import Metadata_Recorder
@@ -92,6 +93,7 @@ async def run_benchmark(
         pipeline_runs: list[dict],
         pipeline_default: dict = {},
         repetitions: int = 10,
+        parallel_runs: int = 1,
         clean_start: bool = True,
         pull_state: str = "pull",
         cores: int = 0,
@@ -133,11 +135,13 @@ async def run_benchmark(
         # Do run and fetch results
         failed_repetitions = 0
         for i in tqdm(range(repetitions), "Recording runs"):
-            timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+            timestamp = datetime.now()
+            timestamps = [(timestamp + timedelta(seconds=i)).strftime("%Y-%m-%d_%H-%M-%S") for i in range(parallel_runs)]
             try:
                 export_path, fetch_glob = await machine_pipeline_runner.measure_pipeline(
                     pipeline_run, remote_run_dir, remote_nextflow_home, run_out_dir,
-                    config, turbostat, clean_start, pull_state, cores, threads, rapl_measurements, nextflow_path, rapl_cmd, retries, timestamp
+                    config, turbostat, clean_start, pull_state,
+                    cores, threads, rapl_cmd if rapl_measurements else None, retries, timestamps
                 )
                 export_paths.append(export_path)
                 machine_pipeline_runner.fetch_remote_files(join(run_out_dir, 'pipelines', pipeline_run["name"]), fetch_glob)

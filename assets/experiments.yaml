@@ -13,7 +13,7 @@ remote_run_dir: "/home-link/{user}/measurements"
 # Background measurements settings
 measure_background: True
 background_name: "rapl"
-background_cmd: "/home-link/{user}/measure_PkgWatt.sh -o <background_file> sleep 10m"
+background_cmd: "./measure_PkgWatt.sh -o <background_file> sleep 10m"
 
 # Experiments:
 general:
@@ -22,7 +22,7 @@ general:
   steps: ["run", "ichnos", "summary"]
   pull_state: "pull"
   repetitions: 3
-  rapl_cmd: "measure_PkgWatt.sh" # "perf stat -e power/energy-pkg/" # TODO: add proper way to integrate script
+  rapl_cmd: "./measure_PkgWatt.sh" # "perf stat -e power/energy-pkg/" # TODO: add proper way to integrate script
 
 runs:
   - run_name: "standard"
