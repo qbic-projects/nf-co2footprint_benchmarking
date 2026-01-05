@@ -911,3 +911,51 @@ def plot_pipeline_resources(
         plt.savefig(join(figures_dir, f"summary_pipeline_stats_{timestamp}.png"), dpi=600)
     if show:
         plt.show()
+
+
+def plot_pipeline_resources_detailed(
+        version_path: str,
+        runs: list[str] = ["standard", "heavy"],
+        figures_dir: str|None = None,
+        show: bool = False
+    ):
+    # Collect execution trace path summaries
+    execution_trace_paths = []
+    for run in runs:
+        summaries_path = join(version_path, run, "summaries")
+        execution_trace_paths += [join(summaries_path, file) for file in os.listdir(summaries_path) if file.startswith("summary_execution_trace")]
+    df = pd.concat([pd.read_csv(path, sep="\t") for path in execution_trace_paths])
+
+    # Adjust columns
+    df["Preparation[s]"] = df["duration[s]"] - df["runtime[s]"]
+    df.columns = [col[0].capitalize() + " ".join(col.split("_"))[1:] for col in df.columns]
+    df = df.rename(columns={"Cpu usage[%]": "CPU usage[%]", "Cpus": "CPUs"})
+
+    # Define relevant protion of df
+    metrics = ["Runtime[s]", "Preparation[s]", r"CPU usage[%]", "CPUs", "Memory[GB]", "Utilized memory[GB]", "Read[GB]", "Write[GB]"]
+    plot_df = df[["Pipeline", *metrics]]
+
+    # Define normalizers    
+    normalizers = {metric: df[metric].max() for metric in metrics}
+    normalizers[r"CPU usage[%]"] = 100.0
+    labels = {metric: f"{metric}\nnorm: {round(normalizers[metric], 2)}" for metric in metrics}
+    # Compute norm
+    for metric in metrics:
+        plot_df[labels[metric]] = plot_df[metric].values / normalizers[metric]
+    plot_df = plot_df[["Pipeline", *labels.values()]]
+    
+    # Plotting
+    fig, ax = plt.subplots(figsize=(12, 9))
+    colors = ['blue', 'orange', 'red', 'green', 'yellow', 'cyan', 'violet']
+    pd.plotting.parallel_coordinates(plot_df, "Pipeline", color=colors, ax=ax)
+
+    plt.title("Parallel coordinates plot with normalized execution trace values")
+    plt.tight_layout()
+    
+    timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    if figures_dir:
+        if not os.path.isdir(figures_dir):
+            os.makedirs(figures_dir)
+        plt.savefig(join(figures_dir, f"summary_pipeline_stats_detailed_{timestamp}.png"), dpi=600)
+    if show:
+        plt.show()
