@@ -570,8 +570,8 @@ def summarize_execution_trace(path: str, run_name: str = "", machine: str = "", 
         "timestamp": timestamp,
         "runtime[s]": df["realtime"].sum() / 1000,
         "duration[s]": df["duration"].sum() / 1000,
-        "read[GB]": df["read_bytes"].sum() / 1099511627776,
-        "write[GB]": df["write_bytes"].sum() / 1099511627776,
+        "read[GB]": df["read_bytes"].sum() / 1073741824,
+        "write[GB]": df["write_bytes"].sum() / 1073741824,
     }
     summary["misc_time[s]"] = summary["duration[s]"] - summary["runtime[s]"]
 
@@ -581,8 +581,8 @@ def summarize_execution_trace(path: str, run_name: str = "", machine: str = "", 
     total_time = time_specific_values['dt'].sum()
     summary["cpu_usage[%]"] = (time_specific_values[r'%cpu_in_use'] * time_specific_values['dt']).sum() / total_time
     summary["cpus"] = (time_specific_values['cpus_in_use'] * time_specific_values['dt']).sum() / total_time
-    summary["memory[GB]"] = ((time_specific_values['memory_in_use'] * time_specific_values['dt']).sum() / total_time) / 1099511627776
-    summary["utilized_memory[GB]"] = ((time_specific_values['peak_rss_in_use'] * time_specific_values['dt']).sum() / total_time) / 1099511627776
+    summary["memory[GB]"] = ((time_specific_values['memory_in_use'] * time_specific_values['dt']).sum() / total_time) / 1073741824
+    summary["utilized_memory[GB]"] = ((time_specific_values['peak_rss_in_use'] * time_specific_values['dt']).sum() / total_time) / 1073741824
 
     return pd.DataFrame({k: [v] for k, v in summary.items()})
 
@@ -618,8 +618,8 @@ def summarize_energy_measurements_tables(
     if background_name is None:
         background_name = os.listdir(background_path)[0]
 
-    background_W = determine_baseline(background_path, background_name, summarize_wattmeter, lambda f: f.startswith(f"wattmeter_{background_name}") and f.endswith(".tsv"))
-    background_rapl_W = determine_baseline(background_path, background_name, summarize_rapl, lambda f: f.startswith(f"rapl_{background_name}_energy_") and f.endswith(".txt"))
+    background_W = determine_baseline(background_path, background_name, summarize_wattmeter, lambda f: f.endswith(".tsv"))
+    background_rapl_W = determine_baseline(background_path, background_name, summarize_rapl, lambda f: f.endswith(".txt"))
     
     # --- 2. Summarize all pipeline runs for this machine ----------    
     pipelines_path = join(run_path, "pipelines")
