@@ -146,6 +146,47 @@ def determine_baseline(background_dir: str, baseline_name: str, summary_method: 
         return 0.0
 
 
+def time_specific_usage(
+        df: pd.DataFrame,
+        value_cols: list[str],
+        start_col: str = "start", 
+        end_col: str = "complete",
+    ) -> pd.DataFrame:
+    """
+    Calculated the total value over time and the total time over a timeseries of tasks.
+    
+    :param df: Dataframe with data.
+    :type df: pd.DataFrame
+    :param value_cols: Columns with value for usage calculation.
+    :type value_cols: list[str]
+    :param start_col: Column with start timepoints.
+    :type start_col: str
+    :param end_col: Column with end timepoints.
+    :type end_col: str
+    :return: The cumulative time series of used resources.
+    :rtype: pandas.Dataframe
+    """
+    # Build start/end events (Subtracts the value from the cumulative total, when the event ends)
+    start_df = df[[start_col, *value_cols]].rename(columns={start_col: 'time'})
+    end_df = df[[*value_cols]] * -1
+    end_df["time"] = df[end_col]
+    events = pd.concat([start_df, end_df])
+
+    # Sort events by time
+    events = events.sort_values('time')
+
+    # Cumulative CPU usage after each event
+    for value_col in value_cols:
+        events[f'{value_col}_in_use'] = events[value_col].cumsum()
+
+    # Time deltas to next event
+    events['dt'] = events['time'].shift(-1) - events['time']
+
+    # Drop last row (no duration)
+    events = events.dropna(subset=['dt'])
+
+    return events
+
 ### single SUMMARY methods
 def summarize_wattmeter(
     path: str, run_name: str = "", machine: str = "", background_W: float = 0.0
@@ -402,6 +443,7 @@ def summarize_perf(path: str, run_name: str = "", machine: str = "", pipeline: s
     
     summary = {
         "observation_method": "RAPL (perf stats)",
+        "run": run_name,
         "machine": machine,
         "pipeline": pipeline,
         "timestamp": timestamp,
@@ -501,6 +543,50 @@ def summarize_rapl(path: str, run_name: str = "", machine: str = "", pipeline: s
         return summarize_perf(path, run_name, machine, pipeline, background_W)
 
 
+def summarize_execution_trace(path: str, run_name: str = "", machine: str = "", pipeline: str = "") -> pd.DataFrame:
+    """
+    Summarize execution traces.
+    
+    :param path: Description
+    :type path: str
+    :param machine: Description
+    :type machine: str
+    :param pipeline: Description
+    :type pipeline: str
+    :return: Description
+    :rtype: DataFrame
+    """
+    # Extract and parse timestamp from the file name
+    timestamp = datetime.strptime(
+        os.path.basename(path).removeprefix('execution_trace_').removesuffix(".txt"),
+        "%Y-%m-%d_%H-%M-%S",
+    )
+    df = pd.read_csv(path)
+
+    summary = {
+        "run": run_name,
+        "machine": machine,
+        "pipeline": pipeline,
+        "timestamp": timestamp,
+        "runtime[s]": df["realtime"].sum() / 1000,
+        "duration[s]": df["duration"].sum() / 1000,
+        "read[GB]": df["read_bytes"].sum() / 1099511627776,
+        "write[GB]": df["write_bytes"].sum() / 1099511627776,
+    }
+    summary["misc_time[s]"] = summary["duration[s]"] - summary["runtime[s]"]
+
+    # Time series dependent values
+    df[r"%cpu"] = df[r"%cpu"] / df["cpus"]
+    time_specific_values = time_specific_usage(df, [r"%cpu", "cpus", "memory", "peak_rss"])
+    total_time = time_specific_values['dt'].sum()
+    summary["cpu_usage[%]"] = (time_specific_values[r'%cpu_in_use'] * time_specific_values['dt']).sum() / total_time
+    summary["cpus"] = (time_specific_values['cpus_in_use'] * time_specific_values['dt']).sum() / total_time
+    summary["memory[GB]"] = ((time_specific_values['memory_in_use'] * time_specific_values['dt']).sum() / total_time) / 1099511627776
+    summary["utilized_memory[GB]"] = ((time_specific_values['peak_rss_in_use'] * time_specific_values['dt']).sum() / total_time) / 1099511627776
+
+    return pd.DataFrame({k: [v] for k, v in summary.items()})
+
+
 # GENERAL summary method
 def summarize_energy_measurements_tables(
         run_path: str,
@@ -534,7 +620,7 @@ def summarize_energy_measurements_tables(
 
     background_W = determine_baseline(background_path, background_name, summarize_wattmeter, lambda f: f.startswith(f"wattmeter_{background_name}") and f.endswith(".tsv"))
     background_rapl_W = determine_baseline(background_path, background_name, summarize_rapl, lambda f: f.startswith(f"rapl_{background_name}_energy_") and f.endswith(".txt"))
-
+    
     # --- 2. Summarize all pipeline runs for this machine ----------    
     pipelines_path = join(run_path, "pipelines")
     pipelines = select_from_list(os.listdir(pipelines_path), lambda x: x not in ignored_pipelines and os.path.isdir(join(pipelines_path, x)))
@@ -549,6 +635,9 @@ def summarize_energy_measurements_tables(
 
         wattmeter_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.endswith(".tsv"), lambda x: join(pipeline_path, x))
         measurement_paths = add_filled(measurement_paths, "wattmeter", wattmeter_paths)
+        
+        execution_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.startswith("execution_trace"), lambda x: join(pipeline_path, x))
+        measurement_paths = add_filled(measurement_paths, "execution_trace", execution_paths)
 
         co2footprint_trace_paths = select_from_list( os.listdir(pipeline_path), lambda x: x.startswith("co2footprint_trace"), lambda x: join(pipeline_path, x))
         measurement_paths = add_filled(measurement_paths, "plugin", co2footprint_trace_paths)
@@ -586,6 +675,10 @@ def summarize_energy_measurements_tables(
 
                     # Check & calculate background energy consumption
                     background_Whs = background_W * np.array(pipeline_runtimes_s) / 3600 # J -> Wh
+                
+                case "execution":
+                    for i, path in enumerate(paths):
+                        summary_dfs[label] = pd.concat([summary_dfs[label], summarize_execution_trace(path, run_name, machine, pipeline)])
 
                 case "plugin":
                     for i, path in enumerate(paths):
@@ -641,14 +734,42 @@ def summarize_folder(
     return results
 
 
+def summarize_version(
+    version_path: str,
+    ignored_runs: list[str] = []
+    ) -> pd.DataFrame:
+    """
+    Summarize a benchmarking version with all runs.
+    
+    :param version_path: The path to a version directory.
+    :type version_path: str
+    :param ignored_runs: Ignored runs.
+    :type ignored_runs: list[str]
+    :return: All contained summary dataframes combined.
+    :rtype: DataFrame
+    """
+    summaries = []
+    for root, folders, files in os.walk(version_path):
+        summary_dir = join(root, "summaries")
+        if os.path.isdir(summary_dir):
+            summaries += [join(summary_dir, file) for file in os.listdir(summary_dir) if "_".join(file.split("_")[1:-1]) not in ignored_runs]
+    summaries = [pd.read_csv(summary_path, sep="\t") for summary_path in summaries]
+    version_summary_df = pd.concat(summaries).reset_index()
+
+    version_summary_df.to_csv(join(version_path, "version_summary.tsv") , sep="\t")
+
+    return version_summary_df
+
+
 # CLI
 argparser = argparse.ArgumentParser("Benchmarking summarizer")
 argparser.add_argument("-d", "--dir")
 argparser.add_argument("-p", "--path")
-argparser.add_argument("-m", "--machine", required=True)
+argparser.add_argument("-m", "--machine")
 argparser.add_argument("-bg", "--background", default=None)
 argparser.add_argument("-ic", "--ichnos", nargs="+", default=["ichnos_baseline", "ichnos_linear", "ichnos_minmax"])
 argparser.add_argument("-i", "--ignored", nargs="+", default=[])
+argparser.add_argument("-v", "--version_summary", action=argparse.BooleanOptionalAction)
 
 if __name__ == "__main__":
     args = argparser.parse_args()
@@ -657,4 +778,7 @@ if __name__ == "__main__":
     if args.path:
         results = summarize_energy_measurements_tables(args.path, args.machine, args.background, args.ichnos, args.ignored)
     elif args.dir:
-        results = summarize_folder(args.dir, args.machine, args.background, args.ichnos, args.ignored)
+        if args.version_summary:
+            result = summarize_version(args.dir, args.ignored)
+        else:
+            results = summarize_folder(args.dir, args.machine, args.background, args.ichnos, args.ignored)

@@ -1,3 +1,4 @@
+import enum
 import os
 from os.path import join
 from datetime import datetime
@@ -16,6 +17,13 @@ from matplotlib.patches import Rectangle
 from mpl_toolkits.axes_grid1.inset_locator import inset_axes, mark_inset
 from scipy.ndimage import gaussian_filter1d
 
+from matplotlib.patches import Circle, RegularPolygon
+from matplotlib.path import Path
+from matplotlib.projections.polar import PolarAxes
+from matplotlib.projections import register_projection
+from matplotlib.spines import Spine
+from matplotlib.transforms import Affine2D
+
 from scripts.summarize.summaries import scale_units
 
 # Python evirons have problem on MacOS to catch LaTex path
@@ -28,6 +36,98 @@ rc_params = {
 }
 sns.set_theme(palette="Set2", color_codes=True, rc=rc_params)
 plt.rcParams.update( rc_params )
+
+
+### RADAR plot ####
+def radar_factory(num_vars, frame='circle'):
+    """
+    Create a radar chart with `num_vars` Axes.
+
+    This function creates a RadarAxes projection and registers it.
+
+    Parameters
+    ----------
+    num_vars : int
+        Number of variables for radar chart.
+    frame : {'circle', 'polygon'}
+        Shape of frame surrounding Axes.
+
+    """
+    # calculate evenly-spaced axis angles
+    theta = np.linspace(0, 2*np.pi, num_vars, endpoint=False)
+
+    class RadarTransform(PolarAxes.PolarTransform):
+
+        def transform_path_non_affine(self, path):
+            # Paths with non-unit interpolation steps correspond to gridlines,
+            # in which case we force interpolation (to defeat PolarTransform's
+            # autoconversion to circular arcs).
+            if path._interpolation_steps > 1:
+                path = path.interpolated(num_vars)
+            return Path(self.transform(path.vertices), path.codes)
+
+    class RadarAxes(PolarAxes):
+
+        name = 'radar'
+        PolarTransform = RadarTransform
+
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            # rotate plot such that the first axis is at the top
+            self.set_theta_zero_location('N')
+
+        def fill(self, *args, closed=True, **kwargs):
+            """Override fill so that line is closed by default"""
+            return super().fill(closed=closed, *args, **kwargs)
+
+        def plot(self, *args, **kwargs):
+            """Override plot so that line is closed by default"""
+            lines = super().plot(*args, **kwargs)
+            for line in lines:
+                self._close_line(line)
+
+        def _close_line(self, line):
+            x, y = line.get_data()
+            # FIXME: markers at x[0], y[0] get doubled-up
+            if x[0] != x[-1]:
+                x = np.append(x, x[0])
+                y = np.append(y, y[0])
+                line.set_data(x, y)
+
+        def set_varlabels(self, labels):
+            self.set_thetagrids(np.degrees(theta), labels)
+
+        def _gen_axes_patch(self):
+            # The Axes patch must be centered at (0.5, 0.5) and of radius 0.5
+            # in axes coordinates.
+            if frame == 'circle':
+                return Circle((0.5, 0.5), 0.5)
+            elif frame == 'polygon':
+                return RegularPolygon((0.5, 0.5), num_vars,
+                                      radius=.5, edgecolor="k")
+            else:
+                raise ValueError("Unknown value for 'frame': %s" % frame)
+
+        def _gen_axes_spines(self):
+            if frame == 'circle':
+                return super()._gen_axes_spines()
+            elif frame == 'polygon':
+                # spine_type must be 'left'/'right'/'top'/'bottom'/'circle'.
+                spine = Spine(axes=self,
+                              spine_type='circle',
+                              path=Path.unit_regular_polygon(num_vars))
+                # unit_regular_polygon gives a polygon of radius 1 centered at
+                # (0, 0) but we want a polygon of radius 0.5 centered at (0.5,
+                # 0.5) in axes coordinates.
+                spine.set_transform(Affine2D().scale(.5).translate(.5, .5)
+                                    + self.transAxes)
+                return {'polar': spine}
+            else:
+                raise ValueError("Unknown value for 'frame': %s" % frame)
+
+    register_projection(RadarAxes)
+    return theta
+
 
 ### Single pipeline profile
 def plot_single_pipeline_profile(
@@ -739,5 +839,75 @@ def plot_plugin_impact(
         if not os.path.isdir(figures_dir):
             os.makedirs(figures_dir)
         plt.savefig(join(figures_dir, f"summary_plugin_impact_{timestamp}.png"), dpi=600)
+    if show:
+        plt.show()
+
+
+def plot_pipeline_resources(
+        version_path: str,
+        runs: list[str] = ["standard", "heavy", "without-plugin"],
+        figures_dir: str|None = None,
+        show: bool = False
+    ):
+    # Collect execution trace paths for each pipline
+    execution_trace_paths = []
+    for run in runs:
+        summaries_path = join(version_path, run, "summaries")
+        execution_trace_paths += [join(summaries_path, file) for file in os.listdir(summaries_path) if file.startswith("summary_execution_trace")]
+    df = pd.concat([pd.read_csv(path, sep="\t") for path in execution_trace_paths])
+
+    df["Preparation[s]"] = df["duration[s]"] - df["runtime[s]"]
+    df.columns = [col[0].capitalize() + " ".join(col.split("_"))[1:] for col in df.columns]
+    df = df.rename(columns={"Cpu usage[%]": "CPU usage[%]", "Cpus": "CPUs"})
+
+    metrics = ["Runtime[s]", "Preparation[s]", r"CPU usage[%]", "CPUs", "Memory[GB]", "Utilized memory[GB]", "Read[GB]", "Write[GB]"]
+    normalizers = {metric: df[metric].max() for metric in metrics}
+    normalizers[r"CPU usage[%]"] = 100.0
+    spoke_labels = [f"{metric}\nnorm: {round(normalizers[metric], 2)}" for metric in metrics]
+
+    pipelines = df["Pipeline"].unique()
+    
+    # Angular distance
+    theta = radar_factory(num_vars=len(spoke_labels), frame="polygon")
+
+    # Style
+    ncols = 2
+    nrows = int(np.ceil(len(pipelines) / ncols))
+    fig, axs = plt.subplots(figsize=(12, 9), nrows=nrows, ncols=ncols, subplot_kw=dict(projection='radar'))
+    fig.subplots_adjust(wspace=0.25, hspace=0.20, top=0.85, bottom=0.05)
+    
+    colors = ['blue', 'orange', 'red', 'green', 'yellow', 'cyan', 'violet']
+    
+    # Plot the piplines on separate Axes
+    for c, (ax, pipeline) in enumerate(zip(axs.flat, pipelines)):
+        df_pipeline = df[df["Pipeline"] == pipeline]
+        ax.set_rgrids([0.2, 0.4, 0.6, 0.8, 1.0])
+        ax.set_title(pipeline)
+        for i, run in enumerate(runs):
+            df_pipeline_run = df_pipeline[df_pipeline["Run"] == run]
+
+            data = [df_pipeline_run[metric].mean() / normalizers[metric] for metric in metrics]
+            ax.plot(theta, data, color=colors[i])
+            ax.fill(theta, data, facecolor=colors[i], alpha=0.25, label='_nolegend_')
+        if c == 0:
+            ax.set_varlabels(spoke_labels)
+        else:
+            ax.set_varlabels(metrics)
+        for label in ax.get_xticklabels():
+            label.set_y(label.get_position()[1] - 0.2)
+
+
+    # add legend relative to top-left plot
+    legend = fig.legend(runs, title="Run conditions", loc="center", fontsize='small')  # noqa: F841
+
+    fig.suptitle('Pipeline resource utilization of different run conditions')
+
+    plt.tight_layout()
+    
+    timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    if figures_dir:
+        if not os.path.isdir(figures_dir):
+            os.makedirs(figures_dir)
+        plt.savefig(join(figures_dir, f"summary_pipeline_stats_{timestamp}.png"), dpi=600)
     if show:
         plt.show()
