@@ -618,8 +618,8 @@ def summarize_energy_measurements_tables(
     if background_name is None:
         background_name = os.listdir(background_path)[0]
 
-    background_W = determine_baseline(background_path, background_name, summarize_wattmeter, lambda f: f.endswith(".tsv"))
-    background_rapl_W = determine_baseline(background_path, background_name, summarize_rapl, lambda f: f.endswith(".txt"))
+    background_W = determine_baseline(background_path, background_name, summarize_wattmeter, lambda f: f.startswith(f"wattmeter_{background_name}") and f.endswith(".tsv"))
+    background_rapl_W = determine_baseline(background_path, background_name, summarize_rapl, lambda f: f.startswith(f"rapl_{background_name}_energy_") and f.endswith(".txt"))
     
     # --- 2. Summarize all pipeline runs for this machine ----------    
     pipelines_path = join(run_path, "pipelines")
