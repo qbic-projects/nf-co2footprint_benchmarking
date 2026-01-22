@@ -537,7 +537,7 @@ def plot_trace_box(
         if file.startswith("co2footprint_trace"):
             trace_file = join(pipeline_folder, file)
             df = pd.read_csv(trace_file, sep="\t")
-            df = df.rename(columns={"rawEnergyProcessor": cpu_col, "rawEnergyMemory": mem_col})
+            df = df.rename(columns={"raw_energy_processor": cpu_col, "raw_energy_memory": mem_col})
             df[mem_col] = df[mem_col].apply(lambda x: scale_units(x, None, "Wh", ""))
             df[cpu_col] = df[cpu_col].apply(lambda x: scale_units(x, None, "Wh", ""))
 

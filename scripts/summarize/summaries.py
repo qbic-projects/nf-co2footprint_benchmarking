@@ -296,8 +296,8 @@ def summarize_co2trace(path: str, run_name: str, machine: str, background_Wh: fl
 
         # Convert energy consumption to Wh and add to total
         energy = scale_units(row["energy_consumption"], None, "Wh", "")
-        energy_consumption_memory = scale_units(row["rawEnergyMemory"], None, "Wh", "")
-        energy_consumption_cpu = scale_units(row["rawEnergyProcessor"], None, "Wh", "")
+        energy_consumption_memory = scale_units(row["raw_energy_memory"], None, "Wh", "")
+        energy_consumption_cpu = scale_units(row["raw_energy_processor"], None, "Wh", "")
 
         summary["energy_consumption[Wh]"] += energy
         summary["energy_consumption CPU[Wh]"] += energy_consumption_cpu
