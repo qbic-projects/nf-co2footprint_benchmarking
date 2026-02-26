@@ -14,7 +14,7 @@ remote_run_dir: "/home-link/{user}/measurements"
 # Background measurements settings
 measure_background: False
 background_name: "rapl"
-background_cmd: "./measure_PkgWatt.sh -o <background_file> sleep 2s"
+background_cmd: "perf stat -e power/energy-pkg/ -o <background_file>.txt sleep 10m"
 
 # Execution environment settings
 containerization: "singularity"
