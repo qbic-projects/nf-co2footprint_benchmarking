@@ -1,6 +1,6 @@
 # Experiments for benchmarking nf-co2footprint
 testing: True
-version: "3.x"
+version: "4.x"
 out_dir: "/Users/josuacarl/EnergyMeasurements/out"
 server_name: "ramses"
 
@@ -21,11 +21,12 @@ containerization: "singularity"
 
 # Experiments:
 general:
-  pipeline_default: {"repo": "nf-core", "test_set": "test_full", "containerization": "singularity"}
-  pipeline_runs: [{"name": "demo", "revision": "1.0.2", "test_set": "test"}]
+  pipeline_default: {"repo": "nf-core", "test_set": "test_full", "containerization": "apptainer"}
+  pipeline_runs: [{"name": "demo", "revision": "1.1.0", "test_set": "test"}]
+  
   pull_state: "pull"
   repetitions: 1
-  rapl_cmd: "./measure_PkgWatt.sh"
+  rapl_cmd: "perf stat -e power/energy-pkg/" # ./measure_PkgWatt.sh
   parallel_runs: 1
 
 runs:

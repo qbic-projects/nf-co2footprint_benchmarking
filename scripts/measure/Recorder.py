@@ -33,7 +33,7 @@ class Recorder:
             device_address: address of the device
         """
         if self.testing:
-            print("Just testing other stuff, not connecting.")
+            print("Just testing other stuff, not connecting to Wattmeter.")
             return self.meter
         
         device_name = device_name if device_name else self.device_name

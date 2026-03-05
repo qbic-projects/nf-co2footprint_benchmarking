@@ -1,5 +1,5 @@
 # Experiments for benchmarking nf-co2footprint
-version: "3.0"
+version: "4.0"
 out_dir: "/Users/josuacarl/EnergyMeasurements/out"
 server_name: "ramses"
 
@@ -17,39 +17,40 @@ background_cmd: "perf stat -e power/energy-pkg/ -o <background_file>.txt sleep 1
 
 # Experiments:
 general:
-  pipeline_default: {"repo": "nf-core", "test_set": "test_full", "containerization": "singularity"}
-  pipeline_runs: [{"name": "demo", "revision": "1.0.2", "test_set": "test"}, {"name": "detaxizer", "revision": "1.2.0"}, {"name": "taxprofiler", "revision": "1.0.1"}]
+  pipeline_default: {"repo": "nf-core", "test_set": "test_full", "containerization": "apptainer"}
+  pipeline_runs: [{"name": "demo", "revision": "1.1.0", "test_set": "test"}, {"name": "detaxizer", "revision": "1.3.0"}, {"name": "taxprofiler", "revision": "1.2.6"}]
   steps: ["run", "ichnos", "summary"]
   pull_state: "pull"
   repetitions: 3
-  rapl_cmd: "./measure_PkgWatt.sh" # "perf stat -e power/energy-pkg/" # TODO: add proper way to integrate script
+  rapl_cmd: "perf stat -e power/energy-pkg/" # "perf stat -e power/energy-pkg/"
 
 runs:
   - run_name: "standard"
     repetitions: 6
+  
+  - run_name: "heavy"
+    pipeline_runs: [{"name": "rnaseq", "revision": "3.23.0"}]
+    repetitions: 1
 
   - run_name: "without-plugin"
     use_plugin: False
 
-  - run_name: "10GB-memory"
-    config_additions: "process.memory = '10G'"
-  
-  - run_name: "100GB-memory"
-    config_additions: "process.memory = '100G'"
-
-  - run_name: "16-32"
-    cores: 16
-    threads: 32
-  - run_name: "32-32"
-    cores: 32
-    threads: 32
-  - run_name: "32-64"
-    cores: 32
-    threads: 64
-
-  - run_name: "heavy"
-    pipeline_runs: [{"name": "nanoseq"}]
-    repetitions: 1
-
   - run_name: "parallel"
     parallel_runs: 3
+
+# 
+#  - run_name: "10GB-memory"
+#    config_additions: "process.memory = '10G'"
+#  
+#  - run_name: "100GB-memory"
+#    config_additions: "process.memory = '100G'"
+#
+#  - run_name: "16-32"
+#    cores: 16
+#    threads: 32
+#  - run_name: "32-32"
+#    cores: 32
+#    threads: 32
+#  - run_name: "32-64"
+#    cores: 32
+#    threads: 64
