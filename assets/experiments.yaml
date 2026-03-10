@@ -11,7 +11,7 @@ remote_nextflow_home: "/home-link/{user}"
 remote_run_dir: "/home-link/{user}/measurements"
 
 # Background measurements settings
-measure_background: True
+measure_background: False
 background_name: "rapl"
 background_cmd: "perf stat -e power/energy-pkg/ -o <background_file>.txt sleep 10m"
 
@@ -22,21 +22,21 @@ general:
   steps: ["run", "ichnos", "summary"]
   pull_state: "pull"
   repetitions: 3
-  rapl_cmd: "perf stat -e power/energy-pkg/" # "perf stat -e power/energy-pkg/"
+  rapl_cmd: "perf stat -e power/energy-pkg/" # "./measure_PkgWatt.sh"
 
 runs:
   - run_name: "standard"
     repetitions: 6
-  
-  - run_name: "heavy"
-    pipeline_runs: [{"name": "rnaseq", "revision": "3.23.0"}]
-    repetitions: 1
 
   - run_name: "without-plugin"
     use_plugin: False
 
   - run_name: "parallel"
     parallel_runs: 3
+  
+  - run_name: "heavy"
+    pipeline_runs: [{"name": "rnaseq", "revision": "3.23.0"}]
+    repetitions: 1
 
 # 
 #  - run_name: "10GB-memory"
