@@ -181,6 +181,7 @@ async def main(experiments_path: str):
         metadata_recorder.set_path(join(experiment_options["out_dir"], f"metadata_{timestamp}.tsv"))
         logger.set_path(join(experiment_options["out_dir"], "benchmarking.log"))
         logger.log("Defined environment.", step=True)
+        logger.log(f"Experiment options: {experiment_options}", step=False, level="DEBUG", verbosity=1)
 
         
         # Test connection
@@ -193,6 +194,7 @@ async def main(experiments_path: str):
         await recorder.connect_to_meter()
     
         logger.log("Connected to Recorder.", step=True)
+        logger.log(f"Recorder name: {recorder.device_name}, address: {recorder.device_address}", step=False, level="DEBUG")
 
         machine_pipeline_runner = Measurement_Runner(recorder, user, address, ssh_pass_cmd)
 
@@ -215,6 +217,7 @@ async def main(experiments_path: str):
 
         metadata_recorder.record(step, True, {"background_files": background_files})
         logger.log("Measured background.", step=True)
+        logger.log(f"Background files: {background_files}", step=False, level="DEBUG", verbosity=1)
 
 
         # EXPERIMENTS 1-X: Run multiple pipelines
@@ -227,11 +230,13 @@ async def main(experiments_path: str):
                     run_options, experiment_options,
                     ["machine_out_dir", "remote_run_dir", "remote_nextflow_home"]
                 )
+                logger.log(f"Starting run: {run_options.get('run_name')}", step=True, level="DEBUG", verbosity=1)
 
                 # Add general options
                 run_options = experiment_options["general"] | run_options
 
                 logger.log("Defined run options.", step=True)
+                logger.log(f"Run options: {run_options}", step=False, level="DEBUG", verbosity=1)
 
                 steps: list[str] = run_options.pop("steps", ["run", "ichnos", "summary", "plot"])
                 run_dir = run_options.pop("run_dir", None)
@@ -248,6 +253,10 @@ async def main(experiments_path: str):
 
                             metadata_recorder.record(step, True, {"run_dir": run_dir, "export_paths": export_paths})
                             logger.log("Ran pipelines.", step=True)
+                            logger.log(f"Pipeline runs: {run_options.get('pipeline_runs')}", step=False, level="DEBUG", verbosity=1)
+                            logger.log(f"Run directory: {run_dir}", step=False, level="DEBUG", verbosity=1)
+                            logger.log(f"Export paths: {export_paths}", step=False, level="DEBUG", verbosity=1)
+
 
                             # Copy background
                             background_dir_run = join(run_dir, "background", experiment_options["background_name"])
@@ -260,6 +269,7 @@ async def main(experiments_path: str):
                                     shutil.copytree(background_dir, background_dir_run)
 
                             logger.log("Copied background folder.", step=True)
+                            logger.log(f"Background directory: {background_dir} -> {background_dir_run}", step=True, level="DEBUG", verbosity=1)
 
                         case "ichnos":
                             assert run_dir, "Parameter `run_dir` needs to be given when Ichnos is started without prior pipeline run."
@@ -270,6 +280,7 @@ async def main(experiments_path: str):
 
                             metadata_recorder.record(step, True, {"run_dir": run_dir})
                             logger.log("Estimated with Ichnos.", step=True)
+                            logger.log(f"Ichnos estimations calculated for {run_dir}", step=True, level="DEBUG", verbosity=1)
 
                         case "summary":
                             assert run_dir, "Parameter `run_dir` needs to be given when summary is started without prior pipeline run."
@@ -277,6 +288,7 @@ async def main(experiments_path: str):
                             
                             metadata_recorder.record(step, True, {"summary_dir": summary_dir})
                             logger.log("Summarized pipeline.", step=True)
+                            logger.log(f"Summary directory: {summary_dir}", step=True, level="DEBUG", verbosity=1)
 
                         case "plot":
                             assert summary_dir, "Parameter `summary_dir` or `run_dir` needs to be given when plotting is started without prior summary run."
@@ -287,7 +299,7 @@ async def main(experiments_path: str):
 
             except Exception:
                 logger.log(traceback.format_exc(), level="ERROR", verbosity=2)
-                logger.log("Run options: " + str(run_options), level="INFO", verbosity=1)
+                logger.log("Run options: " + str(run_options), level="DEBUG", verbosity=1)
                 continue
 
             logger.log("✅ Run")
