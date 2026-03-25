@@ -29,12 +29,13 @@ class Log:
 
 
 class Logger:
-    def __init__(self) -> None:
+    def __init__(self, min_verbosity: int = 1) -> None:
         self.log_path = None
         self.last_timestamp = datetime.now()
         self.step_count = 0
         self.runtimes = {}
         self.records = []
+        self.min_verbosity = min_verbosity
 
     def set_path(self, log_path: str, dump_records: bool = True):
         self.log_path = log_path
@@ -54,14 +55,14 @@ class Logger:
             self.records.append(log)
 
 
-    def log(self, message:str, step: bool = False, level: str="INFO", verbosity:int=0, min_verbosity:int=1):
+    def log(self, message:str, step: bool = False, level: str="INFO", verbosity:int=1):
         """
         Saves the time difference between last and current step and logs an associated message
         """
         timestamp = datetime.now()
         log = Log(self.step_count if step else None, message, level, timestamp, timestamp - self.last_timestamp)
         self.runtimes[self.step_count] = log
-        if verbosity >= min_verbosity:
+        if verbosity >= self.min_verbosity:
             log.print()
         self.record(log)
         self.last_timestamp = timestamp
