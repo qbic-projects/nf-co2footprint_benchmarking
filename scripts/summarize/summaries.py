@@ -11,6 +11,8 @@ import argparse
 
 from tqdm.auto import tqdm
 
+from scripts.logging.logging import logger
+
 ### HELPERS
 def scale_units(
     value: float | str, scale: str | None, unit: str, targetScale: str
@@ -728,7 +730,7 @@ def summarize_folder(
     results = []
     for root, folders, files in os.walk(dir_path):
         if os.path.isdir(join(root, "background")) and os.path.isdir(join(root, "pipelines")):
-            print(f"Summarizing {root}...")
+            logger.log(f"Summarizing {root}...")
             result = summarize_energy_measurements_tables(root, machine, background_name, ichnos_models, ignored_pipelines)
             results.append(result)
     return results

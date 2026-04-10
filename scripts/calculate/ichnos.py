@@ -9,6 +9,8 @@ import subprocess
 from tqdm.auto import tqdm
 import pandas as pd
 
+from scripts.logging.logging import logger
+
 class Runner:    
     def __init__(
             self,
@@ -133,10 +135,12 @@ class Runner:
         stdout, stderr = process.communicate()
         
         if process.returncode != 0:
-            print(f"❌ Error while executing Ichnos with code {process.returncode}:")
-            print("\nSTDOUT:\n" + stdout.decode())
-            print("\nSTDERR:\n" + stderr.decode())
-            print("\n")
+            logger.log(
+                f"❌ Error while executing Ichnos with code {process.returncode}:" +
+                "\n\nSTDOUT:\n" + stdout.decode() +
+                "\n\nSTDERR:\n" + stderr.decode() + "\n",
+                level="ERROR"
+            )
 
         return stdout, stderr
     
@@ -167,10 +171,12 @@ class Runner:
         stdout, stderr = process.communicate()
         
         if process.returncode != 0:
-            print(f"❌ Error while executing Ichnos with code {process.returncode}:")
-            print("\nSTDOUT:\n" + stdout.decode())
-            print("\nSTDERR:\n" + stderr.decode())
-            print("\n")
+            logger.log(
+                f"❌ Error while executing Ichnos with code {process.returncode}:" +
+                "\n\nSTDOUT:\n" + stdout.decode() +
+                "\n\nSTDERR:\n" + stderr.decode() + "\n",
+                level="ERROR"
+            )
 
         return stdout, stderr
 

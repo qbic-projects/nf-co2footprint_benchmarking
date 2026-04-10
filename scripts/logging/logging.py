@@ -70,3 +70,5 @@ class Logger:
             self.step_count += 1
         
         return log
+
+logger = Logger(min_verbosity=1)

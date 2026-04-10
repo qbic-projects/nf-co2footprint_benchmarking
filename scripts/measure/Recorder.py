@@ -7,6 +7,8 @@ from bleak import BleakScanner
 
 from spb012ble.device import VoltcraftSEM6000, DeviceNotFound, Mode
 
+from scripts.logging.logging import logger
+
 
 class Recorder:
     """
@@ -33,7 +35,7 @@ class Recorder:
             device_address: address of the device
         """
         if self.testing:
-            print("Just testing other stuff, not connecting to Wattmeter.")
+            logger.log("Just testing other stuff, not connecting to Wattmeter.", level="DEBUG", verbosity=0)
             return self.meter
         
         device_name = device_name if device_name else self.device_name
@@ -41,7 +43,7 @@ class Recorder:
 
         # Step 1: Scan for devices
         if not device_address:
-            print("Scanning for BLE devices...")
+            logger.log("Scanning for BLE devices...", level="DEBUG", verbosity=0)
             devices = await BleakScanner.discover(timeout=5.0)
 
             for device in devices:
@@ -57,21 +59,21 @@ class Recorder:
 
         if device_address:
             # Step 2: Connect using VoltcraftSEM6000
-            print(f"Connecting to device {device_name} ({device_address})...")
+            logger.log(f"Connecting to device {device_name} ({device_address})...", level="DEBUG", verbosity=0)
             self.meter = VoltcraftSEM6000(address=device_address)
             await self.meter.connect()
-            print("Connected!")
+            logger.log("Connected!", level="DEBUG", verbosity=0)
 
             # Mostly optional – authenticate with default PIN
             success = await self.meter.authenticate("0000")
             if success:
-                print("Authenticated successfully!")
+                logger.log("Authenticated successfully!", level="DEBUG", verbosity=0)
             else:
-                print("Authentication failed!")
+                logger.log("Authentication failed!", level="DEBUG", verbosity=0)
 
             # Set mode to ON
             await self.meter.setMode(Mode.ON)
-            print("Switched ON.")
+            logger.log("Switched ON.", level="DEBUG", verbosity=0)
 
         return self.meter
     
@@ -109,7 +111,7 @@ class Recorder:
         meter = meter if meter else self.meter
         if not meter:        
             if self.testing:
-                print("Just testing, no measuring.")
+                logger.log("Just testing, no measuring.", level="DEBUG", verbosity=0)
                 return ""
             raise Exception("No meter defined.")
 
@@ -202,7 +204,7 @@ class Recorder:
         """
         meter = meter if meter else self.meter
         if meter and meter.client:
-            print("Disconnecting.")
+            logger.log("Disconnecting.", level="DEBUG", verbosity=0)
             return await meter.client.disconnect()
         else:
             return None

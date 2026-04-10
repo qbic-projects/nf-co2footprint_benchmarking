@@ -18,7 +18,7 @@ import subprocess
 from datetime import datetime
 from datetime import timedelta
 
-from scripts.logging.logging import Logger
+from scripts.logging.logging import logger
 from scripts.logging.metadata import Metadata_Recorder
 
 from scripts.measure.measuring import test_connection
@@ -37,7 +37,6 @@ from scripts.visualize.visualize import plot_summary_box_arrows
 parser = argparse.ArgumentParser("nf-co2footprint benchmark")
 parser.add_argument("--experiments")
 
-logger = Logger(min_verbosity=1)
 metadata_recorder = Metadata_Recorder()
 
 # Helpers
@@ -129,7 +128,7 @@ async def run_benchmark(
 
         pipeline_out = join(run_out_dir, 'pipelines', pipeline_run["name"])
         if os.path.exists(pipeline_out):
-            print(f"Pipeline run with path {pipeline_out} already exists. Skipping. Please move directory to rerun.")
+            logger.log(f"Pipeline run with path {pipeline_out} already exists. Skipping. Please move directory to rerun.")
             continue
 
         # Do run and fetch results
@@ -150,7 +149,7 @@ async def run_benchmark(
                 print(e)
                 continue
         if failed_repetitions > 0:
-            print(f"There were {failed_repetitions} failed repetitions of {pipeline_run}")
+            logger.log(f"There were {failed_repetitions} failed repetitions of {pipeline_run}")
     
     return run_out_dir, export_paths
 
@@ -230,7 +229,7 @@ async def main(experiments_path: str):
                     run_options, experiment_options,
                     ["machine_out_dir", "remote_run_dir", "remote_nextflow_home"]
                 )
-                logger.log(f"Starting run: {run_options.get('run_name')}", step=True, level="DEBUG", verbosity=0)
+                logger.log(f"🎬 Starting run: \033[1m{run_options.get('run_name')}\033[0m", step=True, level="INFO", verbosity=1)
 
                 # Add general options
                 run_options = experiment_options["general"] | run_options
@@ -302,12 +301,12 @@ async def main(experiments_path: str):
                 logger.log("Run options: " + str(run_options), level="DEBUG", verbosity=0)
                 continue
 
-            logger.log("✅ Run")
+            logger.log(f"✅ Finished run: {run_options.get('run_name')}")
 
         # Disconnect from recorder
         await recorder.disconnect()
 
-        logger.log("✅ Experiment")
+        logger.log("✅ Experiment finished.")
     except Exception as e:
         metadata_recorder.record(step, False, {})
         raise e

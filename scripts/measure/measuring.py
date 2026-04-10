@@ -10,11 +10,13 @@ from bleak import BleakScanner
 from spb012ble.device import VoltcraftSEM6000, DeviceNotFound, Mode
 from .Recorder import Recorder
 
+from scripts.logging.logging import logger
+
 
 async def scan_for_devices(search_name: str, device_address: Optional[str] = None):
     device_name = None
     if not device_address:
-        print("Scanning for BLE devices...")
+        logger.log("Scanning for BLE devices...")
         devices = await BleakScanner.discover(timeout=5.0)
 
         for device in devices:
@@ -31,20 +33,20 @@ async def scan_for_devices(search_name: str, device_address: Optional[str] = Non
 async def list_all_devices():
     devices = await BleakScanner.discover()
     for d in devices:
-        print(d)
+        logger.log(str(d))
 
 async def connect_to_device(
     device_address: Optional[str] = None, device_name: Optional[str] = None
 ):
     if device_address:
         # Step 2: Connect using VoltcraftSEM6000
-        print(f"Connecting to device {device_name} ({device_address})...")
+        logger.log(f"Connecting to device {device_name} ({device_address})...")
         meter = VoltcraftSEM6000(address=device_address)
         await meter.connect()
-        print("Connected!")
+        logger.log("Connected!")
 
         await meter.setMode(Mode.ON)
-        print("Switched ON.")
+        logger.log("Switched ON.")
     else:
         raise ValueError("No device given.")
 
@@ -211,7 +213,7 @@ class Runner:
                 remaining_threads -= len(siblings)
             
         if remaining_threads:
-            print(f"Not enough virtual cores in requested {cores} physical cores. Remaining threads: {remaining_threads} ")
+            logger.log(f"Not enough virtual cores in requested {cores} physical cores. Remaining threads: {remaining_threads} ", level="WARNING")
 
         return cpu_list
 
@@ -317,9 +319,7 @@ class Runner:
                 self.recorder.stop()
                 
                 if process.returncode != 0:
-                    print(f"❌ Failed with code {process.returncode}:")
-                    print("\nSTDOUT:\n" + stdout.decode())
-                    print("\nSTDERR:\n" + stderr.decode())
+                    logger.log(f"❌ Failed with code {process.returncode}:" + "\n\nSTDOUT:\n" + stdout.decode() + "\n\nSTDERR:\n" + stderr.decode(), level="ERROR")
 
                 # Wait until energy recording finishes and reset the flag
                 export_path = await measure_task
@@ -392,7 +392,7 @@ class Runner:
 
         await self.configure_environment(pipeline, remote_run_dir, modified_config, remote_nextflow_home, config_name, clean_start, pull_state, "out", turbostat)
         
-        print(f"\nExecuting {pipeline_cmd} on remote.")
+        logger.log(f"\nExecuting {pipeline_cmd} on remote.")
         # Start recording energy in the background for up to 48 hours
         measure_task = asyncio.create_task(
             self.recorder.record_measurements(
@@ -480,7 +480,7 @@ class Runner:
         except Exception as e:
             # Retry if pipeline fails
             if retries > 0:
-                print(f"Pipeline run failed with exception `{str(e)}`, retrying in 10 min.")
+                logger.log(f"Pipeline run failed with exception `{str(e)}`, retrying in 10 min.", level="ERROR")
                 await asyncio.sleep(10 * 60)
                 return self.measure_pipeline(
                     pipeline, remote_run_dir, remote_nextflow_home, local_target_dir, config, turbostat, clean_start, pull_state,
@@ -557,7 +557,7 @@ async def main():
     meter = await connect_to_device(device_address, device_name)
 
     out_path = await record_measurements(meter, "1min", 0.5, "example_measurments.tsv")
-    print(f"Results in: {out_path}")
+    logger.log(f"Results in: {out_path}")
 
 
 if __name__ == "__main__":

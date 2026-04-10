@@ -26,6 +26,8 @@ from matplotlib.transforms import Affine2D
 
 from scripts.summarize.summaries import scale_units
 
+from scripts.logging.logging import logger
+
 # Python evirons have problem on MacOS to catch LaTex path
 os.environ["PATH"] = (os.environ["PATH"] + ":/Library/TeX/texbin")
 
@@ -248,7 +250,7 @@ def combine_summary_dataframes(paths: list[str]) -> pd.DataFrame|None:
     dfs: list[pd.DataFrame] = []
     for path in paths:
         if not os.path.isfile(path):
-            print(path)
+            logger.log(f"File not found: {path}", level="WARNING")
             return None
         else:
             df = pd.read_csv(path, sep="\t")
@@ -326,7 +328,7 @@ def plot_summary_box_arrows(
         df = combine_summary_dataframes([join(run_folder, summary) for summary in [plugin_summary, wattmeter_summary, ichnos_summary, rapl_summary]])
        
     if df is None:
-        print("Aborting plot because at least one summary dataframe is missing.")
+        logger.log("Aborting plot because at least one summary dataframe is missing.", level="ERROR", verbosity=2)
         return None
 
     pipelines = df[x_label].unique()
@@ -662,7 +664,7 @@ def plot_cross_comparison(
         summary_paths = [os.path.join(version_path, run, "summaries", summary) for run in runs]
         df = combine_summary_dataframes(summary_paths)
         if df is None:
-            print("Aborting plot because at least one summary dataframe is missing.")
+            logger.log("Aborting plot because at least one summary dataframe is missing.", level="ERROR", verbosity=2)
             return None
 
         ax = plot_method(x=x_label, y=y_label, hue=hue, data=df, ax=ax, **plot_kwargs)
@@ -720,7 +722,7 @@ def plot_plugin_impact(
         summary_paths.append(os.path.join(version_path, run, "summaries", summary))
     df = combine_summary_dataframes(summary_paths)
     if df is None:
-        print("Aborting plot because at least one summary dataframe is missing.")
+        logger.log("Aborting plot because at least one summary dataframe is missing.", level="ERROR", verbosity=2)
         return None
 
     x_labels = df[x_label].unique()
