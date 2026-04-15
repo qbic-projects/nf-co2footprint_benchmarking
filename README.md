@@ -34,7 +34,7 @@ To run a benchmarking test on a remote workstation via SSH you need to follow th
 4. If you want to connect to a `Voltcraft SEM6000` Wattmeter within range activate bluetooth, otherwise make sure `testing: True` is passed in the experiment definition.
 5. Run your benchmarking experiment with:
   ```bash
-  uv run python benchmark.py --experiments assets/experiments.yaml --pipelines assets/pipelines.yaml
+  uv run python benchmark.py --experiments assets/experiments.yaml
   ```
   you may be prompted about your password if `BENCHMARKING_PASSWORD` was not passed as an environement parameter.
 

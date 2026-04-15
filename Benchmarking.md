@@ -7,6 +7,7 @@
 - Only the benchmarking user should be present on the platform
 - The workstation must be emptied of other processes
 - The fan speed should be set to 100% to avoid variations in cooling power
+- `kernel.perf_event_paranoid=-1` needs to be set during benchmarking for `perf stat -e power/energy-pkg/` to work
 
 ## Config
 ```config
@@ -40,7 +41,6 @@ trace {
 ## Measuring
 - plugin
 - wallplug
-- `perf`: Problem, because you need root-permissions to access the energy
 
 ## Runs
 

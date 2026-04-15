@@ -47,7 +47,7 @@ async def hello_connect(ssh_pass: list[str], user: str, address: str):
     process = await test_connection(ssh_pass, user, address)
     stdout, stderr = await process.communicate()
     assert stdout == b"Hello there!\n", f"No connection to the server '{user}@{address}' could be established."
-    print(stdout.decode())
+    logger.log(stdout.decode().strip(), level="DEBUG", verbosity=0)
 
 async def measure_background(
         machine_pipeline_runner,
@@ -146,7 +146,7 @@ async def run_benchmark(
                 machine_pipeline_runner.fetch_remote_files(join(run_out_dir, 'pipelines', pipeline_run["name"]), fetch_glob)
             except Exception as e:
                 failed_repetitions += 1
-                print(e)
+                logger.log(str(e), level="ERROR", verbosity=2)
                 continue
         if failed_repetitions > 0:
             logger.log(f"There were {failed_repetitions} failed repetitions of {pipeline_run}")
@@ -274,7 +274,7 @@ async def main(experiments_path: str):
                             assert run_dir, "Parameter `run_dir` needs to be given when Ichnos is started without prior pipeline run."
                             ichnos_runner = Ichnos_Runner(base_dir)
 
-                            print(f"Calculating ichnos estimations in {run_dir}")
+                            logger.log(f"Calculating ichnos estimations in {run_dir}", level="DEBUG", verbosity=0)
                             ichnos_runner.calculate_emissions(run_dir, verbose=False)
 
                             metadata_recorder.record(step, True, {"run_dir": run_dir})
