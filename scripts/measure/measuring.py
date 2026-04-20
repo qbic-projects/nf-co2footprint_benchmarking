@@ -386,7 +386,7 @@ class Runner:
         command = "; ".join([
             f"cd {remote_run_dir}",
             f'export PATH="{remote_nextflow_home}:$PATH"',
-            pipeline_cmd,
+            pipeline_cmd + " || exit",
             "exit"
         ])
 
