@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 
+import json
 import os
 import subprocess
 import re
@@ -238,7 +239,8 @@ class Runner:
 
     async def configure_environment(
             self, pipeline: dict, remote_run_dir: str, config: str|None, remote_nextflow_home: str,
-            config_name: str = "nextflow.config", clean_start: bool = True, pull_state: str = "pull", out_dir: str = "out", turbostat: str|None = None):
+            config_name: str = "nextflow.config", clean_start: bool = True, pull_state: str = "pull", out_dir: str = "out", turbostat: str|None = None
+        ) -> tuple[str, str]:
         """
         Configure the remote run directory to suit the needs for the run.
         """
@@ -252,6 +254,7 @@ class Runner:
                         'echo $line >> .nextflow/history.bak; ' +\
                     "done"
         pull_cmd = setup_cmd + f"nextflow pull {pipeline['repo']}/{pipeline['name']} -r {pipeline['revision']}"
+        inspect_cmd = setup_cmd + f"nextflow inspect -concretize {pipeline['repo']}/{pipeline['name']} -r {pipeline['revision']}"
         drop_cmd = setup_cmd + f"nextflow drop {pipeline['repo']}/{pipeline['name']}"
         config_cmd = setup_cmd + f"mkdir -p {remote_run_dir}/configs; cat > {remote_run_dir}/configs/{config_name}"
         turbostat_cmd = setup_cmd + f"cat > {remote_run_dir}/measure_PkgWatt.sh; chmod +x {remote_run_dir}/measure_PkgWatt.sh"
@@ -264,6 +267,13 @@ class Runner:
         match pull_state:
             case "pull":
                 stdout, stderr = await self.execute_remote_command(pull_cmd, prev_stdout=stdout, prev_stderr=stderr)
+                stdout, stderr = await self.execute_remote_command(inspect_cmd, prev_stdout=stdout, prev_stderr=stderr)
+                inspection = json.loads(stdout)
+                for process in inspection.get("processes", []):
+                    container = process.get("container", None)
+                    if container:
+                        apptainer_cmd = setup_cmd + f"apptainer pull \"docker://{container}\""
+                        stdout, stderr = await self.execute_remote_command(apptainer_cmd, prev_stdout=stdout, prev_stderr=stderr)
             case "drop":
                 stdout, stderr = await self.execute_remote_command(drop_cmd, prev_stdout=stdout, prev_stderr=stderr)
         if config is not None:
