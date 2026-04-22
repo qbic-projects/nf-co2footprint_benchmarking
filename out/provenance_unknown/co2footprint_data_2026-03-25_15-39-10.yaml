@@ -1,0 +1,1676 @@
+name: naughty_laplace
+metaData: {level: session}
+values:
+  task_id:
+    raw: {value: '-1', type: str}
+    readable: '-1'
+  hash:
+    raw: {value: 1705294294, type: str}
+    readable: '1705294294'
+  native_id:
+    raw: {value: '40874', type: str}
+    readable: '40874'
+  process:
+    raw: {value: main.nf, type: str}
+    readable: main.nf
+  container:
+    raw: {value: JVM, type: str}
+    readable: JVM
+  tag:
+    raw: {value: Session, type: str}
+    readable: Session
+  name:
+    raw: {value: naughty_laplace, type: str}
+    readable: naughty_laplace
+  status:
+    raw: {value: COMPLETED, type: str}
+    readable: COMPLETED
+  submit:
+    raw: {value: 1774449559072, type: DateTime, unit: ms, description: Unix time,
+      scale: ''}
+    readable: '2026-03-25 15:39:19.072'
+  start:
+    raw: {value: 1774449564634, type: DateTime, unit: ms, description: Unix time,
+      scale: ''}
+    readable: '2026-03-25 15:39:24.634'
+  complete:
+    raw: {value: 1774449592324, type: DateTime, unit: ms, description: Unix time,
+      scale: ''}
+    readable: '2026-03-25 15:39:52.324'
+  duration:
+    raw: {value: 33252, type: Duration, unit: ms, scale: ''}
+    readable: 33.3s
+  realtime:
+    raw: {value: 33281, type: Duration, unit: ms, scale: ''}
+    readable: 33s 281ms
+  '%cpu':
+    raw: {value: 293.39771840420553, type: Percentage, unit: '', scale: '%'}
+    readable: 293.4%
+  rss:
+    raw: {value: 1072863085, type: Bytes, unit: B, scale: ''}
+    readable: 1023.2 MB
+  vmem:
+    raw: {value: 45753577984, type: Bytes, unit: B, scale: ''}
+    readable: 42.6 GB
+  peak_rss:
+    raw: {value: 1225101312, type: Bytes, unit: B, scale: ''}
+    readable: 1.1 GB
+  peak_vmem:
+    raw: {value: 48378904576, type: Bytes, unit: B, scale: ''}
+    readable: 45.1 GB
+  read_bytes:
+    raw: {value: 1652736, type: Bytes, unit: B, scale: ''}
+    readable: 1.6 MB
+  write_bytes:
+    raw: {value: 2092744704, type: Bytes, unit: B, scale: ''}
+    readable: 1.9 GB
+  attempt:
+    raw: {value: 1, type: Number, unit: '', scale: ''}
+    readable: '1'
+  cpus:
+    raw: {value: 64, type: Number, unit: '', scale: ''}
+    readable: '64'
+  memory:
+    raw: {value: 31138512896, type: Bytes, unit: B, scale: ''}
+    readable: 29 GB
+  time:
+    raw: {value: 33280.9999200000000, type: Duration, unit: ms, scale: ''}
+    readable: 33s 281ms
+  vol_ctxt:
+    raw: {value: 86721, type: Number, unit: '', scale: ''}
+    readable: '86721'
+  inv_ctxt:
+    raw: {value: 19, type: Number, unit: '', scale: ''}
+    readable: '19'
+  cpu_model:
+    raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+    readable: AMD EPYC 7543P 32-Core Processor
+  energy:
+    raw: {value: 0.19855927970488424, type: Number, unit: Wh, scale: ''}
+    readable: 198.56 mWh
+  co2e:
+    raw: {value: 0.06627313078709922, type: Number, unit: g, scale: ''}
+    readable: 66.27 mg
+  ci:
+    raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+    readable: 333.77 gCO₂e/kWh
+  cpuUsage:
+    raw: {value: 293.39771840420553, type: Percentage, unit: '', scale: '%'}
+    readable: 293.4 %
+  powerdrawCPU:
+    raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+    readable: 3.52 W
+  rawEnergyProcessor:
+    raw: {value: 0.09535712346424362, type: Number, unit: Wh, scale: ''}
+    readable: 95.36 mWh
+  rawEnergyMemory:
+    raw: {value: 0.10320215624064062, type: Number, unit: Wh, scale: ''}
+    readable: 103.2 mWh
+children:
+- name: naughty_laplace
+  metaData: {level: workflow}
+  values:
+    module:
+      raw:
+        value: &id001 []
+        type: str
+      readable: '-'
+    status:
+      raw: {value: COMPLETED, type: str}
+      readable: COMPLETED
+    exit:
+      raw: {value: 0, type: str}
+      readable: '0'
+    submit:
+      raw: {value: 1774449574972, type: DateTime, unit: ms, description: Unix time,
+        scale: ''}
+      readable: '2026-03-25 15:39:34.972'
+    start:
+      raw: {value: 1774449575074, type: DateTime, unit: ms, description: Unix time,
+        scale: ''}
+      readable: '2026-03-25 15:39:35.074'
+    complete:
+      raw: {value: 1774449591511, type: DateTime, unit: ms, description: Unix time,
+        scale: ''}
+      readable: '2026-03-25 15:39:51.511'
+    duration:
+      raw: {value: 34129, type: Duration, unit: ms, scale: ''}
+      readable: 34.1s
+    realtime:
+      raw: {value: 32239, type: Duration, unit: ms, scale: ''}
+      readable: 32s 239ms
+    '%cpu':
+      raw: {value: 1104.7, type: Percentage, unit: '', scale: '%'}
+      readable: 1104.7%
+    '%mem':
+      raw: {value: 1.5, type: Percentage, unit: '', scale: '%'}
+      readable: 1.5%
+    rss:
+      raw: {value: 2551341056, type: Bytes, unit: B, scale: ''}
+      readable: 2.4 GB
+    vmem:
+      raw: {value: 63520534528, type: Bytes, unit: B, scale: ''}
+      readable: 59.2 GB
+    peak_rss:
+      raw: {value: 2601598976, type: Bytes, unit: B, scale: ''}
+      readable: 2.4 GB
+    peak_vmem:
+      raw: {value: 68192309248, type: Bytes, unit: B, scale: ''}
+      readable: 63.5 GB
+    rchar:
+      raw: {value: 247586844, type: Bytes, unit: B, scale: ''}
+      readable: 236.1 MB
+    wchar:
+      raw: {value: 140786259, type: Bytes, unit: B, scale: ''}
+      readable: 134.3 MB
+    syscr:
+      raw: {value: 78215, type: Number, unit: '', scale: ''}
+      readable: '78215'
+    syscw:
+      raw: {value: 71797, type: Number, unit: '', scale: ''}
+      readable: '71797'
+    read_bytes:
+      raw: {value: 0, type: Bytes, unit: B, scale: ''}
+      readable: '0'
+    write_bytes:
+      raw: {value: 44838912, type: Bytes, unit: B, scale: ''}
+      readable: 42.8 MB
+    attempt:
+      raw: {value: 7, type: Number, unit: '', scale: ''}
+      readable: '7'
+    cpus:
+      raw: {value: 3, type: Number, unit: '', scale: ''}
+      readable: '3'
+    memory:
+      raw: {value: 4294967296, type: Bytes, unit: B, scale: ''}
+      readable: 4 GB
+    time:
+      raw: {value: 32238.999359999996400000000, type: Duration, unit: ms, scale: ''}
+      readable: 32s 239ms
+    env:
+      raw:
+        value: |
+          PYTHONNOUSERSITE=1
+          R_PROFILE_USER=/.Rprofile
+          R_ENVIRON_USER=/.Renviron
+          JULIA_DEPOT_PATH=/usr/local/share/julia
+        type: str
+      readable: |
+        PYTHONNOUSERSITE=1
+        R_PROFILE_USER=/.Rprofile
+        R_ENVIRON_USER=/.Renviron
+        JULIA_DEPOT_PATH=/usr/local/share/julia
+    vol_ctxt:
+      raw: {value: 15774, type: Number, unit: '', scale: ''}
+      readable: '15774'
+    inv_ctxt:
+      raw: {value: 635, type: Number, unit: '', scale: ''}
+      readable: '635'
+    cpu_model:
+      raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+      readable: AMD EPYC 7543P 32-Core Processor
+    energy:
+      raw: {value: 0.06351227390767188, type: Number, unit: Wh, scale: ''}
+      readable: 63.51 mWh
+    co2e:
+      raw: {value: 0.02119849166216364, type: Number, unit: g, scale: ''}
+      readable: 21.2 mg
+    ci:
+      raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+      readable: 333.77 gCO₂e/kWh
+    cpuUsage:
+      raw: {value: 159.35036803102565, type: Percentage, unit: '', scale: '%'}
+      readable: 159.35 %
+    powerdrawCPU:
+      raw: {value: 3.5156249999999996, type: Number, unit: W, scale: ''}
+      readable: 3.52 W
+    rawEnergyProcessor:
+      raw: {value: 0.05016891028367188, type: Number, unit: Wh, scale: ''}
+      readable: 50.17 mWh
+    rawEnergyMemory:
+      raw: {value: 0.013343363624000001, type: Number, unit: Wh, scale: ''}
+      readable: 13.34 mWh
+  children:
+  - name: NFCORE_DEMO:DEMO:SEQTK_TRIM
+    metaData: {level: process}
+    values:
+      process:
+        raw: {value: 'NFCORE_DEMO:DEMO:SEQTK_TRIM', type: str}
+        readable: NFCORE_DEMO:DEMO:SEQTK_TRIM
+      module:
+        raw:
+          value: *id001
+          type: str
+        readable: '-'
+      container:
+        raw: {value: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-seqtk-1.4--he4a0461_1.img,
+          type: str}
+        readable: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-seqtk-1.4--he4a0461_1.img
+      status:
+        raw: {value: COMPLETED, type: str}
+        readable: COMPLETED
+      exit:
+        raw: {value: 0, type: str}
+        readable: '0'
+      submit:
+        raw: {value: 1774449574972, type: DateTime, unit: ms, description: Unix time,
+          scale: ''}
+        readable: '2026-03-25 15:39:34.972'
+      start:
+        raw: {value: 1774449575074, type: DateTime, unit: ms, description: Unix time,
+          scale: ''}
+        readable: '2026-03-25 15:39:35.074'
+      complete:
+        raw: {value: 1774449578825, type: DateTime, unit: ms, description: Unix time,
+          scale: ''}
+        readable: '2026-03-25 15:39:38.825'
+      duration:
+        raw: {value: 9922, type: Duration, unit: ms, scale: ''}
+        readable: 9.9s
+      realtime:
+        raw: {value: 9000, type: Duration, unit: ms, scale: ''}
+        readable: 9s
+      '%cpu':
+        raw: {value: 320.3, type: Percentage, unit: '', scale: '%'}
+        readable: 320.3%
+      '%mem':
+        raw: {value: 0.0, type: Percentage, unit: '', scale: '%'}
+        readable: 0.0%
+      rss:
+        raw: {value: 31444992, type: Bytes, unit: B, scale: ''}
+        readable: 30 MB
+      vmem:
+        raw: {value: 61022208, type: Bytes, unit: B, scale: ''}
+        readable: 58.2 MB
+      peak_rss:
+        raw: {value: 31444992, type: Bytes, unit: B, scale: ''}
+        readable: 30 MB
+      peak_vmem:
+        raw: {value: 61034496, type: Bytes, unit: B, scale: ''}
+        readable: 58.2 MB
+      rchar:
+        raw: {value: 116112193, type: Bytes, unit: B, scale: ''}
+        readable: 110.7 MB
+      wchar:
+        raw: {value: 114727560, type: Bytes, unit: B, scale: ''}
+        readable: 109.4 MB
+      syscr:
+        raw: {value: 6179, type: Number, unit: '', scale: ''}
+        readable: '6179'
+      syscw:
+        raw: {value: 26021, type: Number, unit: '', scale: ''}
+        readable: '26021'
+      read_bytes:
+        raw: {value: 0, type: Bytes, unit: B, scale: ''}
+        readable: '0'
+      write_bytes:
+        raw: {value: 17596416, type: Bytes, unit: B, scale: ''}
+        readable: 16.8 MB
+      attempt:
+        raw: {value: 3, type: Number, unit: '', scale: ''}
+        readable: '3'
+      cpus:
+        raw: {value: 2, type: Number, unit: '', scale: ''}
+        readable: '2'
+      memory:
+        raw: {value: 4294967296, type: Bytes, unit: B, scale: ''}
+        readable: 4 GB
+      time:
+        raw: {value: 8999.9996400000000, type: Duration, unit: ms, scale: ''}
+        readable: 8s 1000ms
+      env:
+        raw:
+          value: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+          type: str
+        readable: |
+          PYTHONNOUSERSITE=1
+          R_PROFILE_USER=/.Rprofile
+          R_ENVIRON_USER=/.Renviron
+          JULIA_DEPOT_PATH=/usr/local/share/julia
+      vol_ctxt:
+        raw: {value: 1476, type: Number, unit: '', scale: ''}
+        readable: '1476'
+      inv_ctxt:
+        raw: {value: 31, type: Number, unit: '', scale: ''}
+        readable: '31'
+      cpu_model:
+        raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+        readable: AMD EPYC 7543P 32-Core Processor
+      energy:
+        raw: {value: 0.013108788538148437, type: Number, unit: Wh, scale: ''}
+        readable: 13.11 mWh
+      co2e:
+        raw: {value: 0.004375320350377804, type: Number, unit: g, scale: ''}
+        readable: 4.38 mg
+      ci:
+        raw: {value: 333.77000000000004, type: Number, unit: gCO₂e/kWh, scale: ''}
+        readable: 333.77 gCO₂e/kWh
+      cpuUsage:
+        raw: {value: 106.76666666666668, type: Percentage, unit: '', scale: '%'}
+        readable: 106.77 %
+      powerdrawCPU:
+        raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+        readable: 3.52 W
+      rawEnergyProcessor:
+        raw: {value: 0.009383788687148438, type: Number, unit: Wh, scale: ''}
+        readable: 9.38 mWh
+      rawEnergyMemory:
+        raw: {value: 0.003724999851, type: Number, unit: Wh, scale: ''}
+        readable: 3.72 mWh
+    children:
+    - name: '3'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '3', type: str}
+          readable: '3'
+        hash:
+          raw: {value: 96/3e0e29, type: str}
+          readable: 96/3e0e29
+        native_id:
+          raw: {value: 43233, type: str}
+          readable: '43233'
+        process:
+          raw: {value: 'NFCORE_DEMO:DEMO:SEQTK_TRIM', type: str}
+          readable: NFCORE_DEMO:DEMO:SEQTK_TRIM
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-seqtk-1.4--he4a0461_1.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-seqtk-1.4--he4a0461_1.img
+        tag:
+          raw: {value: SAMPLE2_PE, type: str}
+          readable: SAMPLE2_PE
+        name:
+          raw: {value: 'NFCORE_DEMO:DEMO:SEQTK_TRIM (SAMPLE2_PE)', type: str}
+          readable: NFCORE_DEMO:DEMO:SEQTK_TRIM (SAMPLE2_PE)
+        status:
+          raw: {value: COMPLETED, type: str}
+          readable: COMPLETED
+        exit:
+          raw: {value: 0, type: str}
+          readable: '0'
+        submit:
+          raw: {value: 1774449575267, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-03-25 15:39:35.267'
+        start:
+          raw: {value: 1774449575275, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-03-25 15:39:35.275'
+        complete:
+          raw: {value: 1774449578098, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-03-25 15:39:38.098'
+        duration:
+          raw: {value: 2831, type: Duration, unit: ms, scale: ''}
+          readable: 2.8s
+        realtime:
+          raw: {value: 3000, type: Duration, unit: ms, scale: ''}
+          readable: 3s
+        '%cpu':
+          raw: {value: 107.0, type: Percentage, unit: '', scale: '%'}
+          readable: 107.0%
+        '%mem':
+          raw: {value: 0.0, type: Percentage, unit: '', scale: '%'}
+          readable: 0.0%
+        rss:
+          raw: {value: 10346496, type: Bytes, unit: B, scale: ''}
+          readable: 9.9 MB
+        vmem:
+          raw: {value: 20340736, type: Bytes, unit: B, scale: ''}
+          readable: 19.4 MB
+        peak_rss:
+          raw: {value: 10346496, type: Bytes, unit: B, scale: ''}
+          readable: 9.9 MB
+        peak_vmem:
+          raw: {value: 20344832, type: Bytes, unit: B, scale: ''}
+          readable: 19.4 MB
+        rchar:
+          raw: {value: 33749719, type: Bytes, unit: B, scale: ''}
+          readable: 32.2 MB
+        wchar:
+          raw: {value: 33324993, type: Bytes, unit: B, scale: ''}
+          readable: 31.8 MB
+        syscr:
+          raw: {value: 1834, type: Number, unit: '', scale: ''}
+          readable: '1834'
+        syscw:
+          raw: {value: 7568, type: Number, unit: '', scale: ''}
+          readable: '7568'
+        read_bytes:
+          raw: {value: 0, type: Bytes, unit: B, scale: ''}
+          readable: '0'
+        write_bytes:
+          raw: {value: 5087232, type: Bytes, unit: B, scale: ''}
+          readable: 4.9 MB
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/96/3e0e2914de8fd71b9ff8a07efdc10e,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/96/3e0e2914de8fd71b9ff8a07efdc10e
+        script:
+          raw:
+            value: "\n    printf \"%s\\n\" sample2_R1.fastq.gz sample2_R2.fastq.gz\
+              \ | while read f;\n    do\n        seqtk \\\n            trimfq \\\n\
+              \             \\\n            $f \\\n            | gzip --no-name >\
+              \ SAMPLE2_PE_$(basename $f)\n    done\n    "
+            type: str
+          readable: "\n    printf \"%s\\n\" sample2_R1.fastq.gz sample2_R2.fastq.gz\
+            \ | while read f;\n    do\n        seqtk \\\n            trimfq \\\n \
+            \            \\\n            $f \\\n            | gzip --no-name > SAMPLE2_PE_$(basename\
+            \ $f)\n    done\n    "
+        cpus:
+          raw: {value: 2, type: Number, unit: '', scale: ''}
+          readable: '2'
+        memory:
+          raw: {value: 4294967296, type: Bytes, unit: B, scale: ''}
+          readable: 4 GB
+        time:
+          raw: {value: 2999.9998800000000, type: Duration, unit: ms, scale: ''}
+          readable: 2s 1000ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+        vol_ctxt:
+          raw: {value: 478, type: Number, unit: '', scale: ''}
+          readable: '478'
+        inv_ctxt:
+          raw: {value: 7, type: Number, unit: '', scale: ''}
+          readable: '7'
+        cpu_model:
+          raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+          readable: AMD EPYC 7543P 32-Core Processor
+        energy:
+          raw: {value: 0.004376432116609375, type: Number, unit: Wh, scale: ''}
+          readable: 4.38 mWh
+        co2e:
+          raw: {value: 0.0014607217475607111, type: Number, unit: g, scale: ''}
+          readable: 1.46 mg
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 107.0, type: Percentage, unit: '', scale: '%'}
+          readable: 107 %
+        powerdrawCPU:
+          raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+          readable: 3.52 W
+        rawEnergyProcessor:
+          raw: {value: 0.003134765499609375, type: Number, unit: Wh, scale: ''}
+          readable: 3.13 mWh
+        rawEnergyMemory:
+          raw: {value: 0.001241666617, type: Number, unit: Wh, scale: ''}
+          readable: 1.24 mWh
+      children: []
+    - name: '5'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '5', type: str}
+          readable: '5'
+        hash:
+          raw: {value: 59/aa1888, type: str}
+          readable: 59/aa1888
+        native_id:
+          raw: {value: 43181, type: str}
+          readable: '43181'
+        process:
+          raw: {value: 'NFCORE_DEMO:DEMO:SEQTK_TRIM', type: str}
+          readable: NFCORE_DEMO:DEMO:SEQTK_TRIM
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-seqtk-1.4--he4a0461_1.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-seqtk-1.4--he4a0461_1.img
+        tag:
+          raw: {value: SAMPLE3_SE, type: str}
+          readable: SAMPLE3_SE
+        name:
+          raw: {value: 'NFCORE_DEMO:DEMO:SEQTK_TRIM (SAMPLE3_SE)', type: str}
+          readable: NFCORE_DEMO:DEMO:SEQTK_TRIM (SAMPLE3_SE)
+        status:
+          raw: {value: COMPLETED, type: str}
+          readable: COMPLETED
+        exit:
+          raw: {value: 0, type: str}
+          readable: '0'
+        submit:
+          raw: {value: 1774449575239, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-03-25 15:39:35.239'
+        start:
+          raw: {value: 1774449575273, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-03-25 15:39:35.273'
+        complete:
+          raw: {value: 1774449578477, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-03-25 15:39:38.477'
+        duration:
+          raw: {value: 3238, type: Duration, unit: ms, scale: ''}
+          readable: 3.2s
+        realtime:
+          raw: {value: 3000, type: Duration, unit: ms, scale: ''}
+          readable: 3s
+        '%cpu':
+          raw: {value: 106.5, type: Percentage, unit: '', scale: '%'}
+          readable: 106.5%
+        '%mem':
+          raw: {value: 0.0, type: Percentage, unit: '', scale: '%'}
+          readable: 0.0%
+        rss:
+          raw: {value: 10461184, type: Bytes, unit: B, scale: ''}
+          readable: 10 MB
+        vmem:
+          raw: {value: 20340736, type: Bytes, unit: B, scale: ''}
+          readable: 19.4 MB
+        peak_rss:
+          raw: {value: 10461184, type: Bytes, unit: B, scale: ''}
+          readable: 10 MB
+        peak_vmem:
+          raw: {value: 20344832, type: Bytes, unit: B, scale: ''}
+          readable: 19.4 MB
+        rchar:
+          raw: {value: 38382451, type: Bytes, unit: B, scale: ''}
+          readable: 36.6 MB
+        wchar:
+          raw: {value: 37965048, type: Bytes, unit: B, scale: ''}
+          readable: 36.2 MB
+        syscr:
+          raw: {value: 2012, type: Number, unit: '', scale: ''}
+          readable: '2012'
+        syscw:
+          raw: {value: 8650, type: Number, unit: '', scale: ''}
+          readable: '8650'
+        read_bytes:
+          raw: {value: 0, type: Bytes, unit: B, scale: ''}
+          readable: '0'
+        write_bytes:
+          raw: {value: 5505024, type: Bytes, unit: B, scale: ''}
+          readable: 5.2 MB
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/59/aa1888becdcbcbd4721c89569f37b6,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/59/aa1888becdcbcbd4721c89569f37b6
+        script:
+          raw:
+            value: "\n    printf \"%s\\n\" sample1_R1.fastq.gz sample2_R1.fastq.gz\
+              \ | while read f;\n    do\n        seqtk \\\n            trimfq \\\n\
+              \             \\\n            $f \\\n            | gzip --no-name >\
+              \ SAMPLE3_SE_$(basename $f)\n    done\n    "
+            type: str
+          readable: "\n    printf \"%s\\n\" sample1_R1.fastq.gz sample2_R1.fastq.gz\
+            \ | while read f;\n    do\n        seqtk \\\n            trimfq \\\n \
+            \            \\\n            $f \\\n            | gzip --no-name > SAMPLE3_SE_$(basename\
+            \ $f)\n    done\n    "
+        cpus:
+          raw: {value: 2, type: Number, unit: '', scale: ''}
+          readable: '2'
+        memory:
+          raw: {value: 4294967296, type: Bytes, unit: B, scale: ''}
+          readable: 4 GB
+        time:
+          raw: {value: 2999.9998800000000, type: Duration, unit: ms, scale: ''}
+          readable: 2s 1000ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+        vol_ctxt:
+          raw: {value: 462, type: Number, unit: '', scale: ''}
+          readable: '462'
+        inv_ctxt:
+          raw: {value: 13, type: Number, unit: '', scale: ''}
+          readable: '13'
+        cpu_model:
+          raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+          readable: AMD EPYC 7543P 32-Core Processor
+        energy:
+          raw: {value: 0.004361783679695312, type: Number, unit: Wh, scale: ''}
+          readable: 4.36 mWh
+        co2e:
+          raw: {value: 0.0014558325387719045, type: Number, unit: g, scale: ''}
+          readable: 1.46 mg
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 106.5, type: Percentage, unit: '', scale: '%'}
+          readable: 106.5 %
+        powerdrawCPU:
+          raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+          readable: 3.52 W
+        rawEnergyProcessor:
+          raw: {value: 0.0031201170626953124, type: Number, unit: Wh, scale: ''}
+          readable: 3.12 mWh
+        rawEnergyMemory:
+          raw: {value: 0.001241666617, type: Number, unit: Wh, scale: ''}
+          readable: 1.24 mWh
+      children: []
+    - name: '2'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '2', type: str}
+          readable: '2'
+        hash:
+          raw: {value: b4/7e2189, type: str}
+          readable: b4/7e2189
+        native_id:
+          raw: {value: 42766, type: str}
+          readable: '42766'
+        process:
+          raw: {value: 'NFCORE_DEMO:DEMO:SEQTK_TRIM', type: str}
+          readable: NFCORE_DEMO:DEMO:SEQTK_TRIM
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-seqtk-1.4--he4a0461_1.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-seqtk-1.4--he4a0461_1.img
+        tag:
+          raw: {value: SAMPLE1_PE, type: str}
+          readable: SAMPLE1_PE
+        name:
+          raw: {value: 'NFCORE_DEMO:DEMO:SEQTK_TRIM (SAMPLE1_PE)', type: str}
+          readable: NFCORE_DEMO:DEMO:SEQTK_TRIM (SAMPLE1_PE)
+        status:
+          raw: {value: COMPLETED, type: str}
+          readable: COMPLETED
+        exit:
+          raw: {value: 0, type: str}
+          readable: '0'
+        submit:
+          raw: {value: 1774449574972, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-03-25 15:39:34.972'
+        start:
+          raw: {value: 1774449575074, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-03-25 15:39:35.074'
+        complete:
+          raw: {value: 1774449578825, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-03-25 15:39:38.825'
+        duration:
+          raw: {value: 3853, type: Duration, unit: ms, scale: ''}
+          readable: 3.9s
+        realtime:
+          raw: {value: 3000, type: Duration, unit: ms, scale: ''}
+          readable: 3s
+        '%cpu':
+          raw: {value: 106.8, type: Percentage, unit: '', scale: '%'}
+          readable: 106.8%
+        '%mem':
+          raw: {value: 0.0, type: Percentage, unit: '', scale: '%'}
+          readable: 0.0%
+        rss:
+          raw: {value: 10637312, type: Bytes, unit: B, scale: ''}
+          readable: 10.1 MB
+        vmem:
+          raw: {value: 20340736, type: Bytes, unit: B, scale: ''}
+          readable: 19.4 MB
+        peak_rss:
+          raw: {value: 10637312, type: Bytes, unit: B, scale: ''}
+          readable: 10.1 MB
+        peak_vmem:
+          raw: {value: 20344832, type: Bytes, unit: B, scale: ''}
+          readable: 19.4 MB
+        rchar:
+          raw: {value: 43980023, type: Bytes, unit: B, scale: ''}
+          readable: 41.9 MB
+        wchar:
+          raw: {value: 43437519, type: Bytes, unit: B, scale: ''}
+          readable: 41.4 MB
+        syscr:
+          raw: {value: 2333, type: Number, unit: '', scale: ''}
+          readable: '2333'
+        syscw:
+          raw: {value: 9803, type: Number, unit: '', scale: ''}
+          readable: '9803'
+        read_bytes:
+          raw: {value: 0, type: Bytes, unit: B, scale: ''}
+          readable: '0'
+        write_bytes:
+          raw: {value: 7004160, type: Bytes, unit: B, scale: ''}
+          readable: 6.7 MB
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/b4/7e218989dac4fe69199b7f1c578e83,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/b4/7e218989dac4fe69199b7f1c578e83
+        script:
+          raw:
+            value: "\n    printf \"%s\\n\" sample1_R1.fastq.gz sample1_R2.fastq.gz\
+              \ | while read f;\n    do\n        seqtk \\\n            trimfq \\\n\
+              \             \\\n            $f \\\n            | gzip --no-name >\
+              \ SAMPLE1_PE_$(basename $f)\n    done\n    "
+            type: str
+          readable: "\n    printf \"%s\\n\" sample1_R1.fastq.gz sample1_R2.fastq.gz\
+            \ | while read f;\n    do\n        seqtk \\\n            trimfq \\\n \
+            \            \\\n            $f \\\n            | gzip --no-name > SAMPLE1_PE_$(basename\
+            \ $f)\n    done\n    "
+        cpus:
+          raw: {value: 2, type: Number, unit: '', scale: ''}
+          readable: '2'
+        memory:
+          raw: {value: 4294967296, type: Bytes, unit: B, scale: ''}
+          readable: 4 GB
+        time:
+          raw: {value: 2999.9998800000000, type: Duration, unit: ms, scale: ''}
+          readable: 2s 1000ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+        vol_ctxt:
+          raw: {value: 536, type: Number, unit: '', scale: ''}
+          readable: '536'
+        inv_ctxt:
+          raw: {value: 11, type: Number, unit: '', scale: ''}
+          readable: '11'
+        cpu_model:
+          raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+          readable: AMD EPYC 7543P 32-Core Processor
+        energy:
+          raw: {value: 0.00437057274184375, type: Number, unit: Wh, scale: ''}
+          readable: 4.37 mWh
+        co2e:
+          raw: {value: 0.0014587660640451884, type: Number, unit: g, scale: ''}
+          readable: 1.46 mg
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 106.8, type: Percentage, unit: '', scale: '%'}
+          readable: 106.8 %
+        powerdrawCPU:
+          raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+          readable: 3.52 W
+        rawEnergyProcessor:
+          raw: {value: 0.00312890612484375, type: Number, unit: Wh, scale: ''}
+          readable: 3.13 mWh
+        rawEnergyMemory:
+          raw: {value: 0.001241666617, type: Number, unit: Wh, scale: ''}
+          readable: 1.24 mWh
+      children: []
+  - name: NFCORE_DEMO:DEMO:FASTQC
+    metaData: {level: process}
+    values:
+      process:
+        raw: {value: 'NFCORE_DEMO:DEMO:FASTQC', type: str}
+        readable: NFCORE_DEMO:DEMO:FASTQC
+      module:
+        raw:
+          value: *id001
+          type: str
+        readable: '-'
+      container:
+        raw: {value: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-fastqc-0.12.1--hdfd78af_0.img,
+          type: str}
+        readable: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-fastqc-0.12.1--hdfd78af_0.img
+      status:
+        raw: {value: COMPLETED, type: str}
+        readable: COMPLETED
+      exit:
+        raw: {value: 0, type: str}
+        readable: '0'
+      submit:
+        raw: {value: 1774449574983, type: DateTime, unit: ms, description: Unix time,
+          scale: ''}
+        readable: '2026-03-25 15:39:34.983'
+      start:
+        raw: {value: 1774449575079, type: DateTime, unit: ms, description: Unix time,
+          scale: ''}
+        readable: '2026-03-25 15:39:35.079'
+      complete:
+        raw: {value: 1774449579886, type: DateTime, unit: ms, description: Unix time,
+          scale: ''}
+        readable: '2026-03-25 15:39:39.886'
+      duration:
+        raw: {value: 12661, type: Duration, unit: ms, scale: ''}
+        readable: 12.7s
+      realtime:
+        raw: {value: 12000, type: Duration, unit: ms, scale: ''}
+        readable: 12s
+      '%cpu':
+        raw: {value: 640.9, type: Percentage, unit: '', scale: '%'}
+        readable: 640.9%
+      '%mem':
+        raw: {value: 0.8999999999999999, type: Percentage, unit: '', scale: '%'}
+        readable: 0.9%
+      rss:
+        raw: {value: 1369219072, type: Bytes, unit: B, scale: ''}
+        readable: 1.3 GB
+      vmem:
+        raw: {value: 24530780160, type: Bytes, unit: B, scale: ''}
+        readable: 22.8 GB
+      peak_rss:
+        raw: {value: 1369219072, type: Bytes, unit: B, scale: ''}
+        readable: 1.3 GB
+      peak_vmem:
+        raw: {value: 24584183808, type: Bytes, unit: B, scale: ''}
+        readable: 22.9 GB
+      rchar:
+        raw: {value: 58074798, type: Bytes, unit: B, scale: ''}
+        readable: 55.4 MB
+      wchar:
+        raw: {value: 14457292, type: Bytes, unit: B, scale: ''}
+        readable: 13.8 MB
+      syscr:
+        raw: {value: 64352, type: Number, unit: '', scale: ''}
+        readable: '64352'
+      syscw:
+        raw: {value: 45280, type: Number, unit: '', scale: ''}
+        readable: '45280'
+      read_bytes:
+        raw: {value: 0, type: Bytes, unit: B, scale: ''}
+        readable: '0'
+      write_bytes:
+        raw: {value: 15605760, type: Bytes, unit: B, scale: ''}
+        readable: 14.9 MB
+      attempt:
+        raw: {value: 3, type: Number, unit: '', scale: ''}
+        readable: '3'
+      cpus:
+        raw: {value: 3, type: Number, unit: '', scale: ''}
+        readable: '3'
+      memory:
+        raw: {value: 4294967296, type: Bytes, unit: B, scale: ''}
+        readable: 4 GB
+      time:
+        raw: {value: 11999.9998799999985600000000, type: Duration, unit: ms, scale: ''}
+        readable: 11s 1000ms
+      env:
+        raw:
+          value: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+          type: str
+        readable: |
+          PYTHONNOUSERSITE=1
+          R_PROFILE_USER=/.Rprofile
+          R_ENVIRON_USER=/.Renviron
+          JULIA_DEPOT_PATH=/usr/local/share/julia
+      vol_ctxt:
+        raw: {value: 1572, type: Number, unit: '', scale: ''}
+        readable: '1572'
+      inv_ctxt:
+        raw: {value: 10, type: Number, unit: '', scale: ''}
+        readable: '10'
+      cpu_model:
+        raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+        readable: AMD EPYC 7543P 32-Core Processor
+      energy:
+        raw: {value: 0.030001822617429685, type: Number, unit: Wh, scale: ''}
+        readable: 30 mWh
+      co2e:
+        raw: {value: 0.010013708335019507, type: Number, unit: g, scale: ''}
+        readable: 10.01 mg
+      ci:
+        raw: {value: 333.7699999999999, type: Number, unit: gCO₂e/kWh, scale: ''}
+        readable: 333.77 gCO₂e/kWh
+      cpuUsage:
+        raw: {value: 213.63333333333335, type: Percentage, unit: '', scale: '%'}
+        readable: 213.63 %
+      powerdrawCPU:
+        raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+        readable: 3.52 W
+      rawEnergyProcessor:
+        raw: {value: 0.02503515600042969, type: Number, unit: Wh, scale: ''}
+        readable: 25.04 mWh
+      rawEnergyMemory:
+        raw: {value: 0.0049666666169999995, type: Number, unit: Wh, scale: ''}
+        readable: 4.97 mWh
+    children:
+    - name: '4'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '4', type: str}
+          readable: '4'
+        hash:
+          raw: {value: eb/6e1e21, type: str}
+          readable: eb/6e1e21
+        native_id:
+          raw: {value: 43217, type: str}
+          readable: '43217'
+        process:
+          raw: {value: 'NFCORE_DEMO:DEMO:FASTQC', type: str}
+          readable: NFCORE_DEMO:DEMO:FASTQC
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-fastqc-0.12.1--hdfd78af_0.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-fastqc-0.12.1--hdfd78af_0.img
+        tag:
+          raw: {value: SAMPLE2_PE, type: str}
+          readable: SAMPLE2_PE
+        name:
+          raw: {value: 'NFCORE_DEMO:DEMO:FASTQC (SAMPLE2_PE)', type: str}
+          readable: NFCORE_DEMO:DEMO:FASTQC (SAMPLE2_PE)
+        status:
+          raw: {value: COMPLETED, type: str}
+          readable: COMPLETED
+        exit:
+          raw: {value: 0, type: str}
+          readable: '0'
+        submit:
+          raw: {value: 1774449575261, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-03-25 15:39:35.261'
+        start:
+          raw: {value: 1774449575274, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-03-25 15:39:35.274'
+        complete:
+          raw: {value: 1774449579129, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-03-25 15:39:39.129'
+        duration:
+          raw: {value: 3868, type: Duration, unit: ms, scale: ''}
+          readable: 3.9s
+        realtime:
+          raw: {value: 4000, type: Duration, unit: ms, scale: ''}
+          readable: 4s
+        '%cpu':
+          raw: {value: 225.6, type: Percentage, unit: '', scale: '%'}
+          readable: 225.6%
+        '%mem':
+          raw: {value: 0.3, type: Percentage, unit: '', scale: '%'}
+          readable: 0.3%
+        rss:
+          raw: {value: 455831552, type: Bytes, unit: B, scale: ''}
+          readable: 434.7 MB
+        vmem:
+          raw: {value: 8199647232, type: Bytes, unit: B, scale: ''}
+          readable: 7.6 GB
+        peak_rss:
+          raw: {value: 455831552, type: Bytes, unit: B, scale: ''}
+          readable: 434.7 MB
+        peak_vmem:
+          raw: {value: 8199651328, type: Bytes, unit: B, scale: ''}
+          readable: 7.6 GB
+        rchar:
+          raw: {value: 18598649, type: Bytes, unit: B, scale: ''}
+          readable: 17.7 MB
+        wchar:
+          raw: {value: 4845890, type: Bytes, unit: B, scale: ''}
+          readable: 4.6 MB
+        syscr:
+          raw: {value: 19916, type: Number, unit: '', scale: ''}
+          readable: '19916'
+        syscw:
+          raw: {value: 15140, type: Number, unit: '', scale: ''}
+          readable: '15140'
+        read_bytes:
+          raw: {value: 0, type: Bytes, unit: B, scale: ''}
+          readable: '0'
+        write_bytes:
+          raw: {value: 5222400, type: Bytes, unit: B, scale: ''}
+          readable: 5 MB
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/eb/6e1e2165f9ba2a35d94295174b27e6,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/eb/6e1e2165f9ba2a35d94295174b27e6
+        script:
+          raw:
+            value: "\n    printf \"%s %s\\n\" sample2_R1.fastq.gz SAMPLE2_PE_1.gz\
+              \ sample2_R2.fastq.gz SAMPLE2_PE_2.gz | while read old_name new_name;\
+              \ do\n        [ -f \"${new_name}\" ] || ln -s $old_name $new_name\n\
+              \    done\n\n    fastqc \\\n        --quiet \\\n        --threads 2\
+              \ \\\n        --memory 2048 \\\n        SAMPLE2_PE_1.gz SAMPLE2_PE_2.gz\n\
+              \    "
+            type: str
+          readable: "\n    printf \"%s %s\\n\" sample2_R1.fastq.gz SAMPLE2_PE_1.gz\
+            \ sample2_R2.fastq.gz SAMPLE2_PE_2.gz | while read old_name new_name;\
+            \ do\n        [ -f \"${new_name}\" ] || ln -s $old_name $new_name\n  \
+            \  done\n\n    fastqc \\\n        --quiet \\\n        --threads 2 \\\n\
+            \        --memory 2048 \\\n        SAMPLE2_PE_1.gz SAMPLE2_PE_2.gz\n \
+            \   "
+        cpus:
+          raw: {value: 3, type: Number, unit: '', scale: ''}
+          readable: '3'
+        memory:
+          raw: {value: 4294967296, type: Bytes, unit: B, scale: ''}
+          readable: 4 GB
+        time:
+          raw: {value: 3999.9999600000000, type: Duration, unit: ms, scale: ''}
+          readable: 3s 1000ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+        vol_ctxt:
+          raw: {value: 524, type: Number, unit: '', scale: ''}
+          readable: '524'
+        inv_ctxt:
+          raw: {value: 6, type: Number, unit: '', scale: ''}
+          readable: '6'
+        cpu_model:
+          raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+          readable: AMD EPYC 7543P 32-Core Processor
+        energy:
+          raw: {value: 0.010468055450875, type: Number, unit: Wh, scale: ''}
+          readable: 10.47 mWh
+        co2e:
+          raw: {value: 0.003493922867838549, type: Number, unit: g, scale: ''}
+          readable: 3.49 mg
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 225.6, type: Percentage, unit: '', scale: '%'}
+          readable: 225.6 %
+        powerdrawCPU:
+          raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+          readable: 3.52 W
+        rawEnergyProcessor:
+          raw: {value: 0.008812499911874999, type: Number, unit: Wh, scale: ''}
+          readable: 8.81 mWh
+        rawEnergyMemory:
+          raw: {value: 0.001655555539, type: Number, unit: Wh, scale: ''}
+          readable: 1.66 mWh
+      children: []
+    - name: '6'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '6', type: str}
+          readable: '6'
+        hash:
+          raw: {value: 1d/235dea, type: str}
+          readable: 1d/235dea
+        native_id:
+          raw: {value: 43260, type: str}
+          readable: '43260'
+        process:
+          raw: {value: 'NFCORE_DEMO:DEMO:FASTQC', type: str}
+          readable: NFCORE_DEMO:DEMO:FASTQC
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-fastqc-0.12.1--hdfd78af_0.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-fastqc-0.12.1--hdfd78af_0.img
+        tag:
+          raw: {value: SAMPLE3_SE, type: str}
+          readable: SAMPLE3_SE
+        name:
+          raw: {value: 'NFCORE_DEMO:DEMO:FASTQC (SAMPLE3_SE)', type: str}
+          readable: NFCORE_DEMO:DEMO:FASTQC (SAMPLE3_SE)
+        status:
+          raw: {value: COMPLETED, type: str}
+          readable: COMPLETED
+        exit:
+          raw: {value: 0, type: str}
+          readable: '0'
+        submit:
+          raw: {value: 1774449575277, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-03-25 15:39:35.277'
+        start:
+          raw: {value: 1774449575373, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-03-25 15:39:35.373'
+        complete:
+          raw: {value: 1774449579167, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-03-25 15:39:39.167'
+        duration:
+          raw: {value: 3890, type: Duration, unit: ms, scale: ''}
+          readable: 3.9s
+        realtime:
+          raw: {value: 4000, type: Duration, unit: ms, scale: ''}
+          readable: 4s
+        '%cpu':
+          raw: {value: 210.8, type: Percentage, unit: '', scale: '%'}
+          readable: 210.8%
+        '%mem':
+          raw: {value: 0.3, type: Percentage, unit: '', scale: '%'}
+          readable: 0.3%
+        rss:
+          raw: {value: 442372096, type: Bytes, unit: B, scale: ''}
+          readable: 421.9 MB
+        vmem:
+          raw: {value: 8131485696, type: Bytes, unit: B, scale: ''}
+          readable: 7.6 GB
+        peak_rss:
+          raw: {value: 442372096, type: Bytes, unit: B, scale: ''}
+          readable: 421.9 MB
+        peak_vmem:
+          raw: {value: 8184881152, type: Bytes, unit: B, scale: ''}
+          readable: 7.6 GB
+        rchar:
+          raw: {value: 18864659, type: Bytes, unit: B, scale: ''}
+          readable: 18 MB
+        wchar:
+          raw: {value: 4784964, type: Bytes, unit: B, scale: ''}
+          readable: 4.6 MB
+        syscr:
+          raw: {value: 20554, type: Number, unit: '', scale: ''}
+          readable: '20554'
+        syscw:
+          raw: {value: 15038, type: Number, unit: '', scale: ''}
+          readable: '15038'
+        read_bytes:
+          raw: {value: 0, type: Bytes, unit: B, scale: ''}
+          readable: '0'
+        write_bytes:
+          raw: {value: 5165056, type: Bytes, unit: B, scale: ''}
+          readable: 4.9 MB
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/1d/235deaeec2d688fb399653c3711d39,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/1d/235deaeec2d688fb399653c3711d39
+        script:
+          raw:
+            value: "\n    printf \"%s %s\\n\" sample1_R1.fastq.gz SAMPLE3_SE_1.gz\
+              \ sample2_R1.fastq.gz SAMPLE3_SE_2.gz | while read old_name new_name;\
+              \ do\n        [ -f \"${new_name}\" ] || ln -s $old_name $new_name\n\
+              \    done\n\n    fastqc \\\n        --quiet \\\n        --threads 2\
+              \ \\\n        --memory 2048 \\\n        SAMPLE3_SE_1.gz SAMPLE3_SE_2.gz\n\
+              \    "
+            type: str
+          readable: "\n    printf \"%s %s\\n\" sample1_R1.fastq.gz SAMPLE3_SE_1.gz\
+            \ sample2_R1.fastq.gz SAMPLE3_SE_2.gz | while read old_name new_name;\
+            \ do\n        [ -f \"${new_name}\" ] || ln -s $old_name $new_name\n  \
+            \  done\n\n    fastqc \\\n        --quiet \\\n        --threads 2 \\\n\
+            \        --memory 2048 \\\n        SAMPLE3_SE_1.gz SAMPLE3_SE_2.gz\n \
+            \   "
+        cpus:
+          raw: {value: 3, type: Number, unit: '', scale: ''}
+          readable: '3'
+        memory:
+          raw: {value: 4294967296, type: Bytes, unit: B, scale: ''}
+          readable: 4 GB
+        time:
+          raw: {value: 3999.9999600000000, type: Duration, unit: ms, scale: ''}
+          readable: 3s 1000ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+        vol_ctxt:
+          raw: {value: 525, type: Number, unit: '', scale: ''}
+          readable: '525'
+        inv_ctxt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        cpu_model:
+          raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+          readable: AMD EPYC 7543P 32-Core Processor
+        energy:
+          raw: {value: 0.009889930457046874, type: Number, unit: Wh, scale: ''}
+          readable: 9.89 mWh
+        co2e:
+          raw: {value: 0.0033009620886485353, type: Number, unit: g, scale: ''}
+          readable: 3.3 mg
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 210.8, type: Percentage, unit: '', scale: '%'}
+          readable: 210.8 %
+        powerdrawCPU:
+          raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+          readable: 3.52 W
+        rawEnergyProcessor:
+          raw: {value: 0.008234374918046876, type: Number, unit: Wh, scale: ''}
+          readable: 8.23 mWh
+        rawEnergyMemory:
+          raw: {value: 0.001655555539, type: Number, unit: Wh, scale: ''}
+          readable: 1.66 mWh
+      children: []
+    - name: '1'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '1', type: str}
+          readable: '1'
+        hash:
+          raw: {value: 4a/38da26, type: str}
+          readable: 4a/38da26
+        native_id:
+          raw: {value: 42785, type: str}
+          readable: '42785'
+        process:
+          raw: {value: 'NFCORE_DEMO:DEMO:FASTQC', type: str}
+          readable: NFCORE_DEMO:DEMO:FASTQC
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-fastqc-0.12.1--hdfd78af_0.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-fastqc-0.12.1--hdfd78af_0.img
+        tag:
+          raw: {value: SAMPLE1_PE, type: str}
+          readable: SAMPLE1_PE
+        name:
+          raw: {value: 'NFCORE_DEMO:DEMO:FASTQC (SAMPLE1_PE)', type: str}
+          readable: NFCORE_DEMO:DEMO:FASTQC (SAMPLE1_PE)
+        status:
+          raw: {value: COMPLETED, type: str}
+          readable: COMPLETED
+        exit:
+          raw: {value: 0, type: str}
+          readable: '0'
+        submit:
+          raw: {value: 1774449574983, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-03-25 15:39:34.983'
+        start:
+          raw: {value: 1774449575079, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-03-25 15:39:35.079'
+        complete:
+          raw: {value: 1774449579886, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-03-25 15:39:39.886'
+        duration:
+          raw: {value: 4903, type: Duration, unit: ms, scale: ''}
+          readable: 4.9s
+        realtime:
+          raw: {value: 4000, type: Duration, unit: ms, scale: ''}
+          readable: 4s
+        '%cpu':
+          raw: {value: 204.5, type: Percentage, unit: '', scale: '%'}
+          readable: 204.5%
+        '%mem':
+          raw: {value: 0.3, type: Percentage, unit: '', scale: '%'}
+          readable: 0.3%
+        rss:
+          raw: {value: 471015424, type: Bytes, unit: B, scale: ''}
+          readable: 449.2 MB
+        vmem:
+          raw: {value: 8199647232, type: Bytes, unit: B, scale: ''}
+          readable: 7.6 GB
+        peak_rss:
+          raw: {value: 471015424, type: Bytes, unit: B, scale: ''}
+          readable: 449.2 MB
+        peak_vmem:
+          raw: {value: 8199651328, type: Bytes, unit: B, scale: ''}
+          readable: 7.6 GB
+        rchar:
+          raw: {value: 20611490, type: Bytes, unit: B, scale: ''}
+          readable: 19.7 MB
+        wchar:
+          raw: {value: 4826438, type: Bytes, unit: B, scale: ''}
+          readable: 4.6 MB
+        syscr:
+          raw: {value: 23882, type: Number, unit: '', scale: ''}
+          readable: '23882'
+        syscw:
+          raw: {value: 15102, type: Number, unit: '', scale: ''}
+          readable: '15102'
+        read_bytes:
+          raw: {value: 0, type: Bytes, unit: B, scale: ''}
+          readable: '0'
+        write_bytes:
+          raw: {value: 5218304, type: Bytes, unit: B, scale: ''}
+          readable: 5 MB
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/4a/38da2643382cef0e18ffe81590fcfa,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/4a/38da2643382cef0e18ffe81590fcfa
+        script:
+          raw:
+            value: "\n    printf \"%s %s\\n\" sample1_R1.fastq.gz SAMPLE1_PE_1.gz\
+              \ sample1_R2.fastq.gz SAMPLE1_PE_2.gz | while read old_name new_name;\
+              \ do\n        [ -f \"${new_name}\" ] || ln -s $old_name $new_name\n\
+              \    done\n\n    fastqc \\\n        --quiet \\\n        --threads 2\
+              \ \\\n        --memory 2048 \\\n        SAMPLE1_PE_1.gz SAMPLE1_PE_2.gz\n\
+              \    "
+            type: str
+          readable: "\n    printf \"%s %s\\n\" sample1_R1.fastq.gz SAMPLE1_PE_1.gz\
+            \ sample1_R2.fastq.gz SAMPLE1_PE_2.gz | while read old_name new_name;\
+            \ do\n        [ -f \"${new_name}\" ] || ln -s $old_name $new_name\n  \
+            \  done\n\n    fastqc \\\n        --quiet \\\n        --threads 2 \\\n\
+            \        --memory 2048 \\\n        SAMPLE1_PE_1.gz SAMPLE1_PE_2.gz\n \
+            \   "
+        cpus:
+          raw: {value: 3, type: Number, unit: '', scale: ''}
+          readable: '3'
+        memory:
+          raw: {value: 4294967296, type: Bytes, unit: B, scale: ''}
+          readable: 4 GB
+        time:
+          raw: {value: 3999.9999600000000, type: Duration, unit: ms, scale: ''}
+          readable: 3s 1000ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+        vol_ctxt:
+          raw: {value: 523, type: Number, unit: '', scale: ''}
+          readable: '523'
+        inv_ctxt:
+          raw: {value: 3, type: Number, unit: '', scale: ''}
+          readable: '3'
+        cpu_model:
+          raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+          readable: AMD EPYC 7543P 32-Core Processor
+        energy:
+          raw: {value: 0.009643836709507813, type: Number, unit: Wh, scale: ''}
+          readable: 9.64 mWh
+        co2e:
+          raw: {value: 0.0032188233785324224, type: Number, unit: g, scale: ''}
+          readable: 3.22 mg
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 204.5, type: Percentage, unit: '', scale: '%'}
+          readable: 204.5 %
+        powerdrawCPU:
+          raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+          readable: 3.52 W
+        rawEnergyProcessor:
+          raw: {value: 0.007988281170507813, type: Number, unit: Wh, scale: ''}
+          readable: 7.99 mWh
+        rawEnergyMemory:
+          raw: {value: 0.001655555539, type: Number, unit: Wh, scale: ''}
+          readable: 1.66 mWh
+      children: []
+  - name: NFCORE_DEMO:DEMO:MULTIQC
+    metaData: {level: process}
+    values:
+      task_id: &id002
+        raw: {value: !!float '7', type: str}
+        readable: '7'
+      hash: &id003
+        raw: {value: 21/a4cc86, type: str}
+        readable: 21/a4cc86
+      native_id: &id004
+        raw: {value: 47561, type: str}
+        readable: '47561'
+      process: &id005
+        raw: {value: 'NFCORE_DEMO:DEMO:MULTIQC', type: str}
+        readable: NFCORE_DEMO:DEMO:MULTIQC
+      module: &id006
+        raw:
+          value: *id001
+          type: str
+        readable: '-'
+      container: &id007
+        raw: {value: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-multiqc-1.33--ee7739d47738383b.img,
+          type: str}
+        readable: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-multiqc-1.33--ee7739d47738383b.img
+      name: &id008
+        raw: {value: 'NFCORE_DEMO:DEMO:MULTIQC', type: str}
+        readable: NFCORE_DEMO:DEMO:MULTIQC
+      status: &id009
+        raw: {value: COMPLETED, type: str}
+        readable: COMPLETED
+      exit: &id010
+        raw: {value: 0, type: str}
+        readable: '0'
+      submit: &id011
+        raw: {value: 1774449579965, type: DateTime, unit: ms, description: Unix time,
+          scale: ''}
+        readable: '2026-03-25 15:39:39.965'
+      start: &id012
+        raw: {value: 1774449579986, type: DateTime, unit: ms, description: Unix time,
+          scale: ''}
+        readable: '2026-03-25 15:39:39.986'
+      complete: &id013
+        raw: {value: 1774449591511, type: DateTime, unit: ms, description: Unix time,
+          scale: ''}
+        readable: '2026-03-25 15:39:51.511'
+      duration: &id014
+        raw: {value: 11546, type: Duration, unit: ms, scale: ''}
+        readable: 11.5s
+      realtime: &id015
+        raw: {value: 11239, type: Duration, unit: ms, scale: ''}
+        readable: 11s 239ms
+      '%cpu': &id016
+        raw: {value: 143.5, type: Percentage, unit: '', scale: '%'}
+        readable: 143.5%
+      '%mem': &id017
+        raw: {value: 0.6, type: Percentage, unit: '', scale: '%'}
+        readable: 0.6%
+      rss: &id018
+        raw: {value: 1150676992, type: Bytes, unit: B, scale: ''}
+        readable: 1.1 GB
+      vmem: &id019
+        raw: {value: 38928732160, type: Bytes, unit: B, scale: ''}
+        readable: 36.3 GB
+      peak_rss: &id020
+        raw: {value: 1200934912, type: Bytes, unit: B, scale: ''}
+        readable: 1.1 GB
+      peak_vmem: &id021
+        raw: {value: 43547090944, type: Bytes, unit: B, scale: ''}
+        readable: 40.6 GB
+      rchar: &id022
+        raw: {value: 73399853, type: Bytes, unit: B, scale: ''}
+        readable: 70 MB
+      wchar: &id023
+        raw: {value: 11601407, type: Bytes, unit: B, scale: ''}
+        readable: 11.1 MB
+      syscr: &id024
+        raw: {value: 7684, type: Number, unit: '', scale: ''}
+        readable: '7684'
+      syscw: &id025
+        raw: {value: 496, type: Number, unit: '', scale: ''}
+        readable: '496'
+      read_bytes: &id026
+        raw: {value: 0, type: Bytes, unit: B, scale: ''}
+        readable: '0'
+      write_bytes: &id027
+        raw: {value: 11636736, type: Bytes, unit: B, scale: ''}
+        readable: 11.1 MB
+      attempt: &id028
+        raw: {value: 1, type: Number, unit: '', scale: ''}
+        readable: '1'
+      workdir: &id029
+        raw: {value: /home/bbgjc01/measurements/work/21/a4cc86c460b2f6766ecb523852e654,
+          type: str}
+        readable: /home/bbgjc01/measurements/work/21/a4cc86c460b2f6766ecb523852e654
+      script: &id030
+        raw:
+          value: "\n    multiqc \\\n        --force \\\n         \\\n        --config\
+            \ multiqc_config.yml \\\n         \\\n         \\\n         \\\n     \
+            \    \\\n         \\\n        .\n    "
+          type: str
+        readable: "\n    multiqc \\\n        --force \\\n         \\\n        --config\
+          \ multiqc_config.yml \\\n         \\\n         \\\n         \\\n       \
+          \  \\\n         \\\n        .\n    "
+      cpus: &id031
+        raw: {value: 2, type: Number, unit: '', scale: ''}
+        readable: '2'
+      memory: &id032
+        raw: {value: 4294967296, type: Bytes, unit: B, scale: ''}
+        readable: 4 GB
+      time: &id033
+        raw: {value: 11238.9998400000000, type: Duration, unit: ms, scale: ''}
+        readable: 11s 239ms
+      env: &id034
+        raw:
+          value: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+          type: str
+        readable: |
+          PYTHONNOUSERSITE=1
+          R_PROFILE_USER=/.Rprofile
+          R_ENVIRON_USER=/.Renviron
+          JULIA_DEPOT_PATH=/usr/local/share/julia
+      vol_ctxt: &id035
+        raw: {value: 12726, type: Number, unit: '', scale: ''}
+        readable: '12726'
+      inv_ctxt: &id036
+        raw: {value: 594, type: Number, unit: '', scale: ''}
+        readable: '594'
+      cpu_model: &id037
+        raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+        readable: AMD EPYC 7543P 32-Core Processor
+      energy: &id038
+        raw: {value: 0.020401662752093753, type: Number, unit: Wh, scale: ''}
+        readable: 20.4 mWh
+      co2e: &id039
+        raw: {value: 0.006809462976766331, type: Number, unit: g, scale: ''}
+        readable: 6.81 mg
+      ci: &id040
+        raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+        readable: 333.77 gCO₂e/kWh
+      cpuUsage: &id041
+        raw: {value: 143.5, type: Percentage, unit: '', scale: '%'}
+        readable: 143.5 %
+      powerdrawCPU: &id042
+        raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+        readable: 3.52 W
+      rawEnergyProcessor: &id043
+        raw: {value: 0.01574996559609375, type: Number, unit: Wh, scale: ''}
+        readable: 15.75 mWh
+      rawEnergyMemory: &id044
+        raw: {value: 0.004651697156, type: Number, unit: Wh, scale: ''}
+        readable: 4.65 mWh
+    children:
+    - name: '7'
+      metaData: {level: task}
+      values:
+        task_id: *id002
+        hash: *id003
+        native_id: *id004
+        process: *id005
+        module: *id006
+        container: *id007
+        name: *id008
+        status: *id009
+        exit: *id010
+        submit: *id011
+        start: *id012
+        complete: *id013
+        duration: *id014
+        realtime: *id015
+        '%cpu': *id016
+        '%mem': *id017
+        rss: *id018
+        vmem: *id019
+        peak_rss: *id020
+        peak_vmem: *id021
+        rchar: *id022
+        wchar: *id023
+        syscr: *id024
+        syscw: *id025
+        read_bytes: *id026
+        write_bytes: *id027
+        attempt: *id028
+        workdir: *id029
+        script: *id030
+        cpus: *id031
+        memory: *id032
+        time: *id033
+        env: *id034
+        vol_ctxt: *id035
+        inv_ctxt: *id036
+        cpu_model: *id037
+        energy: *id038
+        co2e: *id039
+        ci: *id040
+        cpuUsage: *id041
+        powerdrawCPU: *id042
+        rawEnergyProcessor: *id043
+        rawEnergyMemory: *id044
+      children: []

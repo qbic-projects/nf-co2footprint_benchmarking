@@ -1,0 +1,2405 @@
+name: tender_morse
+metaData: {level: session}
+values:
+  task_id:
+    raw: {value: '-1', type: str}
+    readable: '-1'
+  hash:
+    raw: {value: 1272902791, type: str}
+    readable: '1272902791'
+  native_id:
+    raw: {value: '1653503', type: str}
+    readable: '1653503'
+  process:
+    raw: {value: main.nf, type: str}
+    readable: main.nf
+  container:
+    raw: {value: JVM, type: str}
+    readable: JVM
+  tag:
+    raw: {value: Session, type: str}
+    readable: Session
+  name:
+    raw: {value: tender_morse, type: str}
+    readable: tender_morse
+  status:
+    raw: {value: COMPLETED, type: str}
+    readable: COMPLETED
+  submit:
+    raw: {value: 1776245431705, type: DateTime, unit: ms, description: Unix time,
+      scale: ''}
+    readable: '2026-04-15 11:30:31.705'
+  start:
+    raw: {value: 1776245437862, type: DateTime, unit: ms, description: Unix time,
+      scale: ''}
+    readable: '2026-04-15 11:30:37.862'
+  complete:
+    raw: {value: 1776324770586, type: DateTime, unit: ms, description: Unix time,
+      scale: ''}
+    readable: '2026-04-16 09:32:50.586'
+  duration:
+    raw: {value: 79338881, type: Duration, unit: ms, scale: ''}
+    readable: 22h 2m 19s
+  realtime:
+    raw: {value: 79338949, type: Duration, unit: ms, scale: ''}
+    readable: 22h 2min 18s 949ms
+  '%cpu':
+    raw: {value: 16.098492580000002, type: Percentage, unit: '', scale: '%'}
+    readable: 16.1%
+  rss:
+    raw: {value: 1190578427, type: Bytes, unit: B, scale: ''}
+    readable: 1.1 GB
+  vmem:
+    raw: {value: 58414252200, type: Bytes, unit: B, scale: ''}
+    readable: 54.4 GB
+  peak_rss:
+    raw: {value: 67465732096, type: Bytes, unit: B, scale: ''}
+    readable: 62.8 GB
+  peak_vmem:
+    raw: {value: 169690828800, type: Bytes, unit: B, scale: ''}
+    readable: 158 GB
+  read_bytes:
+    raw: {value: 51076893184, type: Bytes, unit: B, scale: ''}
+    readable: 47.6 GB
+  write_bytes:
+    raw: {value: 117222424576, type: Bytes, unit: B, scale: ''}
+    readable: 109.2 GB
+  attempt:
+    raw: {value: 1, type: Number, unit: '', scale: ''}
+    readable: '1'
+  cpus:
+    raw: {value: 64, type: Number, unit: '', scale: ''}
+    readable: '64'
+  memory:
+    raw: {value: 31138512896, type: Bytes, unit: B, scale: ''}
+    readable: 29 GB
+  time:
+    raw: {value: 79338948.9998400000000, type: Duration, unit: ms, scale: ''}
+    readable: 22h 2min 18s 949ms
+  vol_ctxt:
+    raw: {value: 47479763, type: Number, unit: '', scale: ''}
+    readable: '47479763'
+  inv_ctxt:
+    raw: {value: 28042, type: Number, unit: '', scale: ''}
+    readable: '28042'
+  cpu_model:
+    raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+    readable: AMD EPYC 7543P 32-Core Processor
+  energy:
+    raw: {value: 258.49780009411137, type: Number, unit: Wh, scale: ''}
+    readable: 258.5 Wh
+  co2e:
+    raw: {value: 86.27881073741156, type: Number, unit: g, scale: ''}
+    readable: 86.28 g
+  ci:
+    raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+    readable: 333.77 gCO₂e/kWh
+  cpuUsage:
+    raw: {value: 16.098492580000002, type: Percentage, unit: '', scale: '%'}
+    readable: 16.1 %
+  powerdrawCPU:
+    raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+    readable: 3.52 W
+  rawEnergyProcessor:
+    raw: {value: 12.473022282997292, type: Number, unit: Wh, scale: ''}
+    readable: 12.47 Wh
+  rawEnergyMemory:
+    raw: {value: 246.0247778111141, type: Number, unit: Wh, scale: ''}
+    readable: 246.02 Wh
+children:
+- name: tender_morse
+  metaData: {level: workflow}
+  values:
+    module:
+      raw:
+        value: &id001 []
+        type: str
+      readable: '-'
+    submit:
+      raw: {value: 0, type: DateTime, unit: ms, description: Unix time, scale: ''}
+      readable: '-'
+    start:
+      raw: {value: 0, type: DateTime, unit: ms, description: Unix time, scale: ''}
+      readable: '-'
+    complete:
+      raw: {value: 1776246941062, type: DateTime, unit: ms, description: Unix time,
+        scale: ''}
+      readable: '2026-04-15 11:55:41.062'
+    duration:
+      raw: {value: 4422443, type: Duration, unit: ms, scale: ''}
+      readable: 1h 13m 42s
+    realtime:
+      raw: {value: 4421793, type: Duration, unit: ms, scale: ''}
+      readable: 1h 13min 41s 793ms
+    attempt:
+      raw: {value: 2, type: Number, unit: '', scale: ''}
+      readable: '2'
+    cpus:
+      raw: {value: 2.747038500772764, type: Number, unit: '', scale: ''}
+      readable: '2.747038500772764'
+    memory:
+      raw: {value: 171798691840, type: Bytes, unit: B, scale: ''}
+      readable: 160 GB
+    time:
+      raw: {value: 4553352.9997200007200000000, type: Duration, unit: ms, scale: ''}
+      readable: 1h 15min 53s 353ms
+    env:
+      raw:
+        value: |
+          PYTHONNOUSERSITE=1
+          R_PROFILE_USER=/.Rprofile
+          R_ENVIRON_USER=/.Renviron
+          JULIA_DEPOT_PATH=/usr/local/share/julia
+          PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+        type: str
+      readable: |
+        PYTHONNOUSERSITE=1
+        R_PROFILE_USER=/.Rprofile
+        R_ENVIRON_USER=/.Renviron
+        JULIA_DEPOT_PATH=/usr/local/share/julia
+        PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+    energy:
+      raw: {value: 19.717788507518417, type: Number, unit: Wh, scale: ''}
+      readable: 19.72 Wh
+    co2e:
+      raw: {value: 6.581206270154421, type: Number, unit: g, scale: ''}
+      readable: 6.58 g
+    ci:
+      raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+      readable: 333.77 gCO₂e/kWh
+    cpuUsage:
+      raw: {value: 149.5494638595878, type: Percentage, unit: '', scale: '%'}
+      readable: 149.55 %
+    powerdrawCPU:
+      raw: {value: 7.1377616787275215, type: Number, unit: W, scale: ''}
+      readable: 7.14 W
+    rawEnergyProcessor:
+      raw: {value: 11.790549786703416, type: Number, unit: Wh, scale: ''}
+      readable: 11.79 Wh
+    rawEnergyMemory:
+      raw: {value: 7.927238720814999, type: Number, unit: Wh, scale: ''}
+      readable: 7.93 Wh
+  children:
+  - name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE
+    metaData: {level: process}
+    values:
+      process:
+        raw: {value: 'NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE', type: str}
+        readable: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE
+      module:
+        raw:
+          value: *id001
+          type: str
+        readable: '-'
+      container:
+        raw: {value: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-dnaio-1.2.2--py312hf67a6ed_0.img,
+          type: str}
+        readable: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-dnaio-1.2.2--py312hf67a6ed_0.img
+      status:
+        raw: {value: COMPLETED, type: str}
+        readable: COMPLETED
+      exit:
+        raw: {value: 0, type: str}
+        readable: '0'
+      submit:
+        raw: {value: 1776245613772, type: DateTime, unit: ms, description: Unix time,
+          scale: ''}
+        readable: '2026-04-15 11:33:33.772'
+      start:
+        raw: {value: 1776245613803, type: DateTime, unit: ms, description: Unix time,
+          scale: ''}
+        readable: '2026-04-15 11:33:33.803'
+      complete:
+        raw: {value: 1776246941062, type: DateTime, unit: ms, description: Unix time,
+          scale: ''}
+        readable: '2026-04-15 11:55:41.062'
+      duration:
+        raw: {value: 3995808, type: Duration, unit: ms, scale: ''}
+        readable: 1h 6m 36s
+      realtime:
+        raw: {value: 3996000, type: Duration, unit: ms, scale: ''}
+        readable: 1h 6min 36s
+      '%cpu':
+        raw: {value: 98.6142642641261, type: Percentage, unit: '', scale: '%'}
+        readable: 98.6%
+      '%mem':
+        raw: {value: 0.1, type: Percentage, unit: '', scale: '%'}
+        readable: 0.1%
+      rss:
+        raw: {value: 99762919.14345092, type: Bytes, unit: B, scale: ''}
+        readable: 95.1 MB
+      vmem:
+        raw: {value: 108227314.41862747, type: Bytes, unit: B, scale: ''}
+        readable: 103.2 MB
+      peak_rss:
+        raw: {value: 111628288, type: Bytes, unit: B, scale: ''}
+        readable: 106.5 MB
+      peak_vmem:
+        raw: {value: 120819712, type: Bytes, unit: B, scale: ''}
+        readable: 115.2 MB
+      rchar:
+        raw: {value: 27401809960, type: Bytes, unit: B, scale: ''}
+        readable: 25.5 GB
+      wchar:
+        raw: {value: 26888039891, type: Bytes, unit: B, scale: ''}
+        readable: 25 GB
+      syscr:
+        raw: {value: 58593, type: Number, unit: '', scale: ''}
+        readable: '58593'
+      syscw:
+        raw: {value: 1171738, type: Number, unit: '', scale: ''}
+        readable: '1171738'
+      read_bytes:
+        raw: {value: 13425605120, type: Bytes, unit: B, scale: ''}
+        readable: 12.5 GB
+      write_bytes:
+        raw: {value: 26891751424, type: Bytes, unit: B, scale: ''}
+        readable: 25 GB
+      attempt:
+        raw: {value: 1, type: Number, unit: '', scale: ''}
+        readable: '1'
+      cpus:
+        raw: {value: 2.0, type: Number, unit: '', scale: ''}
+        readable: '2.0'
+      memory:
+        raw: {value: 12884901888, type: Bytes, unit: B, scale: ''}
+        readable: 12 GB
+      time:
+        raw: {value: 3996000.00000, type: Duration, unit: ms, scale: ''}
+        readable: 1h 6min 36s 0ms
+      env:
+        raw:
+          value: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+            PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+          type: str
+        readable: |
+          PYTHONNOUSERSITE=1
+          R_PROFILE_USER=/.Rprofile
+          R_ENVIRON_USER=/.Renviron
+          JULIA_DEPOT_PATH=/usr/local/share/julia
+          PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+      vol_ctxt:
+        raw: {value: 349279, type: Number, unit: '', scale: ''}
+        readable: '349279'
+      inv_ctxt:
+        raw: {value: 11747, type: Number, unit: '', scale: ''}
+        readable: '11747'
+      cpu_model:
+        raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+        readable: AMD EPYC 7543P 32-Core Processor
+      energy:
+        raw: {value: 8.80996757811961, type: Number, unit: Wh, scale: ''}
+        readable: 8.81 Wh
+      co2e:
+        raw: {value: 2.940502878548982, type: Number, unit: g, scale: ''}
+        readable: 2.94 g
+      ci:
+        raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+        readable: 333.77 gCO₂e/kWh
+      cpuUsage:
+        raw: {value: 98.6142642641261, type: Percentage, unit: '', scale: '%'}
+        readable: 98.61 %
+      powerdrawCPU:
+        raw: {value: 3.5156249999999996, type: Number, unit: W, scale: ''}
+        readable: 3.52 W
+      rawEnergyProcessor:
+        raw: {value: 3.8482675781196094, type: Number, unit: Wh, scale: ''}
+        readable: 3.85 Wh
+      rawEnergyMemory:
+        raw: {value: 4.9617, type: Number, unit: Wh, scale: ''}
+        readable: 4.96 Wh
+    children:
+    - name: '3'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '3', type: str}
+          readable: '3'
+        hash:
+          raw: {value: 7d/7eb71b, type: str}
+          readable: 7d/7eb71b
+        native_id:
+          raw: {value: 1662151, type: str}
+          readable: '1662151'
+        process:
+          raw: {value: 'NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE', type: str}
+          readable: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-dnaio-1.2.2--py312hf67a6ed_0.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-dnaio-1.2.2--py312hf67a6ed_0.img
+        tag:
+          raw: {value: CAPES_S11, type: str}
+          readable: CAPES_S11
+        name:
+          raw: {value: 'NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S11)', type: str}
+          readable: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S11)
+        status:
+          raw: {value: COMPLETED, type: str}
+          readable: COMPLETED
+        exit:
+          raw: {value: 0, type: str}
+          readable: '0'
+        submit:
+          raw: {value: 1776245734565, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:35:34.565'
+        start:
+          raw: {value: 1776245734659, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:35:34.659'
+        complete:
+          raw: {value: 1776246288473, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:44:48.473'
+        duration:
+          raw: {value: 553908, type: Duration, unit: ms, scale: ''}
+          readable: 9m 14s
+        realtime:
+          raw: {value: 554000, type: Duration, unit: ms, scale: ''}
+          readable: 9min 14s
+        '%cpu':
+          raw: {value: 99.7, type: Percentage, unit: '', scale: '%'}
+          readable: 99.7%
+        '%mem':
+          raw: {value: 0.1, type: Percentage, unit: '', scale: '%'}
+          readable: 0.1%
+        rss:
+          raw: {value: 110321664, type: Bytes, unit: B, scale: ''}
+          readable: 105.2 MB
+        vmem:
+          raw: {value: 118616064, type: Bytes, unit: B, scale: ''}
+          readable: 113.1 MB
+        peak_rss:
+          raw: {value: 110321664, type: Bytes, unit: B, scale: ''}
+          readable: 105.2 MB
+        peak_vmem:
+          raw: {value: 120766464, type: Bytes, unit: B, scale: ''}
+          readable: 115.2 MB
+        rchar:
+          raw: {value: 1934326438, type: Bytes, unit: B, scale: ''}
+          readable: 1.8 GB
+        wchar:
+          raw: {value: 1986623640, type: Bytes, unit: B, scale: ''}
+          readable: 1.9 GB
+        syscr:
+          raw: {value: 4746, type: Number, unit: '', scale: ''}
+          readable: '4746'
+        syscw:
+          raw: {value: 47683, type: Number, unit: '', scale: ''}
+          readable: '47683'
+        read_bytes:
+          raw: {value: 198275072, type: Bytes, unit: B, scale: ''}
+          readable: 189.1 MB
+        write_bytes:
+          raw: {value: 1986891776, type: Bytes, unit: B, scale: ''}
+          readable: 1.9 GB
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/7d/7eb71b070fb6013ab7ce3b71b7fd8a,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/7d/7eb71b070fb6013ab7ce3b71b7fd8a
+        script:
+          raw:
+            value: "\n    rename_fastq_headers_pre.py -i ERR3201918_1.fastq.gz ERR3201918_2.fastq.gz\
+              \ -o CAPES_S11\n\n    cat <<-END_VERSIONS > versions.yml\n    \"NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE\"\
+              :\n        python: $(python --version | sed 's/Python //g')\n      \
+              \  biopython: $(python -c \"import pkg_resources; print(pkg_resources.get_distribution('biopython').version)\"\
+              )\n    END_VERSIONS\n    "
+            type: str
+          readable: "\n    rename_fastq_headers_pre.py -i ERR3201918_1.fastq.gz ERR3201918_2.fastq.gz\
+            \ -o CAPES_S11\n\n    cat <<-END_VERSIONS > versions.yml\n    \"NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE\"\
+            :\n        python: $(python --version | sed 's/Python //g')\n        biopython:\
+            \ $(python -c \"import pkg_resources; print(pkg_resources.get_distribution('biopython').version)\"\
+            )\n    END_VERSIONS\n    "
+        cpus:
+          raw: {value: 2, type: Number, unit: '', scale: ''}
+          readable: '2'
+        memory:
+          raw: {value: 12884901888, type: Bytes, unit: B, scale: ''}
+          readable: 12 GB
+        time:
+          raw: {value: 554000.0000400000000, type: Duration, unit: ms, scale: ''}
+          readable: 9min 14s 0ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+              PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+            PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+        vol_ctxt:
+          raw: {value: 963, type: Number, unit: '', scale: ''}
+          readable: '963'
+        inv_ctxt:
+          raw: {value: 1224, type: Number, unit: '', scale: ''}
+          readable: '1224'
+        cpu_model:
+          raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+          readable: AMD EPYC 7543P 32-Core Processor
+        energy:
+          raw: {value: 1.2272759115469452, type: Number, unit: Wh, scale: ''}
+          readable: 1.23 Wh
+        co2e:
+          raw: {value: 0.40962788099702396, type: Number, unit: g, scale: ''}
+          readable: 409.63 mg
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 99.7, type: Percentage, unit: '', scale: '%'}
+          readable: 99.7 %
+        powerdrawCPU:
+          raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+          readable: 3.52 W
+        rawEnergyProcessor:
+          raw: {value: 0.5393925781639453, type: Number, unit: Wh, scale: ''}
+          readable: 539.39 mWh
+        rawEnergyMemory:
+          raw: {value: 0.687883333383, type: Number, unit: Wh, scale: ''}
+          readable: 687.88 mWh
+      children: []
+    - name: '5'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '5', type: str}
+          readable: '5'
+        hash:
+          raw: {value: 66/1d4451, type: str}
+          readable: 66/1d4451
+        native_id:
+          raw: {value: 1656586, type: str}
+          readable: '1656586'
+        process:
+          raw: {value: 'NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE', type: str}
+          readable: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-dnaio-1.2.2--py312hf67a6ed_0.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-dnaio-1.2.2--py312hf67a6ed_0.img
+        tag:
+          raw: {value: CAPES_S7, type: str}
+          readable: CAPES_S7
+        name:
+          raw: {value: 'NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S7)', type: str}
+          readable: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S7)
+        status:
+          raw: {value: COMPLETED, type: str}
+          readable: COMPLETED
+        exit:
+          raw: {value: 0, type: str}
+          readable: '0'
+        submit:
+          raw: {value: 1776245613772, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:33:33.772'
+        start:
+          raw: {value: 1776245613803, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:33:33.803'
+        complete:
+          raw: {value: 1776246340166, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:45:40.166'
+        duration:
+          raw: {value: 726394, type: Duration, unit: ms, scale: ''}
+          readable: 12m 6s
+        realtime:
+          raw: {value: 727000, type: Duration, unit: ms, scale: ''}
+          readable: 12min 7s
+        '%cpu':
+          raw: {value: 99.6, type: Percentage, unit: '', scale: '%'}
+          readable: 99.6%
+        '%mem':
+          raw: {value: 0.1, type: Percentage, unit: '', scale: '%'}
+          readable: 0.1%
+        rss:
+          raw: {value: 110002176, type: Bytes, unit: B, scale: ''}
+          readable: 104.9 MB
+        vmem:
+          raw: {value: 118927360, type: Bytes, unit: B, scale: ''}
+          readable: 113.4 MB
+        peak_rss:
+          raw: {value: 110002176, type: Bytes, unit: B, scale: ''}
+          readable: 104.9 MB
+        peak_vmem:
+          raw: {value: 120459264, type: Bytes, unit: B, scale: ''}
+          readable: 114.9 MB
+        rchar:
+          raw: {value: 2524254196, type: Bytes, unit: B, scale: ''}
+          readable: 2.4 GB
+        wchar:
+          raw: {value: 2590874559, type: Bytes, unit: B, scale: ''}
+          readable: 2.4 GB
+        syscr:
+          raw: {value: 5870, type: Number, unit: '', scale: ''}
+          readable: '5870'
+        syscw:
+          raw: {value: 62747, type: Number, unit: '', scale: ''}
+          readable: '62747'
+        read_bytes:
+          raw: {value: 547622912, type: Bytes, unit: B, scale: ''}
+          readable: 522.3 MB
+        write_bytes:
+          raw: {value: 2591215616, type: Bytes, unit: B, scale: ''}
+          readable: 2.4 GB
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/66/1d44515d76e56fff174a90dfd20db8,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/66/1d44515d76e56fff174a90dfd20db8
+        script:
+          raw:
+            value: "\n    rename_fastq_headers_pre.py -i ERR3201914_1.fastq.gz ERR3201914_2.fastq.gz\
+              \ -o CAPES_S7\n\n    cat <<-END_VERSIONS > versions.yml\n    \"NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE\"\
+              :\n        python: $(python --version | sed 's/Python //g')\n      \
+              \  biopython: $(python -c \"import pkg_resources; print(pkg_resources.get_distribution('biopython').version)\"\
+              )\n    END_VERSIONS\n    "
+            type: str
+          readable: "\n    rename_fastq_headers_pre.py -i ERR3201914_1.fastq.gz ERR3201914_2.fastq.gz\
+            \ -o CAPES_S7\n\n    cat <<-END_VERSIONS > versions.yml\n    \"NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE\"\
+            :\n        python: $(python --version | sed 's/Python //g')\n        biopython:\
+            \ $(python -c \"import pkg_resources; print(pkg_resources.get_distribution('biopython').version)\"\
+            )\n    END_VERSIONS\n    "
+        cpus:
+          raw: {value: 2, type: Number, unit: '', scale: ''}
+          readable: '2'
+        memory:
+          raw: {value: 12884901888, type: Bytes, unit: B, scale: ''}
+          readable: 12 GB
+        time:
+          raw: {value: 726999.9998400000000, type: Duration, unit: ms, scale: ''}
+          readable: 12min 6s 1000ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+              PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+            PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+        vol_ctxt:
+          raw: {value: 966, type: Number, unit: '', scale: ''}
+          readable: '966'
+        inv_ctxt:
+          raw: {value: 1814, type: Number, unit: '', scale: ''}
+          readable: '1814'
+        cpu_model:
+          raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+          readable: AMD EPYC 7543P 32-Core Processor
+        energy:
+          raw: {value: 1.6098127600623748, type: Number, unit: Wh, scale: ''}
+          readable: 1.61 Wh
+        co2e:
+          raw: {value: 0.5373072049260189, type: Number, unit: g, scale: ''}
+          readable: 537.31 mg
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 99.6, type: Percentage, unit: '', scale: '%'}
+          readable: 99.6 %
+        powerdrawCPU:
+          raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+          readable: 3.52 W
+        rawEnergyProcessor:
+          raw: {value: 0.707121093594375, type: Number, unit: Wh, scale: ''}
+          readable: 707.12 mWh
+        rawEnergyMemory:
+          raw: {value: 0.9026916664679999, type: Number, unit: Wh, scale: ''}
+          readable: 902.69 mWh
+      children: []
+    - name: '2'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '2', type: str}
+          readable: '2'
+        hash:
+          raw: {value: a2/149872, type: str}
+          readable: a2/149872
+        native_id:
+          raw: {value: 1687347, type: str}
+          readable: '1687347'
+        process:
+          raw: {value: 'NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE', type: str}
+          readable: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-dnaio-1.2.2--py312hf67a6ed_0.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-dnaio-1.2.2--py312hf67a6ed_0.img
+        tag:
+          raw: {value: CAPES_S11_longReads, type: str}
+          readable: CAPES_S11_longReads
+        name:
+          raw: {value: 'NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S11_longReads)',
+            type: str}
+          readable: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S11_longReads)
+        status:
+          raw: {value: COMPLETED, type: str}
+          readable: COMPLETED
+        exit:
+          raw: {value: 0, type: str}
+          readable: '0'
+        submit:
+          raw: {value: 1776245988453, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:39:48.453'
+        start:
+          raw: {value: 1776245988519, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:39:48.519'
+        complete:
+          raw: {value: 1776246373983, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:46:13.983'
+        duration:
+          raw: {value: 385530, type: Duration, unit: ms, scale: ''}
+          readable: 6m 26s
+        realtime:
+          raw: {value: 385000, type: Duration, unit: ms, scale: ''}
+          readable: 6min 25s
+        '%cpu':
+          raw: {value: 99.4, type: Percentage, unit: '', scale: '%'}
+          readable: 99.4%
+        '%mem':
+          raw: {value: 0.1, type: Percentage, unit: '', scale: '%'}
+          readable: 0.1%
+        rss:
+          raw: {value: 76787712, type: Bytes, unit: B, scale: ''}
+          readable: 73.2 MB
+        vmem:
+          raw: {value: 86503424, type: Bytes, unit: B, scale: ''}
+          readable: 82.5 MB
+        peak_rss:
+          raw: {value: 79142912, type: Bytes, unit: B, scale: ''}
+          readable: 75.5 MB
+        peak_vmem:
+          raw: {value: 89305088, type: Bytes, unit: B, scale: ''}
+          readable: 85.2 MB
+        rchar:
+          raw: {value: 4260806278, type: Bytes, unit: B, scale: ''}
+          readable: 4 GB
+        wchar:
+          raw: {value: 4081102088, type: Bytes, unit: B, scale: ''}
+          readable: 3.8 GB
+        syscr:
+          raw: {value: 9180, type: Number, unit: '', scale: ''}
+          readable: '9180'
+        syscw:
+          raw: {value: 197005, type: Number, unit: '', scale: ''}
+          readable: '197005'
+        read_bytes:
+          raw: {value: 0, type: Bytes, unit: B, scale: ''}
+          readable: '0'
+        write_bytes:
+          raw: {value: 4081184768, type: Bytes, unit: B, scale: ''}
+          readable: 3.8 GB
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/a2/1498722b75e322a6b57e66bab33722,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/a2/1498722b75e322a6b57e66bab33722
+        script:
+          raw:
+            value: "\n    rename_fastq_headers_pre.py -i ERR3201942.fastq.gz -o CAPES_S11_longReads\n\
+              \n    cat <<-END_VERSIONS > versions.yml\n    \"NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE\"\
+              :\n        python: $(python --version | sed 's/Python //g')\n      \
+              \  biopython: $(python -c \"import pkg_resources; print(pkg_resources.get_distribution('biopython').version)\"\
+              )\n    END_VERSIONS\n    "
+            type: str
+          readable: "\n    rename_fastq_headers_pre.py -i ERR3201942.fastq.gz -o CAPES_S11_longReads\n\
+            \n    cat <<-END_VERSIONS > versions.yml\n    \"NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE\"\
+            :\n        python: $(python --version | sed 's/Python //g')\n        biopython:\
+            \ $(python -c \"import pkg_resources; print(pkg_resources.get_distribution('biopython').version)\"\
+            )\n    END_VERSIONS\n    "
+        cpus:
+          raw: {value: 2, type: Number, unit: '', scale: ''}
+          readable: '2'
+        memory:
+          raw: {value: 12884901888, type: Bytes, unit: B, scale: ''}
+          readable: 12 GB
+        time:
+          raw: {value: 384999.9998400000000, type: Duration, unit: ms, scale: ''}
+          readable: 6min 24s 1000ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+              PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+            PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+        vol_ctxt:
+          raw: {value: 963, type: Number, unit: '', scale: ''}
+          readable: '963'
+        inv_ctxt:
+          raw: {value: 1341, type: Number, unit: '', scale: ''}
+          readable: '1341'
+        cpu_model:
+          raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+          readable: AMD EPYC 7543P 32-Core Processor
+        energy:
+          raw: {value: 0.8517623694376875, type: Number, unit: Wh, scale: ''}
+          readable: 851.76 mWh
+        co2e:
+          raw: {value: 0.28429272604721695, type: Number, unit: g, scale: ''}
+          readable: 284.29 mg
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 99.4, type: Percentage, unit: '', scale: '%'}
+          readable: 99.4 %
+        powerdrawCPU:
+          raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+          readable: 3.52 W
+        rawEnergyProcessor:
+          raw: {value: 0.3737207029696875, type: Number, unit: Wh, scale: ''}
+          readable: 373.72 mWh
+        rawEnergyMemory:
+          raw: {value: 0.478041666468, type: Number, unit: Wh, scale: ''}
+          readable: 478.04 mWh
+      children: []
+    - name: '4'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '4', type: str}
+          readable: '4'
+        hash:
+          raw: {value: 8d/b994d7, type: str}
+          readable: 8d/b994d7
+        native_id:
+          raw: {value: 1665177, type: str}
+          readable: '1665177'
+        process:
+          raw: {value: 'NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE', type: str}
+          readable: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-dnaio-1.2.2--py312hf67a6ed_0.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-dnaio-1.2.2--py312hf67a6ed_0.img
+        tag:
+          raw: {value: CAPES_S21, type: str}
+          readable: CAPES_S21
+        name:
+          raw: {value: 'NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S21)', type: str}
+          readable: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S21)
+        status:
+          raw: {value: COMPLETED, type: str}
+          readable: COMPLETED
+        exit:
+          raw: {value: 0, type: str}
+          readable: '0'
+        submit:
+          raw: {value: 1776245768654, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:36:08.654'
+        start:
+          raw: {value: 1776245768694, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:36:08.694'
+        complete:
+          raw: {value: 1776246646996, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:50:46.996'
+        duration:
+          raw: {value: 878342, type: Duration, unit: ms, scale: ''}
+          readable: 14m 38s
+        realtime:
+          raw: {value: 878000, type: Duration, unit: ms, scale: ''}
+          readable: 14min 38s
+        '%cpu':
+          raw: {value: 99.1, type: Percentage, unit: '', scale: '%'}
+          readable: 99.1%
+        '%mem':
+          raw: {value: 0.1, type: Percentage, unit: '', scale: '%'}
+          readable: 0.1%
+        rss:
+          raw: {value: 111628288, type: Bytes, unit: B, scale: ''}
+          readable: 106.5 MB
+        vmem:
+          raw: {value: 119062528, type: Bytes, unit: B, scale: ''}
+          readable: 113.5 MB
+        peak_rss:
+          raw: {value: 111628288, type: Bytes, unit: B, scale: ''}
+          readable: 106.5 MB
+        peak_vmem:
+          raw: {value: 120819712, type: Bytes, unit: B, scale: ''}
+          readable: 115.2 MB
+        rchar:
+          raw: {value: 3077618692, type: Bytes, unit: B, scale: ''}
+          readable: 2.9 GB
+        wchar:
+          raw: {value: 3161278507, type: Bytes, unit: B, scale: ''}
+          readable: 2.9 GB
+        syscr:
+          raw: {value: 6926, type: Number, unit: '', scale: ''}
+          readable: '6926'
+        syscw:
+          raw: {value: 76597, type: Number, unit: '', scale: ''}
+          readable: '76597'
+        read_bytes:
+          raw: {value: 1503194624, type: Bytes, unit: B, scale: ''}
+          readable: 1.4 GB
+        write_bytes:
+          raw: {value: 3162284032, type: Bytes, unit: B, scale: ''}
+          readable: 2.9 GB
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/8d/b994d78924cc0fd92b7f18c0062a7d,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/8d/b994d78924cc0fd92b7f18c0062a7d
+        script:
+          raw:
+            value: "\n    rename_fastq_headers_pre.py -i ERR3201928_1.fastq.gz ERR3201928_2.fastq.gz\
+              \ -o CAPES_S21\n\n    cat <<-END_VERSIONS > versions.yml\n    \"NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE\"\
+              :\n        python: $(python --version | sed 's/Python //g')\n      \
+              \  biopython: $(python -c \"import pkg_resources; print(pkg_resources.get_distribution('biopython').version)\"\
+              )\n    END_VERSIONS\n    "
+            type: str
+          readable: "\n    rename_fastq_headers_pre.py -i ERR3201928_1.fastq.gz ERR3201928_2.fastq.gz\
+            \ -o CAPES_S21\n\n    cat <<-END_VERSIONS > versions.yml\n    \"NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE\"\
+            :\n        python: $(python --version | sed 's/Python //g')\n        biopython:\
+            \ $(python -c \"import pkg_resources; print(pkg_resources.get_distribution('biopython').version)\"\
+            )\n    END_VERSIONS\n    "
+        cpus:
+          raw: {value: 2, type: Number, unit: '', scale: ''}
+          readable: '2'
+        memory:
+          raw: {value: 12884901888, type: Bytes, unit: B, scale: ''}
+          readable: 12 GB
+        time:
+          raw: {value: 878000.0000400000000, type: Duration, unit: ms, scale: ''}
+          readable: 14min 38s 0ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+              PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+            PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+        vol_ctxt:
+          raw: {value: 51400, type: Number, unit: '', scale: ''}
+          readable: '51400'
+        inv_ctxt:
+          raw: {value: 2030, type: Number, unit: '', scale: ''}
+          readable: '2030'
+        cpu_model:
+          raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+          readable: AMD EPYC 7543P 32-Core Processor
+        energy:
+          raw: {value: 1.9398884115467108, type: Number, unit: Wh, scale: ''}
+          readable: 1.94 Wh
+        co2e:
+          raw: {value: 0.6474765551219457, type: Number, unit: g, scale: ''}
+          readable: 647.48 mg
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 99.1, type: Percentage, unit: '', scale: '%'}
+          readable: 99.1 %
+        powerdrawCPU:
+          raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+          readable: 3.52 W
+        rawEnergyProcessor:
+          raw: {value: 0.8497050781637109, type: Number, unit: Wh, scale: ''}
+          readable: 849.71 mWh
+        rawEnergyMemory:
+          raw: {value: 1.090183333383, type: Number, unit: Wh, scale: ''}
+          readable: 1.09 Wh
+      children: []
+    - name: '6'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '6', type: str}
+          readable: '6'
+        hash:
+          raw: {value: 2d/48ed73, type: str}
+          readable: 2d/48ed73
+        native_id:
+          raw: {value: 1698375, type: str}
+          readable: '1698375'
+        process:
+          raw: {value: 'NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE', type: str}
+          readable: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-dnaio-1.2.2--py312hf67a6ed_0.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-dnaio-1.2.2--py312hf67a6ed_0.img
+        tag:
+          raw: {value: CAPES_S21_longReads, type: str}
+          readable: CAPES_S21_longReads
+        name:
+          raw: {value: 'NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S21_longReads)',
+            type: str}
+          readable: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S21_longReads)
+        status:
+          raw: {value: COMPLETED, type: str}
+          readable: COMPLETED
+        exit:
+          raw: {value: 0, type: str}
+          readable: '0'
+        submit:
+          raw: {value: 1776246072727, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:41:12.727'
+        start:
+          raw: {value: 1776246072810, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:41:12.810'
+        complete:
+          raw: {value: 1776246766219, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:52:46.219'
+        duration:
+          raw: {value: 693492, type: Duration, unit: ms, scale: ''}
+          readable: 11m 33s
+        realtime:
+          raw: {value: 694000, type: Duration, unit: ms, scale: ''}
+          readable: 11min 34s
+        '%cpu':
+          raw: {value: 97.1, type: Percentage, unit: '', scale: '%'}
+          readable: 97.1%
+        '%mem':
+          raw: {value: 0.1, type: Percentage, unit: '', scale: '%'}
+          readable: 0.1%
+        rss:
+          raw: {value: 78209024, type: Bytes, unit: B, scale: ''}
+          readable: 74.6 MB
+        vmem:
+          raw: {value: 88342528, type: Bytes, unit: B, scale: ''}
+          readable: 84.2 MB
+        peak_rss:
+          raw: {value: 78209024, type: Bytes, unit: B, scale: ''}
+          readable: 74.6 MB
+        peak_vmem:
+          raw: {value: 91144192, type: Bytes, unit: B, scale: ''}
+          readable: 86.9 MB
+        rchar:
+          raw: {value: 7128044417, type: Bytes, unit: B, scale: ''}
+          readable: 6.6 GB
+        wchar:
+          raw: {value: 6837581217, type: Bytes, unit: B, scale: ''}
+          readable: 6.4 GB
+        syscr:
+          raw: {value: 14649, type: Number, unit: '', scale: ''}
+          readable: '14649'
+        syscw:
+          raw: {value: 317190, type: Number, unit: '', scale: ''}
+          readable: '317190'
+        read_bytes:
+          raw: {value: 4521727488, type: Bytes, unit: B, scale: ''}
+          readable: 4.2 GB
+        write_bytes:
+          raw: {value: 6838616064, type: Bytes, unit: B, scale: ''}
+          readable: 6.4 GB
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/2d/48ed73e4fab5396975610562c745b6,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/2d/48ed73e4fab5396975610562c745b6
+        script:
+          raw:
+            value: "\n    rename_fastq_headers_pre.py -i ERR3201952.fastq.gz -o CAPES_S21_longReads\n\
+              \n    cat <<-END_VERSIONS > versions.yml\n    \"NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE\"\
+              :\n        python: $(python --version | sed 's/Python //g')\n      \
+              \  biopython: $(python -c \"import pkg_resources; print(pkg_resources.get_distribution('biopython').version)\"\
+              )\n    END_VERSIONS\n    "
+            type: str
+          readable: "\n    rename_fastq_headers_pre.py -i ERR3201952.fastq.gz -o CAPES_S21_longReads\n\
+            \n    cat <<-END_VERSIONS > versions.yml\n    \"NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE\"\
+            :\n        python: $(python --version | sed 's/Python //g')\n        biopython:\
+            \ $(python -c \"import pkg_resources; print(pkg_resources.get_distribution('biopython').version)\"\
+            )\n    END_VERSIONS\n    "
+        cpus:
+          raw: {value: 2, type: Number, unit: '', scale: ''}
+          readable: '2'
+        memory:
+          raw: {value: 12884901888, type: Bytes, unit: B, scale: ''}
+          readable: 12 GB
+        time:
+          raw: {value: 694000.0000800000000, type: Duration, unit: ms, scale: ''}
+          readable: 11min 34s 0ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+              PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+            PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+        vol_ctxt:
+          raw: {value: 143718, type: Number, unit: '', scale: ''}
+          readable: '143718'
+        inv_ctxt:
+          raw: {value: 2406, type: Number, unit: '', scale: ''}
+          readable: '2406'
+        cpu_model:
+          raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+          readable: AMD EPYC 7543P 32-Core Processor
+        energy:
+          raw: {value: 1.5197967449668592, type: Number, unit: Wh, scale: ''}
+          readable: 1.52 Wh
+        co2e:
+          raw: {value: 0.5072625595675887, type: Number, unit: g, scale: ''}
+          readable: 507.26 mg
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 97.1, type: Percentage, unit: '', scale: '%'}
+          readable: 97.1 %
+        powerdrawCPU:
+          raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+          readable: 3.52 W
+        rawEnergyProcessor:
+          raw: {value: 0.6580800782008593, type: Number, unit: Wh, scale: ''}
+          readable: 658.08 mWh
+        rawEnergyMemory:
+          raw: {value: 0.861716666766, type: Number, unit: Wh, scale: ''}
+          readable: 861.72 mWh
+      children: []
+    - name: '7'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '7', type: str}
+          readable: '7'
+        hash:
+          raw: {value: c6/30d07c, type: str}
+          readable: c6/30d07c
+        native_id:
+          raw: {value: 1718431, type: str}
+          readable: '1718431'
+        process:
+          raw: {value: 'NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE', type: str}
+          readable: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-dnaio-1.2.2--py312hf67a6ed_0.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-dnaio-1.2.2--py312hf67a6ed_0.img
+        tag:
+          raw: {value: CAPES_S7_longReads, type: str}
+          readable: CAPES_S7_longReads
+        name:
+          raw: {value: 'NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S7_longReads)',
+            type: str}
+          readable: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S7_longReads)
+        status:
+          raw: {value: COMPLETED, type: str}
+          readable: COMPLETED
+        exit:
+          raw: {value: 0, type: str}
+          readable: '0'
+        submit:
+          raw: {value: 1776246182920, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:43:02.920'
+        start:
+          raw: {value: 1776246182999, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:43:02.999'
+        complete:
+          raw: {value: 1776246941062, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:55:41.062'
+        duration:
+          raw: {value: 758142, type: Duration, unit: ms, scale: ''}
+          readable: 12m 38s
+        realtime:
+          raw: {value: 758000, type: Duration, unit: ms, scale: ''}
+          readable: 12min 38s
+        '%cpu':
+          raw: {value: 97.3, type: Percentage, unit: '', scale: '%'}
+          readable: 97.3%
+        '%mem':
+          raw: {value: 0.1, type: Percentage, unit: '', scale: '%'}
+          readable: 0.1%
+        rss:
+          raw: {value: 99885056, type: Bytes, unit: B, scale: ''}
+          readable: 95.3 MB
+        vmem:
+          raw: {value: 107061248, type: Bytes, unit: B, scale: ''}
+          readable: 102.1 MB
+        peak_rss:
+          raw: {value: 102465536, type: Bytes, unit: B, scale: ''}
+          readable: 97.7 MB
+        peak_vmem:
+          raw: {value: 111923200, type: Bytes, unit: B, scale: ''}
+          readable: 106.7 MB
+        rchar:
+          raw: {value: 8476759939, type: Bytes, unit: B, scale: ''}
+          readable: 7.9 GB
+        wchar:
+          raw: {value: 8230579880, type: Bytes, unit: B, scale: ''}
+          readable: 7.7 GB
+        syscr:
+          raw: {value: 17222, type: Number, unit: '', scale: ''}
+          readable: '17222'
+        syscw:
+          raw: {value: 470516, type: Number, unit: '', scale: ''}
+          readable: '470516'
+        read_bytes:
+          raw: {value: 6654785024, type: Bytes, unit: B, scale: ''}
+          readable: 6.2 GB
+        write_bytes:
+          raw: {value: 8231559168, type: Bytes, unit: B, scale: ''}
+          readable: 7.7 GB
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/c6/30d07cbb7eab01e973a2eee7d403ea,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/c6/30d07cbb7eab01e973a2eee7d403ea
+        script:
+          raw:
+            value: "\n    rename_fastq_headers_pre.py -i ERR3201938.fastq.gz -o CAPES_S7_longReads\n\
+              \n    cat <<-END_VERSIONS > versions.yml\n    \"NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE\"\
+              :\n        python: $(python --version | sed 's/Python //g')\n      \
+              \  biopython: $(python -c \"import pkg_resources; print(pkg_resources.get_distribution('biopython').version)\"\
+              )\n    END_VERSIONS\n    "
+            type: str
+          readable: "\n    rename_fastq_headers_pre.py -i ERR3201938.fastq.gz -o CAPES_S7_longReads\n\
+            \n    cat <<-END_VERSIONS > versions.yml\n    \"NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE\"\
+            :\n        python: $(python --version | sed 's/Python //g')\n        biopython:\
+            \ $(python -c \"import pkg_resources; print(pkg_resources.get_distribution('biopython').version)\"\
+            )\n    END_VERSIONS\n    "
+        cpus:
+          raw: {value: 2, type: Number, unit: '', scale: ''}
+          readable: '2'
+        memory:
+          raw: {value: 12884901888, type: Bytes, unit: B, scale: ''}
+          readable: 12 GB
+        time:
+          raw: {value: 758000.0001600000000, type: Duration, unit: ms, scale: ''}
+          readable: 12min 38s 0ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+              PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+            PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+        vol_ctxt:
+          raw: {value: 151269, type: Number, unit: '', scale: ''}
+          readable: '151269'
+        inv_ctxt:
+          raw: {value: 2932, type: Number, unit: '', scale: ''}
+          readable: '2932'
+        cpu_model:
+          raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+          readable: AMD EPYC 7543P 32-Core Processor
+        energy:
+          raw: {value: 1.6614313805590313, type: Number, unit: Wh, scale: ''}
+          readable: 1.66 Wh
+        co2e:
+          raw: {value: 0.5545359518891878, type: Number, unit: g, scale: ''}
+          readable: 554.54 mg
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 97.3, type: Percentage, unit: '', scale: '%'}
+          readable: 97.3 %
+        powerdrawCPU:
+          raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+          readable: 3.52 W
+        rawEnergyProcessor:
+          raw: {value: 0.7202480470270313, type: Number, unit: Wh, scale: ''}
+          readable: 720.25 mWh
+        rawEnergyMemory:
+          raw: {value: 0.941183333532, type: Number, unit: Wh, scale: ''}
+          readable: 941.18 mWh
+      children: []
+  - name: NFCORE_DETAXIZER:FASTQC
+    metaData: {level: process}
+    values:
+      process:
+        raw: {value: 'NFCORE_DETAXIZER:FASTQC', type: str}
+        readable: NFCORE_DETAXIZER:FASTQC
+      module:
+        raw:
+          value: *id001
+          type: str
+        readable: '-'
+      container:
+        raw: {value: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-fastqc-0.12.1--hdfd78af_0.img,
+          type: str}
+        readable: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-fastqc-0.12.1--hdfd78af_0.img
+      status:
+        raw: {value: COMPLETED, type: str}
+        readable: COMPLETED
+      exit:
+        raw: {value: 0, type: str}
+        readable: '0'
+      submit:
+        raw: {value: 1776246288516, type: DateTime, unit: ms, description: Unix time,
+          scale: ''}
+        readable: '2026-04-15 11:44:48.516'
+      start:
+        raw: {value: 1776246288573, type: DateTime, unit: ms, description: Unix time,
+          scale: ''}
+        readable: '2026-04-15 11:44:48.573'
+      complete:
+        raw: {value: 1776246572473, type: DateTime, unit: ms, description: Unix time,
+          scale: ''}
+        readable: '2026-04-15 11:49:32.473'
+      duration:
+        raw: {value: 362758, type: Duration, unit: ms, scale: ''}
+        readable: 6m 3s
+      realtime:
+        raw: {value: 362000, type: Duration, unit: ms, scale: ''}
+        readable: 6min 2s
+      '%cpu':
+        raw: {value: 144.93176794781866, type: Percentage, unit: '', scale: '%'}
+        readable: 144.9%
+      '%mem':
+        raw: {value: 4.417403314827294, type: Percentage, unit: '', scale: '%'}
+        readable: 4.4%
+      rss:
+        raw: {value: 5955295537.387937, type: Bytes, unit: B, scale: ''}
+        readable: 5.5 GB
+      vmem:
+        raw: {value: 43330114678.82142, type: Bytes, unit: B, scale: ''}
+        readable: 40.4 GB
+      peak_rss:
+        raw: {value: 7027118080, type: Bytes, unit: B, scale: ''}
+        readable: 6.5 GB
+      peak_vmem:
+        raw: {value: 43411349504, type: Bytes, unit: B, scale: ''}
+        readable: 40.4 GB
+      rchar:
+        raw: {value: 7923053006, type: Bytes, unit: B, scale: ''}
+        readable: 7.4 GB
+      wchar:
+        raw: {value: 9257410, type: Bytes, unit: B, scale: ''}
+        readable: 8.8 MB
+      syscr:
+        raw: {value: 15424887, type: Number, unit: '', scale: ''}
+        readable: '15424887'
+      syscw:
+        raw: {value: 32097, type: Number, unit: '', scale: ''}
+        readable: '32097'
+      read_bytes:
+        raw: {value: 868663296, type: Bytes, unit: B, scale: ''}
+        readable: 828.4 MB
+      write_bytes:
+        raw: {value: 10563584, type: Bytes, unit: B, scale: ''}
+        readable: 10.1 MB
+      attempt:
+        raw: {value: 1, type: Number, unit: '', scale: ''}
+        readable: '1'
+      cpus:
+        raw: {value: 5.999999999999999, type: Number, unit: '', scale: ''}
+        readable: '5.999999999999999'
+      memory:
+        raw: {value: 38654705664, type: Bytes, unit: B, scale: ''}
+        readable: 36 GB
+      time:
+        raw: {value: 361999.9998000000000, type: Duration, unit: ms, scale: ''}
+        readable: 6min 1s 1000ms
+      env:
+        raw:
+          value: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+            PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+          type: str
+        readable: |
+          PYTHONNOUSERSITE=1
+          R_PROFILE_USER=/.Rprofile
+          R_ENVIRON_USER=/.Renviron
+          JULIA_DEPOT_PATH=/usr/local/share/julia
+          PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+      vol_ctxt:
+        raw: {value: 1575, type: Number, unit: '', scale: ''}
+        readable: '1575'
+      inv_ctxt:
+        raw: {value: 4, type: Number, unit: '', scale: ''}
+        readable: '4'
+      cpu_model:
+        raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+        readable: AMD EPYC 7543P 32-Core Processor
+      energy:
+        raw: {value: 1.8608064442148047, type: Number, unit: Wh, scale: ''}
+        readable: 1.86 Wh
+      co2e:
+        raw: {value: 0.6210813668855754, type: Number, unit: g, scale: ''}
+        readable: 621.08 mg
+      ci:
+        raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+        readable: 333.77 gCO₂e/kWh
+      cpuUsage:
+        raw: {value: 144.93176794781866, type: Percentage, unit: '', scale: '%'}
+        readable: 144.93 %
+      powerdrawCPU:
+        raw: {value: 3.5156249999999996, type: Number, unit: W, scale: ''}
+        readable: 3.52 W
+      rawEnergyProcessor:
+        raw: {value: 0.5123564449598047, type: Number, unit: Wh, scale: ''}
+        readable: 512.36 mWh
+      rawEnergyMemory:
+        raw: {value: 1.3484499992549999, type: Number, unit: Wh, scale: ''}
+        readable: 1.35 Wh
+    children:
+    - name: '8'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '8', type: str}
+          readable: '8'
+        hash:
+          raw: {value: f6/9ce132, type: str}
+          readable: f6/9ce132
+        native_id:
+          raw: {value: 1735685, type: str}
+          readable: '1735685'
+        process:
+          raw: {value: 'NFCORE_DETAXIZER:FASTQC', type: str}
+          readable: NFCORE_DETAXIZER:FASTQC
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-fastqc-0.12.1--hdfd78af_0.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-fastqc-0.12.1--hdfd78af_0.img
+        tag:
+          raw: {value: CAPES_S11, type: str}
+          readable: CAPES_S11
+        name:
+          raw: {value: 'NFCORE_DETAXIZER:FASTQC (CAPES_S11)', type: str}
+          readable: NFCORE_DETAXIZER:FASTQC (CAPES_S11)
+        status:
+          raw: {value: COMPLETED, type: str}
+          readable: COMPLETED
+        exit:
+          raw: {value: 0, type: str}
+          readable: '0'
+        submit:
+          raw: {value: 1776246288516, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:44:48.516'
+        start:
+          raw: {value: 1776246288573, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:44:48.573'
+        complete:
+          raw: {value: 1776246363125, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:46:03.125'
+        duration:
+          raw: {value: 74609, type: Duration, unit: ms, scale: ''}
+          readable: 1m 15s
+        realtime:
+          raw: {value: 75000, type: Duration, unit: ms, scale: ''}
+          readable: 1min 15s
+        '%cpu':
+          raw: {value: 198.7, type: Percentage, unit: '', scale: '%'}
+          readable: 198.7%
+        '%mem':
+          raw: {value: 5.1, type: Percentage, unit: '', scale: '%'}
+          readable: 5.1%
+        rss:
+          raw: {value: 6856986624, type: Bytes, unit: B, scale: ''}
+          readable: 6.4 GB
+        vmem:
+          raw: {value: 43276075008, type: Bytes, unit: B, scale: ''}
+          readable: 40.3 GB
+        peak_rss:
+          raw: {value: 6856986624, type: Bytes, unit: B, scale: ''}
+          readable: 6.4 GB
+        peak_vmem:
+          raw: {value: 43277205504, type: Bytes, unit: B, scale: ''}
+          readable: 40.3 GB
+        rchar:
+          raw: {value: 1684339330, type: Bytes, unit: B, scale: ''}
+          readable: 1.6 GB
+        wchar:
+          raw: {value: 3600873, type: Bytes, unit: B, scale: ''}
+          readable: 3.4 MB
+        syscr:
+          raw: {value: 3273134, type: Number, unit: '', scale: ''}
+          readable: '3273134'
+        syscw:
+          raw: {value: 12660, type: Number, unit: '', scale: ''}
+          readable: '12660'
+        read_bytes:
+          raw: {value: 0, type: Bytes, unit: B, scale: ''}
+          readable: '0'
+        write_bytes:
+          raw: {value: 4026368, type: Bytes, unit: B, scale: ''}
+          readable: 3.8 MB
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/f6/9ce132741b99de9bf89cefd22bc943,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/f6/9ce132741b99de9bf89cefd22bc943
+        script:
+          raw:
+            value: "\n    printf \"%s %s\\n\" CAPES_S11_R1_renamed.fastq.gz CAPES_S11_1.gz\
+              \ CAPES_S11_R2_renamed.fastq.gz CAPES_S11_2.gz | while read old_name\
+              \ new_name; do\n        [ -f \"${new_name}\" ] || ln -s $old_name $new_name\n\
+              \    done\n\n    fastqc \\\n        --quiet \\\n        --threads 6\
+              \ \\\n        --memory 6144 \\\n        CAPES_S11_1.gz CAPES_S11_2.gz\n\
+              \n    cat <<-END_VERSIONS > versions.yml\n    \"NFCORE_DETAXIZER:FASTQC\"\
+              :\n        fastqc: $( fastqc --version | sed '/FastQC v/!d; s/.*v//'\
+              \ )\n    END_VERSIONS\n    "
+            type: str
+          readable: "\n    printf \"%s %s\\n\" CAPES_S11_R1_renamed.fastq.gz CAPES_S11_1.gz\
+            \ CAPES_S11_R2_renamed.fastq.gz CAPES_S11_2.gz | while read old_name new_name;\
+            \ do\n        [ -f \"${new_name}\" ] || ln -s $old_name $new_name\n  \
+            \  done\n\n    fastqc \\\n        --quiet \\\n        --threads 6 \\\n\
+            \        --memory 6144 \\\n        CAPES_S11_1.gz CAPES_S11_2.gz\n\n \
+            \   cat <<-END_VERSIONS > versions.yml\n    \"NFCORE_DETAXIZER:FASTQC\"\
+            :\n        fastqc: $( fastqc --version | sed '/FastQC v/!d; s/.*v//' )\n\
+            \    END_VERSIONS\n    "
+        cpus:
+          raw: {value: 6, type: Number, unit: '', scale: ''}
+          readable: '6'
+        memory:
+          raw: {value: 38654705664, type: Bytes, unit: B, scale: ''}
+          readable: 36 GB
+        time:
+          raw: {value: 74999.9998800000000, type: Duration, unit: ms, scale: ''}
+          readable: 1min 14s 1000ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+              PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+            PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+        vol_ctxt:
+          raw: {value: 524, type: Number, unit: '', scale: ''}
+          readable: '524'
+        inv_ctxt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        cpu_model:
+          raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+          readable: AMD EPYC 7543P 32-Core Processor
+        energy:
+          raw: {value: 0.42490722589729685, type: Number, unit: Wh, scale: ''}
+          readable: 424.91 mWh
+        co2e:
+          raw: {value: 0.14182128478774078, type: Number, unit: g, scale: ''}
+          readable: 141.82 mg
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 198.7, type: Percentage, unit: '', scale: '%'}
+          readable: 198.7 %
+        powerdrawCPU:
+          raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+          readable: 3.52 W
+        rawEnergyProcessor:
+          raw: {value: 0.14553222634429688, type: Number, unit: Wh, scale: ''}
+          readable: 145.53 mWh
+        rawEnergyMemory:
+          raw: {value: 0.279374999553, type: Number, unit: Wh, scale: ''}
+          readable: 279.37 mWh
+      children: []
+    - name: '11'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '11', type: str}
+          readable: '11'
+        hash:
+          raw: {value: 33/d9a625, type: str}
+          readable: 33/d9a625
+        native_id:
+          raw: {value: 1744470, type: str}
+          readable: '1744470'
+        process:
+          raw: {value: 'NFCORE_DETAXIZER:FASTQC', type: str}
+          readable: NFCORE_DETAXIZER:FASTQC
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-fastqc-0.12.1--hdfd78af_0.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-fastqc-0.12.1--hdfd78af_0.img
+        tag:
+          raw: {value: CAPES_S7, type: str}
+          readable: CAPES_S7
+        name:
+          raw: {value: 'NFCORE_DETAXIZER:FASTQC (CAPES_S7)', type: str}
+          readable: NFCORE_DETAXIZER:FASTQC (CAPES_S7)
+        status:
+          raw: {value: COMPLETED, type: str}
+          readable: COMPLETED
+        exit:
+          raw: {value: 0, type: str}
+          readable: '0'
+        submit:
+          raw: {value: 1776246341171, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:45:41.171'
+        start:
+          raw: {value: 1776246341267, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:45:41.267'
+        complete:
+          raw: {value: 1776246431837, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:47:11.837'
+        duration:
+          raw: {value: 90666, type: Duration, unit: ms, scale: ''}
+          readable: 1m 31s
+        realtime:
+          raw: {value: 90000, type: Duration, unit: ms, scale: ''}
+          readable: 1min 30s
+        '%cpu':
+          raw: {value: 197.6, type: Percentage, unit: '', scale: '%'}
+          readable: 197.6%
+        '%mem':
+          raw: {value: 5.2, type: Percentage, unit: '', scale: '%'}
+          readable: 5.2%
+        rss:
+          raw: {value: 7027118080, type: Bytes, unit: B, scale: ''}
+          readable: 6.5 GB
+        vmem:
+          raw: {value: 43344236544, type: Bytes, unit: B, scale: ''}
+          readable: 40.4 GB
+        peak_rss:
+          raw: {value: 7027118080, type: Bytes, unit: B, scale: ''}
+          readable: 6.5 GB
+        peak_vmem:
+          raw: {value: 43411349504, type: Bytes, unit: B, scale: ''}
+          readable: 40.4 GB
+        rchar:
+          raw: {value: 2215342127, type: Bytes, unit: B, scale: ''}
+          readable: 2.1 GB
+        wchar:
+          raw: {value: 3629583, type: Bytes, unit: B, scale: ''}
+          readable: 3.5 MB
+        syscr:
+          raw: {value: 4310538, type: Number, unit: '', scale: ''}
+          readable: '4310538'
+        syscw:
+          raw: {value: 12695, type: Number, unit: '', scale: ''}
+          readable: '12695'
+        read_bytes:
+          raw: {value: 868663296, type: Bytes, unit: B, scale: ''}
+          readable: 828.4 MB
+        write_bytes:
+          raw: {value: 4071424, type: Bytes, unit: B, scale: ''}
+          readable: 3.9 MB
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/33/d9a6254ba34a8eef623a73fa18bab0,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/33/d9a6254ba34a8eef623a73fa18bab0
+        script:
+          raw:
+            value: "\n    printf \"%s %s\\n\" CAPES_S7_R1_renamed.fastq.gz CAPES_S7_1.gz\
+              \ CAPES_S7_R2_renamed.fastq.gz CAPES_S7_2.gz | while read old_name new_name;\
+              \ do\n        [ -f \"${new_name}\" ] || ln -s $old_name $new_name\n\
+              \    done\n\n    fastqc \\\n        --quiet \\\n        --threads 6\
+              \ \\\n        --memory 6144 \\\n        CAPES_S7_1.gz CAPES_S7_2.gz\n\
+              \n    cat <<-END_VERSIONS > versions.yml\n    \"NFCORE_DETAXIZER:FASTQC\"\
+              :\n        fastqc: $( fastqc --version | sed '/FastQC v/!d; s/.*v//'\
+              \ )\n    END_VERSIONS\n    "
+            type: str
+          readable: "\n    printf \"%s %s\\n\" CAPES_S7_R1_renamed.fastq.gz CAPES_S7_1.gz\
+            \ CAPES_S7_R2_renamed.fastq.gz CAPES_S7_2.gz | while read old_name new_name;\
+            \ do\n        [ -f \"${new_name}\" ] || ln -s $old_name $new_name\n  \
+            \  done\n\n    fastqc \\\n        --quiet \\\n        --threads 6 \\\n\
+            \        --memory 6144 \\\n        CAPES_S7_1.gz CAPES_S7_2.gz\n\n   \
+            \ cat <<-END_VERSIONS > versions.yml\n    \"NFCORE_DETAXIZER:FASTQC\"\
+            :\n        fastqc: $( fastqc --version | sed '/FastQC v/!d; s/.*v//' )\n\
+            \    END_VERSIONS\n    "
+        cpus:
+          raw: {value: 6, type: Number, unit: '', scale: ''}
+          readable: '6'
+        memory:
+          raw: {value: 38654705664, type: Bytes, unit: B, scale: ''}
+          readable: 36 GB
+        time:
+          raw: {value: 90000.000000, type: Duration, unit: ms, scale: ''}
+          readable: 1min 29s 1000ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+              PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+            PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+        vol_ctxt:
+          raw: {value: 527, type: Number, unit: '', scale: ''}
+          readable: '527'
+        inv_ctxt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        cpu_model:
+          raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+          readable: AMD EPYC 7543P 32-Core Processor
+        energy:
+          raw: {value: 0.5089218749824218, type: Number, unit: Wh, scale: ''}
+          readable: 508.92 mWh
+        co2e:
+          raw: {value: 0.16986285421288294, type: Number, unit: g, scale: ''}
+          readable: 169.86 mg
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 197.6, type: Percentage, unit: '', scale: '%'}
+          readable: 197.6 %
+        powerdrawCPU:
+          raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+          readable: 3.52 W
+        rawEnergyProcessor:
+          raw: {value: 0.17367187498242187, type: Number, unit: Wh, scale: ''}
+          readable: 173.67 mWh
+        rawEnergyMemory:
+          raw: {value: 0.33525, type: Number, unit: Wh, scale: ''}
+          readable: 335.25 mWh
+      children: []
+    - name: '12'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '12', type: str}
+          readable: '12'
+        hash:
+          raw: {value: 5c/6023a8, type: str}
+          readable: 5c/6023a8
+        native_id:
+          raw: {value: 1749451, type: str}
+          readable: '1749451'
+        process:
+          raw: {value: 'NFCORE_DETAXIZER:FASTQC', type: str}
+          readable: NFCORE_DETAXIZER:FASTQC
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-fastqc-0.12.1--hdfd78af_0.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-fastqc-0.12.1--hdfd78af_0.img
+        tag:
+          raw: {value: CAPES_S11_longReads, type: str}
+          readable: CAPES_S11_longReads
+        name:
+          raw: {value: 'NFCORE_DETAXIZER:FASTQC (CAPES_S11_longReads)', type: str}
+          readable: NFCORE_DETAXIZER:FASTQC (CAPES_S11_longReads)
+        status:
+          raw: {value: COMPLETED, type: str}
+          readable: COMPLETED
+        exit:
+          raw: {value: 0, type: str}
+          readable: '0'
+        submit:
+          raw: {value: 1776246374990, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:46:14.990'
+        start:
+          raw: {value: 1776246375083, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:46:15.083'
+        complete:
+          raw: {value: 1776246572473, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:49:32.473'
+        duration:
+          raw: {value: 197483, type: Duration, unit: ms, scale: ''}
+          readable: 3m 17s
+        realtime:
+          raw: {value: 197000, type: Duration, unit: ms, scale: ''}
+          readable: 3min 17s
+        '%cpu':
+          raw: {value: 100.4, type: Percentage, unit: '', scale: '%'}
+          readable: 100.4%
+        '%mem':
+          raw: {value: 3.8, type: Percentage, unit: '', scale: '%'}
+          readable: 3.8%
+        rss:
+          raw: {value: 5122347008, type: Bytes, unit: B, scale: ''}
+          readable: 4.8 GB
+        vmem:
+          raw: {value: 43344236544, type: Bytes, unit: B, scale: ''}
+          readable: 40.4 GB
+        peak_rss:
+          raw: {value: 5122347008, type: Bytes, unit: B, scale: ''}
+          readable: 4.8 GB
+        peak_vmem:
+          raw: {value: 43411349504, type: Bytes, unit: B, scale: ''}
+          readable: 40.4 GB
+        rchar:
+          raw: {value: 4023371549, type: Bytes, unit: B, scale: ''}
+          readable: 3.7 GB
+        wchar:
+          raw: {value: 2026954, type: Bytes, unit: B, scale: ''}
+          readable: 1.9 MB
+        syscr:
+          raw: {value: 7841215, type: Number, unit: '', scale: ''}
+          readable: '7841215'
+        syscw:
+          raw: {value: 6742, type: Number, unit: '', scale: ''}
+          readable: '6742'
+        read_bytes:
+          raw: {value: 0, type: Bytes, unit: B, scale: ''}
+          readable: '0'
+        write_bytes:
+          raw: {value: 2465792, type: Bytes, unit: B, scale: ''}
+          readable: 2.4 MB
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/5c/6023a8d0a8af29eb019ef957a13715,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/5c/6023a8d0a8af29eb019ef957a13715
+        script:
+          raw:
+            value: "\n    printf \"%s %s\\n\" CAPES_S11_longReads_renamed.fastq.gz\
+              \ CAPES_S11_longReads.gz | while read old_name new_name; do\n      \
+              \  [ -f \"${new_name}\" ] || ln -s $old_name $new_name\n    done\n\n\
+              \    fastqc \\\n        --quiet \\\n        --threads 6 \\\n       \
+              \ --memory 6144 \\\n        CAPES_S11_longReads.gz\n\n    cat <<-END_VERSIONS\
+              \ > versions.yml\n    \"NFCORE_DETAXIZER:FASTQC\":\n        fastqc:\
+              \ $( fastqc --version | sed '/FastQC v/!d; s/.*v//' )\n    END_VERSIONS\n\
+              \    "
+            type: str
+          readable: "\n    printf \"%s %s\\n\" CAPES_S11_longReads_renamed.fastq.gz\
+            \ CAPES_S11_longReads.gz | while read old_name new_name; do\n        [\
+            \ -f \"${new_name}\" ] || ln -s $old_name $new_name\n    done\n\n    fastqc\
+            \ \\\n        --quiet \\\n        --threads 6 \\\n        --memory 6144\
+            \ \\\n        CAPES_S11_longReads.gz\n\n    cat <<-END_VERSIONS > versions.yml\n\
+            \    \"NFCORE_DETAXIZER:FASTQC\":\n        fastqc: $( fastqc --version\
+            \ | sed '/FastQC v/!d; s/.*v//' )\n    END_VERSIONS\n    "
+        cpus:
+          raw: {value: 6, type: Number, unit: '', scale: ''}
+          readable: '6'
+        memory:
+          raw: {value: 38654705664, type: Bytes, unit: B, scale: ''}
+          readable: 36 GB
+        time:
+          raw: {value: 196999.9999200000000, type: Duration, unit: ms, scale: ''}
+          readable: 3min 16s 1000ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+              PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+            PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+        vol_ctxt:
+          raw: {value: 524, type: Number, unit: '', scale: ''}
+          readable: '524'
+        inv_ctxt:
+          raw: {value: 2, type: Number, unit: '', scale: ''}
+          readable: '2'
+        cpu_model:
+          raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+          readable: AMD EPYC 7543P 32-Core Processor
+        energy:
+          raw: {value: 0.9269773433350859, type: Number, unit: Wh, scale: ''}
+          readable: 926.98 mWh
+        co2e:
+          raw: {value: 0.3093972278849516, type: Number, unit: g, scale: ''}
+          readable: 309.4 mg
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 100.4, type: Percentage, unit: '', scale: '%'}
+          readable: 100.4 %
+        powerdrawCPU:
+          raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+          readable: 3.52 W
+        rawEnergyProcessor:
+          raw: {value: 0.19315234363308595, type: Number, unit: Wh, scale: ''}
+          readable: 193.15 mWh
+        rawEnergyMemory:
+          raw: {value: 0.733824999702, type: Number, unit: Wh, scale: ''}
+          readable: 733.82 mWh
+      children: []
+  - name: NFCORE_DETAXIZER:BBMAP_BBDUK
+    metaData: {level: process}
+    values:
+      process:
+        raw: {value: 'NFCORE_DETAXIZER:BBMAP_BBDUK', type: str}
+        readable: NFCORE_DETAXIZER:BBMAP_BBDUK
+      module:
+        raw:
+          value: *id001
+          type: str
+        readable: '-'
+      container:
+        raw: {value: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-bbmap_pigz-07416fe99b090fa9.img,
+          type: str}
+        readable: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-bbmap_pigz-07416fe99b090fa9.img
+      status:
+        raw: {value: FAILED, type: str}
+        readable: FAILED
+      submit:
+        raw: {value: 0, type: DateTime, unit: ms, description: Unix time, scale: ''}
+        readable: '-'
+      start:
+        raw: {value: 0, type: DateTime, unit: ms, description: Unix time, scale: ''}
+        readable: '-'
+      complete:
+        raw: {value: 1776246768027, type: DateTime, unit: ms, description: Unix time,
+          scale: ''}
+        readable: '2026-04-15 11:52:48.027'
+      duration:
+        raw: {value: 63877, type: Duration, unit: ms, scale: ''}
+        readable: 1m 4s
+      realtime:
+        raw: {value: 63793, type: Duration, unit: ms, scale: ''}
+        readable: 1min 3s 793ms
+      attempt:
+        raw: {value: 2, type: Number, unit: '', scale: ''}
+        readable: '2'
+      cpus:
+        raw: {value: 12.0, type: Number, unit: '', scale: ''}
+        readable: '12.0'
+      memory:
+        raw: {value: 171798691840, type: Bytes, unit: B, scale: ''}
+        readable: 160 GB
+      time:
+        raw: {value: 195352.999920000014400000000, type: Duration, unit: ms, scale: ''}
+        readable: 3min 15s 353ms
+      env:
+        raw:
+          value: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+            PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+          type: str
+        readable: |
+          PYTHONNOUSERSITE=1
+          R_PROFILE_USER=/.Rprofile
+          R_ENVIRON_USER=/.Renviron
+          JULIA_DEPOT_PATH=/usr/local/share/julia
+          PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+      energy:
+        raw: {value: 9.047014485183999, type: Number, unit: Wh, scale: ''}
+        readable: 9.05 Wh
+      co2e:
+        raw: {value: 3.019622024719864, type: Number, unit: g, scale: ''}
+        readable: 3.02 g
+      ci:
+        raw: {value: 333.77000000000004, type: Number, unit: gCO₂e/kWh, scale: ''}
+        readable: 333.77 gCO₂e/kWh
+      cpuUsage:
+        raw: {value: 1199.9999999999998, type: Percentage, unit: '', scale: '%'}
+        readable: 1200 %
+      powerdrawCPU:
+        raw: {value: 11.410000000000002, type: Number, unit: W, scale: ''}
+        readable: 11.41 W
+      rawEnergyProcessor:
+        raw: {value: 7.429925763624, type: Number, unit: Wh, scale: ''}
+        readable: 7.43 Wh
+      rawEnergyMemory:
+        raw: {value: 1.6170887215599998, type: Number, unit: Wh, scale: ''}
+        readable: 1.62 Wh
+    children:
+    - name: '9'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '9', type: str}
+          readable: '9'
+        hash:
+          raw: {value: cc/56f4f1, type: str}
+          readable: cc/56f4f1
+        native_id:
+          raw: {value: 1774727, type: str}
+          readable: '1774727'
+        process:
+          raw: {value: 'NFCORE_DETAXIZER:BBMAP_BBDUK', type: str}
+          readable: NFCORE_DETAXIZER:BBMAP_BBDUK
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-bbmap_pigz-07416fe99b090fa9.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-bbmap_pigz-07416fe99b090fa9.img
+        tag:
+          raw: {value: CAPES_S11, type: str}
+          readable: CAPES_S11
+        name:
+          raw: {value: 'NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S11)', type: str}
+          readable: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S11)
+        status:
+          raw: {value: FAILED, type: str}
+          readable: FAILED
+        exit:
+          raw: {value: 137, type: str}
+          readable: '137'
+        submit:
+          raw: {value: 1776246572480, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:49:32.480'
+        start:
+          raw: {value: 1776246572573, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:49:32.573'
+        complete:
+          raw: {value: 1776246704133, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:51:44.133'
+        duration:
+          raw: {value: 131653, type: Duration, unit: ms, scale: ''}
+          readable: 2m 12s
+        realtime:
+          raw: {value: 131560, type: Duration, unit: ms, scale: ''}
+          readable: 2min 11s 560ms
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/cc/56f4f1f81d18b02adc0be9df25ef7b,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/cc/56f4f1f81d18b02adc0be9df25ef7b
+        script:
+          raw:
+            value: "\n    bbduk.sh \\\n        -Xmx80g \\\n        in1=CAPES_S11_R1_renamed.fastq.gz\
+              \ in2=CAPES_S11_R2_renamed.fastq.gz \\\n        out1=CAPES_S11_1.uncontaminated.fastq.gz\
+              \ out2=CAPES_S11_2.uncontaminated.fastq.gz \\\n        outm=CAPES_S11_1.contaminated.fastq.gz\
+              \ outm2=CAPES_S11_2.contaminated.fastq.gz \\\n        threads=12 \\\n\
+              \        ordered=t k=27 \\\n        ref=genome.fa \\\n        &> CAPES_S11.bbduk.log\n\
+              \n    cat <<-END_VERSIONS > versions.yml\n    \"NFCORE_DETAXIZER:BBMAP_BBDUK\"\
+              :\n        bbmap: $(bbversion.sh | grep -v \"]\")\n    END_VERSIONS\n\
+              \    "
+            type: str
+          readable: "\n    bbduk.sh \\\n        -Xmx80g \\\n        in1=CAPES_S11_R1_renamed.fastq.gz\
+            \ in2=CAPES_S11_R2_renamed.fastq.gz \\\n        out1=CAPES_S11_1.uncontaminated.fastq.gz\
+            \ out2=CAPES_S11_2.uncontaminated.fastq.gz \\\n        outm=CAPES_S11_1.contaminated.fastq.gz\
+            \ outm2=CAPES_S11_2.contaminated.fastq.gz \\\n        threads=12 \\\n\
+            \        ordered=t k=27 \\\n        ref=genome.fa \\\n        &> CAPES_S11.bbduk.log\n\
+            \n    cat <<-END_VERSIONS > versions.yml\n    \"NFCORE_DETAXIZER:BBMAP_BBDUK\"\
+            :\n        bbmap: $(bbversion.sh | grep -v \"]\")\n    END_VERSIONS\n\
+            \    "
+        cpus:
+          raw: {value: 12, type: Number, unit: '', scale: ''}
+          readable: '12'
+        memory:
+          raw: {value: 85899345920, type: Bytes, unit: B, scale: ''}
+          readable: 80 GB
+        time:
+          raw: {value: 131559.9998400000000, type: Duration, unit: ms, scale: ''}
+          readable: 2min 11s 560ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+              PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+            PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+        error_action:
+          raw: {value: RETRY, type: str}
+          readable: RETRY
+        energy:
+          raw: {value: 6.0926897703680005, type: Number, unit: Wh, scale: ''}
+          readable: 6.09 Wh
+        co2e:
+          raw: {value: 2.0335570646557275, type: Number, unit: g, scale: ''}
+          readable: 2.03 g
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 1200.0, type: Percentage, unit: '', scale: '%'}
+          readable: 1200 %
+        powerdrawCPU:
+          raw: {value: 11.41, type: Number, unit: W, scale: ''}
+          readable: 11.41 W
+        rawEnergyProcessor:
+          raw: {value: 5.003665327248, type: Number, unit: Wh, scale: ''}
+          readable: 5 Wh
+        rawEnergyMemory:
+          raw: {value: 1.08902444312, type: Number, unit: Wh, scale: ''}
+          readable: 1.09 Wh
+      children: []
+    - name: '16'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '16', type: str}
+          readable: '16'
+        hash:
+          raw: {value: 7b/087611, type: str}
+          readable: 7b/087611
+        process:
+          raw: {value: 'NFCORE_DETAXIZER:BBMAP_BBDUK', type: str}
+          readable: NFCORE_DETAXIZER:BBMAP_BBDUK
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-bbmap_pigz-07416fe99b090fa9.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-bbmap_pigz-07416fe99b090fa9.img
+        tag:
+          raw: {value: CAPES_S11, type: str}
+          readable: CAPES_S11
+        name:
+          raw: {value: 'NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S11)', type: str}
+          readable: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S11)
+        status:
+          raw: {value: FAILED, type: str}
+          readable: FAILED
+        exit:
+          raw: {value: 2147483647, type: str}
+          readable: '-'
+        submit:
+          raw: {value: 0, type: DateTime, unit: ms, description: Unix time, scale: ''}
+          readable: '-'
+        start:
+          raw: {value: 0, type: DateTime, unit: ms, description: Unix time, scale: ''}
+          readable: '-'
+        attempt:
+          raw: {value: 2, type: Number, unit: '', scale: ''}
+          readable: '2'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/7b/087611420582b9816074372d7229bb,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/7b/087611420582b9816074372d7229bb
+        script:
+          raw:
+            value: "\n    bbduk.sh \\\n        -Xmx160g \\\n        in1=CAPES_S11_R1_renamed.fastq.gz\
+              \ in2=CAPES_S11_R2_renamed.fastq.gz \\\n        out1=CAPES_S11_1.uncontaminated.fastq.gz\
+              \ out2=CAPES_S11_2.uncontaminated.fastq.gz \\\n        outm=CAPES_S11_1.contaminated.fastq.gz\
+              \ outm2=CAPES_S11_2.contaminated.fastq.gz \\\n        threads=24 \\\n\
+              \        ordered=t k=27 \\\n        ref=genome.fa \\\n        &> CAPES_S11.bbduk.log\n\
+              \n    cat <<-END_VERSIONS > versions.yml\n    \"NFCORE_DETAXIZER:BBMAP_BBDUK\"\
+              :\n        bbmap: $(bbversion.sh | grep -v \"]\")\n    END_VERSIONS\n\
+              \    "
+            type: str
+          readable: "\n    bbduk.sh \\\n        -Xmx160g \\\n        in1=CAPES_S11_R1_renamed.fastq.gz\
+            \ in2=CAPES_S11_R2_renamed.fastq.gz \\\n        out1=CAPES_S11_1.uncontaminated.fastq.gz\
+            \ out2=CAPES_S11_2.uncontaminated.fastq.gz \\\n        outm=CAPES_S11_1.contaminated.fastq.gz\
+            \ outm2=CAPES_S11_2.contaminated.fastq.gz \\\n        threads=24 \\\n\
+            \        ordered=t k=27 \\\n        ref=genome.fa \\\n        &> CAPES_S11.bbduk.log\n\
+            \n    cat <<-END_VERSIONS > versions.yml\n    \"NFCORE_DETAXIZER:BBMAP_BBDUK\"\
+            :\n        bbmap: $(bbversion.sh | grep -v \"]\")\n    END_VERSIONS\n\
+            \    "
+        cpus:
+          raw: {value: 24, type: Number, unit: '', scale: ''}
+          readable: '24'
+        memory:
+          raw: {value: 171798691840, type: Bytes, unit: B, scale: ''}
+          readable: 160 GB
+        time:
+          raw: {value: 0.0, type: Duration, unit: ms, scale: ''}
+          readable: 0ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+              PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+            PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+        energy:
+          raw: {value: 0.0, type: Number, unit: Wh, scale: ''}
+          readable: 0 Wh
+        co2e:
+          raw: {value: 0.0, type: Number, unit: g, scale: ''}
+          readable: 0 g
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 2400.0, type: Percentage, unit: '', scale: '%'}
+          readable: 2400 %
+        powerdrawCPU:
+          raw: {value: 11.41, type: Number, unit: W, scale: ''}
+          readable: 11.41 W
+        rawEnergyProcessor:
+          raw: {value: 0.0, type: Number, unit: Wh, scale: ''}
+          readable: 0 Wh
+        rawEnergyMemory:
+          raw: {value: 0.0, type: Number, unit: Wh, scale: ''}
+          readable: 0 Wh
+      children: []
+    - name: '10'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '10', type: str}
+          readable: '10'
+        hash:
+          raw: {value: bc/2f1f76, type: str}
+          readable: bc/2f1f76
+        native_id:
+          raw: {value: 1790232, type: str}
+          readable: '1790232'
+        process:
+          raw: {value: 'NFCORE_DETAXIZER:BBMAP_BBDUK', type: str}
+          readable: NFCORE_DETAXIZER:BBMAP_BBDUK
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-bbmap_pigz-07416fe99b090fa9.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-bbmap_pigz-07416fe99b090fa9.img
+        tag:
+          raw: {value: CAPES_S7, type: str}
+          readable: CAPES_S7
+        name:
+          raw: {value: 'NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S7)', type: str}
+          readable: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S7)
+        status:
+          raw: {value: FAILED, type: str}
+          readable: FAILED
+        exit:
+          raw: {value: 137, type: str}
+          readable: '137'
+        submit:
+          raw: {value: 1776246704150, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:51:44.150'
+        start:
+          raw: {value: 1776246704234, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:51:44.234'
+        complete:
+          raw: {value: 1776246768027, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-04-15 11:52:48.027'
+        duration:
+          raw: {value: 63877, type: Duration, unit: ms, scale: ''}
+          readable: 1m 4s
+        realtime:
+          raw: {value: 63793, type: Duration, unit: ms, scale: ''}
+          readable: 1min 3s 793ms
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/bc/2f1f765156e5912f40a5f339da2b81,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/bc/2f1f765156e5912f40a5f339da2b81
+        script:
+          raw:
+            value: "\n    bbduk.sh \\\n        -Xmx80g \\\n        in1=CAPES_S7_R1_renamed.fastq.gz\
+              \ in2=CAPES_S7_R2_renamed.fastq.gz \\\n        out1=CAPES_S7_1.uncontaminated.fastq.gz\
+              \ out2=CAPES_S7_2.uncontaminated.fastq.gz \\\n        outm=CAPES_S7_1.contaminated.fastq.gz\
+              \ outm2=CAPES_S7_2.contaminated.fastq.gz \\\n        threads=12 \\\n\
+              \        ordered=t k=27 \\\n        ref=genome.fa \\\n        &> CAPES_S7.bbduk.log\n\
+              \n    cat <<-END_VERSIONS > versions.yml\n    \"NFCORE_DETAXIZER:BBMAP_BBDUK\"\
+              :\n        bbmap: $(bbversion.sh | grep -v \"]\")\n    END_VERSIONS\n\
+              \    "
+            type: str
+          readable: "\n    bbduk.sh \\\n        -Xmx80g \\\n        in1=CAPES_S7_R1_renamed.fastq.gz\
+            \ in2=CAPES_S7_R2_renamed.fastq.gz \\\n        out1=CAPES_S7_1.uncontaminated.fastq.gz\
+            \ out2=CAPES_S7_2.uncontaminated.fastq.gz \\\n        outm=CAPES_S7_1.contaminated.fastq.gz\
+            \ outm2=CAPES_S7_2.contaminated.fastq.gz \\\n        threads=12 \\\n \
+            \       ordered=t k=27 \\\n        ref=genome.fa \\\n        &> CAPES_S7.bbduk.log\n\
+            \n    cat <<-END_VERSIONS > versions.yml\n    \"NFCORE_DETAXIZER:BBMAP_BBDUK\"\
+            :\n        bbmap: $(bbversion.sh | grep -v \"]\")\n    END_VERSIONS\n\
+            \    "
+        cpus:
+          raw: {value: 12, type: Number, unit: '', scale: ''}
+          readable: '12'
+        memory:
+          raw: {value: 85899345920, type: Bytes, unit: B, scale: ''}
+          readable: 80 GB
+        time:
+          raw: {value: 63793.0000800000000, type: Duration, unit: ms, scale: ''}
+          readable: 1min 3s 793ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+              PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+            PATH=$PATH:/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin
+        error_action:
+          raw: {value: RETRY, type: str}
+          readable: RETRY
+        energy:
+          raw: {value: 2.954324714816, type: Number, unit: Wh, scale: ''}
+          readable: 2.95 Wh
+        co2e:
+          raw: {value: 0.9860649600641364, type: Number, unit: g, scale: ''}
+          readable: 986.06 mg
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 1200.0, type: Percentage, unit: '', scale: '%'}
+          readable: 1200 %
+        powerdrawCPU:
+          raw: {value: 11.41, type: Number, unit: W, scale: ''}
+          readable: 11.41 W
+        rawEnergyProcessor:
+          raw: {value: 2.426260436376, type: Number, unit: Wh, scale: ''}
+          readable: 2.43 Wh
+        rawEnergyMemory:
+          raw: {value: 0.5280642784399999, type: Number, unit: Wh, scale: ''}
+          readable: 528.06 mWh
+      children: []

@@ -220,6 +220,7 @@ class Runner:
 
     
     async def execute_remote_command(self, command: str, input: str|None = None, prev_stdout: str = "", prev_stderr: str = "") -> tuple[str, str]:
+        logger.log(f"Executing remote command: {command}", level="DEBUG", verbosity=0)
         exec_cmd = self.ssh_cmd + [command]
         process = await asyncio.create_subprocess_exec(
             *exec_cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, stdin=asyncio.subprocess.PIPE
@@ -232,7 +233,7 @@ class Runner:
         if process.returncode != 0:
             error = f"❌ Error while configuring environment with code {process.returncode}:" +\
             "\nSTDOUT:\n" + stdout.decode() + "\nSTDERR:\n" + stderr.decode() + "\n"
-            raise Exception(f"Command finished with error.\n{error}")
+            raise Exception(f"Command {command} finished with error.\n{error}")
         
         return prev_stdout + stdout.decode(), prev_stderr + stderr.decode()
 
@@ -254,7 +255,7 @@ class Runner:
                         'echo $line >> .nextflow/history.bak; ' +\
                     "done"
         pull_cmd = setup_cmd + f"nextflow pull {pipeline['repo']}/{pipeline['name']} -r {pipeline['revision']}"
-        inspect_cmd = setup_cmd + f"nextflow inspect -concretize {pipeline['repo']}/{pipeline['name']} -r {pipeline['revision']}"
+        inspect_cmd = setup_cmd + f"nextflow inspect -concretize -ignore-errors {pipeline['repo']}/{pipeline['name']} -r {pipeline['revision']} -format json"
         drop_cmd = setup_cmd + f"nextflow drop {pipeline['repo']}/{pipeline['name']}"
         config_cmd = setup_cmd + f"mkdir -p {remote_run_dir}/configs; cat > {remote_run_dir}/configs/{config_name}"
         turbostat_cmd = setup_cmd + f"cat > {remote_run_dir}/measure_PkgWatt.sh; chmod +x {remote_run_dir}/measure_PkgWatt.sh"
@@ -268,12 +269,30 @@ class Runner:
             case "pull":
                 stdout, stderr = await self.execute_remote_command(pull_cmd, prev_stdout=stdout, prev_stderr=stderr)
                 stdout, stderr = await self.execute_remote_command(inspect_cmd, prev_stdout=stdout, prev_stderr=stderr)
-                inspection = json.loads(stdout)
-                for process in inspection.get("processes", []):
+                json_string = ""
+                try:
+                    json_brackets = 0
+                    for line in stdout.splitlines():
+                        if "{" in line:
+                            json_brackets += 1
+                        if json_brackets > 0:
+                            json_string += line
+                        if "}" in line:
+                            json_brackets -= 1
+                    inspection = json.loads(json_string)
+                except Exception as e:
+                    logger.log(f"❌ Error while parsing inspection output. JSON String:\n{json_string}\nSTDOUT:\n{stdout}\nSTDERR:\n{stderr}", level="ERROR", verbosity=2)
+                    raise e
+                if ("processes" not in inspection):
+                    logger.log(f"⚠️  No processes found in inspection output. Inspection:\n{inspection}\nSTDOUT:\n{stdout}\nSTDERR:\n{stderr}", level="WARNING", verbosity=2)
+                    inspection["processes"] = []
+                for process in inspection.get("processes"):
                     container = process.get("container", None)
                     if container:
-                        apptainer_cmd = setup_cmd + f"apptainer pull \"docker://{container}\""
+                        apptainer_cmd = setup_cmd + f"apptainer pull -F \"docker://{container}\""
                         stdout, stderr = await self.execute_remote_command(apptainer_cmd, prev_stdout=stdout, prev_stderr=stderr)
+                    else:
+                        logger.log(f"⚠️  No container found for process `{process.get('name', 'unknown')}`. STDOUT:\n{stdout}\nSTDERR:\n{stderr}", level="WARNING", verbosity=2)
             case "drop":
                 stdout, stderr = await self.execute_remote_command(drop_cmd, prev_stdout=stdout, prev_stderr=stderr)
         if config is not None:
@@ -396,10 +415,11 @@ class Runner:
         command = "; ".join([
             f"cd {remote_run_dir}",
             f'export PATH="{remote_nextflow_home}:$PATH"',
-            pipeline_cmd + " || exit",
+            pipeline_cmd,
             "exit"
         ])
 
+        logger.log(f"Configuring environment for pipeline `{pipeline['name']}` on remote server...", level="DEBUG", verbosity=0)
         await self.configure_environment(pipeline, remote_run_dir, modified_config, remote_nextflow_home, config_name, clean_start, pull_state, "out", turbostat)
         
         logger.log(f"\nExecuting {pipeline_cmd} on remote.")
@@ -476,6 +496,7 @@ class Runner:
                 file_globs.append(f"pipeline_info/execution_trace_{timestamp}*")
                 if "id 'nf-co2footprint" in config:
                     file_globs.append(f"pipeline_info/co2footprint_trace_{timestamp}*")
+                    file_globs.append(f"pipeline_info/co2footprint_data_{timestamp}*")
                 if rapl_cmd:
                     file_globs.append(f"rapl_energy_{timestamp}*")
                 futures.append(
