@@ -16,7 +16,7 @@ class Recorder:
     """
 
     def __init__(self, device_name: str, device_address: Optional[str] = None, testing: bool|None = None):
-        self.continue_recording = True
+        self.currently_recording = []
 
         self.device_name = device_name
         self.device_address = device_address
@@ -77,14 +77,17 @@ class Recorder:
 
         return self.meter
     
-    def start(self):
-        self.continue_recording = True
+    def start(self, record_name: str):
+        logger.log(f"Starting recording of {record_name}.", level="DEBUG", verbosity=0)
+        self.currently_recording.append(record_name)
 
-    def stop(self):
-        self.continue_recording = False
+    def stop(self, record_name: str):
+        logger.log(f"Stopping recording of {record_name}.", level="DEBUG", verbosity=0)
+        self.currently_recording.remove(record_name)
 
     async def record_measurements(
         self,
+        record_name: str,
         duration: str = "1m",
         interval: float = 0.5,
         export_path: str = "../out/measurements.tsv",
@@ -150,7 +153,7 @@ class Recorder:
         next_time = datetime.now()
 
         end_time = datetime.now() + run_duration
-        while datetime.now() < end_time and self.continue_recording:
+        while datetime.now() < end_time and record_name in self.currently_recording:
             try:
                 (
                     stamp,

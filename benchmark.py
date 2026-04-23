@@ -104,7 +104,8 @@ async def run_benchmark(
         nextflow_path: str = "nextflow",
         config_additions: str = "",
         rapl_cmd: str = "perf stat -e power/energy-pkg/",
-        retries: int = 1
+        retries: int = 1,
+        force: bool = False
     ) -> tuple[str, list[str]]:
     """
     Run a benchmarking experiment.
@@ -127,7 +128,7 @@ async def run_benchmark(
         pipeline_run = pipeline_default | pipeline_run
 
         pipeline_out = join(run_out_dir, 'pipelines', pipeline_run["name"])
-        if os.path.exists(pipeline_out):
+        if os.path.exists(pipeline_out) and not force:
             logger.log(f"Pipeline run with path {pipeline_out} already exists. Skipping. Please move directory to rerun.")
             continue
 

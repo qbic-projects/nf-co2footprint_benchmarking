@@ -73,6 +73,7 @@ Available parameters:
 - config_additions: <string>; A string that is appended to the end of the `nextflow.config` file that is used during a run.
 - cores: <num>; Number of physical cores that are to be used.
 - threads: <num>; Number of threads/virtual cores that are to be used. When hyperthreading is available, virtual cores are maximally distributed across the available physical cores. E.g. 16 cores, 16 threads results in 1 thread on each physical core.
+- force: Whether to check for existing runs, or just run it.
 ```
 
 ### Config

@@ -25,18 +25,18 @@ general:
   rapl_cmd: "perf stat -e power/energy-pkg/" # "./measure_PkgWatt.sh"
 
 runs:
-  - run_name: "standard"
-    repetitions: 1
+#  - run_name: "standard"
+#    repetitions: 6
 
-  - run_name: "without-plugin"
-    use_plugin: False
+#  - run_name: "without-plugin"
+#    use_plugin: False
 
-  - run_name: "heavy"
-    pipeline_runs: [{"name": "rnaseq", "revision": "3.23.0"}]
-    repetitions: 2
+#  - run_name: "heavy"
+#    pipeline_runs: [{"name": "rnaseq", "revision": "3.23.0"}]
+#    repetitions: 3
 
-  - run_name: "parallel-2"
-    parallel_runs: 2
+#  - run_name: "parallel-2"
+#    parallel_runs: 2
 
   - run_name: "parallel"
     parallel_runs: 3

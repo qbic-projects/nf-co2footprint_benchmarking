@@ -265,36 +265,36 @@ class Runner:
         stdout, stderr = "", ""
         if clean_start:
             stdout, stderr = await self.execute_remote_command(clean_cmd, prev_stdout=stdout, prev_stderr=stderr)
-        match pull_state:
-            case "pull":
-                stdout, stderr = await self.execute_remote_command(pull_cmd, prev_stdout=stdout, prev_stderr=stderr)
-                stdout, stderr = await self.execute_remote_command(inspect_cmd, prev_stdout=stdout, prev_stderr=stderr)
-                json_string = ""
-                try:
-                    json_brackets = 0
-                    for line in stdout.splitlines():
-                        if "{" in line:
-                            json_brackets += 1
-                        if json_brackets > 0:
-                            json_string += line
-                        if "}" in line:
-                            json_brackets -= 1
-                    inspection = json.loads(json_string)
-                except Exception as e:
-                    logger.log(f"❌ Error while parsing inspection output. JSON String:\n{json_string}\nSTDOUT:\n{stdout}\nSTDERR:\n{stderr}", level="ERROR", verbosity=2)
-                    raise e
-                if ("processes" not in inspection):
-                    logger.log(f"⚠️  No processes found in inspection output. Inspection:\n{inspection}\nSTDOUT:\n{stdout}\nSTDERR:\n{stderr}", level="WARNING", verbosity=2)
-                    inspection["processes"] = []
-                for process in inspection.get("processes"):
-                    container = process.get("container", None)
-                    if container:
-                        apptainer_cmd = setup_cmd + f"apptainer pull -F \"docker://{container}\""
-                        stdout, stderr = await self.execute_remote_command(apptainer_cmd, prev_stdout=stdout, prev_stderr=stderr)
-                    else:
-                        logger.log(f"⚠️  No container found for process `{process.get('name', 'unknown')}`. STDOUT:\n{stdout}\nSTDERR:\n{stderr}", level="WARNING", verbosity=2)
-            case "drop":
-                stdout, stderr = await self.execute_remote_command(drop_cmd, prev_stdout=stdout, prev_stderr=stderr)
+        if "pull" in pull_state:
+            stdout, stderr = await self.execute_remote_command(pull_cmd, prev_stdout=stdout, prev_stderr=stderr)
+        if "inspect" in pull_state:
+            stdout, stderr = await self.execute_remote_command(inspect_cmd, prev_stdout=stdout, prev_stderr=stderr)
+            json_string = ""
+            try:
+                json_brackets = 0
+                for line in stdout.splitlines():
+                    if "{" in line:
+                        json_brackets += 1
+                    if json_brackets > 0:
+                        json_string += line
+                    if "}" in line:
+                        json_brackets -= 1
+                inspection = json.loads(json_string)
+            except Exception as e:
+                logger.log(f"❌ Error while parsing inspection output. JSON String:\n{json_string}\nSTDOUT:\n{stdout}\nSTDERR:\n{stderr}", level="ERROR", verbosity=2)
+                raise e
+            if ("processes" not in inspection):
+                logger.log(f"⚠️  No processes found in inspection output. Inspection:\n{inspection}\nSTDOUT:\n{stdout}\nSTDERR:\n{stderr}", level="WARNING", verbosity=2)
+                inspection["processes"] = []
+            for process in inspection.get("processes"):
+                container = process.get("container", None)
+                if container:
+                    apptainer_cmd = setup_cmd + f"apptainer pull -F \"docker://{container}\""
+                    stdout, stderr = await self.execute_remote_command(apptainer_cmd, prev_stdout=stdout, prev_stderr=stderr)
+                else:
+                    logger.log(f"⚠️  No container found for process `{process.get('name', 'unknown')}`. STDOUT:\n{stdout}\nSTDERR:\n{stderr}", level="WARNING", verbosity=2)
+        if "drop" in pull_state:
+            stdout, stderr = await self.execute_remote_command(drop_cmd, prev_stdout=stdout, prev_stderr=stderr)
         if config is not None:
             stdout, stderr = await self.execute_remote_command(config_cmd, input=config, prev_stdout=stdout, prev_stderr=stderr)
         if turbostat:
@@ -333,26 +333,26 @@ class Runner:
         # Run the recorder for the given duration and store the result
         measure_task = asyncio.create_task(
             self.recorder.record_measurements(
-                duration=duration, interval=0.5, export_path=export_path
+                record_name=timestamp,duration=duration, interval=0.5, export_path=export_path
             )
         )
         if cmd:
             try:
                 command = self.ssh_cmd + ["; ".join([cmd, "exit"])]
+                self.recorder.start(timestamp)
                 process = await asyncio.create_subprocess_exec(
                     *command, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
                 )
                 stdout, stderr = await process.communicate()
 
                 # Stop recording as soon as the pipeline ends
-                self.recorder.stop()
+                self.recorder.stop(timestamp)
                 
                 if process.returncode != 0:
                     logger.log(f"❌ Failed with code {process.returncode}:" + "\n\nSTDOUT:\n" + stdout.decode() + "\n\nSTDERR:\n" + stderr.decode(), level="ERROR")
 
                 # Wait until energy recording finishes and reset the flag
                 export_path = await measure_task
-                self.recorder.start()
             finally:
                 # Ensure the measurement task is cancelled if an error occurs
                 measure_task.cancel()
@@ -398,8 +398,9 @@ class Runner:
         modified_config = f"params.trace_report_suffix = '{timestamp}'" + "\n\n" + config
 
         # Define file names
-        config_name = f"{pipeline['name']}_{timestamp}.config"
-        export_path = os.path.join(export_dir, f"wattmeter_{pipeline['name']}_{timestamp}.tsv")
+        record_name = f"{pipeline['name']}_{timestamp}"
+        config_name = f"{record_name}.config"
+        export_path = os.path.join(export_dir, f"wattmeter_{record_name}.tsv")
 
         # Define commands
         pipeline_cmd = f"nextflow run {pipeline['repo']}/{pipeline['name']} -r {pipeline['revision']} -profile {pipeline['test_set']},{pipeline['containerization']} --outdir out -c configs/{config_name}"
@@ -426,18 +427,20 @@ class Runner:
         # Start recording energy in the background for up to 48 hours
         measure_task = asyncio.create_task(
             self.recorder.record_measurements(
-                duration="48h", interval=0.5, export_path=export_path
+                record_name=record_name, duration="48h", interval=0.5, export_path=export_path
             )
         )
         try:
+            # Enable recording and execute the pipeline command
+            self.recorder.start(record_name)
+
             await self.execute_remote_command(command)
 
             # Stop recording as soon as the pipeline ends
-            self.recorder.stop()
+            self.recorder.stop(record_name)
 
             # Wait until energy recording finishes and reset the flag
             exported_path = await measure_task
-            self.recorder.start()
         finally:
             # Ensure the measurement task is cancelled if an error occurs
             measure_task.cancel()
