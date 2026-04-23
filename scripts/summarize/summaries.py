@@ -190,6 +190,23 @@ def time_specific_usage(
     return events
 
 ### single SUMMARY methods
+def get_wattmeter_pipeline_name(path: str) -> str:
+    """
+    Extract the pipeline name from a wattmeter measurement path.
+    """
+    parts = os.path.normpath(path).split(os.sep)
+    if "pipelines" in parts:
+        pipeline_idx = parts.index("pipelines") + 1
+        if pipeline_idx < len(parts):
+            return parts[pipeline_idx]
+
+    filename = os.path.basename(path).removesuffix(".tsv")
+    if filename.startswith("wattmeter_"):
+        return filename.removeprefix("wattmeter_").rsplit("_", 2)[0]
+
+    return filename.split("_")[0]
+
+
 def summarize_wattmeter(
     path: str, run_name: str = "", machine: str = "", background_W: float = 0.0
 ) -> pd.DataFrame:
@@ -218,7 +235,7 @@ def summarize_wattmeter(
         "observation_method": "Watt-Meter",
         "run": run_name,
         "machine": machine,
-        "pipeline": os.path.basename(path).split("_")[0],
+        "pipeline": get_wattmeter_pipeline_name(path),
         "timestamp": pd.to_datetime(df["timestamp"][0]).round("s").replace(tzinfo=None) + pd.Timedelta(hours=1),
         "runtime[s]": 0,
         "energy_consumption[Wh]": df["energy_consumption[W]"].sum() / (60 * 60 * 2), # Conversion  Wh

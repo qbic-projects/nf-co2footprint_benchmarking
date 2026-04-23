@@ -42,7 +42,7 @@ To run a benchmarking test on a remote workstation via SSH you need to follow th
 Available parameters:
 ```yaml
 - testing: <True/False>; Whether this is a test run. In a test run, it will not connect to the Bluetooth Wattmeter and will not enter `sleep 10m` during idle measurements.
-- version: <version>; Version of fthe experiment
+- version: <version>; Version of the experiment
 - out_dir: <out>
 - server_name: <server>
 - device_address: <hardware_address> of the Voltcraft SEM6000 device
