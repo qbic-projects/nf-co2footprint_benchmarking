@@ -36,6 +36,7 @@ from scripts.visualize.visualize import plot_summary_box_arrows
 # ARGUMENTS
 parser = argparse.ArgumentParser("nf-co2footprint benchmark")
 parser.add_argument("--experiments")
+parser.add_argument("--auto_login", action="store_true", help="Whether to automatically login to the server or use sshpass. If not set, the user will be prompted for the password.")
 
 metadata_recorder = Metadata_Recorder()
 
@@ -158,7 +159,7 @@ async def run_benchmark(
 def get_env_var(name: str, env: dict):
     return os.environ.get(name) or env.get(name)
 
-async def main(experiments_path: str):
+async def main(experiments_path: str, auto_login: bool):
     step = "setup"
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     try:
@@ -168,9 +169,13 @@ async def main(experiments_path: str):
         env = read_env()
         address         = get_env_var("BENCHMARKING_ADDRESS", env)   or input("Address:")
         user            = get_env_var("BENCHMARKING_USER", env)      or input("Username:")
-        password        = get_env_var("BENCHMARKING_PASSWORD", env)  or getpass.getpass()
-        ssh_pass_path   = get_env_var("BENCHMARKING_SSHPASS", env)   or subprocess.check_output(["which", "sshpass"]).strip().decode()
-        ssh_pass_cmd = [ssh_pass_path, "-p", password] 
+        if not auto_login:
+            password        = get_env_var("BENCHMARKING_PASSWORD", env)  or getpass.getpass()
+            ssh_pass_path   = get_env_var("BENCHMARKING_SSHPASS", env)   or subprocess.check_output(["which", "sshpass"]).strip().decode()
+            ssh_pass_cmd = [ssh_pass_path, "-p", password]
+        else:
+            password = None
+            ssh_pass_cmd = []
 
         
         # Define experiment options
@@ -314,4 +319,4 @@ async def main(experiments_path: str):
 
 if __name__ == "__main__":
     args = parser.parse_args()
-    asyncio.run(main(args.experiments))
+    asyncio.run(main(args.experiments, args.auto_login))

@@ -1,17 +1,17 @@
 # Experiments for benchmarking nf-co2footprint
 version: "4.1"
 out_dir: "/Users/josuacarl/EnergyMeasurements/out"
-server_name: "ramses"
+server_name: "firefly"
 
 # Bluetooth Watt-Meter (Voltcraft SEM6000)
 device_address: "3BE08343-B278-1677-278E-56C8B01E7446"
 
 # Remote settings
-remote_nextflow_home: "/home-link/{user}"
-remote_run_dir: "/home-link/{user}/measurements"
+remote_nextflow_home: "/home/{user}"
+remote_run_dir: "/home/{user}/measurements"
 
 # Background measurements settings
-measure_background: False
+measure_background: True
 background_name: "rapl"
 background_cmd: "perf stat -e power/energy-pkg/ -o <background_file>.txt sleep 10m"
 
@@ -25,8 +25,8 @@ general:
   rapl_cmd: "perf stat -e power/energy-pkg/" # "./measure_PkgWatt.sh"
 
 runs:
-#  - run_name: "standard"
-#    repetitions: 6
+  - run_name: "standard"
+    repetitions: 6
 
 #  - run_name: "without-plugin"
 #    use_plugin: False
@@ -38,8 +38,8 @@ runs:
 #  - run_name: "parallel-2"
 #    parallel_runs: 2
 
-  - run_name: "parallel"
-    parallel_runs: 3
+#  - run_name: "parallel"
+#    parallel_runs: 3
 
 # 
 #  - run_name: "10GB-memory"
