@@ -403,7 +403,7 @@ class Runner:
         export_path = os.path.join(export_dir, f"wattmeter_{record_name}.tsv")
 
         # Define commands
-        pipeline_cmd = f"nextflow run {pipeline['repo']}/{pipeline['name']} -r {pipeline['revision']} -profile {pipeline['test_set']},{pipeline['containerization']} --outdir out -c configs/{config_name}"
+        pipeline_cmd = f"nextflow -log out/{record_name}.log run {pipeline['repo']}/{pipeline['name']} -r {pipeline['revision']} -profile {pipeline['test_set']},{pipeline['containerization']} --outdir out -c configs/{config_name}"
         if cores > 0:
             threads_list = await self.get_cpu_list(cores, threads)
             pipeline_cmd = f"taskset -c {','.join(threads_list)} " + pipeline_cmd
@@ -497,6 +497,7 @@ class Runner:
             for timestamp in timestamps:
                 # Define glob requests that should fetch the correct result files
                 file_globs.append(f"pipeline_info/execution_trace_{timestamp}*")
+                file_globs.append(f"*{timestamp}.log")
                 if "id 'nf-co2footprint" in config:
                     file_globs.append(f"pipeline_info/co2footprint_trace_{timestamp}*")
                     file_globs.append(f"pipeline_info/co2footprint_data_{timestamp}*")

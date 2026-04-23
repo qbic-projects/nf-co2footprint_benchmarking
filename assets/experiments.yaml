@@ -11,14 +11,14 @@ remote_nextflow_home: "/home/{user}"
 remote_run_dir: "/home/{user}/measurements"
 
 # Background measurements settings
-measure_background: True
+measure_background: False
 background_name: "rapl"
 background_cmd: "perf stat -e power/energy-pkg/ -o <background_file>.txt sleep 10m"
 
 # Experiments:
 general:
   pipeline_default: {"repo": "nf-core", "test_set": "test_full", "containerization": "apptainer"}
-  pipeline_runs: [{"name": "demo", "revision": "1.1.0", "test_set": "test"}, {"name": "taxprofiler", "revision": "1.2.6"}]
+  pipeline_runs: [{"name": "demo", "revision": "1.1.0", "test_set": "test"}, {"name": "detaxizer", "revision": "1.3.0"}, {"name": "taxprofiler", "revision": "1.2.6"}]
   steps: ["run", "ichnos", "summary"]
   pull_state: "pull"
   repetitions: 3
