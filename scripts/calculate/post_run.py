@@ -90,7 +90,7 @@ def main(in_dir: str, out_path: str = "post_run", target_prefix: str = r"executi
 
         #logger.log(f"Post-run processing completed for {in_path}. Output written to {out_dir}.", level="INFO", verbosity=1)
         #logger.log(f"Post-run stdout: {stdout}", level="DEBUG", verbosity=0)
-       # logger.log(f"Post-run stderr: {stderr}", level="DEBUG", verbosity=0)
+        #logger.log(f"Post-run stderr: {stderr}", level="DEBUG", verbosity=0)
 
 # CLI
 argparser = argparse.ArgumentParser("Benchmarking summarizer")
