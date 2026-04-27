@@ -2,8 +2,8 @@ import os
 import re
 from os.path import join
 from datetime import datetime
+from zoneinfo import ZoneInfo
 from typing import Any, Callable, List
-from dateutil import parser
 import numpy as np
 import pandas as pd
 import yaml
@@ -13,7 +13,10 @@ from tqdm.auto import tqdm
 
 from scripts.logging.logging import logger
 
-### HELPERS
+
+LOCAL_TIMEZONE = ZoneInfo("Europe/Berlin") # our local timezone
+
+# --- Unit / value helpers ----------------------------------------------------
 def scale_units(
     value: float | str, scale: str | None, unit: str, targetScale: str
 ) -> float:
@@ -106,6 +109,8 @@ def match_value(string: str) -> float:
 def select_from_list(array: list, selector, modifier = lambda x: x) -> list:
     return [modifier(element) for element in array if selector(element)]
 
+
+# --- Collection / dataframe helpers -----------------------------------------
 def save_clean_df(df: pd.DataFrame, save_path: str, sorting_value: str) -> pd.DataFrame:
     if df is not None and not df.empty:
         df = df.sort_values(sorting_value)
@@ -132,14 +137,14 @@ def add_filled(d: dict, label: str, arr: list):
     return d
 
 
-def is_background_wattmeter_file(filename: str, background_name: str) -> bool:
+def is_background_wattmeter_file(filename: str) -> bool:
     """
     Match wattmeter background filenames.
     """
     return filename.startswith("wattmeter_") and filename.endswith(".tsv")
 
 
-def is_background_rapl_file(filename: str, background_name: str) -> bool:
+def is_background_rapl_file(filename: str) -> bool:
     """
     Match RAPL background filenames.
     """
@@ -163,7 +168,8 @@ def parse_rapl_timestamp(path: str) -> datetime:
 
     raise ValueError(f"Could not parse RAPL timestamp from filename '{os.path.basename(path)}'")
 
-# Baseline determination
+
+# --- Background / baseline helpers ------------------------------------------
 def determine_baseline(background_dir: str, baseline_name: str, summary_method: Callable, selection_method: Callable) -> float:
     dir_path = join(background_dir, baseline_name)
     assert os.path.isdir(dir_path), f"No directory with background measurements found at {dir_path}"
@@ -221,7 +227,8 @@ def time_specific_usage(
 
     return events
 
-### single SUMMARY methods
+
+# --- Timestamp / path helpers ------------------------------------------------
 def get_wattmeter_pipeline_name(path: str) -> str:
     """
     Extract the pipeline name from a wattmeter measurement path.
@@ -239,6 +246,19 @@ def get_wattmeter_pipeline_name(path: str) -> str:
     return filename.split("_")[0]
 
 
+def to_local_timestamp(timestamp: str) -> pd.Timestamp:
+    """
+    Convert a timestamp string to Europe/Berlin local time.
+    If the input is timezone-aware, convert it properly.
+    If it is naive, interpret it as already local time.
+    """
+    ts = pd.to_datetime(timestamp)
+    if ts.tzinfo is not None:
+        return ts.tz_convert(LOCAL_TIMEZONE).tz_localize(None).round("s")
+    return ts.round("s")
+
+
+# --- Single-file summary methods --------------------------------------------
 def summarize_wattmeter(
     path: str, run_name: str = "", machine: str = "", background_W: float = 0.0
 ) -> pd.DataFrame:
@@ -268,11 +288,11 @@ def summarize_wattmeter(
         "run": run_name,
         "machine": machine,
         "pipeline": get_wattmeter_pipeline_name(path),
-        "timestamp": pd.to_datetime(df["timestamp"][0]).round("s").replace(tzinfo=None) + pd.Timedelta(hours=1),
+        "timestamp": to_local_timestamp(df["timestamp"][0]),
         "runtime[s]": 0,
         "energy_consumption[Wh]": df["energy_consumption[W]"].sum() / (60 * 60 * 2), # Conversion  Wh
-        "start": parser.parse(df["timestamp"][0]),
-        "end": parser.parse(df["timestamp"][len(df) - 1]),
+        "start": to_local_timestamp(df["timestamp"][0]),
+        "end": to_local_timestamp(df["timestamp"][len(df) - 1]),
         "runtime": 0,
         "total_energy_consumption[Wh]": df["power_W"].sum() / (60 * 60 * 2),  # Measurement interval: 0.5s -> Watt value counts half towards 1 Ws <- 60 in 1 Wmin <- 60 in 1 Wh
         "avg_power[W]": df["energy_consumption[W]"].mean(),
@@ -282,7 +302,7 @@ def summarize_wattmeter(
         "path": os.path.abspath(path),
     }
 
-    # Calculate runtime
+    # Calculate runtime from localized start/end timestamps.
     summary["runtime[s]"] = (summary["end"] - summary["start"]).total_seconds()
 
     return pd.DataFrame({k: [v] for k, v in summary.items()})
@@ -448,7 +468,7 @@ def summarize_perf(path: str, run_name: str = "", machine: str = "", pipeline: s
     """
     Summarize a perf output file
 
-    The function parses energy consumption, converts energy values from kWh to Wh,
+    The function parses energy consumption from perf output,
     and returns a one-row pandas DataFrame.
 
     Args:
@@ -458,13 +478,12 @@ def summarize_perf(path: str, run_name: str = "", machine: str = "", pipeline: s
 
     Returns:
         pd.DataFrame: A single-row DataFrame with columns:
-            - type: "perf"
+            - observation_method: "RAPL (perf stats)"
             - machine: machine name
             - pipeline: pipeline/run name
             - timestamp: datetime of the run
             - runtime[s]: total runtime in seconds
-            - avg_power[s]: average power consumption in W
-            - energy_consumption CPU[Wh]: energy consumption from CPU
+            - avg_power[W]: average power consumption in W
             - energy_consumption[Wh]: total energy consumption (Wh)
             - total_energy_consumption[Wh]: total energy consumption without background subtraction (Wh)
     """
@@ -481,7 +500,6 @@ def summarize_perf(path: str, run_name: str = "", machine: str = "", pipeline: s
             elif "seconds time elapsed" in line:
                 runtime_line = line
 
-    # Extracts number from `2696.54 Joules power/energy-pkg/` and 
     runtime = float(runtime_line.replace("seconds time elapsed", "").strip())
     energy_str = energy_line.strip().split(" ")[0]
     try:
@@ -508,7 +526,7 @@ def summarize_turbostat(path: str, run_name: str = "", machine: str = "", pipeli
     """
     Summarize a turbostat output file
 
-    The function parses energy consumption, converts energy values from kWh to Wh,
+    The function parses energy consumption from turbostat output
     and returns a one-row pandas DataFrame.
 
     Args:
@@ -520,13 +538,12 @@ def summarize_turbostat(path: str, run_name: str = "", machine: str = "", pipeli
 
     Returns:
         pd.DataFrame: A single-row DataFrame with columns:
-            - type: "perf"
+            - observation_method: "RAPL (turbostat)"
             - machine: machine name
             - pipeline: pipeline/run name
             - timestamp: datetime of the run
             - runtime[s]: total runtime in seconds
-            - avg_power[s]: average power consumption in W
-            - energy_consumption CPU[Wh]: energy consumption from CPU
+            - avg_power[W]: average power consumption in W
             - energy_consumption[Wh]: total energy consumption (Wh)
             - total_energy_consumption[Wh]: total energy consumption without background subtraction (Wh)
     """
@@ -557,8 +574,6 @@ def summarize_turbostat(path: str, run_name: str = "", machine: str = "", pipeli
 
     power_measurements = np.array(power_measurements)
     summary["avg_power[W]"] = power_measurements.mean()
-
-    # Extracts number from `2696.54 Joules power/energy-pkg/` and 
 
     return pd.DataFrame({k: [v] for k, v in summary.items()})
 
@@ -632,7 +647,7 @@ def summarize_execution_trace(path: str, run_name: str = "", machine: str = "", 
     return pd.DataFrame({k: [v] for k, v in summary.items()})
 
 
-# GENERAL summary method
+# --- Run / folder / version aggregation -------------------------------------
 def summarize_energy_measurements_tables(
         run_path: str,
         machine: str,
@@ -667,13 +682,13 @@ def summarize_energy_measurements_tables(
         background_path,
         background_name,
         summarize_wattmeter,
-        lambda f: is_background_wattmeter_file(f, background_name),
+        is_background_wattmeter_file,
     )
     background_rapl_W = determine_baseline(
         background_path,
         background_name,
         summarize_rapl,
-        lambda f: is_background_rapl_file(f, background_name),
+        is_background_rapl_file,
     )
     
     # --- 2. Summarize all pipeline runs for this machine ----------    
@@ -816,7 +831,7 @@ def summarize_version(
     return version_summary_df
 
 
-# CLI
+# --- CLI --------------------------------------------------------------------
 argparser = argparse.ArgumentParser("Benchmarking summarizer")
 argparser.add_argument("-d", "--dir")
 argparser.add_argument("-p", "--path")
