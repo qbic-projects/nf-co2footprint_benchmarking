@@ -26,12 +26,10 @@ general:
 
 runs:
   - run_name: "standard"
-    repetitions: 3
-    pipeline_runs: [{"name": "taxprofiler", "revision": "1.2.6"}]
+    repetitions: 2
+    pipeline_runs: [{"name": "detaxizer", "revision": "1.3.0"}]
     force: True
-  - run_name: "standard2"
-    repetitions: 7
-    pipeline_runs: [{"name": "detaxizer", "revision": "1.3.0"}] 
+
 #  - run_name: "without-plugin"
 #    use_plugin: False
 
