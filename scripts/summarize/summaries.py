@@ -131,6 +131,38 @@ def add_filled(d: dict, label: str, arr: list):
         d[label] = arr
     return d
 
+
+def is_background_wattmeter_file(filename: str, background_name: str) -> bool:
+    """
+    Match wattmeter background filenames.
+    """
+    return filename.startswith("wattmeter_") and filename.endswith(".tsv")
+
+
+def is_background_rapl_file(filename: str, background_name: str) -> bool:
+    """
+    Match RAPL background filenames.
+    """
+    return filename.startswith("rapl_") and filename.endswith(".txt")
+
+
+def parse_rapl_timestamp(path: str) -> datetime:
+    """
+    Parse timestamps from both pipeline and background RAPL filenames.
+    Supports:
+    - rapl_energy_<timestamp>.txt
+    - rapl_<timestamp>.txt
+    """
+    filename = os.path.basename(path).removesuffix(".txt")
+    for prefix in ("rapl_energy_", "rapl_"):
+        if filename.startswith(prefix):
+            return datetime.strptime(
+                filename.removeprefix(prefix),
+                "%Y-%m-%d_%H-%M-%S",
+            )
+
+    raise ValueError(f"Could not parse RAPL timestamp from filename '{os.path.basename(path)}'")
+
 # Baseline determination
 def determine_baseline(background_dir: str, baseline_name: str, summary_method: Callable, selection_method: Callable) -> float:
     dir_path = join(background_dir, baseline_name)
@@ -437,10 +469,7 @@ def summarize_perf(path: str, run_name: str = "", machine: str = "", pipeline: s
             - total_energy_consumption[Wh]: total energy consumption without background subtraction (Wh)
     """
     # Extract and parse timestamp from the file name
-    timestamp = datetime.strptime(
-        os.path.basename(path).removeprefix('rapl_energy_').removesuffix(".txt"),
-        "%Y-%m-%d_%H-%M-%S",
-    )
+    timestamp = parse_rapl_timestamp(path)
     
     with open(path, "r") as perf_file:
         energy_line = None
@@ -502,10 +531,7 @@ def summarize_turbostat(path: str, run_name: str = "", machine: str = "", pipeli
             - total_energy_consumption[Wh]: total energy consumption without background subtraction (Wh)
     """
     # Extract and parse timestamp from the file name
-    timestamp = datetime.strptime(
-        os.path.basename(path).removeprefix('rapl_energy_').removesuffix(".txt"),
-        "%Y-%m-%d_%H-%M-%S",
-    )
+    timestamp = parse_rapl_timestamp(path)
 
     summary = {
         "observation_method": "RAPL (turbostat)",
@@ -637,8 +663,18 @@ def summarize_energy_measurements_tables(
     if background_name is None:
         background_name = os.listdir(background_path)[0]
 
-    background_W = determine_baseline(background_path, background_name, summarize_wattmeter, lambda f: f.startswith(f"wattmeter_{background_name}") and f.endswith(".tsv"))
-    background_rapl_W = determine_baseline(background_path, background_name, summarize_rapl, lambda f: f.startswith(f"rapl_{background_name}_energy_") and f.endswith(".txt"))
+    background_W = determine_baseline(
+        background_path,
+        background_name,
+        summarize_wattmeter,
+        lambda f: is_background_wattmeter_file(f, background_name),
+    )
+    background_rapl_W = determine_baseline(
+        background_path,
+        background_name,
+        summarize_rapl,
+        lambda f: is_background_rapl_file(f, background_name),
+    )
     
     # --- 2. Summarize all pipeline runs for this machine ----------    
     pipelines_path = join(run_path, "pipelines")

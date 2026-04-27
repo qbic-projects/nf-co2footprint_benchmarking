@@ -312,6 +312,7 @@ class Runner:
         name: str = "idle",
         cmd: str|None = None,
         timestamp = None,
+        file_prefix: str | None = None,
     ):
         """
         Continuously record power/energy measurements for a given duration.
@@ -328,7 +329,8 @@ class Runner:
         if timestamp is None:
             timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         # Create a timestamped export path inside <measurement_out_folder>/<name>/
-        export_path = os.path.join(measurement_out_folder, name, f"{name}_{timestamp}.tsv")
+        export_prefix = file_prefix or name
+        export_path = os.path.join(measurement_out_folder, name, f"{export_prefix}_{timestamp}.tsv")
 
         # Run the recorder for the given duration and store the result
         measure_task = asyncio.create_task(
