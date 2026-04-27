@@ -29,7 +29,7 @@ from scripts.measure.measuring import Runner as Measurement_Runner, modify_threa
 
 from scripts.calculate.ichnos import Runner as Ichnos_Runner
 
-from scripts.summarize.summaries import summarize_energy_measurements_tables
+from scripts.summarize.summaries import summarize_run_summary_tables
 
 from scripts.visualize.visualize import plot_summary_box_arrows
 
@@ -296,7 +296,7 @@ async def main(experiments_path: str, auto_login: bool):
 
                         case "summary":
                             assert run_dir, "Parameter `run_dir` needs to be given when summary is started without prior pipeline run."
-                            summary_dir, summary_dataframes = summarize_energy_measurements_tables(run_dir, experiment_options["server_name"], experiment_options["background_name"])
+                            summary_dir, summary_dataframes = summarize_run_summary_tables(run_dir, experiment_options["server_name"], experiment_options["background_name"])
                             
                             metadata_recorder.record(step, True, {"summary_dir": summary_dir})
                             logger.log("Summarized pipeline.", step=True)

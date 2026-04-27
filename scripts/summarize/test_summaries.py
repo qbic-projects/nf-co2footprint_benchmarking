@@ -2,7 +2,7 @@
 Automated tests for summaries.py
 
 Run tests with:
-    uv run pytest -q
+    uv run python -m pytest scripts/summarize/test_summaries.py -q
 """
 
 import yaml
@@ -14,6 +14,7 @@ from scripts.summarize.summaries import (
     parse_rapl_timestamp,
     scale_time,
     scale_units,
+    summarize_co2session,
     summarize_co2trace,
     summarize_ichnos,
     summarize_wattmeter,
@@ -144,6 +145,84 @@ def test_summarize_co2trace(tmp_path):
     assert pytest.approx(row["CO2e[g]"], rel=1e-6) == 302.0
     assert pytest.approx(row["runtime[s]"], rel=1e-6) == 4801.0
     assert pytest.approx(row["powerdraw_cpu[W]"], rel=1e-6) == 5.0
+
+
+def test_summarize_co2session(tmp_path):
+    pipeline_dir = tmp_path / "test_pipeline"
+    pipeline_dir.mkdir()
+    session_path = pipeline_dir / "co2footprint_data_2025-09-29_12-00-00.yaml"
+
+    session = {
+        "name": "test_session",
+        "metaData": {"level": "session"},
+        "values": {
+            "status": {"raw": {"value": "COMPLETED", "type": "String"}},
+            "duration": {"raw": {"value": 5000, "type": "Number", "unit": "ms", "scale": ""}},
+            "realtime": {"raw": {"value": 6000, "type": "Number", "unit": "ms", "scale": ""}},
+            "energy": {"raw": {"value": 10.0, "type": "Number", "unit": "Wh", "scale": ""}},
+            "co2e": {"raw": {"value": 2.5, "type": "Number", "unit": "g", "scale": ""}},
+            "ci": {"raw": {"value": 300.0, "type": "Number"}},
+            "powerdrawCPU": {"raw": {"value": 4.0, "type": "Number"}},
+            "cpuUsage": {"raw": {"value": 150.0, "type": "Number"}},
+            "cpus": {"raw": {"value": 8, "type": "Number"}},
+            "memory": {"raw": {"value": 8 * 10**9, "type": "Number", "unit": "B", "scale": ""}},
+            "peak_rss": {"raw": {"value": 2 * 10**9, "type": "Number", "unit": "B", "scale": ""}},
+            "peak_vmem": {"raw": {"value": 10 * 10**9, "type": "Number", "unit": "B", "scale": ""}},
+            "read_bytes": {"raw": {"value": 3 * 10**9, "type": "Number", "unit": "B", "scale": ""}},
+            "write_bytes": {"raw": {"value": 4 * 10**9, "type": "Number", "unit": "B", "scale": ""}},
+            "rawEnergyProcessor": {"raw": {"value": 6.0, "type": "Number", "unit": "Wh", "scale": ""}},
+            "rawEnergyMemory": {"raw": {"value": 4.0, "type": "Number", "unit": "Wh", "scale": ""}},
+        },
+        "children": [],
+    }
+    session_path.write_text(yaml.safe_dump(session))
+
+    out = summarize_co2session(str(session_path), run_name="run1", machine="m1")
+    row = out.iloc[0]
+
+    assert row["observation_method"] == "nf-co2footprint (session)"
+    assert row["run"] == "run1"
+    assert row["machine"] == "m1"
+    assert row["pipeline"] == "test_pipeline"
+    assert row["status"] == "COMPLETED"
+    assert pytest.approx(row["runtime[s]"], rel=1e-6) == 6.0
+    assert pytest.approx(row["duration[s]"], rel=1e-6) == 5.0
+    assert pytest.approx(row["energy_consumption[Wh]"], rel=1e-6) == 10.0
+    assert pytest.approx(row["energy_consumption CPU[Wh]"], rel=1e-6) == 6.0
+    assert pytest.approx(row["energy_consumption memory[Wh]"], rel=1e-6) == 4.0
+    assert pytest.approx(row["CO2e[g]"], rel=1e-6) == 2.5
+    assert pytest.approx(row["carbon_intensity[gCO2e/kWh]"], rel=1e-6) == 300.0
+    assert pytest.approx(row["powerdraw_cpu[W]"], rel=1e-6) == 4.0
+    assert pytest.approx(row["cpus"], rel=1e-6) == 8.0
+    assert pytest.approx(row["cpu_usage[%]"], rel=1e-6) == 150.0
+    assert pytest.approx(row["memory[GB]"], rel=1e-6) == 8.0
+    assert pytest.approx(row["peak_rss[GB]"], rel=1e-6) == 2.0
+    assert pytest.approx(row["peak_vmem[GB]"], rel=1e-6) == 10.0
+    assert pytest.approx(row["read[GB]"], rel=1e-6) == 3.0
+    assert pytest.approx(row["write[GB]"], rel=1e-6) == 4.0
+    assert set(out.columns) == {
+        "observation_method",
+        "run",
+        "machine",
+        "pipeline",
+        "timestamp",
+        "status",
+        "runtime[s]",
+        "duration[s]",
+        "energy_consumption CPU[Wh]",
+        "energy_consumption memory[Wh]",
+        "energy_consumption[Wh]",
+        "CO2e[g]",
+        "carbon_intensity[gCO2e/kWh]",
+        "powerdraw_cpu[W]",
+        "cpus",
+        "cpu_usage[%]",
+        "memory[GB]",
+        "peak_rss[GB]",
+        "peak_vmem[GB]",
+        "read[GB]",
+        "write[GB]",
+    }
 
 
 def test_summarize_ichnos(tmp_path):

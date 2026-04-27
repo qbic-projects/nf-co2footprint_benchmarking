@@ -16,6 +16,23 @@ from scripts.logging.logging import logger
 
 LOCAL_TIMEZONE = ZoneInfo("Europe/Berlin") # our local timezone
 
+
+class LenientSafeLoader(yaml.SafeLoader):
+    """YAML loader that falls back gracefully for unknown tags."""
+
+
+def _construct_unknown_tag(loader: yaml.SafeLoader, tag_suffix: str, node: yaml.Node):
+    if isinstance(node, yaml.ScalarNode):
+        return loader.construct_scalar(node)
+    if isinstance(node, yaml.SequenceNode):
+        return loader.construct_sequence(node)
+    if isinstance(node, yaml.MappingNode):
+        return loader.construct_mapping(node)
+    return None
+
+
+LenientSafeLoader.add_multi_constructor("", _construct_unknown_tag)
+
 # --- Unit / value helpers ----------------------------------------------------
 def scale_units(
     value: float | str, scale: str | None, unit: str, targetScale: str
@@ -47,7 +64,7 @@ def scale_units(
             "Must give a String argument for value, if no scale is known. Passing the unit is also helpful."
         )
 
-    scalingFactor = 1024 if unit == "B" else 1000
+    scalingFactor = 1000
 
     scales = ["p", "n", "u", "m", "", "k", "M", "G", "T", "P", "E"]
 
@@ -395,6 +412,131 @@ def summarize_co2trace(path: str, run_name: str, machine: str, background_Wh: fl
     return pd.DataFrame(summary)
 
 
+def summarize_co2session(path: str, run_name: str, machine: str) -> pd.DataFrame:
+    """
+    Summarize a single nf-co2footprint session YAML file into one aggregated row.
+
+    The top-level YAML entry represents session-level plugin output. This summary is
+    complementary to the trace-based workflow summary and exposes the session totals
+    reported in `co2footprint_data_<timestamp>.yaml`. Unlike the wattmeter, RAPL, and
+    Ichnos summaries, this method does not apply any background subtraction because
+    the session YAML already contains plugin-reported totals rather than direct
+    hardware measurements.
+    """
+    with open(path, "r") as in_file:
+        info = yaml.load(in_file, Loader=LenientSafeLoader)
+
+    values = info["values"]
+    pipeline = os.path.split(os.path.dirname(path))[1]
+    timestamp = datetime.strptime(
+        "_".join(os.path.basename(path).removesuffix(".yaml").split("_")[2:]),
+        "%Y-%m-%d_%H-%M-%S",
+    )
+    time_units = {"ns", "mus", "ms", "s", "min", "h", "days", "weeks", "months", "years"}
+
+    def raw_value(key: str, default=None):
+        entry = values.get(key)
+        if entry is None:
+            return default
+        return entry.get("raw", {}).get("value", default)
+
+    def scaled_raw_value(key: str, target_unit: str, target_scale: str = "", default=0.0) -> float:
+        entry = values.get(key)
+        if entry is None:
+            return default
+
+        raw = entry.get("raw", {})
+        value = raw.get("value", default)
+        unit = raw.get("unit", target_unit)
+        scale = raw.get("scale", "")
+
+        return scale_units(float(value), scale, unit, target_scale)
+
+    def as_seconds(key: str, default=0.0) -> float:
+        entry = values.get(key)
+        if entry is None:
+            return default
+
+        raw = entry.get("raw", {})
+        value = raw.get("value", default)
+        unit = raw.get("unit", "ms")
+
+        return scale_time(float(value), unit=unit, targetUnit="s")
+
+    def as_wh(key: str, default=0.0) -> float:
+        return scaled_raw_value(key, "Wh", default=default)
+
+    def as_gb(key: str, default=0.0) -> float:
+        return scaled_raw_value(key, "B", "G", default=default)
+
+    def normalized_session_field(key: str) -> tuple[str, Any]:
+        entry = values.get(key, {})
+        raw = entry.get("raw", {})
+        value = raw.get("value")
+        unit = raw.get("unit")
+        scale = raw.get("scale", "")
+
+        field_map = {
+            "status": ("status", lambda: value),
+            "duration": ("duration[s]", lambda: as_seconds("duration")),
+            "realtime": ("runtime[s]", lambda: as_seconds("realtime")),
+            "energy": ("energy_consumption[Wh]", lambda: as_wh("energy")),
+            "rawEnergyProcessor": ("energy_consumption CPU[Wh]", lambda: as_wh("rawEnergyProcessor")),
+            "rawEnergyMemory": ("energy_consumption memory[Wh]", lambda: as_wh("rawEnergyMemory")),
+            "co2e": ("CO2e[g]", lambda: scaled_raw_value("co2e", "g")),
+            "cpuUsage": ("cpu_usage[%]", lambda: float(raw_value("cpuUsage", 0.0))),
+            "memory": ("memory[GB]", lambda: as_gb("memory")),
+            "peak_rss": ("peak_rss[GB]", lambda: as_gb("peak_rss")),
+            "peak_vmem": ("peak_vmem[GB]", lambda: as_gb("peak_vmem")),
+            "read_bytes": ("read[GB]", lambda: as_gb("read_bytes")),
+            "write_bytes": ("write[GB]", lambda: as_gb("write_bytes")),
+            "ci": ("carbon_intensity[gCO2e/kWh]", lambda: float(raw_value("ci", 0.0))),
+            "powerdrawCPU": ("powerdraw_cpu[W]", lambda: float(raw_value("powerdrawCPU", 0.0))),
+            "cpus": ("cpus", lambda: float(raw_value("cpus", 0.0))),
+        }
+
+        if key in field_map:
+            name, getter = field_map[key]
+            return name, getter()
+
+        if isinstance(value, str):
+            return key, value
+
+        if unit in time_units:
+            return f"{key}[s]", scale_time(float(value), unit=unit, targetUnit="s")
+
+        if unit == "B":
+            return f"{key}[GB]", scale_units(float(value), scale, unit, "G")
+
+        if unit == "Wh":
+            return f"{key}[Wh]", scale_units(float(value), scale, unit, "")
+
+        if unit == "g":
+            return f"{key}[g]", scale_units(float(value), scale, unit, "")
+
+        if unit == "W":
+            return f"{key}[W]", scale_units(float(value), scale, unit, "")
+
+        if value is None:
+            return key, None
+
+        return key, float(value) if isinstance(value, (int, float)) else value
+
+    summary = {
+        "observation_method": "nf-co2footprint (session)",
+        "run": run_name,
+        "machine": machine,
+        "pipeline": pipeline,
+        "timestamp": pd.to_datetime(timestamp).round("min"),
+    }
+
+    for key in values:
+        column_name, normalized_value = normalized_session_field(key)
+        summary[column_name] = normalized_value
+
+    return pd.DataFrame({k: [v] for k, v in summary.items()})
+
+
 def summarize_ichnos(path: str, run_name: str, machine: str, pipeline: str, background_Wh: float = 0.0) -> pd.DataFrame:
     """
     Summarize an IchnosCF (OperationalCarbon) YAML-based summary file.
@@ -630,8 +772,8 @@ def summarize_execution_trace(path: str, run_name: str = "", machine: str = "", 
         "timestamp": timestamp,
         "runtime[s]": df["realtime"].sum() / 1000,
         "duration[s]": df["duration"].sum() / 1000,
-        "read[GB]": df["read_bytes"].sum() / 1073741824,
-        "write[GB]": df["write_bytes"].sum() / 1073741824,
+        "read[GB]": df["read_bytes"].sum() / 10**9,
+        "write[GB]": df["write_bytes"].sum() / 10**9,
     }
     summary["misc_time[s]"] = summary["duration[s]"] - summary["runtime[s]"]
 
@@ -641,14 +783,14 @@ def summarize_execution_trace(path: str, run_name: str = "", machine: str = "", 
     total_time = time_specific_values['dt'].sum()
     summary["cpu_usage[%]"] = (time_specific_values[r'%cpu_in_use'] * time_specific_values['dt']).sum() / total_time
     summary["cpus"] = (time_specific_values['cpus_in_use'] * time_specific_values['dt']).sum() / total_time
-    summary["memory[GB]"] = ((time_specific_values['memory_in_use'] * time_specific_values['dt']).sum() / total_time) / 1073741824
-    summary["utilized_memory[GB]"] = ((time_specific_values['peak_rss_in_use'] * time_specific_values['dt']).sum() / total_time) / 1073741824
+    summary["memory[GB]"] = ((time_specific_values['memory_in_use'] * time_specific_values['dt']).sum() / total_time) / 10**9
+    summary["utilized_memory[GB]"] = ((time_specific_values['peak_rss_in_use'] * time_specific_values['dt']).sum() / total_time) / 10**9
 
     return pd.DataFrame({k: [v] for k, v in summary.items()})
 
 
 # --- Run / folder / version aggregation -------------------------------------
-def summarize_energy_measurements_tables(
+def summarize_run_summary_tables(
         run_path: str,
         machine: str,
         background_name: str|None = None,
@@ -656,7 +798,7 @@ def summarize_energy_measurements_tables(
         ignored_pipelines: list[str] = [],
     ) -> tuple[str, dict[str, pd.DataFrame]]:
     """
-    Summarize the energy measurements from a benchmarking run.
+    Build all summary tables for a benchmarking run.
     
     :param run_path: Path to the benchmarking run.
     :type run_path: str
@@ -712,6 +854,9 @@ def summarize_energy_measurements_tables(
         co2footprint_trace_paths = select_from_list( os.listdir(pipeline_path), lambda x: x.startswith("co2footprint_trace"), lambda x: join(pipeline_path, x))
         measurement_paths = add_filled(measurement_paths, "plugin", co2footprint_trace_paths)
 
+        co2footprint_session_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.startswith("co2footprint_data"), lambda x: join(pipeline_path, x))
+        measurement_paths = add_filled(measurement_paths, "session", co2footprint_session_paths)
+
         rapl_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.startswith("rapl_"), lambda x: join(pipeline_path, x))
         measurement_paths = add_filled(measurement_paths, "rapl", rapl_paths)
 
@@ -753,6 +898,10 @@ def summarize_energy_measurements_tables(
                 case "plugin":
                     for i, path in enumerate(paths):
                         summary_dfs[label] = pd.concat([summary_dfs[label], summarize_co2trace(path, run_name, machine, background_Wh=list_get_default(background_Whs, i, 0.0))], ignore_index=True)
+
+                case "session":
+                    for path in paths:
+                        summary_dfs[label] = pd.concat([summary_dfs[label], summarize_co2session(path, run_name, machine)], ignore_index=True)
                 
                 case "ichnos":                    
                     for i, path in enumerate(paths):
@@ -799,7 +948,7 @@ def summarize_folder(
     for root, folders, files in os.walk(dir_path):
         if os.path.isdir(join(root, "background")) and os.path.isdir(join(root, "pipelines")):
             logger.log(f"Summarizing {root}...")
-            result = summarize_energy_measurements_tables(root, machine, background_name, ichnos_models, ignored_pipelines)
+            result = summarize_run_summary_tables(root, machine, background_name, ichnos_models, ignored_pipelines)
             results.append(result)
     return results
 
@@ -846,7 +995,7 @@ if __name__ == "__main__":
     assert args.dir or args.path, "One path, either to a experiment directory or run directory must be given."
 
     if args.path:
-        results = summarize_energy_measurements_tables(args.path, args.machine, args.background, args.ichnos, args.ignored)
+        results = summarize_run_summary_tables(args.path, args.machine, args.background, args.ichnos, args.ignored)
     elif args.dir:
         if args.version_summary:
             result = summarize_version(args.dir, args.ignored)

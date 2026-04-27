@@ -55,29 +55,18 @@ def build_summary_dataframe(
         #Trials
         Mean pairwise relative difference to Watt-Meter [%]
     """
-    # --- Read and merge raw data
-    plugin_df = pd.read_csv(plugin_summary, sep="\t", index_col=0)
-    measurement_df = pd.read_csv(measurement_summary, sep="\t", index_col=0)
-    ichnos_df = pd.read_csv(ichnos_summary, sep="\t", index_col=0).copy()
-    ichnos_df["type"] = "ichnos-" + ichnos_df["power_model"]
+    # Read summaries produced by scripts/summarize/summaries.py
+    plugin_df = pd.read_csv(plugin_summary, sep="\t")
+    measurement_df = pd.read_csv(measurement_summary, sep="\t")
+    ichnos_df = pd.read_csv(ichnos_summary, sep="\t")
 
-    df = pd.concat([plugin_df, measurement_df, ichnos_df])
-
-    df["type"] = df["type"].map(
-        {
-            "plugin": "nf-co2footprint (linear TDP)",
-            "measurement": "Watt-Meter",
-            "ichnos-linear": "Ichnos (linear fit)",
-            "ichnos-baseline": "Ichnos (baseline fit)",
-            "ichnos-minmax": "Ichnos (min–max fit)",
-        }
-    )
+    df = pd.concat([plugin_df, measurement_df, ichnos_df], ignore_index=True)
 
     df = df.rename(
         columns={
             "energy_consumption[Wh]": "Energy consumption[Wh]",
             "pipeline": "Pipeline",
-            "type": "Method",
+            "observation_method": "Method",
         }
     )
 
