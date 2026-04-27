@@ -67,10 +67,17 @@ async def measure_background(
         timestamp = None
         if background_cmd:
             timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-            cmd = background_cmd.replace("<background_file>", f"rapl_{background_name}_{timestamp}.txt")
-            outfile = [arg for arg in cmd.split() if background_name in arg and timestamp in arg][0]
+            cmd = background_cmd.replace("<background_file>", f"rapl_{timestamp}")
+            outfile = [arg for arg in cmd.split() if timestamp in arg][0]
 
-        export_path = await machine_pipeline_runner.measure_over_time(machine_out_dir, "10m", background_name, cmd, timestamp)
+        export_path = await machine_pipeline_runner.measure_over_time(
+            machine_out_dir,
+            "10m",
+            background_name,
+            cmd,
+            timestamp,
+            file_prefix="wattmeter",
+        )
 
         if not testing:
             background_files.append(export_path)
