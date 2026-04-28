@@ -29,7 +29,7 @@ co2footprint {{
     }}
     provenance {{
         enabled = true
-        file = "{outdir}/co2footprint_data_{timestamp}.yaml"
+        file = "{outdir}/co2footprint_data_{timestamp}.json"
         emissionMetricsOnly = false
     }}
 
@@ -37,6 +37,8 @@ co2footprint {{
     location = 'DE'
     pue = 1.0
     machineType = 'local'
+    powerdrawMem = {powerdraw_memory}
+    cpuPowerModel = {cpu_power_model}
 }}
 """
 
@@ -77,40 +79,37 @@ def create_function_from_string(expr_str: str, params: list[str]):
     return eval(f"lambda {param_str}: {expr_str}")
 
 
-def modify_session(
-        provenance_path: str, out_dir:str,
-        mod_function_cpu_str = None, mod_function_cpu_params: dict[str, str] = {},
-        mod_function_memory_str = None, mod_function_memory_params: dict[str, str] = {}
-    ):
+def modify_session(provenance_path: str, out_dir:str, cpu_power_model:list[float], powerdraw_memory: float):
     """
     Modify session level values with given function to calculate energy consumption.
     Only a workaround because the provenance files of the past version can not be read in.
     """
+    new_provenance_path = os.path.join(out_dir, ".".join(os.path.basename(provenance_path).split(".")[:-1] + ["json"]))
+    with open(new_provenance_path, "r") as file:
+        new_prov: dict[str, Any] = yaml.safe_load(file)
+        new_prov["session"] = dict()
     with open(provenance_path, "r") as file:
         prov_dict: dict[str, Any] = yaml.safe_load(file)
     
-    if mod_function_cpu_str is not None:
-        mod_function_cpu = create_function_from_string(mod_function_cpu_str, list(mod_function_cpu_params.keys()))
-        mod_function_cpu_params = {func_key: prov_dict[trace_key]["value"] for func_key, trace_key in mod_function_cpu_params.items()}
-        prov_dict["raw_energy_processor"]["value"] = mod_function_cpu(**mod_function_cpu_params)
+    if cpu_power_model is not None:
+        cpu_usage = prov_dict["values"][r"%cpu"]["raw"]["value"]
+        cpu_power_model.reverse()
+        new_prov["session"]["raw_energy_processor"] = sum([cpu_power_model[i] * cpu_usage**i for i in range(len(cpu_power_model))])
     
-    if mod_function_memory_str is not None:
-        mod_function_memory = create_function_from_string(mod_function_memory_str, list(mod_function_memory_params.keys()))
-        mod_function_memory_params = {func_key: prov_dict[trace_key]["value"] for func_key, trace_key in mod_function_memory_params.items()}
-        prov_dict["raw_energy_memory"]["value"] = mod_function_memory(**mod_function_memory_params)
+    if powerdraw_memory is not None:
+        memory = prov_dict["values"]["memory"]["raw"]["value"]
+        new_prov["session"]["raw_energy_memory"] = memory * powerdraw_memory
     
-    prov_dict["energy_consumption"]["value"] = (prov_dict["raw_energy_processor"]["value"] + prov_dict["raw_energy_memory"]["value"])
+    if powerdraw_memory is not None and cpu_power_model is not None:
+        new_prov["session"]["energy_consumption"] = new_prov["session"]["raw_energy_processor"] + new_prov["session"]["raw_energy_memory"]
         
-    new_provenance_path = os.path.join(out_dir, os.path.basename(provenance_path))
     with open(new_provenance_path, "w") as file:
-        json.dump(prov_dict, file, indent=4)
-    
+        json.dump(new_prov, file, indent=4)
 
 def main(
         in_dir: str, out_path: str = "post_run", target_prefix: str = r"execution_trace_", delimiter: str = "\t",
-        mod_function_cpu_str: str|None = None, mod_function_cpu_params: dict[str, str] = {},
-        mod_function_memory_str: str|None = None, mod_function_memory_params: dict[str, str] = {}
-        ):    
+        cpu_power_model:list[float] = [], powerdraw_memory: float = 0.3725
+    ):    
     # Mirror folder structure and get input-output file pairs
     files = find_files(in_dir, target_prefix + r".*")
     print(files)
@@ -126,7 +125,7 @@ def main(
         timestamp = file_name.removeprefix(target_prefix)
 
         # Defining config
-        config = default_config.format(outdir=out_dir, timestamp=timestamp)
+        config = default_config.format(outdir=out_dir, timestamp=timestamp, cpu_power_model=cpu_power_model, powerdraw_memory=powerdraw_memory)
         config_path = os.path.join(out_dir, f"post_run_{timestamp}.config")
 
         with open(config_path, "w") as f:
@@ -138,12 +137,9 @@ def main(
             cwd=out_dir
         )
         stdout, stderr = post_run_process.communicate()
-
-        provenance_files = find_files(in_dir, r"co2footprint_data_.*")
         
-        if mod_function_cpu_str or mod_function_memory_str:
-            for provenance_file in provenance_files:
-                modify_session(provenance_file, out_dir, mod_function_cpu_str, mod_function_cpu_params, mod_function_memory_str, mod_function_memory_params)
+        if cpu_power_model or powerdraw_memory:
+            modify_session(".".join(in_path.replace("execution_trace_", "co2footprint_data_").split(".")[:-1] + ["yaml"]), out_dir, cpu_power_model, powerdraw_memory)
 
         #logger.log(f"Post-run processing completed for {in_path}. Output written to {out_dir}.", level="INFO", verbosity=1)
         #logger.log(f"Post-run stdout: {stdout}", level="DEBUG", verbosity=0)
@@ -155,15 +151,16 @@ argparser.add_argument("-i", "--in_dir")
 argparser.add_argument("-o", "--out_path")
 argparser.add_argument("-p", "--target_prefix", default=r"execution_trace_")
 argparser.add_argument("-d", "--delimiter", default="\t")
-argparser.add_argument("-cpu_f", "--mod_function_cpu_str", help="Mathematical expression string for modifying energy values")
-argparser.add_argument("-cpu_p", "--mod_function_cpu_params", nargs='+', help="Parameter names for the mod function, e.g., x y", default=["x", r"%cpu"])
-argparser.add_argument("-mem_f", "--mod_function_memory_str", help="Mathematical expression string for modifying energy values")
-argparser.add_argument("-mem_p", "--mod_function_memory_params", nargs='+', help="Parameter names for the mod function, e.g., x y", default=["y", r"memory"])
+argparser.add_argument("-cpu", "--cpu_power_model", nargs='+')
+argparser.add_argument("-mem", "--powerdraw_memory", type=float)
+
+#argparser.add_argument("-cpu_f", "--mod_function_cpu_str", help="Mathematical expression string for modifying energy values")
+#argparser.add_argument("-cpu_p", "--mod_function_cpu_params", nargs='+', help="Parameter names for the mod function, e.g., x y", default=["x", r"%cpu"])
+#argparser.add_argument("-mem_f", "--mod_function_memory_str", help="Mathematical expression string for modifying energy values")
+#argparser.add_argument("-mem_p", "--mod_function_memory_params", nargs='+', help="Parameter names for the mod function, e.g., x y", default=["y", r"memory"])
 
 if __name__ == "__main__":
     args = argparser.parse_args()
 
-    mod_function_cpu_params = {args.mod_function_cpu_params[i]: args.mod_function_cpu_params[i + 1] for i in range(0, len(args.mod_function_cpu_params), 2)}
-    mod_function_memory_params = {args.mod_function_memory_params[i]: args.mod_function_memory_params[i + 1] for i in range(0, len(args.mod_function_memory_params), 2)}
-
-    main(args.in_dir, args.out_path, args.target_prefix, args.delimiter, args.mod_function_cpu_str, mod_function_cpu_params, args.mod_function_memory_str, mod_function_memory_params)
+    cpu_power_model = [float(num) for num in args.cpu_power_model]
+    main(args.in_dir, args.out_path, args.target_prefix, args.delimiter, cpu_power_model, args.powerdraw_memory)
