@@ -325,7 +325,7 @@ def summarize_wattmeter(
     return pd.DataFrame({k: [v] for k, v in summary.items()})
 
 
-def summarize_co2trace(path: str, run_name: str, machine: str, background_Wh: float) -> pd.DataFrame:
+def summarize_co2trace(path: str, run_name: str, machine: str) -> pd.DataFrame:
     """
     Summarize a single nf-co2footprint plugin trace file into one aggregated row.
 
@@ -338,8 +338,6 @@ def summarize_co2trace(path: str, run_name: str, machine: str, background_Wh: fl
         path (str): Full path to a nf-co2footprint plugin trace file
             (e.g. ".../<machine>/<pipeline>/co2trace_2025-09-22_12-15-00.txt").
         machine (str):
-        background_Wh:
-
     Returns:
         pd.DataFrame: A one-row DataFrame with the following columns:
             - type: constant string "plugin"
@@ -348,6 +346,8 @@ def summarize_co2trace(path: str, run_name: str, machine: str, background_Wh: fl
             - timestamp: timestamp (rounded to the nearest minute)
             - runtime[s]: total runtime in seconds
             - energy_consumption[Wh]: total energy consumption in watt-hours
+            - total_energy_consumption[Wh]: same raw total energy value; no
+              hardware background subtraction is applied to plugin estimates
             - CO2e[g]: total CO₂-equivalent emissions in grams
             - powerdraw_cpu[W]: CPU power draw in watts (from first row)
     """
@@ -404,7 +404,7 @@ def summarize_co2trace(path: str, run_name: str, machine: str, background_Wh: fl
                 time += scale_time(v, t.removeprefix(m[0]), targetUnit="s")
         summary["runtime[s]"] += time
     
-    summary["total_energy_consumption[Wh]"] = summary["energy_consumption[Wh]"] + background_Wh # s -> h
+    summary["total_energy_consumption[Wh]"] = summary["energy_consumption[Wh]"]
 
     # Wrap each value in a list so that pd.DataFrame creates a single-row DataFrame
     summary = {key: [value] for key, value in summary.items()}
@@ -537,7 +537,7 @@ def summarize_co2session(path: str, run_name: str, machine: str) -> pd.DataFrame
     return pd.DataFrame({k: [v] for k, v in summary.items()})
 
 
-def summarize_ichnos(path: str, run_name: str, machine: str, pipeline: str, background_Wh: float = 0.0) -> pd.DataFrame:
+def summarize_ichnos(path: str, run_name: str, machine: str, pipeline: str) -> pd.DataFrame:
     """
     Summarize an IchnosCF (OperationalCarbon) YAML-based summary file.
 
@@ -550,8 +550,6 @@ def summarize_ichnos(path: str, run_name: str, machine: str, pipeline: str, back
             ".../ichnos_2025-09-22_12-15-00-summary.txt".
         machine (str): Machine name (must be provided explicitly).
         pipeline (str): Pipeline/run name (must be provided explicitly).
-        background_Wh (float): Baseline Energy during pipeline run that is measure via powermeter
-
     Returns:
         pd.DataFrame: A single-row DataFrame with columns:
             - type: "ichnos"
@@ -560,6 +558,8 @@ def summarize_ichnos(path: str, run_name: str, machine: str, pipeline: str, back
             - timestamp: datetime of the run
             - power_model: power model used (linear / baseline / minmax)
             - energy_consumption[Wh]: total energy consumption incl. PUE (Wh)
+            - total_energy_consumption[Wh]: same raw total energy value; no
+              hardware background subtraction is applied to Ichnos estimates
             - CO2e[g]: operational carbon emissions (g)
             - embodied_CO2e[g]: embodied carbon emissions (g)
     """
@@ -598,7 +598,7 @@ def summarize_ichnos(path: str, run_name: str, machine: str, pipeline: str, back
         "power_model": power_model,
         "energy_consumption CPU[Wh]": energy_consumption_cpu,
         "energy_consumption memory[Wh]": energy_consumption_memory,
-        "energy_consumption[Wh]": energy_consumption - background_Wh,
+        "energy_consumption[Wh]": energy_consumption,
         "total_energy_consumption[Wh]": energy_consumption,
         "CO2e[g]": match_value(raw["Operational Carbon Emissions"]),
         "embodied_CO2e[g]": match_value(raw["Embodied Carbon Emissions"]),
@@ -872,11 +872,7 @@ def summarize_run_summary_tables(
 
         check_num_runs(measurement_paths)
 
-        # Global pipeline stats
-        pipeline_runtimes_s = []
-
         # Collect lines for final tables
-        background_Whs = []
         for label, paths in measurement_paths.items():
             if label not in summary_dfs:
                 summary_dfs[label] = pd.DataFrame()
@@ -885,27 +881,23 @@ def summarize_run_summary_tables(
                 case "wattmeter":
                     for path in paths:
                         wattmeter_df = summarize_wattmeter(path, run_name, machine, background_W)
-                        pipeline_runtimes_s.append(wattmeter_df["runtime[s]"].mean())
                         summary_dfs[label] = pd.concat([summary_dfs[label], wattmeter_df], ignore_index=True)
-
-                    # Check & calculate background energy consumption
-                    background_Whs = background_W * np.array(pipeline_runtimes_s) / 3600 # J -> Wh
                 
                 case "execution":
                     for i, path in enumerate(paths):
                         summary_dfs[label] = pd.concat([summary_dfs[label], summarize_execution_trace(path, run_name, machine, pipeline)])
 
                 case "plugin":
-                    for i, path in enumerate(paths):
-                        summary_dfs[label] = pd.concat([summary_dfs[label], summarize_co2trace(path, run_name, machine, background_Wh=list_get_default(background_Whs, i, 0.0))], ignore_index=True)
+                    for path in paths:
+                        summary_dfs[label] = pd.concat([summary_dfs[label], summarize_co2trace(path, run_name, machine)], ignore_index=True)
 
                 case "session":
                     for path in paths:
                         summary_dfs[label] = pd.concat([summary_dfs[label], summarize_co2session(path, run_name, machine)], ignore_index=True)
                 
                 case "ichnos":                    
-                    for i, path in enumerate(paths):
-                        summary_dfs[label] = pd.concat([summary_dfs[label],summarize_ichnos(path, run_name, machine=machine, pipeline=pipeline, background_Wh=list_get_default(background_Whs, i, 0.0))], ignore_index=True)
+                    for path in paths:
+                        summary_dfs[label] = pd.concat([summary_dfs[label], summarize_ichnos(path, run_name, machine=machine, pipeline=pipeline)], ignore_index=True)
                 
                 case "rapl":
                     for path in paths:

@@ -130,7 +130,7 @@ def test_summarize_co2trace(tmp_path):
     )
     trace_path.write_text(df.to_csv(sep="\t", index=False))
 
-    out = summarize_co2trace(str(trace_path), run_name="run1", machine="m1", background_Wh=1.5)
+    out = summarize_co2trace(str(trace_path), run_name="run1", machine="m1")
     assert out.shape[0] == 1
 
     row = out.iloc[0]
@@ -139,7 +139,7 @@ def test_summarize_co2trace(tmp_path):
     assert row["machine"] == "m1"
     assert row["pipeline"] == "test_pipeline"
     assert pytest.approx(row["energy_consumption[Wh]"], rel=1e-6) == 200.001
-    assert pytest.approx(row["total_energy_consumption[Wh]"], rel=1e-6) == 201.501
+    assert pytest.approx(row["total_energy_consumption[Wh]"], rel=1e-6) == 200.001
     assert pytest.approx(row["energy_consumption CPU[Wh]"], rel=1e-6) == 100.0006
     assert pytest.approx(row["energy_consumption memory[Wh]"], rel=1e-6) == 100.0004
     assert pytest.approx(row["CO2e[g]"], rel=1e-6) == 302.0
@@ -245,7 +245,6 @@ def test_summarize_ichnos(tmp_path):
         run_name="run1",
         machine="test_machine",
         pipeline="test_pipeline",
-        background_Wh=25.0,
     )
     assert out.shape[0] == 1
 
@@ -257,7 +256,7 @@ def test_summarize_ichnos(tmp_path):
     assert pytest.approx(row["energy_consumption CPU[Wh]"], rel=1e-6) == 1000.0
     assert pytest.approx(row["energy_consumption memory[Wh]"], rel=1e-6) == 500.0
     assert pytest.approx(row["total_energy_consumption[Wh]"], rel=1e-6) == 1500.0
-    assert pytest.approx(row["energy_consumption[Wh]"], rel=1e-6) == 1475.0
+    assert pytest.approx(row["energy_consumption[Wh]"], rel=1e-6) == 1500.0
     assert pytest.approx(row["CO2e[g]"], rel=1e-6) == 2.0
     assert pytest.approx(row["embodied_CO2e[g]"], rel=1e-6) == 3.0
     assert row["power_model"] == "linear"

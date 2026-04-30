@@ -241,8 +241,8 @@ Not every summary file contains all columns, but these are the most important on
 | `timestamp` | Local Europe/Berlin timestamp associated with the run |
 | `start`, `end` | Start and end of a wattmeter measurement in local time |
 | `runtime[s]` | Runtime in seconds; interpretation depends on method |
-| `energy_consumption[Wh]` | Background-subtracted energy |
-| `total_energy_consumption[Wh]` | Raw energy before baseline subtraction |
+| `energy_consumption[Wh]` | Energy reported for the method; for Wattmeter and RAPL this is background-subtracted, for plugin and Ichnos summaries it is the raw reported/modelled energy |
+| `total_energy_consumption[Wh]` | Raw energy before baseline subtraction; for plugin and Ichnos summaries this is identical to `energy_consumption[Wh]` |
 | `avg_power[W]` | Average background-subtracted power |
 | `avg_total_power[W]` | Average raw power |
 | `energy_consumption CPU[Wh]` | CPU energy component |
@@ -263,6 +263,18 @@ Not every summary file contains all columns, but these are the most important on
 - In `summary_rapl_runs.tsv`, `energy_consumption[Wh]` is the
   **background-subtracted RAPL energy**, while `total_energy_consumption[Wh]`
   is the **raw measured RAPL energy**.
+
+- In `summary_plugin_runs.tsv`, `energy_consumption[Wh]` and
+  `total_energy_consumption[Wh]` are both the **raw plugin workflow estimate**.
+  No Wattmeter or RAPL idle baseline is subtracted from plugin estimates.
+
+- In `summary_session_runs.tsv`, `energy_consumption[Wh]` is the
+  **raw session total reported by `nf-co2footprint`**. No hardware background
+  subtraction is applied.
+
+- In `summary_ichnos_*_runs.tsv`, `energy_consumption[Wh]` and
+  `total_energy_consumption[Wh]` are both the **raw Ichnos model output**.
+  No Wattmeter or RAPL idle baseline is subtracted from Ichnos estimates.
 
 - In `summary_plugin_runs.tsv`, `runtime[s]` is the **sum of task runtimes**
   from the plugin trace, not the wall-clock runtime of the whole workflow.
