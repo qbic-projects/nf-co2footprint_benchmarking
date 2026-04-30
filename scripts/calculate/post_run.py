@@ -37,6 +37,8 @@ co2footprint {{
     location = 'DE'
     pue = 1.0
     machineType = 'local'
+
+    {other_options}
 }}
 """
 
@@ -89,18 +91,21 @@ def modify_session(provenance_path: str, out_dir:str, cpu_power_model:str, power
     with open(provenance_path, "r") as file:
         prov_dict: dict[str, Any] = yaml.safe_load(file)
     
+    runtime_ms = prov_dict["values"]["realtime"]["raw"]["value"]
+    runtime_h = (runtime_ms / (60*60*1000)) 
+    
     if cpu_power_model is not None:
-        cpu_usage = prov_dict["values"][r"%cpu"]["raw"]["value"]
-        runtime_ms = prov_dict["values"]["realtime"]["raw"]["value"]
+        cpu_usage = prov_dict["values"][r"%cpu"]["raw"]["value"] / 100
         cpus = prov_dict["values"]["cpus"]["raw"]["value"]
         core_usage = cpu_usage / cpus
-        cpu_power_model = cpu_power_model.removeprefix("{").split("->")[-1].removesuffix("}")       
-        
-        new_prov["session"]["raw_energy_processor"] = (runtime_ms / (60*60*1000)) * cpus * eval(cpu_power_model, dict(coreUsage=core_usage))
-    
+
+        cpu_power_model = cpu_power_model.removeprefix("{").split("->")[-1].removesuffix("}")
+        power_model_res = eval(cpu_power_model, dict(coreUsage=core_usage))
+        new_prov["session"]["raw_energy_processor"] = runtime_h * cpus * power_model_res
+
     if powerdraw_memory is not None:
         memory = prov_dict["values"]["memory"]["raw"]["value"]
-        new_prov["session"]["raw_energy_memory"] = memory * powerdraw_memory
+        new_prov["session"]["raw_energy_memory"] = memory / (1000**3) * powerdraw_memory * runtime_h
     
     if powerdraw_memory is not None and cpu_power_model is not None:
         new_prov["session"]["energy_consumption"] = new_prov["session"]["raw_energy_processor"] + new_prov["session"]["raw_energy_memory"]
@@ -110,7 +115,7 @@ def modify_session(provenance_path: str, out_dir:str, cpu_power_model:str, power
 
 def main(
         in_dir: str, out_path: str = "post_run", target_prefix: str = r"execution_trace_", delimiter: str = "\t",
-        cpu_power_model:str = "", powerdraw_memory: float = 0.3725
+        cpu_power_model:str = "", powerdraw_memory: float = 0.3725, tdp: float = 11.41
     ):    
     # Mirror folder structure and get input-output file pairs
     files = find_files(in_dir, target_prefix + r".*")
@@ -127,11 +132,16 @@ def main(
         timestamp = file_name.removeprefix(target_prefix)
 
         # Defining config
-        config = default_config.format(outdir=out_dir, timestamp=timestamp)
+        other_options = ""
         if (powerdraw_memory):
-            config += f"\npowerdrawMem = {powerdraw_memory}"
+            other_options += f"\npowerdrawMem = {powerdraw_memory}"
         if (cpu_power_model):
-            config += f"\ncpuPowerModel = {cpu_power_model}"
+            other_options += f"\ncpuPowerModel = {cpu_power_model}"
+        if (tdp):
+            other_options += "\nignoreCpuModel = true"
+            other_options += f"\npowerdrawCpuDefault = {tdp}"
+            
+        config = default_config.format(outdir=out_dir, timestamp=timestamp, other_options=other_options)
 
         config_path = os.path.join(out_dir, f"post_run_{timestamp}.config")
 
@@ -160,6 +170,7 @@ argparser.add_argument("-p", "--target_prefix", default=r"execution_trace_")
 argparser.add_argument("-d", "--delimiter", default="\t")
 argparser.add_argument("-cpu", "--cpu_power_model")
 argparser.add_argument("-mem", "--powerdraw_memory", type=float, default=0.3725)
+argparser.add_argument("-tdp", "--tdp", type=float, default=11.41)
 
 #argparser.add_argument("-cpu_f", "--mod_function_cpu_str", help="Mathematical expression string for modifying energy values")
 #argparser.add_argument("-cpu_p", "--mod_function_cpu_params", nargs='+', help="Parameter names for the mod function, e.g., x y", default=["x", r"%cpu"])
@@ -169,4 +180,4 @@ argparser.add_argument("-mem", "--powerdraw_memory", type=float, default=0.3725)
 if __name__ == "__main__":
     args = argparser.parse_args()
 
-    main(args.in_dir, args.out_path, args.target_prefix, args.delimiter, args.cpu_power_model, args.powerdraw_memory)
+    main(args.in_dir, args.out_path, args.target_prefix, args.delimiter, args.cpu_power_model, args.powerdraw_memory, args.tdp)
