@@ -37,8 +37,6 @@ co2footprint {{
     location = 'DE'
     pue = 1.0
     machineType = 'local'
-    powerdrawMem = {powerdraw_memory}
-    cpuPowerModel = {cpu_power_model}
 }}
 """
 
@@ -79,7 +77,7 @@ def create_function_from_string(expr_str: str, params: list[str]):
     return eval(f"lambda {param_str}: {expr_str}")
 
 
-def modify_session(provenance_path: str, out_dir:str, cpu_power_model:list[float], powerdraw_memory: float):
+def modify_session(provenance_path: str, out_dir:str, cpu_power_model:str, powerdraw_memory: float):
     """
     Modify session level values with given function to calculate energy consumption.
     Only a workaround because the provenance files of the past version can not be read in.
@@ -93,8 +91,12 @@ def modify_session(provenance_path: str, out_dir:str, cpu_power_model:list[float
     
     if cpu_power_model is not None:
         cpu_usage = prov_dict["values"][r"%cpu"]["raw"]["value"]
-        cpu_power_model.reverse()
-        new_prov["session"]["raw_energy_processor"] = sum([cpu_power_model[i] * cpu_usage**i for i in range(len(cpu_power_model))])
+        runtime_ms = prov_dict["values"]["realtime"]["raw"]["value"]
+        cpus = prov_dict["values"]["cpus"]["raw"]["value"]
+        core_usage = cpu_usage / cpus
+        cpu_power_model = cpu_power_model.removeprefix("{").split("->")[-1].removesuffix("}")       
+        
+        new_prov["session"]["raw_energy_processor"] = (runtime_ms / (60*60*1000)) * cpus * eval(cpu_power_model, dict(coreUsage=core_usage))
     
     if powerdraw_memory is not None:
         memory = prov_dict["values"]["memory"]["raw"]["value"]
@@ -108,7 +110,7 @@ def modify_session(provenance_path: str, out_dir:str, cpu_power_model:list[float
 
 def main(
         in_dir: str, out_path: str = "post_run", target_prefix: str = r"execution_trace_", delimiter: str = "\t",
-        cpu_power_model:list[float] = [], powerdraw_memory: float = 0.3725
+        cpu_power_model:str = "", powerdraw_memory: float = 0.3725
     ):    
     # Mirror folder structure and get input-output file pairs
     files = find_files(in_dir, target_prefix + r".*")
@@ -125,7 +127,12 @@ def main(
         timestamp = file_name.removeprefix(target_prefix)
 
         # Defining config
-        config = default_config.format(outdir=out_dir, timestamp=timestamp, cpu_power_model=cpu_power_model, powerdraw_memory=powerdraw_memory)
+        config = default_config.format(outdir=out_dir, timestamp=timestamp)
+        if (powerdraw_memory):
+            config += f"\npowerdrawMem = {powerdraw_memory}"
+        if (cpu_power_model):
+            config += f"\ncpuPowerModel = {cpu_power_model}"
+
         config_path = os.path.join(out_dir, f"post_run_{timestamp}.config")
 
         with open(config_path, "w") as f:
@@ -151,8 +158,8 @@ argparser.add_argument("-i", "--in_dir")
 argparser.add_argument("-o", "--out_path")
 argparser.add_argument("-p", "--target_prefix", default=r"execution_trace_")
 argparser.add_argument("-d", "--delimiter", default="\t")
-argparser.add_argument("-cpu", "--cpu_power_model", nargs='+')
-argparser.add_argument("-mem", "--powerdraw_memory", type=float)
+argparser.add_argument("-cpu", "--cpu_power_model")
+argparser.add_argument("-mem", "--powerdraw_memory", type=float, default=0.3725)
 
 #argparser.add_argument("-cpu_f", "--mod_function_cpu_str", help="Mathematical expression string for modifying energy values")
 #argparser.add_argument("-cpu_p", "--mod_function_cpu_params", nargs='+', help="Parameter names for the mod function, e.g., x y", default=["x", r"%cpu"])
@@ -162,5 +169,4 @@ argparser.add_argument("-mem", "--powerdraw_memory", type=float)
 if __name__ == "__main__":
     args = argparser.parse_args()
 
-    cpu_power_model = [float(num) for num in args.cpu_power_model]
-    main(args.in_dir, args.out_path, args.target_prefix, args.delimiter, cpu_power_model, args.powerdraw_memory)
+    main(args.in_dir, args.out_path, args.target_prefix, args.delimiter, args.cpu_power_model, args.powerdraw_memory)
