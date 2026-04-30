@@ -153,7 +153,7 @@ def main(
         #logger.log(f"Post-run stderr: {stderr}", level="DEBUG", verbosity=0)
 
 # CLI
-argparser = argparse.ArgumentParser("Benchmarking summarizer")
+argparser = argparse.ArgumentParser("Benchmarking summarizer", usage='uv run python scripts/calculate/post_run.py -i /Users/josuacarl/EnergyMeasurements/out/measurements/firefly/4.1/standard/pipelines/demo -o post_run -p "execution_trace_" -d "," -cpu "{coreUsage -> coreUsage * 10.0}"')
 argparser.add_argument("-i", "--in_dir")
 argparser.add_argument("-o", "--out_path")
 argparser.add_argument("-p", "--target_prefix", default=r"execution_trace_")
