@@ -79,7 +79,7 @@ def create_function_from_string(expr_str: str, params: list[str]):
     return eval(f"lambda {param_str}: {expr_str}")
 
 
-def modify_session(provenance_path: str, out_dir:str, cpu_power_model:str, powerdraw_memory: float):
+def modify_session(provenance_path: str, out_dir:str, cpu_power_model:str, powerdraw_memory: float, tdp: float):
     """
     Modify session level values with given function to calculate energy consumption.
     Only a workaround because the provenance files of the past version can not be read in.
@@ -91,24 +91,27 @@ def modify_session(provenance_path: str, out_dir:str, cpu_power_model:str, power
     with open(provenance_path, "r") as file:
         prov_dict: dict[str, Any] = yaml.safe_load(file)
     
+    cpu_usage = prov_dict["values"][r"%cpu"]["raw"]["value"] / 100
+    cpus = prov_dict["values"]["cpus"]["raw"]["value"]
+    core_usage = cpu_usage / cpus
+
     runtime_ms = prov_dict["values"]["realtime"]["raw"]["value"]
     runtime_h = (runtime_ms / (60*60*1000)) 
     
     if cpu_power_model is not None:
-        cpu_usage = prov_dict["values"][r"%cpu"]["raw"]["value"] / 100
-        cpus = prov_dict["values"]["cpus"]["raw"]["value"]
-        core_usage = cpu_usage / cpus
-
         cpu_power_model = cpu_power_model.removeprefix("{").split("->")[-1].removesuffix("}")
         power_model_res = eval(cpu_power_model, dict(coreUsage=core_usage))
         new_prov["session"]["raw_energy_processor"] = runtime_h * cpus * power_model_res
+    else:
+        new_prov["session"]["raw_energy_processor"] = runtime_h * cpus * tdp * core_usage
 
     if powerdraw_memory is not None:
         memory = prov_dict["values"]["memory"]["raw"]["value"]
         new_prov["session"]["raw_energy_memory"] = memory / (1000**3) * powerdraw_memory * runtime_h
+    else:
+        new_prov["session"]["raw_energy_memory"] = prov_dict["values"]["rawEnergyMemory"]["raw"]["value"]
     
-    if powerdraw_memory is not None and cpu_power_model is not None:
-        new_prov["session"]["energy_consumption"] = new_prov["session"]["raw_energy_processor"] + new_prov["session"]["raw_energy_memory"]
+    new_prov["session"]["energy_consumption"] = new_prov["session"]["raw_energy_processor"] + new_prov["session"]["raw_energy_memory"]
         
     with open(new_provenance_path, "w") as file:
         json.dump(new_prov, file, indent=4)
@@ -156,7 +159,7 @@ def main(
         stdout, stderr = post_run_process.communicate()
         
         if cpu_power_model or powerdraw_memory:
-            modify_session(".".join(in_path.replace("execution_trace_", "co2footprint_data_").split(".")[:-1] + ["yaml"]), out_dir, cpu_power_model, powerdraw_memory)
+            modify_session(".".join(in_path.replace("execution_trace_", "co2footprint_data_").split(".")[:-1] + ["yaml"]), out_dir, cpu_power_model, powerdraw_memory, tdp)
 
         #logger.log(f"Post-run processing completed for {in_path}. Output written to {out_dir}.", level="INFO", verbosity=1)
         #logger.log(f"Post-run stdout: {stdout}", level="DEBUG", verbosity=0)
