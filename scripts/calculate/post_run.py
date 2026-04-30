@@ -1,12 +1,30 @@
+"""
+Re-run nf-co2footprint on stored execution traces and patch session values.
+
+This script is a helper for running the plugin's ``postRun`` command on
+existing Nextflow execution traces. The post-run command writes a new JSON
+provenance file. After that, this script optionally reconstructs a simplified
+``session`` block inside that JSON using values from the original YAML
+provenance file plus alternative CPU / memory power assumptions.
+
+Important distinction:
+- original provenance beside the pipeline outputs: YAML
+- new post-run provenance written by this script: JSON
+
+The patched ``session`` values in the JSON are therefore derived from the
+original YAML inputs, not copied from the post-run JSON itself.
+"""
+
+import json
 import os
 import re
 from subprocess import Popen
 from os.path import join
 import argparse
+from typing import Any
 
 from tqdm.auto import tqdm
-
-#from scripts.logging.logging import logger
+import yaml
 
 default_config = """
 plugins {{
@@ -26,7 +44,7 @@ co2footprint {{
     }}
     provenance {{
         enabled = true
-        file = "{outdir}/co2footprint_data_{timestamp}.yaml"
+        file = "{outdir}/co2footprint_data_{timestamp}.json"
         emissionMetricsOnly = false
     }}
 
@@ -34,9 +52,65 @@ co2footprint {{
     location = 'DE'
     pue = 1.0
     machineType = 'local'
+
+    {other_options}
 }}
 """
 
+
+def format_scaled(value: float, unit: str) -> str:
+    """
+    Format numeric values into a compact human-readable string.
+    """
+    if unit == "B":
+        if value >= 1e9:
+            return f"{value / 1e9:.1f} GB"
+        if value >= 1e6:
+            return f"{value / 1e6:.1f} MB"
+        if value >= 1e3:
+            return f"{value / 1e3:.0f} KB"
+        return f"{value:.0f} B"
+
+    if unit == "Wh":
+        if value < 1.0:
+            return f"{value * 1e3:.2f} mWh"
+        return f"{value:.2f} Wh"
+
+    if unit == "g":
+        if value < 1.0:
+            return f"{value * 1e3:.2f} mg"
+        return f"{value:.2f} g"
+
+    if unit == "W":
+        return f"{value:.2f} W"
+
+    if unit == "gCO₂e/kWh":
+        return f"{value:.2f} gCO₂e/kWh"
+
+    return str(value)
+
+
+def session_value(value: Any, unit: str = "", readable: str | None = None, value_type: str = "Number", description: str | None = None) -> dict[str, Any]:
+    """
+    Build a session entry that mirrors the raw/readable structure used in the
+    original YAML provenance.
+    """
+    raw: dict[str, Any] = {
+        "value": value,
+        "type": value_type,
+        "unit": unit,
+        "scale": "",
+    }
+    if description is not None:
+        raw["description"] = description
+
+    if readable is None:
+        if isinstance(value, (int, float)) and unit:
+            readable = format_scaled(float(value), unit)
+        else:
+            readable = str(value)
+
+    return {"raw": raw, "readable": readable}
 
 
 def find_files(in_dir: str, target_glob: str) -> list[str]:
@@ -59,7 +133,129 @@ def find_files(in_dir: str, target_glob: str) -> list[str]:
 
     return files
 
-def main(in_dir: str, out_path: str = "post_run", target_prefix: str = r"execution_trace_", delimiter: str = "\t"):
+
+def create_function_from_string(expr_str: str, params: list[str]):
+    """
+    Create a callable function from a string expression and parameter names.
+
+    Args:
+        expr_str: The mathematical expression as a string, e.g., "x**2 + 0.1 * x"
+        params: List of parameter names, e.g., ["x"]
+
+    Returns:
+        A callable function that takes the parameters and evaluates the expression.
+    """
+    param_str = ', '.join(params)
+    return eval(f"lambda {param_str}: {expr_str}")
+
+
+def modify_session(provenance_path: str, out_dir: str, cpu_power_model: str, powerdraw_memory: float, tdp: float):
+    """
+    Rebuild the session values in the post-run JSON provenance file.
+
+    Workflow:
+    1. Read the freshly generated JSON provenance file from ``out_dir``.
+    2. Read the original YAML provenance file from ``provenance_path``.
+    3. Compute replacement session-level energy values from the original YAML
+       plus the supplied CPU / memory power assumptions.
+    4. Write those derived values into ``new_prov["session"]`` in the JSON.
+
+    Notes on the current model:
+    - CPU energy is reconstructed from runtime, CPU usage, CPU count, and
+      either a Groovy-style power model or a default TDP-like fallback.
+    - Memory energy is reconstructed from requested memory (stored in bytes in
+      the YAML), converted to decimal GB, multiplied by ``powerdraw_memory``,
+      and then scaled by runtime in hours.
+    - ``session`` is written using a raw/readable structure so it can later be
+      summarized in the same way as the original YAML provenance.
+    """
+    new_provenance_path = os.path.join(out_dir, ".".join(os.path.basename(provenance_path).split(".")[:-1] + ["json"]))
+    with open(new_provenance_path, "r") as file:
+        new_prov: dict[str, Any] = json.load(file)
+        new_prov["session"] = dict()
+    with open(provenance_path, "r") as file:
+        prov_dict: dict[str, Any] = yaml.safe_load(file)
+
+    values = prov_dict["values"]
+
+    # Session-level usage inputs come from the original YAML provenance.
+    cpu_usage_pct = values["cpuUsage"]["raw"]["value"]
+    cpu_usage = cpu_usage_pct / 100
+    cpus = values["cpus"]["raw"]["value"]
+    core_usage = cpu_usage / cpus
+
+    runtime_ms = values["realtime"]["raw"]["value"]
+    runtime_h = runtime_ms / (60 * 60 * 1000)
+    carbon_intensity = values["ci"]["raw"]["value"]
+
+    if cpu_power_model:
+        # The CPU power model is passed as a Groovy-style closure string
+        # such as "{coreUsage -> coreUsage * 10.0}". Here we strip the wrapper
+        # and evaluate only the expression part in Python with `coreUsage`
+        # available as a variable.
+        cpu_power_model = cpu_power_model.removeprefix("{").split("->")[-1].removesuffix("}")
+        power_model_res = eval(cpu_power_model, dict(coreUsage=core_usage))
+        new_prov["session"]["raw_energy_processor"] = runtime_h * cpus * power_model_res
+    else:
+        new_prov["session"]["raw_energy_processor"] = runtime_h * cpus * tdp * core_usage
+
+    if powerdraw_memory is not None:
+        # The session memory value in the YAML is stored in bytes. Convert it to
+        # decimal GB before applying a memory power draw in W/GB and scaling by
+        # runtime in hours to obtain Wh.
+        memory = values["memory"]["raw"]["value"]
+        new_prov["session"]["raw_energy_memory"] = memory / (1000**3) * powerdraw_memory * runtime_h
+    else:
+        memory = values["memory"]["raw"]["value"]
+        new_prov["session"]["raw_energy_memory"] = values["rawEnergyMemory"]["raw"]["value"]
+
+    new_prov["session"]["energy_consumption"] = new_prov["session"]["raw_energy_processor"] + new_prov["session"]["raw_energy_memory"]
+    new_prov["session"]["CO2e"] = new_prov["session"]["energy_consumption"] * carbon_intensity / 1000
+
+    # Replace the temporary numeric fields with a richer block that contains the
+    # fields expected by later session summarization logic.
+    session_energy_cpu = new_prov["session"]["raw_energy_processor"]
+    session_energy_memory = new_prov["session"]["raw_energy_memory"]
+    session_energy_total = new_prov["session"]["energy_consumption"]
+    session_co2e = new_prov["session"]["CO2e"]
+
+    new_prov["session"] = {
+        "status": session_value(values["status"]["raw"]["value"], readable=values["status"]["readable"], value_type=values["status"]["raw"].get("type", "str")),
+        "duration": session_value(values["duration"]["raw"]["value"], unit=values["duration"]["raw"].get("unit", "ms"), readable=values["duration"]["readable"], value_type=values["duration"]["raw"].get("type", "Duration")),
+        "realtime": session_value(values["realtime"]["raw"]["value"], unit=values["realtime"]["raw"].get("unit", "ms"), readable=values["realtime"]["readable"], value_type=values["realtime"]["raw"].get("type", "Duration")),
+        "cpuUsage": session_value(cpu_usage_pct, unit="", readable=values["cpuUsage"]["readable"], value_type=values["cpuUsage"]["raw"].get("type", "Percentage")),
+        "cpus": session_value(cpus, unit="", readable=values["cpus"]["readable"], value_type=values["cpus"]["raw"].get("type", "Number")),
+        "memory": session_value(memory, unit="B", readable=format_scaled(float(memory), "B"), value_type=values["memory"]["raw"].get("type", "Bytes")),
+        "peak_rss": session_value(values["peak_rss"]["raw"]["value"], unit=values["peak_rss"]["raw"].get("unit", "B"), readable=values["peak_rss"]["readable"], value_type=values["peak_rss"]["raw"].get("type", "Bytes")),
+        "peak_vmem": session_value(values["peak_vmem"]["raw"]["value"], unit=values["peak_vmem"]["raw"].get("unit", "B"), readable=values["peak_vmem"]["readable"], value_type=values["peak_vmem"]["raw"].get("type", "Bytes")),
+        "read_bytes": session_value(values["read_bytes"]["raw"]["value"], unit=values["read_bytes"]["raw"].get("unit", "B"), readable=values["read_bytes"]["readable"], value_type=values["read_bytes"]["raw"].get("type", "Bytes")),
+        "write_bytes": session_value(values["write_bytes"]["raw"]["value"], unit=values["write_bytes"]["raw"].get("unit", "B"), readable=values["write_bytes"]["readable"], value_type=values["write_bytes"]["raw"].get("type", "Bytes")),
+        "ci": session_value(carbon_intensity, unit="gCO₂e/kWh", readable=values["ci"]["readable"], value_type=values["ci"]["raw"].get("type", "Number")),
+        "powerdrawCPU": session_value(power_model_res if cpu_power_model else tdp * core_usage, unit="W", readable=format_scaled(float(power_model_res if cpu_power_model else tdp * core_usage), "W")),
+        "rawEnergyProcessor": session_value(session_energy_cpu, unit="Wh", value_type="Number"),
+        "rawEnergyMemory": session_value(session_energy_memory, unit="Wh", value_type="Number"),
+        "energy": session_value(session_energy_total, unit="Wh", value_type="Number"),
+        "co2e": session_value(session_co2e, unit="g", value_type="Number"),
+    }
+
+    with open(new_provenance_path, "w") as file:
+        json.dump(new_prov, file, indent=4)
+
+
+def main(
+        in_dir: str, out_path: str = "post_run", target_prefix: str = r"execution_trace_", delimiter: str = "\t",
+        cpu_power_model: str = "", powerdraw_memory: float = 0.3725, tdp: float = 11.41
+):
+    """
+    Run the nf-co2footprint post-run command for all matching trace files below
+    ``in_dir`` and write results into mirrored subdirectories under ``out_path``.
+
+    For each execution trace this creates:
+    - a post-run config file
+    - a JSON provenance file produced by ``nf-co2footprint:postRun``
+    - optionally, a patched ``session`` block inside that JSON via
+      :func:`modify_session`
+    """
     # Mirror folder structure and get input-output file pairs
     files = find_files(in_dir, target_prefix + r".*")
     print(files)
@@ -74,8 +270,19 @@ def main(in_dir: str, out_path: str = "post_run", target_prefix: str = r"executi
         file_name = ".".join(file_name.split(".")[:-1])
         timestamp = file_name.removeprefix(target_prefix)
 
-        # Defining config
-        config = default_config.format(outdir=out_dir, timestamp=timestamp)
+        # Build a temporary config for the post-run invocation. Options are only
+        # inserted when provided so the generated config stays minimal.
+        other_options = ""
+        if powerdraw_memory:
+            other_options += f"\npowerdrawMem = {powerdraw_memory}"
+        if cpu_power_model:
+            other_options += f"\ncpuPowerModel = {cpu_power_model}"
+        if tdp:
+            other_options += "\nignoreCpuModel = true"
+            other_options += f"\npowerdrawCpuDefault = {tdp}"
+
+        config = default_config.format(outdir=out_dir, timestamp=timestamp, other_options=other_options)
+
         config_path = os.path.join(out_dir, f"post_run_{timestamp}.config")
 
         with open(config_path, "w") as f:
@@ -88,18 +295,31 @@ def main(in_dir: str, out_path: str = "post_run", target_prefix: str = r"executi
         )
         stdout, stderr = post_run_process.communicate()
 
+        # After postRun has written the JSON provenance file, patch its
+        # simplified session block using values from the original YAML.
+        if cpu_power_model or powerdraw_memory:
+            modify_session(".".join(in_path.replace("execution_trace_", "co2footprint_data_").split(".")[:-1] + ["yaml"]), out_dir, cpu_power_model, powerdraw_memory, tdp)
+
         #logger.log(f"Post-run processing completed for {in_path}. Output written to {out_dir}.", level="INFO", verbosity=1)
         #logger.log(f"Post-run stdout: {stdout}", level="DEBUG", verbosity=0)
         #logger.log(f"Post-run stderr: {stderr}", level="DEBUG", verbosity=0)
 
 # CLI
-argparser = argparse.ArgumentParser("Benchmarking summarizer")
+argparser = argparse.ArgumentParser("Benchmarking summarizer", usage='uv run python scripts/calculate/post_run.py -i /Users/josuacarl/EnergyMeasurements/out/measurements/firefly/4.1/standard/pipelines/demo -o post_run -p "execution_trace_" -d "," -cpu "{coreUsage -> coreUsage * 10.0}"')
 argparser.add_argument("-i", "--in_dir")
 argparser.add_argument("-o", "--out_path")
 argparser.add_argument("-p", "--target_prefix", default=r"execution_trace_")
 argparser.add_argument("-d", "--delimiter", default="\t")
+argparser.add_argument("-cpu", "--cpu_power_model")
+argparser.add_argument("-mem", "--powerdraw_memory", type=float, default=0.3725)
+argparser.add_argument("-tdp", "--tdp", type=float, default=11.41)
+
+#argparser.add_argument("-cpu_f", "--mod_function_cpu_str", help="Mathematical expression string for modifying energy values")
+#argparser.add_argument("-cpu_p", "--mod_function_cpu_params", nargs='+', help="Parameter names for the mod function, e.g., x y", default=["x", r"%cpu"])
+#argparser.add_argument("-mem_f", "--mod_function_memory_str", help="Mathematical expression string for modifying energy values")
+#argparser.add_argument("-mem_p", "--mod_function_memory_params", nargs='+', help="Parameter names for the mod function, e.g., x y", default=["y", r"memory"])
 
 if __name__ == "__main__":
     args = argparser.parse_args()
 
-    main(args.in_dir, args.out_path, args.target_prefix, args.delimiter)
+    main(args.in_dir, args.out_path, args.target_prefix, args.delimiter, args.cpu_power_model, args.powerdraw_memory, args.tdp)
