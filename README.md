@@ -296,6 +296,64 @@ uv run python -m scripts.summarize.summaries \
 The summary script can also process a directory of runs or create a version-level
 summary via its CLI options in [scripts/summarize/summaries.py](scripts/summarize/summaries.py).
 
+## Post-Run Re-estimation
+
+`post_run.py` re-runs the `nf-co2footprint:postRun` command on stored execution
+traces and patches session-level energy values using an alternative CPU power model.
+Two energy models are supported: a flat TDP-per-core value, or a linear polynomial
+fitted from turbostress readings.
+
+### Machine config files
+
+Each machine has a config file that stores hardware specs and the fitted CPU power model:
+
+```text
+out/measurements/<machine>/machine_config.json
+```
+
+Example (`firefly`):
+
+```json
+{
+    "tdp_per_core": 10.83333333,
+    "logical_cores": 12,
+    "memory_gb": 128,
+    "cpu_power_model": "{coreUsage -> 5.056364*coreUsage + 2.724066}"
+}
+```
+
+The `cpu_power_model` is a Groovy-style closure fitted by linear regression to the
+turbostress readings in `dependencies/ichnos/data/ts/`. To regenerate it:
+
+```bash
+uv run python scripts/calculate/post_run.py \
+    --ts_dir dependencies/ichnos/data/ts --machine firefly \
+    --tdp 10.83333333 --logical_cores 12 --memory_gb 128 \
+    --write-config out/measurements/firefly/machine_config.json
+```
+
+### Running post-run re-estimation
+
+Two variants per pipeline — TDP-based and fitted linear model:
+
+```bash
+# TDP mode (uses tdp_per_core from machine_config.json)
+uv run python scripts/calculate/post_run.py \
+    -i out/measurements/firefly/4.1/standard/pipelines/taxprofiler \
+    -o post_run \
+    -c out/measurements/firefly/machine_config.json
+
+# Fitted linear model mode
+uv run python scripts/calculate/post_run.py \
+    -i out/measurements/firefly/4.1/standard/pipelines/taxprofiler \
+    -o post_run_linear_fit \
+    -c out/measurements/firefly/machine_config.json \
+    --fitted
+```
+
+A shell script that runs both variants for all machines and run directories is provided at
+[scripts/calculate/run_post_run.sh](scripts/calculate/run_post_run.sh).
+
 ## Main Scripts
 
 | Script | Purpose |
@@ -304,6 +362,7 @@ summary via its CLI options in [scripts/summarize/summaries.py](scripts/summariz
 | [scripts/measure/measuring.py](scripts/measure/measuring.py) | Remote execution and measurement runner |
 | [scripts/measure/Recorder.py](scripts/measure/Recorder.py) | SEM6000 recording logic |
 | [scripts/calculate/ichnos.py](scripts/calculate/ichnos.py) | Run Ichnos on collected execution traces |
+| [scripts/calculate/post_run.py](scripts/calculate/post_run.py) | Re-run nf-co2footprint on stored traces with alternative power models |
 | [scripts/summarize/summaries.py](scripts/summarize/summaries.py) | Generate combined TSV summaries |
 | [scripts/visualize/visualize.py](scripts/visualize/visualize.py) | Standard plotting helpers |
 
