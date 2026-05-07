@@ -29,7 +29,7 @@ fi
 echo "--- ${MACHINE} / 4.1 / standard ---"
 echo "Models: ${MODEL_NAMES}  PUE: ${PUE}"
 
-cmd=(uv run python "$REPO_ROOT/scripts/calculate/ichnos.py" \
+cmd=(uv run python -m scripts.calculate.ichnos \
     --measurements-dir "$REPO_ROOT/out/measurements/${MACHINE}/4.1/standard/pipelines" \
     --model-names ${MODEL_NAMES} \
     --pue "${PUE}")

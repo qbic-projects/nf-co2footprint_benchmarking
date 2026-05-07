@@ -3,11 +3,18 @@
 import shutil
 from typing import Any
 import os
-from os.path import join, normpath
+import sys
+from os.path import join, normpath, dirname
 import yaml
 import subprocess
 from tqdm.auto import tqdm
 import pandas as pd
+
+# Ensure project root is on sys.path for package-relative imports
+# (when run as a script, sys.path[0] is the script's directory, not the project root)
+_scripts_root = normpath(join(dirname(__file__), "..", ".."))
+if _scripts_root not in sys.path:
+    sys.path.insert(0, _scripts_root)
 
 from scripts.logging.logging import logger
 
@@ -33,9 +40,12 @@ class Runner:
 
         # Fixed folders
         self.ichnos_trace_dir = join(self.ichnos_dir, "data", "trace")
+        os.makedirs(self.ichnos_trace_dir, exist_ok=True)
         self.ichnos_universal_trace_dir = join(self.ichnos_dir, "data", "universal_traces")
+        os.makedirs(self.ichnos_universal_trace_dir, exist_ok=True)
         self.ichnos_node_path = join(self.ichnos_dir, "node_config_models", "nodes.json")
         self.ichnos_output_path = join(self.ichnos_dir, "output")
+        os.makedirs(self.ichnos_output_path, exist_ok=True)
 
 
     def update(self):
@@ -251,7 +261,6 @@ class Runner:
 
 # CLI
 import argparse
-from os.path import dirname
 
 def main(
     measurements_dir: str | None = None,
