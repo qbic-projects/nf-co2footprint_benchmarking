@@ -1,0 +1,185 @@
+from pathlib import Path
+import pandas as pd
+import numpy as np
+
+METHOD_FILES = {
+    "Wattmeter": "summary_wattmeter_runs.tsv",
+    "RAPL": "summary_rapl_runs.tsv",
+    "Plugin": "summary_plugin_runs.tsv",
+    "Ichnos": "summary_ichnos_linear_runs.tsv",
+}
+
+ENERGY = "energy_consumption[Wh]"
+
+
+def _load_method(version_path: str, run: str, method: str, exclude: list[str]) -> pd.DataFrame:
+    fp = Path(version_path) / run / "summaries" / METHOD_FILES[method]
+    if not fp.exists():
+        return pd.DataFrame()
+    df = pd.read_csv(fp, sep="\t")
+    if exclude:
+        df = df[~df["pipeline"].isin(exclude)]
+    df = df.sort_values(["pipeline", "timestamp"]).reset_index(drop=True)
+    df["trial_index"] = df.groupby("pipeline").cumcount()
+    df["run"] = run
+    return df
+
+
+def load_and_merge_summaries(
+    version_path: str,
+    runs: list[str],
+    exclude_pipelines: list[str] | None = None,
+    run_rename_map: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """
+    Load all measurement and estimation summaries and align trials by
+    (run, pipeline, sequential timestamp order).
+
+    Parameters
+    ----------
+    version_path : str
+        Path to the version directory (e.g. ``out/measurements/ramses/4.1``).
+    runs : list[str]
+        Run subdirectory names (e.g. ``["standard", "parallel", "heavy"]``).
+    exclude_pipelines : list[str] | None
+        Pipeline names to exclude (default ``["demo"]``).
+    run_rename_map : dict[str, str] | None
+        Optional mapping to rename run labels, e.g.
+        ``{"parallel": "parallel-3"}``.
+
+    Returns a wide DataFrame with one row per trial and columns::
+
+        run, pipeline, trial_index
+        Wattmeter[Wh], RAPL[Wh], Plugin[Wh], Ichnos[Wh]
+
+    """
+    if exclude_pipelines is None:
+        exclude_pipelines = ["demo"]
+
+    frames: dict[str, pd.DataFrame] = {}
+    for method in METHOD_FILES:
+        trials = [_load_method(version_path, r, method, exclude_pipelines) for r in runs]
+        trials = [t for t in trials if not t.empty]
+        if not trials:
+            continue
+        frames[method] = pd.concat(trials, ignore_index=True)
+
+    first = list(frames.keys())[0]
+    merged = frames[first][["run", "pipeline", "trial_index"]].copy()
+    merged[f"{first}[Wh]"] = frames[first][ENERGY].values
+
+    for method in list(frames.keys())[1:]:
+        merged = pd.merge(
+            merged,
+            frames[method][["run", "pipeline", "trial_index", ENERGY]],
+            on=["run", "pipeline", "trial_index"],
+            how="outer",
+            suffixes=("", f"_{method}"),
+        )
+        merged = merged.rename(columns={ENERGY: f"{method}[Wh]"})
+        drop = [c for c in merged.columns if c.endswith(f"_{method}") and c != f"{method}[Wh]"]
+        merged = merged.drop(columns=drop)
+
+    if run_rename_map:
+        merged["run"] = merged["run"].replace(run_rename_map)
+
+    return merged
+
+
+def trial_level_errors(merged: pd.DataFrame) -> pd.DataFrame:
+    """
+    Compute per-trial percentage errors for each estimation method
+    against both reference bounds (RAPL as lower, Wattmeter as upper).
+
+    Returns a long-format DataFrame with columns::
+
+        run, pipeline, trial_index, method, reference, pe, ape, within_band
+
+    *pe*  = (estimate - reference) / reference
+    *ape* = |pe|
+    *within_band* = 1 if RAPL ≤ estimate ≤ Wattmeter, else 0
+    """
+    rows = []
+    estimate_methods = ["Plugin", "Ichnos"]
+    lower = "RAPL"
+    upper = "Wattmeter"
+
+    for _, trial in merged.iterrows():
+        rapl = trial[f"{lower}[Wh]"]
+        wm = trial[f"{upper}[Wh]"]
+        if pd.isna(rapl) or pd.isna(wm) or rapl <= 0:
+            continue
+
+        for method in estimate_methods:
+            est = trial[f"{method}[Wh]"]
+            if pd.isna(est) or est <= 0:
+                continue
+
+            for ref_name, ref_val in [("RAPL", rapl), ("Wattmeter", wm)]:
+                pe = (est - ref_val) / ref_val
+                rows.append({
+                    "run": trial["run"],
+                    "pipeline": trial["pipeline"],
+                    "trial_index": trial["trial_index"],
+                    "method": method,
+                    "reference": ref_name,
+                    "pe": pe,
+                    "ape": abs(pe),
+                })
+
+            within = int(rapl <= est <= wm)
+            rows.append({
+                "run": trial["run"],
+                "pipeline": trial["pipeline"],
+                "trial_index": trial["trial_index"],
+                "method": method,
+                "reference": "within_band",
+                "pe": within,
+                "ape": within,
+            })
+
+    return pd.DataFrame(rows)
+
+
+def compute_accuracy_metrics(error_df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Aggregate trial-level errors into per (method, pipeline, run) metrics.
+
+    Returns a DataFrame with columns::
+
+        method, pipeline, run, n_trials,
+        MPE_RAPL, MAPE_RAPL, std_PE_RAPL,
+        MPE_WM,   MAPE_WM,   std_PE_WM,
+        within_band_fraction
+    """
+    rows = []
+    for (method, pipeline, run), grp in error_df.groupby(["method", "pipeline", "run"]):
+        n = len(grp[grp["reference"] == "RAPL"]["pe"])
+        if n == 0:
+            continue
+
+        def _stats(ref: str):
+            sub = grp[grp["reference"] == ref]
+            pes = sub["pe"].values
+            return float(np.mean(pes)), float(np.mean(np.abs(pes))), float(np.std(pes, ddof=1))
+
+        mpe_r, mape_r, std_r = _stats("RAPL")
+        mpe_w, mape_w, std_w = _stats("Wattmeter")
+        wb = grp[grp["reference"] == "within_band"]["pe"].values
+        wb_frac = float(np.mean(wb)) if len(wb) > 0 else 0.0
+
+        rows.append({
+            "method": method,
+            "pipeline": pipeline,
+            "run": run,
+            "n_trials": n,
+            "MPE_RAPL[%]": mpe_r * 100,
+            "MAPE_RAPL[%]": mape_r * 100,
+            "std_PE_RAPL[%]": std_r * 100,
+            "MPE_WM[%]": mpe_w * 100,
+            "MAPE_WM[%]": mape_w * 100,
+            "std_PE_WM[%]": std_w * 100,
+            "within_band_fraction": wb_frac,
+        })
+
+    return pd.DataFrame(rows)
