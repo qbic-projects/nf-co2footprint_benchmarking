@@ -71,7 +71,7 @@ def load_and_merge_summaries(
     for method in list(frames.keys())[1:]:
         merged = pd.merge(
             merged,
-            frames[method][["run", "pipeline", "trial_index", ENERGY]],
+            frames[method][["run", "machine", "pipeline", "trial_index", ENERGY]],
             on=["run", "pipeline", "trial_index"],
             how="outer",
             suffixes=("", f"_{method}"),
