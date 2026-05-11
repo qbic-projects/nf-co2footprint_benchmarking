@@ -205,6 +205,9 @@ def faceted_scatter_plot(
     save: bool = False,
     save_dir = "out/plots",
 ) -> plt.Figure:
+    """
+    Make a faceted scatter plot to assess correlation between estimation and measurement.
+    """
     if machines is None:
         machines = data["machine"].unique().tolist()
 
