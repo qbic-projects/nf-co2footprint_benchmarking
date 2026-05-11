@@ -1,6 +1,8 @@
 import os
 from datetime import datetime
+from itertools import product
 
+from matplotlib.lines import Line2D
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -23,8 +25,8 @@ METHOD_PALETTE = {
 }
 
 REF_PALETTE = {
-    "RAPL": "#fc8d62",
-    "Wattmeter": "#66c2a5",
+    "RAPL": "#e7298a",
+    "Wattmeter": "#668ec2",
 }
 
 PIPELINE_PALETTE = {
@@ -34,7 +36,14 @@ PIPELINE_PALETTE = {
     "demo": "#1b9e77",
 }
 
-RUN_ORDER = ["standard", "parallel-3", "parallel-2", "heavy"]
+PIPELINE_MARKERS = {
+    "detaxizer": "o",
+    "taxprofiler": "D",
+    "rnaseq": "X",
+    "demo": "*"
+}
+
+RUN_ORDER = ["standard", "parallel-2", "parallel-3"]
 
 
 def _melt_for_plot(merged: pd.DataFrame) -> pd.DataFrame:
@@ -51,6 +60,7 @@ def plot_percentage_errors(
     error_df: pd.DataFrame,
     run_order: list[str] | None = None,
     pipeline_palette: dict[str, str] | None = None,
+    pipeline_markers: dict[str, str] | None = None,
     save: bool = False,
     save_dir: str = "out/plots",
 ) -> plt.Figure:
@@ -66,6 +76,8 @@ def plot_percentage_errors(
     """
     if run_order is None:
         run_order = RUN_ORDER
+    if pipeline_markers is None:
+        pipeline_markers = PIPELINE_MARKERS
     if pipeline_palette is None:
         pipeline_palette = PIPELINE_PALETTE
 
@@ -84,40 +96,51 @@ def plot_percentage_errors(
     for ax, method in zip(axes, methods):
         data = plot_df[plot_df["method"] == method]
 
-        # ── scatter: each trial coloured by pipeline ──
+        # ── scatter: each trial coloured by reference and marked by pipeline ──
         pipelines_in_data = sorted(data["pipeline"].unique())
-        for pipe in pipelines_in_data:
-            pipe_data = data[data["pipeline"] == pipe]
+        references_in_data = sorted(data["reference"].unique())
+        for pipe, reference in product(pipelines_in_data, references_in_data):
+            pipe_data = data[(data["pipeline"] == pipe) & (data["reference"] == reference)]
             if pipe_data.empty:
                 continue
             x_base = np.array([list(run_order).index(r) for r in pipe_data["run"]])
             jitter = np.random.default_rng(42).uniform(-0.18, 0.18, len(pipe_data))
             x_pos = x_base + jitter
-            colour = pipeline_palette.get(pipe, "#333333")
+            marker = pipeline_markers.get(pipe, "O")
+            color = REF_PALETTE.get(reference, "#333333")
             ax.scatter(
                 x_pos, pipe_data["pe"] * 100,
-                color=colour, edgecolor="black",
+                color=color, marker=marker, edgecolor="black",
                 linewidth=0.3, s=25, alpha=0.55, label=pipe, zorder=3,
             )
 
         # ── mean ± SD markers, coloured by reference ──
-        for ref in ["RAPL", "Wattmeter"]:
+        for ref in references_in_data:
             ref_data = data[data["reference"] == ref]
             if ref_data.empty:
                 continue
+            mapes = []
+            x_positions = []
             for ri in run_order:
                 sub = ref_data[ref_data["run"] == ri]
                 if sub.empty:
                     continue
                 mean = sub["pe"].mean() * 100
                 std = sub["pe"].std(ddof=1) * 100
-                xi = list(run_order).index(ri) + (0.22 if ref == "RAPL" else -0.22)
+
+                # Shifts the bars to the left
+                x_pos = list(run_order).index(ri) - 0.22
+                mapes.append(mean)
+                x_positions.append(x_pos)
+
                 ax.errorbar(
-                    xi, mean, yerr=std, fmt="o",
+                    x_pos, mean, yerr=std, fmt=".",
                     color=REF_PALETTE[ref], capsize=4, capthick=1.5,
-                    markersize=9, markeredgecolor="black", markeredgewidth=0.5,
+                    markersize=8, markeredgecolor="black", markeredgewidth=0.5,
                     zorder=4,
                 )
+            # Make lineplot
+            ax.plot(x_positions, mapes, color=REF_PALETTE[ref])
 
         ax.axhline(0, color="gray", linestyle="--", linewidth=0.8)
         ax.set_title(f"Method: {method}")
@@ -125,26 +148,31 @@ def plot_percentage_errors(
         ax.set_ylabel("Percentage error [%]")
         ax.set_xticks(range(len(run_order)))
         ax.set_xticklabels(run_order)
-
+        
         # ── dual-section legend ──
+        # Pipeline markers
         pipe_patches = [
-            Patch(color=pipeline_palette.get(p, "#333"), label=p)
-            for p in pipelines_in_data
+            Line2D([0], [0], color="#ffffff", markerfacecolor="#333333", marker=pipeline_markers.get(pipeline, "O"), label=pipeline)
+            for pipeline in pipelines_in_data
         ]
-        ref_patches = [
-            Patch(color=REF_PALETTE[r], label=r) for r in ["RAPL", "Wattmeter"]
-        ]
-
         leg1 = ax.legend(
             handles=pipe_patches, title="Pipeline",
-            frameon=True, loc="upper left", bbox_to_anchor=(0, 1),
+            frameon=True, loc="upper left", bbox_to_anchor=(0.2, 1),
         )
         ax.add_artist(leg1)
-        ax.legend(
+        
+        # Reference palette
+        ref_patches = [
+            Patch(color=REF_PALETTE[r], label=r)
+            for r in references_in_data
+        ]
+        leg2 = ax.legend(
             handles=ref_patches, title="Reference",
             frameon=True, loc="upper left",
-            bbox_to_anchor=(0, 0.85),
+            bbox_to_anchor=(0, 1),
         )
+        ax.add_artist(leg2)
+
 
     fig.suptitle(
         "Estimation error relative to RAPL (lower bound) and Wattmeter (upper bound)",
@@ -161,3 +189,4 @@ def plot_percentage_errors(
         )
 
     return fig
+
