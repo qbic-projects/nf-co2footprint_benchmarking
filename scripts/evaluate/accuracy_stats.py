@@ -9,7 +9,9 @@ METHOD_FILES = {
     "Ichnos": "summary_ichnos_linear_runs.tsv",
 }
 
-ENERGY = "energy_consumption[Wh]"
+METHODS = ["Wattmeter", "RAPL", "Plugin", "Plugin_CPU", "Plugin_memory", "Ichnos"]
+
+ENERGY = "energy_consumption"
 
 
 def _load_method(version_path: str, run: str, method: str, exclude: list[str]) -> pd.DataFrame:
@@ -24,10 +26,21 @@ def _load_method(version_path: str, run: str, method: str, exclude: list[str]) -
     df["run"] = run
     return df
 
+def _split_first_underscore(s: str):
+    split = s.split("_")
+    s1 = split[0]
+    s2 = "_".join(split[1:]) if len(split) > 1 else None
+    return s1, s2
+
+def _get_energy_str(suffix: str|None):
+    energy = ENERGY if suffix is None else f"{ENERGY} {suffix}"
+    return energy  + "[Wh]"
+
 
 def load_and_merge_summaries(
     version_path: str,
     runs: list[str],
+    methods: list[str] = METHODS,
     exclude_pipelines: list[str] | None = None,
     run_rename_map: dict[str, str] | None = None,
 ) -> pd.DataFrame:
@@ -50,33 +63,40 @@ def load_and_merge_summaries(
     Returns a wide DataFrame with one row per trial and columns::
 
         run, pipeline, trial_index
-        Wattmeter[Wh], RAPL[Wh], Plugin[Wh], Ichnos[Wh]
+        Wattmeter[Wh], RAPL[Wh], Plugin[Wh], Plugin_CPU[Wh], Plugin_Memory[Wh], Ichnos[Wh]
 
     """
     if exclude_pipelines is None:
         exclude_pipelines = ["demo"]
 
     frames: dict[str, pd.DataFrame] = {}
-    for method in METHOD_FILES:
-        trials = [_load_method(version_path, r, method, exclude_pipelines) for r in runs]
+    for method in methods:
+        tool, suffix = _split_first_underscore(method)
+        if tool in frames:
+            continue
+        trials = [_load_method(version_path, r, tool, exclude_pipelines) for r in runs]
         trials = [t for t in trials if not t.empty]
         if not trials:
             continue
-        frames[method] = pd.concat(trials, ignore_index=True)
+        frames[tool] = pd.concat(trials, ignore_index=True)
 
-    first = list(frames.keys())[0]
-    merged = frames[first][["run", "pipeline", "trial_index"]].copy()
-    merged[f"{first}[Wh]"] = frames[first][ENERGY].values
+    first_method = methods[0]
+    tool, suffix = _split_first_underscore(first_method)
+    merged = frames[tool][["run", "pipeline", "trial_index"]].copy()
+    energy = _get_energy_str(suffix)
+    merged[f"{first_method}[Wh]"] = frames[first_method][energy].values
 
-    for method in list(frames.keys())[1:]:
+    for method in methods[1:]:
+        tool, suffix = _split_first_underscore(method)
+        energy = _get_energy_str(suffix)
         merged = pd.merge(
             merged,
-            frames[method][["run", "machine", "pipeline", "trial_index", ENERGY]],
+            frames[tool][["run", "machine", "pipeline", "trial_index", energy]],
             on=["run", "pipeline", "trial_index"],
             how="outer",
             suffixes=("", f"_{method}"),
         )
-        merged = merged.rename(columns={ENERGY: f"{method}[Wh]"})
+        merged = merged.rename(columns={energy: f"{method}[Wh]"})
         drop = [c for c in merged.columns if c.endswith(f"_{method}") and c != f"{method}[Wh]"]
         merged = merged.drop(columns=drop)
 
@@ -86,7 +106,7 @@ def load_and_merge_summaries(
     return merged
 
 
-def trial_level_errors(merged: pd.DataFrame) -> pd.DataFrame:
+def trial_level_errors(merged: pd.DataFrame, ) -> pd.DataFrame:
     """
     Compute per-trial percentage errors for each estimation method
     against both reference bounds (RAPL as lower, Wattmeter as upper).
@@ -100,7 +120,7 @@ def trial_level_errors(merged: pd.DataFrame) -> pd.DataFrame:
     *within_band* = 1 if RAPL ≤ estimate ≤ Wattmeter, else 0
     """
     rows = []
-    estimate_methods = ["Plugin", "Ichnos"]
+    estimate_methods = ["Plugin", "Plugin_CPU", "Ichnos"]
     lower = "RAPL"
     upper = "Wattmeter"
 

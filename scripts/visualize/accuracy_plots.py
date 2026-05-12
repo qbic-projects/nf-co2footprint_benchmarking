@@ -126,15 +126,15 @@ def plot_percentage_errors(
                 continue
             mapes = []
             x_positions = []
-            for ri in run_order:
-                sub = ref_data[ref_data["run"] == ri]
+            for run in run_order:
+                sub = ref_data[ref_data["run"] == run]
                 if sub.empty:
                     continue
                 mean = sub["pe"].mean() * 100
                 std = sub["pe"].std(ddof=1) * 100
 
                 # Shifts the bars to the left
-                x_pos = list(run_order).index(ri) - 0.22
+                x_pos = list(run_order).index(run) - 0.22
                 mapes.append(mean)
                 x_positions.append(x_pos)
 
