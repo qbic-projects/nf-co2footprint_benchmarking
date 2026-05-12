@@ -226,7 +226,8 @@ Typical outputs:
 - `summary_ichnos_linear_runs.tsv`
 - `summary_ichnos_minmax_runs.tsv`
 
-Each row corresponds to **one workflow repetition** for one measurement method.
+Each row corresponds to **one workflow repetition** (or one parallel batch — see
+[Parallel Run Handling](#parallel-run-handling) below) for one measurement method.
 
 ## Important Summary Columns
 
@@ -282,6 +283,9 @@ Not every summary file contains all columns, but these are the most important on
 - In `summary_execution_trace_runs.tsv`, the reported runtime and resource columns
   come from the Nextflow execution trace and are not identical to wall-plug runtime.
 
+- In parallel-run summaries (see below), `runtime[s]` is the **maximum** across
+  concurrent instances in the batch, not the sum or average.
+
 ## Regenerating Summaries
 
 To regenerate summaries for a single benchmark run:
@@ -295,6 +299,56 @@ uv run python -m scripts.summarize.summaries \
 
 The summary script can also process a directory of runs or create a version-level
 summary via its CLI options in [scripts/summarize/summaries.py](scripts/summarize/summaries.py).
+
+## Parallel Run Handling
+
+When a run directory name contains ``parallel`` (e.g. ``parallel-2``, ``parallel-3``),
+the summariser treats the data as originating from **concurrent workflow instances**
+rather than sequential repetitions.
+
+### Batch detection
+
+Within each pipeline directory, files are sorted by their embedded timestamp
+(``YYYY-MM-DD_HH-MM-SS`` in the filename). Consecutive files with a timestamp
+gap of **≤1 second** are grouped into the same **parallel batch**.  A larger
+gap starts a new batch.
+
+Example for a ``parallel-3`` run (3 concurrent instances)::
+
+    Batch 1  ───  instance_1  (11:34:06)
+              ├──  instance_2  (11:34:07)   ← gap ≤ 1 s
+              └──  instance_3  (11:34:08)
+    Batch 2  ───  instance_1  (14:48:23)
+              ├──  instance_2  (14:48:24)
+              └──  instance_3  (14:48:25)
+                …
+
+### Per-batch aggregation
+
+Each parallel batch produces **one row** per summary table.  Within a batch:
+
+| Summary table | Aggregation | Rationale |
+|---------------|-------------|-----------|
+| ``summary_wattmeter_runs.tsv`` | **mean** of numeric columns | All instances share the same wall-plug measurement window; averaging reduces noise |
+| ``summary_rapl_runs.tsv`` | **mean** of numeric columns | Same argument — RAPL captures total CPU energy over the overlapping window |
+| ``summary_plugin_runs.tsv`` | **sum** of numeric columns | Plugin estimates per-instance task energy; summing gives the total estimated energy of the batch |
+| ``summary_session_runs.tsv`` | **sum** of numeric columns | Each session contributes its own resource totals |
+| ``summary_execution_trace_runs.tsv`` | **sum** of numeric columns | Each execution trace contributes its own I/O, CPU, and memory totals |
+| ``summary_ichnos_*_runs.tsv`` | **sum** of numeric columns | Per-instance post-hoc estimates are additive |
+
+**Special column:** ``runtime[s]`` is always reduced with **max** (not mean or sum),
+regardless of the table — for a parallel batch the relevant wall-clock runtime
+is the longest single instance, not the sum of overlapping runtimes.
+
+### Effect on data volume
+
+The number of summary rows decreases from ``N_files`` to ``N_batches``:
+
+| Run | Instances per batch | Files per pipeline | Batches per pipeline |
+|-----|---------------------|--------------------|--------------------|
+| ``standard`` | 1 (sequential) | 5–6 | 5–6 (unchanged) |
+| ``parallel-2`` | 2 | 6 | 3 |
+| ``parallel-3`` | 3 | 12 | 4 |
 
 ## Post-Run Re-estimation
 
@@ -364,7 +418,51 @@ A shell script that runs both variants for all machines and run directories is p
 | [scripts/calculate/ichnos.py](scripts/calculate/ichnos.py) | Run Ichnos on collected execution traces |
 | [scripts/calculate/post_run.py](scripts/calculate/post_run.py) | Re-run nf-co2footprint on stored traces with alternative power models |
 | [scripts/summarize/summaries.py](scripts/summarize/summaries.py) | Generate combined TSV summaries |
+| [scripts/evaluate/accuracy_stats.py](scripts/evaluate/accuracy_stats.py) | Compute accuracy metrics (MPE, MAPE, within-band fraction) |
 | [scripts/visualize/visualize.py](scripts/visualize/visualize.py) | Standard plotting helpers |
+| [scripts/visualize/accuracy_plots.py](scripts/visualize/accuracy_plots.py) | Accuracy analysis plots (faceted energy, percentage errors) |
+
+## Accuracy Analysis
+
+Scripts in `scripts/evaluate/` and `scripts/visualize/` compute and visualise
+the accuracy of estimation methods (nf-co2footprint plugin, Ichnos) relative to
+the lower bound (RAPL / `perf`) and the upper bound (Wattmeter wall-plug).
+
+### Console usage
+
+```python
+from scripts.evaluate.accuracy_stats import (
+    load_and_merge_summaries,
+    trial_level_errors,
+    compute_accuracy_metrics,
+)
+from scripts.visualize.accuracy_plots import (
+    plot_faceted_energy,
+    plot_percentage_errors,
+)
+
+df = load_and_merge_summaries(
+    "out/measurements/ramses/4.1",
+    ["standard", "parallel-3", "parallel-2", "heavy"],
+    run_rename_map={"parallel": "parallel-3"},
+)
+
+errors = trial_level_errors(df)
+metrics = compute_accuracy_metrics(errors)
+print(metrics.to_string(index=False))
+
+plot_faceted_energy(df).show()
+plot_percentage_errors(errors).show()
+```
+
+### Metrics
+
+| Metric | Formula | Interpretation |
+|--------|---------|---------------|
+| MPE | mean((est − ref) / ref) | Systematic bias (+ = overestimation) |
+| MAPE | mean(abs((est − ref) / ref)) | Relative error magnitude |
+| Std PE | std((est − ref) / ref) | Variability across repetitions |
+| Within-band | RAPL ≤ est ≤ Wattmeter | Fraction of trials inside the plausible energy range |
 
 ## Notebooks
 

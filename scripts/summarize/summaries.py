@@ -790,6 +790,91 @@ def summarize_execution_trace(path: str, run_name: str = "", machine: str = "", 
 
 
 # --- Run / folder / version aggregation -------------------------------------
+# --- Parallel run helpers ----------------------------------------------------
+
+
+def _extract_file_timestamp(path: str) -> datetime | None:
+    """Extract a datetime from a filename matching ``YYYY-MM-DD_HH-MM-SS``."""
+    base = os.path.basename(path)
+    match = re.search(r"\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}", base)
+    if match:
+        return datetime.strptime(match.group(), "%Y-%m-%d_%H-%M-%S")
+    return None
+
+
+def _detect_parallel_batches(
+    paths: list[str], threshold_s: float = 1.0
+) -> list[list[str]]:
+    """
+    Group file paths into parallel batches based on timestamp proximity.
+
+    Files whose extracted timestamps differ by at most *threshold_s* seconds
+    are placed in the same batch.  A gap larger than *threshold_s* starts a
+    new batch.
+    """
+    if len(paths) <= 1:
+        return [paths]
+
+    ts_pairs = [(p, _extract_file_timestamp(p)) for p in paths]
+    ts_pairs = [(p, ts) for p, ts in ts_pairs if ts is not None]
+
+    if len(ts_pairs) <= 1:
+        return [paths]
+
+    ts_pairs.sort(key=lambda x: x[1])
+
+    batches: list[list[str]] = [[ts_pairs[0][0]]]
+    for i in range(1, len(ts_pairs)):
+        gap = (ts_pairs[i][1] - ts_pairs[i - 1][1]).total_seconds()
+        if gap <= threshold_s:
+            batches[-1].append(ts_pairs[i][0])
+        else:
+            batches.append([ts_pairs[i][0]])
+    return batches
+
+
+def _aggregate_batch_rows(
+    dfs: list[pd.DataFrame], how: str
+) -> pd.DataFrame:
+    """
+    Aggregate a list of one-row DataFrames from concurrent instances into a
+    single representative row.
+
+    Parameters
+    ----------
+    dfs : list[pd.DataFrame]
+        One-row DataFrames produced by a summariz* function.
+    how : {"mean", "sum"}
+        * ``"mean"`` – average numeric columns (for wattmeter / RAPL).
+        * ``"sum"``   – sum numeric columns (for plugin, Ichnos, sessions, …).
+
+    ``runtime[s]`` is always reduced with *max*, regardless of *how*.
+    """
+    if not dfs:
+        return pd.DataFrame()
+    if len(dfs) == 1:
+        return dfs[0].copy()
+
+    base = dfs[0].copy()
+    numeric_cols = base.select_dtypes(include=[np.number]).columns
+
+    for col in numeric_cols:
+        vals = [df[col].iloc[0] for df in dfs]
+        if col == "runtime[s]":
+            base[col] = max(vals)
+        elif how == "mean":
+            base[col] = np.mean(vals)
+        else:
+            base[col] = np.sum(vals)
+
+    return base
+
+
+def _is_parallel_run(run_name: str) -> bool:
+    """Return True when *run_name* indicates a parallel-execution run."""
+    return "parallel" in run_name.lower()
+
+
 def summarize_run_summary_tables(
         run_path: str,
         machine: str,
@@ -870,38 +955,100 @@ def summarize_run_summary_tables(
             ichnos_paths = select_from_list(os.listdir(model_path), lambda x: x.startswith("ichnos_") and x.endswith("-summary.txt") and not x.endswith("-detailed-summary.txt"), lambda x: join(model_path, x))            
             measurement_paths = add_filled(measurement_paths, ichnos_model, ichnos_paths)
 
-        check_num_runs(measurement_paths)
+        is_parallel = _is_parallel_run(run_name)
+
+        if is_parallel:
+            num_counts = {lbl: len(p) for lbl, p in measurement_paths.items()}
+            if len(set(num_counts.values())) != 1:
+                logger.log(
+                    f"Inconsistent file counts in parallel run '{run_name}': "
+                    f"{num_counts}",
+                    level="WARNING",
+                )
+        else:
+            check_num_runs(measurement_paths)
 
         # Collect lines for final tables
         for label, paths in measurement_paths.items():
             if label not in summary_dfs:
                 summary_dfs[label] = pd.DataFrame()
 
+            if is_parallel:
+                batches = _detect_parallel_batches(paths, threshold_s=1.0)
+                how = "mean" if label in ("wattmeter", "rapl") else "sum"
+            else:
+                batches = [[p] for p in paths]
+                how = "mean"  # unused — each batch has exactly 1 file
+
             match label.split("_")[0]:
                 case "wattmeter":
-                    for path in paths:
-                        wattmeter_df = summarize_wattmeter(path, run_name, machine, background_W)
-                        summary_dfs[label] = pd.concat([summary_dfs[label], wattmeter_df], ignore_index=True)
-                
+                    for batch in batches:
+                        batch_dfs = [
+                            summarize_wattmeter(p, run_name, machine, background_W)
+                            for p in batch
+                        ]
+                        summary_dfs[label] = pd.concat(
+                            [summary_dfs[label], _aggregate_batch_rows(batch_dfs, how)],
+                            ignore_index=True,
+                        )
+
                 case "execution":
-                    for i, path in enumerate(paths):
-                        summary_dfs[label] = pd.concat([summary_dfs[label], summarize_execution_trace(path, run_name, machine, pipeline)])
+                    for batch in batches:
+                        batch_dfs = [
+                            summarize_execution_trace(p, run_name, machine, pipeline)
+                            for p in batch
+                        ]
+                        summary_dfs[label] = pd.concat(
+                            [summary_dfs[label], _aggregate_batch_rows(batch_dfs, how)],
+                            ignore_index=True,
+                        )
 
                 case "plugin":
-                    for path in paths:
-                        summary_dfs[label] = pd.concat([summary_dfs[label], summarize_co2trace(path, run_name, machine)], ignore_index=True)
+                    for batch in batches:
+                        batch_dfs = [
+                            summarize_co2trace(p, run_name, machine)
+                            for p in batch
+                        ]
+                        summary_dfs[label] = pd.concat(
+                            [summary_dfs[label], _aggregate_batch_rows(batch_dfs, how)],
+                            ignore_index=True,
+                        )
 
                 case "session":
-                    for path in paths:
-                        summary_dfs[label] = pd.concat([summary_dfs[label], summarize_co2session(path, run_name, machine)], ignore_index=True)
-                
-                case "ichnos":                    
-                    for path in paths:
-                        summary_dfs[label] = pd.concat([summary_dfs[label], summarize_ichnos(path, run_name, machine=machine, pipeline=pipeline)], ignore_index=True)
-                
+                    for batch in batches:
+                        batch_dfs = [
+                            summarize_co2session(p, run_name, machine)
+                            for p in batch
+                        ]
+                        summary_dfs[label] = pd.concat(
+                            [summary_dfs[label], _aggregate_batch_rows(batch_dfs, how)],
+                            ignore_index=True,
+                        )
+
+                case "ichnos":
+                    for batch in batches:
+                        batch_dfs = [
+                            summarize_ichnos(p, run_name, machine=machine, pipeline=pipeline)
+                            for p in batch
+                        ]
+                        summary_dfs[label] = pd.concat(
+                            [summary_dfs[label], _aggregate_batch_rows(batch_dfs, how)],
+                            ignore_index=True,
+                        )
+
                 case "rapl":
-                    for path in paths:
-                        summary_dfs[label] = pd.concat([summary_dfs[label], summarize_rapl(path, run_name, machine=machine, pipeline=pipeline, background_W=background_rapl_W)], ignore_index=True)
+                    for batch in batches:
+                        batch_dfs = [
+                            summarize_rapl(
+                                p, run_name, machine=machine, pipeline=pipeline,
+                                background_W=background_rapl_W,
+                            )
+                            for p in batch
+                        ]
+                        summary_dfs[label] = pd.concat(
+                            [summary_dfs[label], _aggregate_batch_rows(batch_dfs, how)],
+                            ignore_index=True,
+                        )
         
 
     # --- 3. Finalize combined summary table -------------------------------

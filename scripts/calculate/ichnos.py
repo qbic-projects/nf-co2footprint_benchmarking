@@ -3,11 +3,18 @@
 import shutil
 from typing import Any
 import os
-from os.path import join, normpath
+import sys
+from os.path import join, normpath, dirname
 import yaml
 import subprocess
 from tqdm.auto import tqdm
 import pandas as pd
+
+# Ensure project root is on sys.path for package-relative imports
+# (when run as a script, sys.path[0] is the script's directory, not the project root)
+_scripts_root = normpath(join(dirname(__file__), "..", ".."))
+if _scripts_root not in sys.path:
+    sys.path.insert(0, _scripts_root)
 
 from scripts.logging.logging import logger
 
@@ -33,9 +40,12 @@ class Runner:
 
         # Fixed folders
         self.ichnos_trace_dir = join(self.ichnos_dir, "data", "trace")
+        os.makedirs(self.ichnos_trace_dir, exist_ok=True)
         self.ichnos_universal_trace_dir = join(self.ichnos_dir, "data", "universal_traces")
+        os.makedirs(self.ichnos_universal_trace_dir, exist_ok=True)
         self.ichnos_node_path = join(self.ichnos_dir, "node_config_models", "nodes.json")
         self.ichnos_output_path = join(self.ichnos_dir, "output")
+        os.makedirs(self.ichnos_output_path, exist_ok=True)
 
 
     def update(self):
@@ -185,6 +195,8 @@ class Runner:
             self,
             measurements_dir: str | None = None,
             model_names: list[str] = ["linear", "baseline", "minmax"],
+            pipelines: list[str] | None = None,
+            pue: float = 1.0,
             verbose: bool = True,
         ):
         measurements_dir = measurements_dir or normpath(join(self.base_dir, "out", "measurements"))
@@ -200,10 +212,14 @@ class Runner:
 
             # Extract workflow and machine names from the folder structure
             run_path, workflow = os.path.split(root)  # e.g. ...machine/version/run/pipelines/workflow
-            pipelines_path, pipelines = os.path.split(run_path)
+            pipelines_path, _ = os.path.split(run_path)
             version_path, run = os.path.split(pipelines_path)  # e.g. .../run
             machine_path, version = os.path.split(version_path)  # e.g. .../version
             measurements_path, machine = os.path.split(machine_path)  # e.g. .../machine
+
+            # Skip if a pipeline filter was given and this workflow is not in it
+            if pipelines is not None and workflow not in pipelines:
+                continue
 
             # For every trace file and every model name
             trace_iterator = tqdm(trace_files, f"in {root}") if verbose else trace_files
@@ -219,6 +235,7 @@ class Runner:
                         workflow=workflow,
                         trace_file=trace_file,
                         machine=machine,
+                        pue=pue,
                         model_name=model_name,
                         machine_path=machine_path,
                         workflow_path=root,
@@ -240,3 +257,41 @@ class Runner:
                         machine_path=machine_path,
                         workflow_path=root,
                     )
+
+
+# CLI
+import argparse
+
+def main(
+    measurements_dir: str | None = None,
+    model_names: list[str] | None = None,
+    pipelines: list[str] | None = None,
+    pue: float = 1.0,
+    verbose: bool = True,
+    base_dir: str | None = None,
+):
+    base_dir = base_dir or normpath(join(dirname(__file__), "..", ".."))
+    runner = Runner(base_dir=base_dir)
+    runner.calculate_emissions(
+        measurements_dir=measurements_dir,
+        model_names=model_names or ["linear", "baseline", "minmax"],
+        pipelines=pipelines,
+        pue=pue,
+        verbose=verbose,
+    )
+
+argparser = argparse.ArgumentParser(
+    "ichnos",
+    usage="uv run python scripts/calculate/ichnos.py --measurements-dir out/measurements/firefly/4.1/standard/pipelines",
+)
+argparser.add_argument("--measurements-dir", help="Root directory to walk for execution traces")
+argparser.add_argument("--model-names", nargs="+", default=["linear", "baseline", "minmax"], help="Power model names to use")
+argparser.add_argument("--pipelines", nargs="+", help="Only process these pipelines (e.g. demo detaxizer)")
+argparser.add_argument("--pue", type=float, default=1.0, help="Power Usage Effectiveness")
+argparser.add_argument("--base-dir", help="Project root (auto-detected if omitted)")
+argparser.add_argument("--verbose", action="store_true", default=True, help="Show progress bars")
+argparser.add_argument("--no-verbose", action="store_false", dest="verbose")
+
+if __name__ == "__main__":
+    args = argparser.parse_args()
+    main(**vars(args))
