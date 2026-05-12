@@ -325,7 +325,7 @@ def summarize_wattmeter(
     return pd.DataFrame({k: [v] for k, v in summary.items()})
 
 
-def summarize_co2trace(path: str, run_name: str, machine: str) -> pd.DataFrame:
+def summarize_co2trace(path: str, run_name: str, machine: str, pipeline: str | None = None) -> pd.DataFrame:
     """
     Summarize a single nf-co2footprint plugin trace file into one aggregated row.
 
@@ -354,7 +354,7 @@ def summarize_co2trace(path: str, run_name: str, machine: str) -> pd.DataFrame:
     df = pd.read_csv(path, sep="\t")
 
     # Extract pipeline run name and machine name from the file path
-    name = os.path.split(os.path.dirname(path))[1]
+    name = pipeline if pipeline is not None else os.path.split(os.path.dirname(path))[1]
 
     # Extract and parse timestamp from the file name (after the 2nd underscore)
     timestamp = datetime.strptime(
@@ -412,26 +412,29 @@ def summarize_co2trace(path: str, run_name: str, machine: str) -> pd.DataFrame:
     return pd.DataFrame(summary)
 
 
-def summarize_co2session(path: str, run_name: str, machine: str) -> pd.DataFrame:
+def summarize_co2session(path: str, run_name: str, machine: str, pipeline: str | None = None) -> pd.DataFrame:
     """
-    Summarize a single nf-co2footprint session YAML file into one aggregated row.
+    Summarize a single nf-co2footprint session file into one aggregated row.
 
-    The top-level YAML entry represents session-level plugin output. This summary is
-    complementary to the trace-based workflow summary and exposes the session totals
-    reported in `co2footprint_data_<timestamp>.yaml`. Unlike the wattmeter, RAPL, and
-    Ichnos summaries, this method does not apply any background subtraction because
-    the session YAML already contains plugin-reported totals rather than direct
-    hardware measurements.
+    Handles both the YAML format produced during live pipeline runs
+    (``co2footprint_data_<timestamp>.yaml``, data under ``values`` key) and the
+    JSON provenance format produced by postRun (``co2footprint_data_<timestamp>.json``,
+    data under ``session`` key).
     """
     with open(path, "r") as in_file:
         info = yaml.load(in_file, Loader=LenientSafeLoader)
 
-    values = info["values"]
-    pipeline = os.path.split(os.path.dirname(path))[1]
-    timestamp = datetime.strptime(
-        "_".join(os.path.basename(path).removesuffix(".yaml").split("_")[2:]),
-        "%Y-%m-%d_%H-%M-%S",
-    )
+    values = info["values"] if "values" in info else info["session"]
+    if pipeline is None:
+        pipeline = os.path.split(os.path.dirname(path))[1]
+    ts = _extract_file_timestamp(path)
+    if ts is not None:
+        timestamp = ts
+    else:
+        timestamp = datetime.strptime(
+            "_".join(os.path.basename(path).removesuffix(".yaml").removesuffix(".json").split("_")[2:]),
+            "%Y-%m-%d_%H-%M-%S",
+        )
     time_units = {"ns", "mus", "ms", "s", "min", "h", "days", "weeks", "months", "years"}
 
     def raw_value(key: str, default=None):
@@ -945,6 +948,24 @@ def summarize_run_summary_tables(
         rapl_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.startswith("rapl_"), lambda x: join(pipeline_path, x))
         measurement_paths = add_filled(measurement_paths, "rapl", rapl_paths)
 
+        # Post-run trace files — same format as live plugin, summarized with summarize_co2trace.
+        # Labels start with "plugin_" so they fall into the existing "plugin" match case.
+        for post_run_label, dir_name in (
+            ("plugin_post_run", "post_run"),
+            ("plugin_post_run_linear_fit", "post_run_linear_fit"),
+            ("plugin_post_run_quadratic_fit", "post_run_quadratic_fit"),
+            ("plugin_post_run_static_to_TDP", "post_run_static_to_TDP"),
+        ):
+            pr_path = join(pipeline_path, dir_name)
+            if os.path.isdir(pr_path):
+                pr_trace_paths = select_from_list(
+                    os.listdir(pr_path),
+                    lambda x: x.startswith("co2footprint_trace"),
+                    lambda x: join(pr_path, x),
+                )
+                if pr_trace_paths:
+                    measurement_paths = add_filled(measurement_paths, post_run_label, pr_trace_paths)
+
         # Use all given ichnos models
         for ichnos_model in ichnos_models:
             model_path = join(pipeline_path, ichnos_model)
@@ -1006,7 +1027,7 @@ def summarize_run_summary_tables(
                 case "plugin":
                     for batch in batches:
                         batch_dfs = [
-                            summarize_co2trace(p, run_name, machine)
+                            summarize_co2trace(p, run_name, machine, pipeline=pipeline)
                             for p in batch
                         ]
                         summary_dfs[label] = pd.concat(
@@ -1020,6 +1041,10 @@ def summarize_run_summary_tables(
                             summarize_co2session(p, run_name, machine)
                             for p in batch
                         ]
+                        summary_dfs[label] = pd.concat(
+                            [summary_dfs[label], _aggregate_batch_rows(batch_dfs, how)],
+                            ignore_index=True,
+                        )
                         summary_dfs[label] = pd.concat(
                             [summary_dfs[label], _aggregate_batch_rows(batch_dfs, how)],
                             ignore_index=True,
