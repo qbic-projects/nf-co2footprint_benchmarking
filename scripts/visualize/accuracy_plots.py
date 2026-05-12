@@ -249,7 +249,7 @@ def faceted_scatter_plot(
             ax.scatter(x_mean, y_mean, marker="1", color="black", s=100, alpha=0.75, label=f'{machine} (mean)')
         
         # Add diagonal line to each facet
-        ax.plot(ax.get_xlim(), ax.get_ylim(), ls="--", color="grey", alpha=0.5)
+        ax.plot(ax.get_xlim(), ax.get_ylim(), ls="--", color="grey", alpha=0.5, label="Perfect estimation (1:1)")
 
     plt.legend(title="Legend", loc='lower right')
     fig = grid.figure
