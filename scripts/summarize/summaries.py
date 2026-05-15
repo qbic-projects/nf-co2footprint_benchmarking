@@ -368,7 +368,7 @@ def summarize_co2trace(path: str, run_name: str, machine: str, pipeline: str | N
         "run": run_name,
         "machine": machine,
         "pipeline": name,
-        "timestamp": pd.to_datetime(timestamp).round("min"),
+        "timestamp": pd.to_datetime(timestamp),
         "runtime[s]": 0.0,
         "energy_consumption CPU[Wh]": 0.0,
         "energy_consumption memory[Wh]": 0.0,
@@ -530,7 +530,7 @@ def summarize_co2session(path: str, run_name: str, machine: str, pipeline: str |
         "run": run_name,
         "machine": machine,
         "pipeline": pipeline,
-        "timestamp": pd.to_datetime(timestamp).round("min"),
+        "timestamp": pd.to_datetime(timestamp),
     }
 
     for key in values:
@@ -646,7 +646,7 @@ def summarize_perf(path: str, run_name: str = "", machine: str = "", pipeline: s
                 runtime_line = line
 
     runtime = float(runtime_line.replace("seconds time elapsed", "").strip())
-    energy_str = energy_line.strip().split(" ")[0]
+    energy_str = energy_line.strip().split(" ")[0].replace(",", "")
     try:
         energy_consumption = float(energy_str)
     except ValueError:
