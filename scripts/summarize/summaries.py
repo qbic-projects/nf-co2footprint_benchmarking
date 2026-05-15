@@ -942,8 +942,14 @@ def summarize_run_summary_tables(
         co2footprint_trace_paths = select_from_list( os.listdir(pipeline_path), lambda x: x.startswith("co2footprint_trace"), lambda x: join(pipeline_path, x))
         measurement_paths = add_filled(measurement_paths, "plugin", co2footprint_trace_paths)
 
-        co2footprint_session_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.startswith("co2footprint_data"), lambda x: join(pipeline_path, x))
-        measurement_paths = add_filled(measurement_paths, "session", co2footprint_session_paths)
+        post_run_dir = join(pipeline_path, "post_run")
+        if os.path.isdir(post_run_dir):
+            co2footprint_session_paths = select_from_list(
+                os.listdir(post_run_dir),
+                lambda x: x.startswith("co2footprint_data") and x.endswith(".json"),
+                lambda x: join(post_run_dir, x),
+            )
+            measurement_paths = add_filled(measurement_paths, "session", co2footprint_session_paths)
 
         rapl_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.startswith("rapl_"), lambda x: join(pipeline_path, x))
         measurement_paths = add_filled(measurement_paths, "rapl", rapl_paths)
@@ -1038,13 +1044,9 @@ def summarize_run_summary_tables(
                 case "session":
                     for batch in batches:
                         batch_dfs = [
-                            summarize_co2session(p, run_name, machine)
+                            summarize_co2session(p, run_name, machine, pipeline=pipeline)
                             for p in batch
                         ]
-                        summary_dfs[label] = pd.concat(
-                            [summary_dfs[label], _aggregate_batch_rows(batch_dfs, how)],
-                            ignore_index=True,
-                        )
                         summary_dfs[label] = pd.concat(
                             [summary_dfs[label], _aggregate_batch_rows(batch_dfs, how)],
                             ignore_index=True,
