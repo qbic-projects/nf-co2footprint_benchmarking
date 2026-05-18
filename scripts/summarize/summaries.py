@@ -1,4 +1,5 @@
 import os
+import sys
 import re
 from os.path import join
 from datetime import datetime
@@ -10,6 +11,12 @@ import yaml
 import argparse
 
 from tqdm.auto import tqdm
+
+# Ensure project root is on sys.path for package-relative imports
+# (when run as a script, sys.path[0] is the script's directory, not the project root)
+_scripts_root = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
+if _scripts_root not in sys.path:
+    sys.path.insert(0, _scripts_root)
 
 from scripts.logging.logging import logger
 
@@ -855,20 +862,22 @@ def _aggregate_batch_rows(
     """
     if not dfs:
         return pd.DataFrame()
-    if len(dfs) == 1:
-        return dfs[0].copy()
 
     base = dfs[0].copy()
-    numeric_cols = base.select_dtypes(include=[np.number]).columns
+    
+    if len(dfs) > 1:
+        numeric_cols = base.select_dtypes(include=[np.number]).columns
 
-    for col in numeric_cols:
-        vals = [df[col].iloc[0] for df in dfs]
-        if col == "runtime[s]":
-            base[col] = max(vals)
-        elif how == "mean":
-            base[col] = np.mean(vals)
-        else:
-            base[col] = np.sum(vals)
+        for col in numeric_cols:
+            vals = [df[col].iloc[0] for df in dfs]
+            if col == "runtime[s]":
+                base[col] = max(vals)
+            elif how == "mean":
+                base[col] = np.mean(vals)
+            else:
+                base[col] = np.sum(vals)
+
+    base["num_parallel"] = len(dfs)
 
     return base
 

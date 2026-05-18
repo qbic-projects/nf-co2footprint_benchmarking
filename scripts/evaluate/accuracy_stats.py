@@ -44,7 +44,6 @@ def load_and_merge_summaries(
     runs: list[str],
     methods: list[str] = METHODS,
     exclude_pipelines: list[str] | None = None,
-    run_rename_map: dict[str, str] | None = None,
 ) -> pd.DataFrame:
     """
     Load all measurement and estimation summaries and align trials by
@@ -60,9 +59,6 @@ def load_and_merge_summaries(
         Run subdirectory names (e.g. ``["standard", "parallel", "heavy"]``).
     exclude_pipelines : list[str] | None
         Pipeline names to exclude (default ``["demo"]``).
-    run_rename_map : dict[str, str] | None
-        Optional mapping to rename run labels, e.g.
-        ``{"parallel": "parallel-3"}``.
 
     Returns a wide DataFrame with one row per trial and columns::
 
@@ -82,7 +78,6 @@ def load_and_merge_summaries(
         for machine in machines:
             for run in runs:
                 trial = _load_method(version, machine, run, tool, exclude_pipelines)
-                print(trial)
                 trials.append(trial)
         trials = [t for t in trials if not t.empty]
         if not trials:
@@ -91,7 +86,7 @@ def load_and_merge_summaries(
 
     first_method = methods[0]
     tool, suffix = _split_first_underscore(first_method)
-    merged = frames[tool][["run", "pipeline", "trial_index"]].copy()
+    merged = frames[tool][["run", "machine", "pipeline", "trial_index"]].copy()
     energy = _get_energy_str(suffix)
     merged[f"{first_method}[Wh]"] = frames[first_method][energy].values
 
@@ -101,7 +96,7 @@ def load_and_merge_summaries(
         merged = pd.merge(
             merged,
             frames[tool][["run", "machine", "pipeline", "trial_index", energy]],
-            on=["run", "pipeline", "trial_index"],
+            on=["run", "machine", "pipeline", "trial_index"],
             how="outer",
             suffixes=("", f"_{method}"),
         )
@@ -109,8 +104,15 @@ def load_and_merge_summaries(
         drop = [c for c in merged.columns if c.endswith(f"_{method}") and c != f"{method}[Wh]"]
         merged = merged.drop(columns=drop)
 
-    if run_rename_map:
-        merged["run"] = merged["run"].replace(run_rename_map)
+    num_parallel_runs = []
+    for i, row in merged.iterrows():
+        if "parallel" not in row["run"].value:
+            num_parallel = 1
+        elif len(row["run"].value.split("-")) == 2:
+            num_parallel = int(row["run"].value.split("-")[1])
+        else:
+            num_parallel = 3
+        num_parallel_runs.append(num_parallel)
 
     return merged
 
