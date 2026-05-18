@@ -288,17 +288,22 @@ Not every summary file contains all columns, but these are the most important on
 
 ## Regenerating Summaries
 
-To regenerate summaries for a single benchmark run:
+To regenerate summaries for all 4.1 runs, run once per machine:
+
+```bash
+uv run python -m scripts.summarize.summaries -d out/measurements/firefly/4.1 -m firefly
+uv run python -m scripts.summarize.summaries -d out/measurements/ramses/4.1 -m ramses
+```
+
+To regenerate for a single run directory:
 
 ```bash
 uv run python -m scripts.summarize.summaries \
   -p out/measurements/ramses/4.1/standard \
-  -m ramses \
-  -bg rapl
+  -m ramses
 ```
 
-The summary script can also process a directory of runs or create a version-level
-summary via its CLI options in [scripts/summarize/summaries.py](scripts/summarize/summaries.py).
+The script writes `summaries/summary_*.tsv` files into each run directory. If a pipeline has a `post_run/` or `post_run_linear_fit/` subdirectory, it also produces `summary_plugin_post_run_runs.tsv` and `summary_plugin_post_run_linear_fit_runs.tsv`.
 
 ## Parallel Run Handling
 
@@ -359,32 +364,32 @@ fitted from turbostress readings.
 
 ### Machine config files
 
-Each machine has a config file that stores hardware specs and the fitted CPU power model:
+Each machine has a config file at `out/measurements/<machine>/<version>/machine_config.json`
+that stores hardware specs and the fitted CPU power model. It is **maintained manually**
+except for `cpu_power_model`, which is updated automatically from turbostress data.
 
-```text
-out/measurements/<machine>/machine_config.json
-```
-
-Example (`firefly`):
+Required structure:
 
 ```json
 {
-    "tdp_per_core": 10.83333333,
-    "logical_cores": 12,
-    "memory_gb": 128,
-    "cpu_power_model": "{coreUsage -> 5.056364*coreUsage + 2.724066}"
+    "tdp_per_core": <W per logical core>,
+    "logical_cores": <total logical CPU cores>,
+    "memory_gb": <total RAM in GB>,
+    "cpu_power_model": "<Groovy closure, e.g. {coreUsage -> 5.056364*coreUsage + 2.724066}>"
 }
 ```
 
 The `cpu_power_model` is a Groovy-style closure fitted by linear regression to the
-turbostress readings in `dependencies/ichnos/data/ts/`. To regenerate it:
+turbostress readings in `dependencies/ichnos/data/ts/`. To refit and update it:
 
 ```bash
 uv run python scripts/calculate/post_run.py \
     --ts_dir dependencies/ichnos/data/ts --machine firefly \
-    --tdp 10.83333333 --logical_cores 12 --memory_gb 128 \
-    --write-config out/measurements/firefly/machine_config.json
+    --fit-cpu-model out/measurements/firefly/4.1/machine_config.json
 ```
+
+All other fields are left unchanged. `run_post_run.sh` does this automatically at the
+start of each run.
 
 ### Running post-run re-estimation
 
@@ -395,13 +400,13 @@ Two variants per pipeline — TDP-based and fitted linear model:
 uv run python scripts/calculate/post_run.py \
     -i out/measurements/firefly/4.1/standard/pipelines/taxprofiler \
     -o post_run \
-    -c out/measurements/firefly/machine_config.json
+    -c out/measurements/firefly/4.1/machine_config.json
 
 # Fitted linear model mode
 uv run python scripts/calculate/post_run.py \
     -i out/measurements/firefly/4.1/standard/pipelines/taxprofiler \
     -o post_run_linear_fit \
-    -c out/measurements/firefly/machine_config.json \
+    -c out/measurements/firefly/4.1/machine_config.json \
     --fitted
 ```
 

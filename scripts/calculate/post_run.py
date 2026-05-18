@@ -154,6 +154,31 @@ def create_function_from_string(expr_str: str, params: list[str]):
     return eval(f"lambda {param_str}: {expr_str}")
 
 
+def fit_static_tdp_model(ts_dir: str, machine: str, tdp_per_core: float, logical_cores: int) -> str:
+    """
+    Build a static-to-TDP CPU power model from turbostress 0%-load readings.
+
+    Reads the average PkgWatt at 0% CPU stress across three turbostress iterations,
+    divides by logical_cores to get per-core static power, then returns a Groovy
+    closure that draws a straight line from that static value at coreUsage=0 to
+    tdp_per_core at coreUsage=1.
+    """
+    zero_load_watts: list[float] = []
+    for iteration in range(1, 4):
+        path = os.path.join(ts_dir, f"ts-{machine}-{iteration}.csv")
+        with open(path, newline="") as f:
+            for row in csv.DictReader(f):
+                if row["test"] == "CPUStress" and int(row["load"]) == 0:
+                    zero_load_watts.append(float(row["PkgWatt"]))
+
+    if not zero_load_watts:
+        raise ValueError(f"No CPUStress load=0 rows found in turbostress files for machine '{machine}'")
+
+    p_static_per_core = sum(zero_load_watts) / len(zero_load_watts) / logical_cores
+    slope = tdp_per_core - p_static_per_core
+    return "{coreUsage -> " + f"{p_static_per_core:.6f} + {slope:.6f}*coreUsage" + "}"
+
+
 def fit_cpu_power_model(ts_dir: str, machine: str, degree: int = 1) -> str:
     """
     Fit a polynomial CPU power model from turbostress CSV files.
@@ -351,7 +376,7 @@ def main(
 
         print(f"Running post-run processing for {in_path} with config {config_path}...")
         post_run_process = Popen(
-            ["nextflow", "plugin", f"{PLUGIN_ID}:postRun", "--tracePath", in_path, "--config", config_path, "--delimiter", delimiter],
+            ["nextflow", "plugin", "nf-co2footprint:postRun", "--tracePath", in_path, "--config", config_path, "--delimiter", delimiter],
             cwd=out_dir
         )
         stdout, stderr = post_run_process.communicate()
@@ -359,7 +384,7 @@ def main(
         # After postRun has written the JSON provenance file, patch its
         # simplified session block using values from the original YAML.
         if post_run_process.returncode != 0:
-            print(f"WARNING: postRun failed for {in_path} (exit {post_run_process.returncode}), skipping modify_session.")
+            raise RuntimeError(f"postRun failed for {in_path} (exit {post_run_process.returncode})")
         elif cpu_power_model or powerdraw_memory:
             modify_session(".".join(in_path.replace("execution_trace_", "co2footprint_data_").split(".")[:-1] + ["yaml"]), out_dir, cpu_power_model, powerdraw_memory, tdp)
 
@@ -374,39 +399,56 @@ argparser.add_argument("-o", "--out_path")
 argparser.add_argument("-p", "--target_prefix", default=r"execution_trace_")
 argparser.add_argument("-d", "--delimiter", default=",")
 argparser.add_argument("-c", "--config", help="Path to machine_config.json (provides tdp_per_core and cpu_power_model defaults)")
-argparser.add_argument("-f", "--fitted", action="store_true", help="Use cpu_power_model from --config instead of TDP")
+argparser.add_argument("-f", "--fitted", action="store_true", help="Use a fitted cpu_power_model_* from --config instead of TDP")
+argparser.add_argument("--model-key", dest="model_key", default="cpu_power_model_linear",
+                       help="Key in machine_config.json to use when --fitted is set (default: cpu_power_model_linear)")
 argparser.add_argument("-cpu", "--cpu_power_model", help="Groovy-style CPU power model closure, e.g. '{coreUsage -> coreUsage * 10.0}'")
 argparser.add_argument("-ts", "--ts_dir", help="Directory containing ts-{machine}-{1,2,3}.csv turbostress files")
 argparser.add_argument("-m", "--machine", help="Machine name for turbostress files (e.g. 'ramses')")
 argparser.add_argument("-mem", "--powerdraw_memory", type=float, default=None)
 argparser.add_argument("-tdp", "--tdp", type=float, default=None)
-argparser.add_argument("--logical_cores", type=int, help="Number of logical CPU cores on the machine")
-argparser.add_argument("--memory_gb", type=int, help="Total RAM in GB on the machine")
 argparser.add_argument("--degree", type=int, default=1, help="Polynomial degree for turbostress fit (default: 1 = linear)")
-argparser.add_argument("--write-config", metavar="PATH", dest="write_config",
-                       help="Fit cpu_power_model from --ts_dir/--machine and write machine_config.json to PATH (requires --ts_dir, --machine, --tdp, --logical_cores, --memory_gb)")
+argparser.add_argument("--fit-cpu-model", metavar="PATH", dest="fit_cpu_model",
+                       help=(
+                           "Fit cpu_power_model from --ts_dir/--machine and update the machine_config.json at PATH. "
+                           "Requires --ts_dir and --machine. All other fields in the config are preserved. "
+                           "Expected machine_config.json structure: "
+                           '{"tdp_per_core": <W>, "logical_cores": <n>, "memory_gb": <GB>, "cpu_power_model": "<Groovy closure>"}'
+                       ))
 
 if __name__ == "__main__":
     args = argparser.parse_args()
 
-    if args.write_config:
-        missing = [f for f, v in [("--ts_dir", args.ts_dir), ("--machine", args.machine),
-                                   ("--tdp", args.tdp), ("--logical_cores", args.logical_cores),
-                                   ("--memory_gb", args.memory_gb)] if v is None]
+    if args.fit_cpu_model:
+        missing = [f for f, v in [("--ts_dir", args.ts_dir), ("--machine", args.machine)] if v is None]
         if missing:
-            raise ValueError(f"--write-config requires: {', '.join(missing)}")
-        cpu_power_model = fit_cpu_power_model(args.ts_dir, args.machine, args.degree)
-        print(f"Fitted CPU power model: {cpu_power_model}")
-        config_out = {
-            "tdp_per_core": args.tdp,
-            "logical_cores": args.logical_cores,
-            "memory_gb": args.memory_gb,
-            "cpu_power_model": cpu_power_model,
-        }
-        with open(args.write_config, "w") as f:
+            raise ValueError(f"--fit-cpu-model requires: {', '.join(missing)}")
+        config_out = {}
+        if os.path.exists(args.fit_cpu_model):
+            with open(args.fit_cpu_model) as f:
+                config_out = json.load(f)
+        config_out.pop("cpu_power_model", None)  # remove old key if present
+
+        linear_model = fit_cpu_power_model(args.ts_dir, args.machine, degree=1)
+        print(f"Fitted linear model:    {linear_model}")
+        config_out["cpu_power_model_linear"] = linear_model
+
+        quadratic_model = fit_cpu_power_model(args.ts_dir, args.machine, degree=2)
+        print(f"Fitted quadratic model: {quadratic_model}")
+        config_out["cpu_power_model_quadratic"] = quadratic_model
+
+        tdp_per_core = config_out.get("tdp_per_core")
+        logical_cores = config_out.get("logical_cores")
+        if tdp_per_core is None or logical_cores is None:
+            raise ValueError("--fit-cpu-model: machine_config.json must contain tdp_per_core and logical_cores to fit static-to-TDP model")
+        static_tdp_model = fit_static_tdp_model(args.ts_dir, args.machine, tdp_per_core, logical_cores)
+        print(f"Fitted static-to-TDP model: {static_tdp_model}")
+        config_out["cpu_power_model_static_tdp"] = static_tdp_model
+
+        with open(args.fit_cpu_model, "w") as f:
             json.dump(config_out, f, indent=4)
             f.write("\n")
-        print(f"Machine config written to {args.write_config}")
+        print(f"All cpu_power_model_* keys updated in {args.fit_cpu_model}")
         raise SystemExit(0)
 
     machine_config = {}
@@ -419,10 +461,11 @@ if __name__ == "__main__":
 
     cpu_power_model = args.cpu_power_model
     if not cpu_power_model and args.fitted:
-        cpu_power_model = machine_config.get("cpu_power_model", "")
+        model_key = args.model_key
+        cpu_power_model = machine_config.get(model_key, "")
         if not cpu_power_model:
-            raise ValueError("--fitted specified but no cpu_power_model found in config")
-        print(f"Using fitted CPU power model from config: {cpu_power_model}")
+            raise ValueError(f"--fitted specified but no '{model_key}' found in config")
+        print(f"Using fitted CPU power model '{model_key}' from config: {cpu_power_model}")
     if args.ts_dir and args.machine:
         cpu_power_model = fit_cpu_power_model(args.ts_dir, args.machine, args.degree)
         print(f"Fitted CPU power model: {cpu_power_model}")

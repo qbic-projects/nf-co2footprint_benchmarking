@@ -1,31 +1,34 @@
 #!/usr/bin/env bash
 # Run nf-co2footprint postRun for all benchmark pipelines on all machines.
 #
-# Two variants per pipeline:
-#   post_run            — TDP-based (tdp_per_core from machine_config.json)
-#   post_run_linear_fit — linear polynomial fitted from turbostress readings
-#                         (stored in machine_config.json)
+# Four variants per pipeline:
+#   post_run               -- TDP-based (tdp_per_core from machine_config.json)
+#   post_run_linear_fit    -- linear polynomial (cpu_power_model_linear)
+#   post_run_quadratic_fit -- quadratic polynomial (cpu_power_model_quadratic)
+#   post_run_static_to_TDP -- line from p_static/core at 0% to TDP at 100% (cpu_power_model_static_tdp)
 #
 # Machine configs:
-#   out/measurements/firefly/machine_config.json
-#   out/measurements/ramses/machine_config.json
+#   out/measurements/firefly/4.1/machine_config.json
+#   out/measurements/ramses/4.1/machine_config.json
 #
-# To regenerate a machine config (refit linear model from turbostress files):
-#   uv run python scripts/calculate/post_run.py \
-#       --ts_dir dependencies/ichnos/data/ts --machine firefly \
-#       --tdp 10.83333333 --logical_cores 12 --memory_gb 128 \
-#       --write-config out/measurements/firefly/machine_config.json
-#
-#   uv run python scripts/calculate/post_run.py \
-#       --ts_dir dependencies/ichnos/data/ts --machine ramses \
-#       --tdp 7.03125 --logical_cores 64 --memory_gb 128 \
-#       --write-config out/measurements/ramses/machine_config.json
+# Machine configs are maintained manually; cpu_power_model_* keys are updated
+# automatically from turbostress files each time this script runs.
 
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-FIREFLY_CONFIG="$REPO_ROOT/out/measurements/firefly/machine_config.json"
-RAMSES_CONFIG="$REPO_ROOT/out/measurements/ramses/machine_config.json"
+FIREFLY_CONFIG="$REPO_ROOT/out/measurements/firefly/4.1/machine_config.json"
+RAMSES_CONFIG="$REPO_ROOT/out/measurements/ramses/4.1/machine_config.json"
+TS_DIR="$REPO_ROOT/dependencies/ichnos/data/ts"
+
+echo "--- regenerating cpu_power_model_* in machine configs ---"
+uv run python "$REPO_ROOT/scripts/calculate/post_run.py" \
+    --ts_dir "$TS_DIR" --machine firefly \
+    --fit-cpu-model "$FIREFLY_CONFIG"
+
+uv run python "$REPO_ROOT/scripts/calculate/post_run.py" \
+    --ts_dir "$TS_DIR" --machine ramses \
+    --fit-cpu-model "$RAMSES_CONFIG"
 
 run_post_run() {
     local base="$1"
@@ -45,7 +48,21 @@ run_post_run() {
             -i "$base/$pipeline" \
             -o post_run_linear_fit \
             -c "$config" \
-            --fitted
+            --fitted --model-key cpu_power_model_linear
+
+        echo "=== $pipeline: quadratic fit run ==="
+        uv run python "$REPO_ROOT/scripts/calculate/post_run.py" \
+            -i "$base/$pipeline" \
+            -o post_run_quadratic_fit \
+            -c "$config" \
+            --fitted --model-key cpu_power_model_quadratic
+
+        echo "=== $pipeline: static-to-TDP run ==="
+        uv run python "$REPO_ROOT/scripts/calculate/post_run.py" \
+            -i "$base/$pipeline" \
+            -o post_run_static_to_TDP \
+            -c "$config" \
+            --fitted --model-key cpu_power_model_static_tdp
     done
 }
 
@@ -67,4 +84,22 @@ run_post_run \
     "$RAMSES_CONFIG" \
     rnaseq
 
-echo "Done. Results written to post_run/ and post_run_linear_fit/ inside each pipeline directory."
+echo "--- ramses / parallel (TDP only) ---"
+for pipeline in demo taxprofiler; do
+    echo "=== $pipeline: TDP run ==="
+    uv run python "$REPO_ROOT/scripts/calculate/post_run.py" \
+        -i "$REPO_ROOT/out/measurements/ramses/4.1/parallel/pipelines/$pipeline" \
+        -o post_run \
+        -c "$RAMSES_CONFIG"
+done
+
+echo "--- ramses / parallel-2 (TDP only) ---"
+for pipeline in demo taxprofiler; do
+    echo "=== $pipeline: TDP run ==="
+    uv run python "$REPO_ROOT/scripts/calculate/post_run.py" \
+        -i "$REPO_ROOT/out/measurements/ramses/4.1/parallel-2/pipelines/$pipeline" \
+        -o post_run \
+        -c "$RAMSES_CONFIG"
+done
+
+echo "Done. Results written to post_run/, post_run_linear_fit/, post_run_quadratic_fit/, post_run_static_to_TDP/ inside each pipeline directory."
