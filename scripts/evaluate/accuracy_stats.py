@@ -1,6 +1,7 @@
 from pathlib import Path
 import pandas as pd
 import numpy as np
+import os
 
 METHOD_FILES = {
     "Wattmeter": "summary_wattmeter_runs.tsv",
@@ -14,9 +15,9 @@ METHODS = ["Wattmeter", "RAPL", "Plugin", "Plugin_CPU", "Plugin_memory", "Ichnos
 ENERGY = "energy_consumption"
 
 
-def _load_method(version_path: str, run: str, method: str, exclude: list[str]) -> pd.DataFrame:
-    fp = Path(version_path) / run / "summaries" / METHOD_FILES[method]
-    if not fp.exists():
+def _load_method(version: str, machine: str, run: str, method: str, exclude: list[str]) -> pd.DataFrame:
+    fp = os.path.abspath( os.path.join("out", "measurements", machine, version, run, "summaries", METHOD_FILES[method]) )
+    if not os.path.isfile(fp):
         return pd.DataFrame()
     df = pd.read_csv(fp, sep="\t")
     if exclude:
@@ -38,7 +39,8 @@ def _get_energy_str(suffix: str|None):
 
 
 def load_and_merge_summaries(
-    version_path: str,
+    version: str,
+    machines: list[str],
     runs: list[str],
     methods: list[str] = METHODS,
     exclude_pipelines: list[str] | None = None,
@@ -50,8 +52,10 @@ def load_and_merge_summaries(
 
     Parameters
     ----------
-    version_path : str
-        Path to the version directory (e.g. ``out/measurements/ramses/4.1``).
+    version : str
+        Experiment version (e.g. ``4.1``).
+    machines: str
+        A list with all machines that are to be included
     runs : list[str]
         Run subdirectory names (e.g. ``["standard", "parallel", "heavy"]``).
     exclude_pipelines : list[str] | None
@@ -74,7 +78,12 @@ def load_and_merge_summaries(
         tool, suffix = _split_first_underscore(method)
         if tool in frames:
             continue
-        trials = [_load_method(version_path, r, tool, exclude_pipelines) for r in runs]
+        trials = []
+        for machine in machines:
+            for run in runs:
+                trial = _load_method(version, machine, run, tool, exclude_pipelines)
+                print(trial)
+                trials.append(trial)
         trials = [t for t in trials if not t.empty]
         if not trials:
             continue
