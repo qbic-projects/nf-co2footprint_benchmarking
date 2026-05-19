@@ -13,6 +13,7 @@ METHOD_FILES = {
 METHODS = ["Wattmeter", "RAPL", "Plugin", "Plugin_CPU", "Plugin_memory", "Ichnos"]
 
 ENERGY = "energy_consumption"
+TOTAL_ENERGY = "total_energy_consumption"
 
 
 def _load_method(version: str, machine: str, run: str, method: str, exclude: list[str]) -> pd.DataFrame:
@@ -34,7 +35,7 @@ def _split_first_underscore(s: str):
     return s1, s2
 
 def _get_energy_str(suffix: str|None):
-    energy = ENERGY if suffix is None else f"{ENERGY} {suffix}"
+    energy = TOTAL_ENERGY if suffix is None else f"{ENERGY} {suffix}"
     return energy  + "[Wh]"
 
 
@@ -86,7 +87,7 @@ def load_and_merge_summaries(
 
     first_method = methods[0]
     tool, suffix = _split_first_underscore(first_method)
-    merged = frames[tool][["run", "machine", "pipeline", "trial_index"]].copy()
+    merged = frames[tool][["run", "machine", "pipeline", "trial_index", "num_parallel"]].copy()
     energy = _get_energy_str(suffix)
     merged[f"{first_method}[Wh]"] = frames[first_method][energy].values
 
@@ -95,8 +96,8 @@ def load_and_merge_summaries(
         energy = _get_energy_str(suffix)
         merged = pd.merge(
             merged,
-            frames[tool][["run", "machine", "pipeline", "trial_index", energy]],
-            on=["run", "machine", "pipeline", "trial_index"],
+            frames[tool][["run", "machine", "pipeline", "trial_index", "num_parallel", energy]],
+            on=["run", "machine", "pipeline", "trial_index", "num_parallel"],
             how="outer",
             suffixes=("", f"_{method}"),
         )
@@ -104,20 +105,10 @@ def load_and_merge_summaries(
         drop = [c for c in merged.columns if c.endswith(f"_{method}") and c != f"{method}[Wh]"]
         merged = merged.drop(columns=drop)
 
-    num_parallel_runs = []
-    for i, row in merged.iterrows():
-        if "parallel" not in row["run"].value:
-            num_parallel = 1
-        elif len(row["run"].value.split("-")) == 2:
-            num_parallel = int(row["run"].value.split("-")[1])
-        else:
-            num_parallel = 3
-        num_parallel_runs.append(num_parallel)
-
     return merged
 
 
-def trial_level_errors(merged: pd.DataFrame, ) -> pd.DataFrame:
+def trial_level_errors(merged: pd.DataFrame) -> pd.DataFrame:
     """
     Compute per-trial percentage errors for each estimation method
     against both reference bounds (RAPL as lower, Wattmeter as upper).
@@ -152,6 +143,8 @@ def trial_level_errors(merged: pd.DataFrame, ) -> pd.DataFrame:
                     "run": trial["run"],
                     "pipeline": trial["pipeline"],
                     "trial_index": trial["trial_index"],
+                    "num_parallel": trial["num_parallel"],
+                    "machine": trial["machine"],
                     "method": method,
                     "reference": ref_name,
                     "pe": pe,
@@ -163,6 +156,8 @@ def trial_level_errors(merged: pd.DataFrame, ) -> pd.DataFrame:
                 "run": trial["run"],
                 "pipeline": trial["pipeline"],
                 "trial_index": trial["trial_index"],
+                "num_parallel": trial["num_parallel"],
+                "machine": trial["machine"],
                 "method": method,
                 "reference": "within_band",
                 "pe": within,
@@ -184,7 +179,7 @@ def compute_accuracy_metrics(error_df: pd.DataFrame) -> pd.DataFrame:
         within_band_fraction
     """
     rows = []
-    for (method, pipeline, run), grp in error_df.groupby(["method", "pipeline", "run"]):
+    for (method, pipeline, run, num_parallel, machine), grp in error_df.groupby(["method", "pipeline", "run", "num_parallel", "machine"]):
         n = len(grp[grp["reference"] == "RAPL"]["pe"])
         if n == 0:
             continue
@@ -203,6 +198,8 @@ def compute_accuracy_metrics(error_df: pd.DataFrame) -> pd.DataFrame:
             "method": method,
             "pipeline": pipeline,
             "run": run,
+            "num_parallel": num_parallel,
+            "machine": machine,
             "n_trials": n,
             "MPE_RAPL[%]": mpe_r * 100,
             "MAPE_RAPL[%]": mape_r * 100,
