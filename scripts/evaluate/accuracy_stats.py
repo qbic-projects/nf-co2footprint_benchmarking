@@ -6,7 +6,7 @@ import os
 METHOD_FILES = {
     "Wattmeter": "summary_wattmeter_runs.tsv",
     "RAPL": "summary_rapl_runs.tsv",
-    "Plugin": "summary_plugin_runs.tsv",
+    "Plugin": "summary_plugin_post_run_runs.tsv",
     "Ichnos": "summary_ichnos_linear_runs.tsv",
 }
 
