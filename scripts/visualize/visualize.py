@@ -40,6 +40,40 @@ sns.set_theme(palette="Set2", color_codes=True, rc=rc_params)
 plt.rcParams.update( rc_params )
 
 
+### Fixed style ###
+METHOD_PALETTE = {
+    "Wattmeter": "#66c2a5",
+    "RAPL": "#fc8d62",
+    "Plugin": "#8da0cb",
+    "Ichnos": "#e78ac3",
+}
+
+REF_PALETTE = {
+    "RAPL": "#e7298a",
+    "Wattmeter": "#668ec2",
+}
+
+PIPELINE_PALETTE = {
+    "detaxizer": "#e7298a",
+    "taxprofiler": "#7570b3",
+    "rnaseq": "#d95f02",
+    "demo": "#1b9e77",
+}
+
+PIPELINE_MARKERS = {
+    "detaxizer": "o",
+    "taxprofiler": "D",
+    "rnaseq": "X",
+    "demo": "*"
+}
+
+MACHINE_PALETTE = {
+    "Ramses": "#668ec2",
+    "Firefly": "#e7298a"
+}
+
+
+
 ### RADAR plot ####
 def radar_factory(num_vars, frame='circle'):
     """
@@ -961,3 +995,74 @@ def plot_pipeline_resources_detailed(
         plt.savefig(join(figures_dir, f"summary_pipeline_stats_detailed_{timestamp}.png"), dpi=600)
     if show:
         plt.show()
+
+
+def faceted_scatter_plot(
+    data : pd.DataFrame,
+    estimation_label: str = "Plugin[Wh]",
+    measured_label: str = "Wattmeter[Wh]",
+    machine_colors: dict[str, str] = MACHINE_PALETTE,
+    machines: list[str]|None = None,
+    save: bool = False,
+    save_dir = "out/plots",
+) -> plt.Figure:
+    """
+    Make a faceted scatter plot to assess correlation between estimation and measurement.
+    """
+    if machines is None:
+        machines = data["machine"].unique().tolist()
+
+    # Make a grid depending on the pipelines 
+    grid = sns.FacetGrid(data, col="pipeline", height=4, sharex=False, sharey=False)
+    # Set axes lables
+    grid.set_axis_labels("Measured energy (Wh)", "Estimated energy (Wh)")
+    # Set title with pipeline run and mean energy consumption
+    grid.set_titles("{col_name}")
+
+    # Calaculate and insert R² and MAPE for each facet
+    for ax, pipeline in zip(grid.axes.flat, data['pipeline'].unique()):
+        
+        # Extract pipeline data
+        pipeline_df = data[data['pipeline'] == pipeline]
+
+        # Extract estimated and measured values for the current pipeline
+        x_estimated =  pipeline_df[estimation_label].values
+        y_measured = pipeline_df[measured_label].values
+
+        ax.set_title(f"{pipeline} (≈{y_measured.mean():.0f} Wh)")
+
+        # Calculate error values
+        r_squared = np.corrcoef(x_estimated, y_measured)[0, 1] ** 2
+        mape = np.mean(np.abs((y_measured - x_estimated) / y_measured)) * 100
+
+        # Add background color for text box
+        ax.text(0.05, 0.95, f"$R^2$: {r_squared:.2f}\nMAPE: {mape:.2f}%", transform=ax.transAxes, verticalalignment='top', bbox=dict(boxstyle="round,pad=0.5", facecolor="white", alpha=0.5))
+        
+        # Add mean point for each machine
+        for machine in machines:
+            machine_df = pipeline_df[pipeline_df["machine"] == machine]
+            x_mean = np.mean(machine_df[estimation_label])
+            y_mean = np.mean(machine_df[measured_label])
+            
+            # Scatter plot of all values
+            ax.scatter(machine_df[estimation_label], machine_df[measured_label], marker=".", color=machine_colors[machine], label=machine)
+            # Use scatter to plot the mean point with a distinct marker and color and a bigger size
+            ax.scatter(x_mean, y_mean, marker="1", color="black", s=100, alpha=0.75, label=f'{machine} (mean)')
+        
+        # Add diagonal line to each facet
+        ax.plot(ax.get_xlim(), ax.get_ylim(), ls="--", color="grey", alpha=0.5, label="Perfect estimation (1:1)")
+
+    plt.legend(title="Legend", loc='lower right')
+    fig = grid.figure
+
+    fig.tight_layout()
+
+    if save:
+        os.makedirs(save_dir, exist_ok=True)
+        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        fig.savefig(
+            os.path.join(save_dir, f"faceted_scatter_{ts}.png"),
+            dpi=300, bbox_inches="tight",
+        )
+    
+    return fig

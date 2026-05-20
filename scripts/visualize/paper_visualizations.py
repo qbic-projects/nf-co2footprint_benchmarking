@@ -48,8 +48,6 @@ MACHINE_PALETTE = {
     "Firefly": "#e7298a"
 }
 
-RUN_ORDER = ["standard", "parallel-2", "parallel-3"]
-
 
 def _melt_for_plot(merged: pd.DataFrame) -> pd.DataFrame:
     """Convert wide merged DataFrame to long format for seaborn."""
@@ -60,12 +58,11 @@ def _melt_for_plot(merged: pd.DataFrame) -> pd.DataFrame:
     long["method"] = long["method"].str.replace(r"\[Wh\]$", "", regex=True)
     return long
 
-
-def plot_percentage_errors(
+def plot_parallel_percentage_errors(
     error_df: pd.DataFrame,
-    run_order: list[str] | None = None,
-    pipeline_palette: dict[str, str] | None = None,
-    pipeline_markers: dict[str, str] | None = None,
+    runs: list[str] = ["standard", "parallel-2", "parallel"],
+    pipeline_palette: dict[str, str] = PIPELINE_PALETTE,
+    pipeline_markers: dict[str, str] = PIPELINE_MARKERS,
     save: bool = False,
     save_dir: str = "out/plots",
 ) -> plt.Figure:
@@ -79,16 +76,10 @@ def plot_percentage_errors(
 
     A horizontal line at 0 % is drawn for reference.
     """
-    if run_order is None:
-        run_order = RUN_ORDER
-    if pipeline_markers is None:
-        pipeline_markers = PIPELINE_MARKERS
-    if pipeline_palette is None:
-        pipeline_palette = PIPELINE_PALETTE
 
     plot_df = error_df[error_df["reference"].isin(["RAPL", "Wattmeter"])].copy()
-    plot_df = plot_df[plot_df["run"].isin(run_order)]
-    plot_df["run"] = pd.Categorical(plot_df["run"], categories=run_order, ordered=True)
+    plot_df = plot_df[plot_df["run"].isin(runs)].sort_values("num_parallel", ascending=True)
+    plot_df["run"] = pd.Categorical(plot_df["run"], categories=runs)
 
     methods = plot_df["method"].unique()
     fig, axes = plt.subplots(
@@ -108,7 +99,7 @@ def plot_percentage_errors(
             pipe_data = data[(data["pipeline"] == pipe) & (data["reference"] == reference)]
             if pipe_data.empty:
                 continue
-            x_base = np.array([list(run_order).index(r) for r in pipe_data["run"]])
+            x_base = np.array([list(runs).index(r) for r in pipe_data["run"]])
             jitter = np.random.default_rng(42).uniform(-0.18, 0.18, len(pipe_data))
             x_pos = x_base + jitter
             marker = pipeline_markers.get(pipe, "O")
@@ -126,15 +117,15 @@ def plot_percentage_errors(
                 continue
             mapes = []
             x_positions = []
-            for ri in run_order:
-                sub = ref_data[ref_data["run"] == ri]
+            for run in runs:
+                sub = ref_data[ref_data["run"] == run]
                 if sub.empty:
                     continue
                 mean = sub["pe"].mean() * 100
                 std = sub["pe"].std(ddof=1) * 100
 
                 # Shifts the bars to the left
-                x_pos = list(run_order).index(ri) - 0.22
+                x_pos = list(runs).index(run) - 0.22
                 mapes.append(mean)
                 x_positions.append(x_pos)
 
@@ -148,23 +139,23 @@ def plot_percentage_errors(
             ax.plot(x_positions, mapes, color=REF_PALETTE[ref])
 
         ax.axhline(0, color="gray", linestyle="--", linewidth=0.8)
-        ax.set_title(f"Method: {method}")
-        ax.set_xlabel("Run configuration")
+        ax.set_xlabel("Number of parallel runs")
         ax.set_ylabel("Percentage error [%]")
-        ax.set_xticks(range(len(run_order)))
-        ax.set_xticklabels(run_order)
+        ax.set_xticks(range(len(runs)))
+        ax.set_xticklabels([plot_df[plot_df["run"] == run]["num_parallel"].values[0] for run in runs])
         
         # ── dual-section legend ──
         # Pipeline markers
-        pipe_patches = [
-            Line2D([0], [0], color="#ffffff", markerfacecolor="#333333", marker=pipeline_markers.get(pipeline, "O"), label=pipeline)
-            for pipeline in pipelines_in_data
-        ]
-        leg1 = ax.legend(
-            handles=pipe_patches, title="Pipeline",
-            frameon=True, loc="upper left", bbox_to_anchor=(0.2, 1),
-        )
-        ax.add_artist(leg1)
+        if len(pipelines_in_data) > 1:
+            pipe_patches = [
+                Line2D([0], [0], color="#ffffff", markerfacecolor="#333333", marker=pipeline_markers.get(pipeline, "O"), label=pipeline)
+                for pipeline in pipelines_in_data
+            ]
+            pipeline_legend = ax.legend(
+                handles=pipe_patches, title="Pipeline",
+                frameon=True, loc="upper left", bbox_to_anchor=(0.2, 1),
+            )
+            ax.add_artist(pipeline_legend)
         
         # Reference palette
         ref_patches = [
@@ -178,11 +169,6 @@ def plot_percentage_errors(
         )
         ax.add_artist(leg2)
 
-
-    fig.suptitle(
-        "Estimation error relative to RAPL (lower bound) and Wattmeter (upper bound)",
-        fontweight="bold",
-    )
     fig.tight_layout()
 
     if save:
@@ -196,63 +182,80 @@ def plot_percentage_errors(
     return fig
 
 
-def faceted_scatter_plot(
-    data : pd.DataFrame,
-    estimation_label: str = "Plugin[Wh]",
-    measured_label: str = "Wattmeter[Wh]",
-    machine_colors: dict[str, str] = MACHINE_PALETTE,
-    machines: list[str]|None = None,
+def plot_overall_percentage_errors(
+    error_df: pd.DataFrame,
+    pipelines: list[str] = ["detaxizer", "taxprofiler", "rnaseq"],
     save: bool = False,
-    save_dir = "out/plots",
+    save_dir: str = "out/plots",
 ) -> plt.Figure:
     """
-    Make a faceted scatter plot to assess correlation between estimation and measurement.
+    Percentage-error box/dot plot, faceted by estimation method.
     """
-    if machines is None:
-        machines = data["machine"].unique().tolist()
+    plot_df = error_df[error_df["reference"].isin(["RAPL", "Wattmeter"])].copy()
+    plot_df["pipeline"] = pd.Categorical(plot_df["pipeline"], categories=pipelines)
 
-    # Make a grid depending on the pipelines 
-    grid = sns.FacetGrid(data, col="pipeline", height=4, sharex=False, sharey=False)
-    # Set axes lables
-    grid.set_axis_labels("Measured energy (Wh)", "Estimated energy (Wh)")
-    # Set title with pipeline run and mean energy consumption
-    grid.set_titles("{col_name}")
+    pipelines_in_plot = plot_df["pipeline"].unique()
+    pipelines = [pipeline for pipeline in pipelines if pipeline in pipelines_in_plot]
 
-    # Calaculate and insert R² and MAPE for each facet
-    for ax, pipeline in zip(grid.axes.flat, data['pipeline'].unique()):
-        
-        # Extract pipeline data
-        pipeline_df = data[data['pipeline'] == pipeline]
+    methods = plot_df["method"].unique()
+    fig, axes = plt.subplots(
+        nrows=1, ncols=len(methods),
+        figsize=(7 * len(methods), 5),
+        sharey=False, squeeze=False,
+    )
+    axes = axes[0]
 
-        # Extract estimated and measured values for the current pipeline
-        x_estimated =  pipeline_df[estimation_label].values
-        y_measured = pipeline_df[measured_label].values
+    for ax, method in zip(axes, methods):
+        data = plot_df[plot_df["method"] == method]
 
-        ax.set_title(f"{pipeline} (≈{y_measured.mean():.0f} Wh)")
-
-        # Calculate error values
-        r_squared = np.corrcoef(x_estimated, y_measured)[0, 1] ** 2
-        mape = np.mean(np.abs((y_measured - x_estimated) / y_measured)) * 100
-
-        # Add background color for text box
-        ax.text(0.05, 0.95, f"$R^2$: {r_squared:.2f}\nMAPE: {mape:.2f}%", transform=ax.transAxes, verticalalignment='top', bbox=dict(boxstyle="round,pad=0.5", facecolor="white", alpha=0.5))
-        
-        # Add mean point for each machine
-        for machine in machines:
-            machine_df = pipeline_df[pipeline_df["machine"] == machine]
-            x_mean = np.mean(machine_df[estimation_label])
-            y_mean = np.mean(machine_df[measured_label])
+        # ── Each trial coloured by reference and marked by pipeline ──
+        references_in_data = sorted(data["reference"].unique())
+        for reference, pipeline in product(references_in_data, pipelines):
+            # Extract single box data group
+            pipeline_reference_data = data[(data["pipeline"] == pipeline) & (data["reference"] == reference)]
+            if pipeline_reference_data.empty:
+                continue
             
-            # Scatter plot of all values
-            ax.scatter(machine_df[estimation_label], machine_df[measured_label], marker=".", color=machine_colors[machine], label=machine)
-            # Use scatter to plot the mean point with a distinct marker and color and a bigger size
-            ax.scatter(x_mean, y_mean, marker="1", color="black", s=100, alpha=0.75, label=f'{machine} (mean)')
-        
-        # Add diagonal line to each facet
-        ax.plot(ax.get_xlim(), ax.get_ylim(), ls="--", color="grey", alpha=0.5)
+            # Scatterplot
+            x_base = np.array([list(pipelines).index(pipeline) for pipeline in pipeline_reference_data["pipeline"]])
+            jitter = np.random.default_rng(42).uniform(-0.18, 0.18, len(x_base))
+            x_pos = x_base + jitter
+            color = REF_PALETTE.get(reference, "#333333")
+            errors = pipeline_reference_data["pe"] * 100
+            ax.scatter(
+                x_pos, errors,
+                color=color, edgecolor="black",
+                linewidth=0.3, s=25, alpha=0.55, label=pipeline, zorder=3,
+            )
 
-    plt.legend(title="Legend", loc='lower right')
-    fig = grid.figure
+            # Boxplot
+            box_ax = ax.boxplot(
+                errors, positions=[x_base[0]],
+                patch_artist=True, showfliers=False
+            )
+
+            for box, median in zip(box_ax["boxes"], box_ax["medians"]):
+                box.set(alpha=0.5, facecolor=color)
+                median.set_color("black")
+
+
+        ax.axhline(0, color="gray", linestyle="--", linewidth=0.8)
+        ax.set_xlabel("Pipeline")
+        ax.set_ylabel("Percentage error [%]")
+        ax.set_xticks(range(len(pipelines)))
+        ax.set_xticklabels(pipelines, fontfamily="Courier")
+        
+        # Reference palette
+        ref_patches = [
+            Patch(color=REF_PALETTE[r], label=r)
+            for r in references_in_data
+        ]
+        leg2 = ax.legend(
+            handles=ref_patches, title="Reference",
+            frameon=True, loc="upper left",
+            bbox_to_anchor=(0, 1),
+        )
+        ax.add_artist(leg2)
 
     fig.tight_layout()
 
@@ -260,8 +263,8 @@ def faceted_scatter_plot(
         os.makedirs(save_dir, exist_ok=True)
         ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         fig.savefig(
-            os.path.join(save_dir, f"faceted_scatter_{ts}.png"),
+            os.path.join(save_dir, f"overall_percentage_errors_{ts}.png"),
             dpi=300, bbox_inches="tight",
         )
-    
+
     return fig
