@@ -951,14 +951,27 @@ def summarize_run_summary_tables(
         co2footprint_trace_paths = select_from_list( os.listdir(pipeline_path), lambda x: x.startswith("co2footprint_trace"), lambda x: join(pipeline_path, x))
         measurement_paths = add_filled(measurement_paths, "plugin", co2footprint_trace_paths)
 
-        post_run_dir = join(pipeline_path, "post_run")
-        if os.path.isdir(post_run_dir):
-            co2footprint_session_paths = select_from_list(
-                os.listdir(post_run_dir),
-                lambda x: x.startswith("co2footprint_data") and x.endswith(".json"),
-                lambda x: join(post_run_dir, x),
-            )
-            measurement_paths = add_filled(measurement_paths, "session", co2footprint_session_paths)
+        live_session_paths = select_from_list(
+            os.listdir(pipeline_path),
+            lambda x: x.startswith("co2footprint_data") and x.endswith(".yaml"),
+            lambda x: join(pipeline_path, x),
+        )
+        measurement_paths = add_filled(measurement_paths, "session", live_session_paths)
+
+        for session_label, dir_name in (
+            ("session_post_run", "post_run"),
+            ("session_post_run_linear_fit", "post_run_linear_fit"),
+            ("session_post_run_quadratic_fit", "post_run_quadratic_fit"),
+            ("session_post_run_static_to_TDP", "post_run_static_to_TDP"),
+        ):
+            pr_path = join(pipeline_path, dir_name)
+            if os.path.isdir(pr_path):
+                pr_session_paths = select_from_list(
+                    os.listdir(pr_path),
+                    lambda x: x.startswith("co2footprint_data") and x.endswith(".json"),
+                    lambda x: join(pr_path, x),
+                )
+                measurement_paths = add_filled(measurement_paths, session_label, pr_session_paths)
 
         rapl_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.startswith("rapl_"), lambda x: join(pipeline_path, x))
         measurement_paths = add_filled(measurement_paths, "rapl", rapl_paths)
