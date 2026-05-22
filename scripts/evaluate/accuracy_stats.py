@@ -1,167 +1,277 @@
-from pathlib import Path
-import pandas as pd
-import numpy as np
 import os
 
-METHOD_FILES = {
+import numpy as np
+import pandas as pd
+
+SUMMARY_FILES = {
+    "RAPL":      "summary_rapl_runs.tsv",
     "Wattmeter": "summary_wattmeter_runs.tsv",
-    "RAPL": "summary_rapl_runs.tsv",
-    "Plugin": "summary_plugin_post_run_runs.tsv",
-    "Ichnos": "summary_ichnos_linear_runs.tsv",
+    "Plugin":    "summary_plugin_post_run_runs.tsv",
+    "Session":   "summary_session_post_run_runs.tsv",
+    "Ichnos":    "summary_ichnos_linear_runs.tsv",
 }
 
-METHODS = ["Wattmeter", "RAPL", "Plugin", "Plugin_CPU", "Plugin_memory", "Ichnos"]
+MODEL_FILES = {
+    "TDP":           "summary_plugin_post_run_runs.tsv",
+    "Linear fit":    "summary_plugin_post_run_linear_fit_runs.tsv",
+    "Static-to-TDP": "summary_plugin_post_run_static_to_TDP_runs.tsv",
+}
 
-ENERGY = "energy_consumption"
-TOTAL_ENERGY = "total_energy_consumption"
 
+# ── Base loaders ───────────────────────────────────────────────────────────────
 
-def _load_method(version: str, machine: str, run: str, method: str, exclude: list[str]) -> pd.DataFrame:
-    fp = os.path.abspath( os.path.join("out", "measurements", machine, version, run, "summaries", METHOD_FILES[method]) )
+def _load_summary(version: str, machine: str, run: str, filename: str, exclude: list[str]) -> pd.DataFrame:
+    fp = os.path.abspath(os.path.join("out", "measurements", machine, version, run, "summaries", filename))
     if not os.path.isfile(fp):
         return pd.DataFrame()
     df = pd.read_csv(fp, sep="\t")
     if exclude:
         df = df[~df["pipeline"].isin(exclude)]
-    df = df.sort_values(["pipeline", "timestamp"]).reset_index(drop=True)
-    df["trial_index"] = df.groupby("pipeline").cumcount()
+    df["machine"] = machine
     df["run"] = run
+    df["timestamp"] = pd.to_datetime(df["timestamp"])
     return df
 
-def _split_first_underscore(s: str):
-    split = s.split("_")
-    s1 = split[0]
-    s2 = "_".join(split[1:]) if len(split) > 1 else None
-    return s1, s2
 
-def _get_energy_str(suffix: str|None):
-    energy = TOTAL_ENERGY if suffix is None else f"{ENERGY} {suffix}"
-    return energy  + "[Wh]"
+def _load_summaries(version: str, machines: list[str], runs: list[str], filename: str, exclude: list[str]) -> pd.DataFrame:
+    """Load one summary file across all machines×runs, sort, and add 1-based replicate index."""
+    frames = [
+        _load_summary(version, machine, run, filename, exclude)
+        for machine in machines for run in runs
+    ]
+    frames = [f for f in frames if not f.empty]
+    if not frames:
+        return pd.DataFrame()
+    out = pd.concat(frames, ignore_index=True)
+    out = out.sort_values(["machine", "run", "pipeline", "timestamp"]).reset_index(drop=True)
+    out["replicate"] = out.groupby(["machine", "run", "pipeline"]).cumcount() + 1
+    return out
 
 
-def load_and_merge_summaries(
+# ── Unified energy loader ──────────────────────────────────────────────────────
+
+def load_all_energy_data(
     version: str,
     machines: list[str],
     runs: list[str],
-    methods: list[str] = METHODS,
     exclude_pipelines: list[str] | None = None,
 ) -> pd.DataFrame:
     """
-    Load all measurement and estimation summaries and align trials by
-    (run, pipeline, sequential timestamp order).
+    Single source of truth for all energy measurements.
 
-    Parameters
-    ----------
-    version : str
-        Experiment version (e.g. ``4.1``).
-    machines: str
-        A list with all machines that are to be included
-    runs : list[str]
-        Run subdirectory names (e.g. ``["standard", "parallel", "heavy"]``).
-    exclude_pipelines : list[str] | None
-        Pipeline names to exclude (default ``["demo"]``).
+    Returns a wide DataFrame with one row per (machine, run, pipeline, replicate) and columns::
 
-    Returns a wide DataFrame with one row per trial and columns::
-
-        run, pipeline, trial_index
-        Wattmeter[Wh], RAPL[Wh], Plugin[Wh], Plugin_CPU[Wh], Plugin_Memory[Wh], Ichnos[Wh]
-
+        machine, run, pipeline, replicate, num_parallel,
+        RAPL[Wh], RAPL_workflow[Wh], RAPL_baseline[Wh],
+        Wattmeter[Wh], Wattmeter_workflow[Wh], Wattmeter_baseline[Wh],
+        Plugin[Wh], Plugin_CPU[Wh], Plugin_memory[Wh],
+        Session[Wh], Session_CPU[Wh], Session_memory[Wh],   (when available)
+        Ichnos[Wh]                                           (when available)
     """
     if exclude_pipelines is None:
         exclude_pipelines = ["demo"]
 
-    frames: dict[str, pd.DataFrame] = {}
-    for method in methods:
-        tool, suffix = _split_first_underscore(method)
-        if tool in frames:
-            continue
-        trials = []
-        for machine in machines:
-            for run in runs:
-                trial = _load_method(version, machine, run, tool, exclude_pipelines)
-                trials.append(trial)
-        trials = [t for t in trials if not t.empty]
-        if not trials:
-            continue
-        frames[tool] = pd.concat(trials, ignore_index=True)
+    JOIN = ["machine", "run", "pipeline", "replicate"]
 
-    first_method = methods[0]
-    tool, suffix = _split_first_underscore(first_method)
-    merged = frames[tool][["run", "machine", "pipeline", "trial_index", "num_parallel"]].copy()
-    energy = _get_energy_str(suffix)
-    merged[f"{first_method}[Wh]"] = frames[first_method][energy].values
+    rapl = _load_summaries(version, machines, runs, SUMMARY_FILES["RAPL"], exclude_pipelines)
+    wm   = _load_summaries(version, machines, runs, SUMMARY_FILES["Wattmeter"], exclude_pipelines)
+    plug = _load_summaries(version, machines, runs, SUMMARY_FILES["Plugin"], exclude_pipelines)
+    sess = _load_summaries(version, machines, runs, SUMMARY_FILES["Session"], exclude_pipelines)
+    ichn = _load_summaries(version, machines, runs, SUMMARY_FILES["Ichnos"], exclude_pipelines)
 
-    for method in methods[1:]:
-        tool, suffix = _split_first_underscore(method)
-        energy = _get_energy_str(suffix)
-        merged = pd.merge(
-            merged,
-            frames[tool][["run", "machine", "pipeline", "trial_index", "num_parallel", energy]],
-            on=["run", "machine", "pipeline", "trial_index", "num_parallel"],
-            how="outer",
-            suffixes=("", f"_{method}"),
-        )
-        merged = merged.rename(columns={energy: f"{method}[Wh]"})
-        drop = [c for c in merged.columns if c.endswith(f"_{method}") and c != f"{method}[Wh]"]
-        merged = merged.drop(columns=drop)
+    if plug.empty:
+        return pd.DataFrame()
+
+    rapl_ref = rapl[JOIN + ["num_parallel", "total_energy_consumption[Wh]", "energy_consumption[Wh]"]].rename(columns={
+        "total_energy_consumption[Wh]": "RAPL[Wh]",
+        "energy_consumption[Wh]":       "RAPL_workflow[Wh]",
+    }).copy()
+    rapl_ref["RAPL_baseline[Wh]"] = rapl_ref["RAPL[Wh]"] - rapl_ref["RAPL_workflow[Wh]"]
+
+    wm_ref = wm[JOIN + ["total_energy_consumption[Wh]", "energy_consumption[Wh]"]].rename(columns={
+        "total_energy_consumption[Wh]": "Wattmeter[Wh]",
+        "energy_consumption[Wh]":       "Wattmeter_workflow[Wh]",
+    }).copy()
+    wm_ref["Wattmeter_baseline[Wh]"] = wm_ref["Wattmeter[Wh]"] - wm_ref["Wattmeter_workflow[Wh]"]
+
+    plug_cols = JOIN + ["total_energy_consumption[Wh]", "energy_consumption CPU[Wh]"]
+    if "energy_consumption memory[Wh]" in plug.columns:
+        plug_cols.append("energy_consumption memory[Wh]")
+    plug_ref = plug[plug_cols].rename(columns={
+        "total_energy_consumption[Wh]":  "Plugin[Wh]",
+        "energy_consumption CPU[Wh]":    "Plugin_CPU[Wh]",
+        "energy_consumption memory[Wh]": "Plugin_memory[Wh]",
+    })
+
+    merged = plug_ref.merge(rapl_ref, on=JOIN, how="left").merge(wm_ref, on=JOIN, how="left")
+
+    if not sess.empty and "energy_consumption CPU[Wh]" in sess.columns:
+        sess_cols = JOIN + ["energy_consumption[Wh]", "energy_consumption CPU[Wh]"]
+        if "energy_consumption memory[Wh]" in sess.columns:
+            sess_cols.append("energy_consumption memory[Wh]")
+        sess_ref = sess[sess_cols].rename(columns={
+            "energy_consumption[Wh]":        "Session[Wh]",
+            "energy_consumption CPU[Wh]":    "Session_CPU[Wh]",
+            "energy_consumption memory[Wh]": "Session_memory[Wh]",
+        })
+        merged = merged.merge(sess_ref, on=JOIN, how="left")
+
+    if not ichn.empty:
+        ichn_ref = ichn[JOIN + ["total_energy_consumption[Wh]"]].rename(columns={
+            "total_energy_consumption[Wh]": "Ichnos[Wh]",
+        })
+        merged = merged.merge(ichn_ref, on=JOIN, how="left")
 
     return merged
 
 
-def trial_level_errors(merged: pd.DataFrame) -> pd.DataFrame:
+# ── Model comparison loader ────────────────────────────────────────────────────
+
+def load_model_comparison_data(
+    version: str,
+    machines: list[str],
+    runs: list[str],
+    exclude_pipelines: list[str] | None = None,
+    pipeline_order: list[str] | None = None,
+) -> pd.DataFrame:
     """
-    Compute per-trial percentage errors for each estimation method
-    against both reference bounds (RAPL as lower, Wattmeter as upper).
+    Load Plugin post-run data for all power models merged with RAPL and Wattmeter references.
 
-    Returns a long-format DataFrame with columns::
-
-        run, pipeline, trial_index, method, reference, pe, ape, within_band
-
-    *pe*  = (estimate - reference) / reference
-    *ape* = |pe|
-    *within_band* = 1 if RAPL ≤ estimate ≤ Wattmeter, else 0
+    Returns a long DataFrame with one row per (machine, run, pipeline, replicate, model)
+    and columns including Plugin[Wh], Plugin_CPU[Wh], RAPL[Wh], Wattmeter[Wh],
+    error_vs_rapl[%], error_vs_wattmeter[%].
     """
+    if exclude_pipelines is None:
+        exclude_pipelines = ["demo"]
+    if pipeline_order is None:
+        pipeline_order = ["detaxizer", "taxprofiler", "rnaseq"]
+
+    JOIN = ["machine", "run", "pipeline", "replicate"]
+
+    rapl = _load_summaries(version, machines, runs, SUMMARY_FILES["RAPL"], exclude_pipelines)
+    wm   = _load_summaries(version, machines, runs, SUMMARY_FILES["Wattmeter"], exclude_pipelines)
+
+    rapl_ref = rapl[JOIN + ["total_energy_consumption[Wh]"]].rename(
+        columns={"total_energy_consumption[Wh]": "RAPL[Wh]"}
+    )
+    wm_ref = wm[JOIN + ["total_energy_consumption[Wh]"]].rename(
+        columns={"total_energy_consumption[Wh]": "Wattmeter[Wh]"}
+    )
+
+    model_frames = []
+    for model_name, filename in MODEL_FILES.items():
+        df = _load_summaries(version, machines, runs, filename, exclude_pipelines)
+        if not df.empty:
+            df["model"] = model_name
+            model_frames.append(df)
+    if not model_frames:
+        return pd.DataFrame()
+
+    model_df = pd.concat(model_frames, ignore_index=True)
+    model_df = model_df[model_df["pipeline"].isin(pipeline_order)].copy()
+
+    cols = JOIN + ["model", "total_energy_consumption[Wh]", "energy_consumption CPU[Wh]"]
+    for optional in ["energy_consumption memory[Wh]", "runtime[s]"]:
+        if optional in model_df.columns:
+            cols.append(optional)
+
+    acc = (
+        model_df[cols]
+        .rename(columns={
+            "total_energy_consumption[Wh]":  "Plugin[Wh]",
+            "energy_consumption CPU[Wh]":    "Plugin_CPU[Wh]",
+            "energy_consumption memory[Wh]": "Plugin_memory[Wh]",
+        })
+        .merge(rapl_ref, on=JOIN, how="left")
+        .merge(wm_ref, on=JOIN, how="left")
+    )
+
+    if "runtime[s]" in acc.columns:
+        acc["runtime[h]"] = acc["runtime[s]"] / 3600
+
+    acc["error_vs_rapl[%]"]      = 100 * (acc["Plugin[Wh]"] - acc["RAPL[Wh]"])      / acc["RAPL[Wh]"]
+    acc["error_vs_wattmeter[%]"] = 100 * (acc["Plugin[Wh]"] - acc["Wattmeter[Wh]"]) / acc["Wattmeter[Wh]"]
+
+    cpu = acc["Plugin_CPU[Wh]"]
+    acc["cpu_error_vs_rapl[%]"]      = 100 * (cpu - acc["RAPL[Wh]"])      / acc["RAPL[Wh]"]
+    acc["cpu_error_vs_wattmeter[%]"] = 100 * (cpu - acc["Wattmeter[Wh]"]) / acc["Wattmeter[Wh]"]
+
+    if "Plugin_memory[Wh]" in acc.columns:
+        mem = acc["Plugin_memory[Wh]"]
+        acc["mem_contribution_vs_rapl[%]"]      = 100 * mem / acc["RAPL[Wh]"]
+        acc["mem_contribution_vs_wattmeter[%]"] = 100 * mem / acc["Wattmeter[Wh]"]
+
+    acc["pipeline"] = pd.Categorical(
+        acc["pipeline"],
+        categories=[p for p in pipeline_order if p in acc["pipeline"].unique()],
+        ordered=True,
+    )
+    acc["model"] = pd.Categorical(acc["model"], categories=list(MODEL_FILES.keys()), ordered=True)
+
+    return acc
+
+
+# ── Error analysis ─────────────────────────────────────────────────────────────
+
+def trial_level_errors(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Compute per-trial percentage errors for Plugin, Plugin_CPU, and Ichnos
+    against RAPL (lower bound) and Wattmeter (upper bound).
+
+    Takes the output of ``load_all_energy_data``.
+
+    Returns a long DataFrame with columns::
+
+        machine, run, pipeline, replicate, num_parallel,
+        method, reference, signed_error, abs_error
+
+    *signed_error* = (estimate - reference) / reference
+    *abs_error*    = |signed_error|
+    Plus a ``reference="within_band"`` row per trial where signed_error=1 if RAPL ≤ estimate ≤ Wattmeter.
+    """
+    estimate_cols = {
+        "Plugin":     "Plugin[Wh]",
+        "Plugin_CPU": "Plugin_CPU[Wh]",
+        "Ichnos":     "Ichnos[Wh]",
+    }
     rows = []
-    estimate_methods = ["Plugin", "Plugin_CPU", "Ichnos"]
-    lower = "RAPL"
-    upper = "Wattmeter"
-
-    for _, trial in merged.iterrows():
-        rapl = trial[f"{lower}[Wh]"]
-        wm = trial[f"{upper}[Wh]"]
+    for _, trial in df.iterrows():
+        rapl = trial["RAPL[Wh]"]
+        wm   = trial["Wattmeter[Wh]"]
         if pd.isna(rapl) or pd.isna(wm) or rapl <= 0:
             continue
 
-        for method in estimate_methods:
-            est = trial[f"{method}[Wh]"]
+        for method, col in estimate_cols.items():
+            if col not in trial.index:
+                continue
+            est = trial[col]
             if pd.isna(est) or est <= 0:
                 continue
 
             for ref_name, ref_val in [("RAPL", rapl), ("Wattmeter", wm)]:
-                pe = (est - ref_val) / ref_val
+                signed_error = (est - ref_val) / ref_val
                 rows.append({
-                    "run": trial["run"],
-                    "pipeline": trial["pipeline"],
-                    "trial_index": trial["trial_index"],
+                    "machine":      trial["machine"],
+                    "run":          trial["run"],
+                    "pipeline":     trial["pipeline"],
+                    "replicate":    trial["replicate"],
                     "num_parallel": trial["num_parallel"],
-                    "machine": trial["machine"],
-                    "method": method,
-                    "reference": ref_name,
-                    "pe": pe,
-                    "ape": abs(pe),
+                    "method":       method,
+                    "reference":    ref_name,
+                    "signed_error": signed_error,
+                    "abs_error":    abs(signed_error),
                 })
 
-            within = int(rapl <= est <= wm)
             rows.append({
-                "run": trial["run"],
-                "pipeline": trial["pipeline"],
-                "trial_index": trial["trial_index"],
+                "machine":      trial["machine"],
+                "run":          trial["run"],
+                "pipeline":     trial["pipeline"],
+                "replicate":    trial["replicate"],
                 "num_parallel": trial["num_parallel"],
-                "machine": trial["machine"],
-                "method": method,
-                "reference": "within_band",
-                "pe": within,
-                "ape": within,
+                "method":       method,
+                "reference":    "within_band",
+                "signed_error": int(rapl <= est <= wm),
+                "abs_error":    int(rapl <= est <= wm),
             })
 
     return pd.DataFrame(rows)
@@ -169,44 +279,45 @@ def trial_level_errors(merged: pd.DataFrame) -> pd.DataFrame:
 
 def compute_accuracy_metrics(error_df: pd.DataFrame) -> pd.DataFrame:
     """
-    Aggregate trial-level errors into per (method, pipeline, run) metrics.
+    Aggregate trial-level errors into per (method, pipeline, run, machine) metrics.
 
     Returns a DataFrame with columns::
 
-        method, pipeline, run, n_trials,
-        MPE_RAPL, MAPE_RAPL, std_PE_RAPL,
-        MPE_WM,   MAPE_WM,   std_PE_WM,
+        method, pipeline, run, num_parallel, machine, n_trials,
+        MPE_RAPL[%], MAPE_RAPL[%], std_PE_RAPL[%],
+        MPE_WM[%],   MAPE_WM[%],   std_PE_WM[%],
         within_band_fraction
     """
     rows = []
-    for (method, pipeline, run, num_parallel, machine), grp in error_df.groupby(["method", "pipeline", "run", "num_parallel", "machine"]):
-        n = len(grp[grp["reference"] == "RAPL"]["pe"])
+    for (method, pipeline, run, num_parallel, machine), grp in error_df.groupby(
+        ["method", "pipeline", "run", "num_parallel", "machine"]
+    ):
+        n = len(grp[grp["reference"] == "RAPL"])
         if n == 0:
             continue
 
         def _stats(ref: str):
-            sub = grp[grp["reference"] == ref]
-            pes = sub["pe"].values
-            return float(np.mean(pes)), float(np.mean(np.abs(pes))), float(np.std(pes, ddof=1))
+            errs = grp[grp["reference"] == ref]["signed_error"].values
+            return float(np.mean(errs)), float(np.mean(np.abs(errs))), float(np.std(errs, ddof=1))
 
         mpe_r, mape_r, std_r = _stats("RAPL")
         mpe_w, mape_w, std_w = _stats("Wattmeter")
-        wb = grp[grp["reference"] == "within_band"]["pe"].values
+        wb = grp[grp["reference"] == "within_band"]["signed_error"].values
         wb_frac = float(np.mean(wb)) if len(wb) > 0 else 0.0
 
         rows.append({
-            "method": method,
-            "pipeline": pipeline,
-            "run": run,
-            "num_parallel": num_parallel,
-            "machine": machine,
-            "n_trials": n,
-            "MPE_RAPL[%]": mpe_r * 100,
-            "MAPE_RAPL[%]": mape_r * 100,
-            "std_PE_RAPL[%]": std_r * 100,
-            "MPE_WM[%]": mpe_w * 100,
-            "MAPE_WM[%]": mape_w * 100,
-            "std_PE_WM[%]": std_w * 100,
+            "method":               method,
+            "pipeline":             pipeline,
+            "run":                  run,
+            "num_parallel":         num_parallel,
+            "machine":              machine,
+            "n_trials":             n,
+            "MPE_RAPL[%]":          mpe_r * 100,
+            "MAPE_RAPL[%]":         mape_r * 100,
+            "std_PE_RAPL[%]":       std_r * 100,
+            "MPE_WM[%]":            mpe_w * 100,
+            "MAPE_WM[%]":           mape_w * 100,
+            "std_PE_WM[%]":         std_w * 100,
             "within_band_fraction": wb_frac,
         })
 
