@@ -467,6 +467,237 @@ def plot_power_model_curves(
     return fig
 
 
+# ── Resource requirements plot ────────────────────────────────────────────────
+
+def plot_resource_requirements(
+    trace_df: pd.DataFrame,
+    pipeline_order: list[str] = PIPELINE_ORDER,
+    save: bool = False,
+    save_dir: str = "out/plots",
+) -> plt.Figure:
+    """
+    Summary of CPU, memory, and I/O resource requirements per pipeline and machine.
+
+    Five panels: requested CPUs, CPU usage [%], requested memory [GB],
+    peak RSS [GB], total I/O [GB] (log scale).
+    Bars show the mean across replicates; dots show individual replicates.
+    """
+    machines = sorted(trace_df["machine"].unique())
+    machine_palette = {m: MACHINE_PALETTE.get(m.capitalize(), "#999999") for m in machines}
+    pipelines = [p for p in pipeline_order if p in trace_df["pipeline"].unique()]
+
+    df = trace_df[trace_df["pipeline"].isin(pipelines)].copy()
+    df["io[GB]"] = df["read[GB]"] + df["write[GB]"]
+
+    panels = [
+        ("cpu_time[CPUh]",       "CPU-time [CPU·h]",          False),
+        ("cpu_usage_time[CPUh]", "CPU usage-time [CPU·h]",    False),
+        ("mem_time[GBh]",        "Memory-time [GB·h]",        False),
+        ("peak_rss_time[GBh]",   "Peak RSS-time [GB·h]",      False),
+        ("io[GB]",               "Total I/O [GB]",            True),
+    ]
+
+    fig, axes = plt.subplots(1, 5, figsize=(20, 4.5))
+
+    for ax, (col, ylabel, log_scale) in zip(axes, panels):
+        sns.barplot(
+            data=df, x="pipeline", y=col, hue="machine",
+            palette=machine_palette, order=pipelines, ax=ax,
+            dodge=True, errorbar=None, alpha=0.7,
+        )
+        sns.stripplot(
+            data=df, x="pipeline", y=col, hue="machine",
+            palette=machine_palette, order=pipelines, ax=ax,
+            dodge=True, size=5, alpha=0.85, legend=False,
+            edgecolor="white", linewidth=0.3,
+        )
+        ax.set_xlabel("")
+        ax.set_ylabel(ylabel)
+        ax.set_xticks(range(len(pipelines)))
+        ax.set_xticklabels(pipelines, rotation=15, ha="right")
+        if log_scale:
+            ax.set_yscale("log")
+        if ax is not axes[0]:
+            ax.get_legend().remove()
+        else:
+            ax.legend(title="Machine")
+
+    fig.suptitle("Pipeline resource requirements")
+    fig.tight_layout()
+
+    if save:
+        os.makedirs(save_dir, exist_ok=True)
+        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        fig.savefig(os.path.join(save_dir, f"resource_requirements_{ts}.png"), dpi=300, bbox_inches="tight")
+
+    return fig
+
+
+def plot_resource_radar(
+    trace_df: pd.DataFrame,
+    pipeline_order: list[str] = PIPELINE_ORDER,
+    save: bool = False,
+    save_dir: str = "out/plots",
+) -> plt.Figure:
+    """
+    Radar / spider plot of resource profiles per pipeline and machine.
+
+    One radar per machine (side by side). Each pipeline is a polygon.
+    Five axes: Requested CPUs, CPU usage [CPUs], Requested memory [GB],
+    Peak RSS [GB], Total I/O [GB]. Each axis is normalised independently
+    to [0, 1]; actual values are annotated at the 50% and 100% gridlines
+    along each spoke so the true scale is visible.
+    """
+    pipelines = [p for p in pipeline_order if p in trace_df["pipeline"].unique()]
+    machines  = sorted(trace_df["machine"].unique())
+
+    df = trace_df[trace_df["pipeline"].isin(pipelines)].copy()
+    df["io[GB]"] = df["read[GB]"] + df["write[GB]"]
+
+    metrics = [
+        ("cpu_time[CPUh]",       "CPU-time\n[CPU·h]"),
+        ("cpu_usage_time[CPUh]", "CPU usage-\ntime [CPU·h]"),
+        ("mem_time[GBh]",        "Memory-time\n[GB·h]"),
+        ("peak_rss_time[GBh]",   "Peak RSS-\ntime [GB·h]"),
+        ("io[GB]",               "Total\nI/O [GB]"),
+    ]
+    metric_cols   = [c for c, _ in metrics]
+    metric_labels = [l for _, l in metrics]
+    n_metrics = len(metrics)
+
+    # Per-axis max: max of per-(machine, pipeline) means
+    axis_max = df.groupby(["machine", "pipeline"])[metric_cols].mean().max()
+
+    angles = np.linspace(0, 2 * np.pi, n_metrics, endpoint=False).tolist()
+    angles += angles[:1]
+
+    pipeline_colors = [PIPELINE_PALETTE.get(p, "#999999") for p in pipelines]
+
+    def _fmt(v):
+        return f"{v:.0f}" if v >= 10 else f"{v:.1f}"
+
+    fig, axes = plt.subplots(
+        1, len(machines),
+        figsize=(7 * len(machines), 6),
+        subplot_kw={"polar": True},
+    )
+    if len(machines) == 1:
+        axes = [axes]
+
+    for ax, machine in zip(axes, machines):
+        mdf = df[df["machine"] == machine].groupby("pipeline")[metric_cols].mean()
+
+        for pipe, color in zip(pipelines, pipeline_colors):
+            if pipe not in mdf.index:
+                continue
+            vals = (mdf.loc[pipe] / axis_max).tolist()
+            vals += vals[:1]
+            ax.plot(angles, vals, color=color, linewidth=2, label=pipe)
+            ax.fill(angles, vals, color=color, alpha=0.15)
+
+        ax.set_xticks(angles[:-1])
+        ax.set_xticklabels(metric_labels, size=10)
+        ax.set_ylim(0, 1.0)
+        ax.set_yticks([0.25, 0.5, 0.75, 1.0])
+        ax.set_yticklabels([])
+        # Push axis labels away from the outer ring so annotations fit between
+        ax.tick_params(axis="x", pad=28)
+
+        # Annotate actual values just outside each gridline ring along each spoke
+        for i, (col, _) in enumerate(metrics):
+            angle = angles[i]
+            for r in [0.5, 1.0]:
+                actual = r * axis_max[col]
+                ax.text(
+                    angle, r + 0.04, _fmt(actual),
+                    ha="center", va="bottom",
+                    size=7, color="dimgrey",
+                    clip_on=False,
+                )
+
+        ax.set_title(machine.capitalize(), pad=20, fontweight="bold")
+        ax.legend(loc="upper right", bbox_to_anchor=(1.4, 1.15), title="Pipeline")
+
+    fig.suptitle("Resource profile per pipeline (per-axis normalisation)", y=1.02)
+    fig.tight_layout()
+
+    if save:
+        os.makedirs(save_dir, exist_ok=True)
+        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        fig.savefig(os.path.join(save_dir, f"resource_radar_{ts}.png"), dpi=300, bbox_inches="tight")
+
+    return fig
+
+
+# ── Parallelism visualisations ───────────────────────────────────────────────
+
+def _concurrent_profile(task_df: pd.DataFrame, col: str = "cpus", n_bins: int = 200):
+    """Concurrent resource usage over normalised time for one pipeline replicate."""
+    t0, t1 = task_df["start"].min(), task_df["complete"].max()
+    if t1 <= t0:
+        return np.linspace(0, 1, n_bins), np.zeros(n_bins)
+    events = pd.concat([
+        pd.DataFrame({"t": task_df["start"],    "d":  task_df[col]}),
+        pd.DataFrame({"t": task_df["complete"], "d": -task_df[col]}),
+    ]).sort_values("t").reset_index(drop=True)
+    events["v"] = events["d"].cumsum()
+    norm_t = np.linspace(0, 1, n_bins)
+    abs_t  = t0 + norm_t * (t1 - t0)
+    ev_t, ev_v = events["t"].values, events["v"].values
+    vals = np.array([ev_v[max(0, np.searchsorted(ev_t, t, side="right") - 1)] for t in abs_t])
+    return norm_t, vals
+
+
+def plot_parallelism_timeline(
+    raw_df: pd.DataFrame,
+    pipeline_order: list[str] = PIPELINE_ORDER,
+    col: str = "cpus",
+    save: bool = False,
+    save_dir: str = "out/plots",
+) -> plt.Figure:
+    """
+    Concurrent resource usage over normalised pipeline time (option 1).
+
+    One subplot per pipeline. Mean across replicates as a solid line;
+    min–max band across replicates shaded. One line per machine.
+    """
+    pipelines = [p for p in pipeline_order if p in raw_df["pipeline"].unique()]
+    machines  = sorted(raw_df["machine"].unique())
+    machine_palette = {m: MACHINE_PALETTE.get(m.capitalize(), "#999999") for m in machines}
+
+    fig, axes = plt.subplots(1, len(pipelines), figsize=(5 * len(pipelines), 4), sharey=False)
+    if len(pipelines) == 1:
+        axes = [axes]
+
+    for ax, pipeline in zip(axes, pipelines):
+        for machine in machines:
+            sub = raw_df[(raw_df["pipeline"] == pipeline) & (raw_df["machine"] == machine)]
+            if sub.empty:
+                continue
+            profiles = np.array([
+                _concurrent_profile(sub[sub["replicate"] == r], col)[1]
+                for r in sub["replicate"].unique()
+            ])
+            norm_t = np.linspace(0, 1, profiles.shape[1])
+            color  = machine_palette[machine]
+            ax.plot(norm_t, profiles.mean(axis=0), color=color, linewidth=2,
+                    label=machine.capitalize())
+            ax.fill_between(norm_t, profiles.min(axis=0), profiles.max(axis=0),
+                            color=color, alpha=0.15)
+        ax.set_xlabel("Normalised time")
+        ax.set_ylabel(f"Concurrent {col}")
+        ax.set_title(pipeline)
+        ax.legend(title="Machine")
+
+    fig.suptitle(f"Concurrent {col} over pipeline runtime (mean ± range across replicates)")
+    fig.tight_layout()
+    if save:
+        os.makedirs(save_dir, exist_ok=True)
+        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        fig.savefig(os.path.join(save_dir, f"parallelism_timeline_{ts}.png"), dpi=300, bbox_inches="tight")
+    return fig
+
+
 # ── Percentage-error plots (existing, kept and updated) ──────────────────────
 
 def plot_parallel_percentage_errors(

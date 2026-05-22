@@ -9,6 +9,7 @@ SUMMARY_FILES = {
     "Plugin":    "summary_plugin_post_run_runs.tsv",
     "Session":   "summary_session_post_run_runs.tsv",
     "Ichnos":    "summary_ichnos_linear_runs.tsv",
+    "Trace":     "summary_execution_trace_runs.tsv",
 }
 
 MODEL_FILES = {
@@ -322,3 +323,73 @@ def compute_accuracy_metrics(error_df: pd.DataFrame) -> pd.DataFrame:
         })
 
     return pd.DataFrame(rows)
+
+
+def load_execution_traces(
+    version: str,
+    machines: list[str],
+    runs: list[str],
+    exclude_pipelines: list[str] | None = None,
+) -> pd.DataFrame:
+    """
+    Load per-run execution trace summaries (CPU, memory, I/O).
+
+    Returns a DataFrame with one row per (machine, run, pipeline, replicate) and columns::
+
+        cpu_time[CPUh], cpu_usage_time[CPUh], mem_time[GBh], peak_rss_time[GBh],
+        cpus_concurrent, cpu_usage_concurrent[CPUs], memory_concurrent[GB], peak_rss_concurrent[GB],
+        read[GB], write[GB]
+    """
+    if exclude_pipelines is None:
+        exclude_pipelines = ["demo"]
+    return _load_summaries(version, machines, runs, SUMMARY_FILES["Trace"], exclude_pipelines)
+
+
+def load_raw_execution_traces(
+    version: str,
+    machines: list[str],
+    runs: list[str],
+    pipelines: list[str] | None = None,
+    exclude_pipelines: list[str] | None = None,
+) -> pd.DataFrame:
+    """
+    Load raw per-task Nextflow execution trace data from the original .txt files.
+
+    Returns one row per task with columns from the trace file plus:
+        machine, run, pipeline, replicate
+
+    Timestamps (start, complete) are in milliseconds since epoch.
+    Replicates are assigned 1-based by sorting trace filenames (= chronological order).
+    """
+    if exclude_pipelines is None:
+        exclude_pipelines = ["demo"]
+
+    frames = []
+    for machine in machines:
+        for run in runs:
+            pipeline_base = os.path.abspath(
+                os.path.join("out", "measurements", machine, version, run, "pipelines")
+            )
+            if not os.path.isdir(pipeline_base):
+                continue
+            for pipe in sorted(os.listdir(pipeline_base)):
+                if pipe in exclude_pipelines:
+                    continue
+                if pipelines is not None and pipe not in pipelines:
+                    continue
+                pipe_path = os.path.join(pipeline_base, pipe)
+                trace_files = sorted(
+                    f for f in os.listdir(pipe_path)
+                    if f.startswith("execution_trace_") and f.endswith(".txt")
+                )
+                for rep, fname in enumerate(trace_files, start=1):
+                    df = pd.read_csv(os.path.join(pipe_path, fname))
+                    df["machine"]   = machine
+                    df["run"]       = run
+                    df["pipeline"]  = pipe
+                    df["replicate"] = rep
+                    frames.append(df)
+
+    if not frames:
+        return pd.DataFrame()
+    return pd.concat(frames, ignore_index=True)
