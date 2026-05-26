@@ -31,6 +31,7 @@ METHOD_COLOR = {
 
 CPU_COLOR     = "#E45756"
 MEM_COLOR     = "#72B7B2"
+IO_COLOR      = "#B07AA1"
 PLUGIN_COLOR  = METHOD_COLOR["Plugin (post-run TDP)"]
 SESSION_COLOR = METHOD_COLOR["Plugin session"]
 
@@ -476,41 +477,65 @@ def plot_resource_requirements(
     save_dir: str = "out/plots",
 ) -> plt.Figure:
     """
-    Summary of CPU, memory, and I/O resource requirements per pipeline and machine.
+    Three-panel summary of resource requirements per pipeline and machine.
 
-    Five panels: requested CPUs, CPU usage [%], requested memory [GB],
-    peak RSS [GB], total I/O [GB] (log scale).
+    Panel 1 – CPU-time: allocated (cpu_time) and used (cpu_usage_time) as paired bars.
+    Panel 2 – Memory-time: allocated (mem_time) and used (peak_rss_time) as paired bars.
+    Panel 3 – Total I/O [GB] (log scale).
+
     Bars show the mean across replicates; dots show individual replicates.
     """
+    import matplotlib.colors as mc
+
+    def _lighten(hex_color, amount=0.45):
+        r, g, b = mc.to_rgb(hex_color)
+        return (r + (1 - r) * amount, g + (1 - g) * amount, b + (1 - b) * amount)
+
     machines = sorted(trace_df["machine"].unique())
-    machine_palette = {m: MACHINE_PALETTE.get(m.capitalize(), "#999999") for m in machines}
+    machine_colors = {m: MACHINE_PALETTE.get(m.capitalize(), "#999999") for m in machines}
     pipelines = [p for p in pipeline_order if p in trace_df["pipeline"].unique()]
 
     df = trace_df[trace_df["pipeline"].isin(pipelines)].copy()
     df["io[GB]"] = df["read[GB]"] + df["write[GB]"]
 
+    # Palette: full color = allocated, lighter = used
+    paired_palette = {}
+    for m, c in machine_colors.items():
+        paired_palette[f"{m} allocated"] = c
+        paired_palette[f"{m} used"]      = _lighten(c)
+    hue_order_paired = [f"{m} {v}" for m in sorted(machines) for v in ["allocated", "used"]]
+
     panels = [
-        ("cpu_time[CPUh]",       "CPU-time [CPU·h]",          False),
-        ("cpu_usage_time[CPUh]", "CPU usage-time [CPU·h]",    False),
-        ("mem_time[GBh]",        "Memory-time [GB·h]",        False),
-        ("peak_rss_time[GBh]",   "Peak RSS-time [GB·h]",      False),
-        ("io[GB]",               "Total I/O [GB]",            True),
+        ("cpu_time[CPUh]",   "cpu_usage_time[CPUh]", "CPU-time [CPU·h]",   False),
+        ("mem_time[GBh]",    "peak_rss_time[GBh]",   "Memory-time [GB·h]", False),
+        (None,               "io[GB]",               "Total I/O [GB]",     True),
     ]
 
-    fig, axes = plt.subplots(1, 5, figsize=(20, 4.5))
+    fig, axes = plt.subplots(1, 3, figsize=(13, 4.5))
 
-    for ax, (col, ylabel, log_scale) in zip(axes, panels):
-        sns.barplot(
-            data=df, x="pipeline", y=col, hue="machine",
-            palette=machine_palette, order=pipelines, ax=ax,
-            dodge=True, errorbar=None, alpha=0.7,
-        )
-        sns.stripplot(
-            data=df, x="pipeline", y=col, hue="machine",
-            palette=machine_palette, order=pipelines, ax=ax,
-            dodge=True, size=5, alpha=0.85, legend=False,
-            edgecolor="white", linewidth=0.3,
-        )
+    for ax, (alloc_col, used_col, ylabel, log_scale) in zip(axes, panels):
+        if alloc_col is not None:
+            long = pd.concat([
+                df[["pipeline", "machine", alloc_col]].rename(columns={alloc_col: "value"}).assign(variant="allocated"),
+                df[["pipeline", "machine", used_col]].rename(columns={used_col:   "value"}).assign(variant="used"),
+            ])
+            long["hue_key"] = long["machine"] + " " + long["variant"]
+            sns.barplot(data=long, x="pipeline", y="value", hue="hue_key",
+                        palette=paired_palette, hue_order=hue_order_paired,
+                        order=pipelines, ax=ax, dodge=True, errorbar=None, alpha=0.85)
+            sns.stripplot(data=long, x="pipeline", y="value", hue="hue_key",
+                          palette=paired_palette, hue_order=hue_order_paired,
+                          order=pipelines, ax=ax, dodge=True, size=4, alpha=0.85,
+                          legend=False, edgecolor="white", linewidth=0.3)
+        else:
+            sns.barplot(data=df, x="pipeline", y=used_col, hue="machine",
+                        palette=machine_colors, order=pipelines, ax=ax,
+                        dodge=True, errorbar=None, alpha=0.85)
+            sns.stripplot(data=df, x="pipeline", y=used_col, hue="machine",
+                          palette=machine_colors, order=pipelines, ax=ax,
+                          dodge=True, size=5, alpha=0.85, legend=False,
+                          edgecolor="white", linewidth=0.3)
+
         ax.set_xlabel("")
         ax.set_ylabel(ylabel)
         ax.set_xticks(range(len(pipelines)))
@@ -520,9 +545,9 @@ def plot_resource_requirements(
         if ax is not axes[0]:
             ax.get_legend().remove()
         else:
-            ax.legend(title="Machine")
+            ax.legend(title="Machine · type", fontsize=8)
 
-    fig.suptitle("Pipeline resource requirements")
+    fig.suptitle("Pipeline resource requirements  (solid = allocated, light = used)")
     fig.tight_layout()
 
     if save:
@@ -626,6 +651,92 @@ def plot_resource_radar(
         ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         fig.savefig(os.path.join(save_dir, f"resource_radar_{ts}.png"), dpi=300, bbox_inches="tight")
 
+    return fig
+
+
+# ── Resource profile (within-pipeline component balance) ─────────────────────
+
+def plot_resource_profile(
+    trace_df: pd.DataFrame,
+    pipeline_order: list[str] = PIPELINE_ORDER,
+    save: bool = False,
+    save_dir: str = "out/plots",
+) -> plt.Figure:
+    """
+    Grouped bar chart showing the relative balance of CPU-time, memory-time,
+    and I/O within each pipeline.
+
+    Two-step normalisation:
+      1. Each metric is normalised by its global max (makes units dimensionless).
+      2. Each pipeline is normalised by its own max across the three metrics,
+         so every pipeline's tallest bar = 1. This reveals the within-pipeline
+         shape regardless of absolute scale.
+
+    Metrics used:
+        cpu_usage_time[CPUh]  — actual CPU work (%cpu/100 × realtime)
+        mem_time[GBh]         — requested memory × realtime
+        io[GB]                — read_bytes + write_bytes (total I/O)
+    """
+    machines  = sorted(trace_df["machine"].unique())
+    pipelines = [p for p in pipeline_order if p in trace_df["pipeline"].unique()]
+
+    df = trace_df[trace_df["pipeline"].isin(pipelines)].copy()
+    df["io[GB]"] = df["read[GB]"] + df["write[GB]"]
+
+    components = [
+        ("cpu_usage_time[CPUh]", "CPU usage-time\n[CPU·h]", CPU_COLOR),
+        ("mem_time[GBh]",        "Memory-time\n[GB·h]",     MEM_COLOR),
+        ("io[GB]",               "I/O\n[GB]",               IO_COLOR),
+    ]
+    cols = [c for c, _, _ in components]
+
+    # Per-(machine, pipeline) mean across replicates
+    means = df.groupby(["machine", "pipeline"])[cols].mean()
+
+    # Step 1: normalise globally so units are dimensionless
+    global_max = means.max()
+    norm = means / global_max
+
+    # Step 2: normalise per pipeline by its own max across the 3 metrics
+    norm = norm.div(norm.max(axis=1), axis=0)
+
+    n_pipes = len(pipelines)
+    n_comp  = len(components)
+    bar_w   = 0.22
+    offsets = np.linspace(-(n_comp - 1) / 2 * bar_w, (n_comp - 1) / 2 * bar_w, n_comp)
+    x       = np.arange(n_pipes)
+
+    fig, axes = plt.subplots(1, len(machines), figsize=(5 * len(machines), 4.5),
+                             sharey=True)
+    if len(machines) == 1:
+        axes = [axes]
+
+    for ax, machine in zip(axes, machines):
+        machine_pipes = [p for p in pipelines if (machine, p) in norm.index]
+        xm = np.arange(len(machine_pipes))
+        for i, (col, label, color) in enumerate(components):
+            vals = [norm.loc[(machine, p), col] for p in machine_pipes]
+            ax.bar(xm + offsets[i], vals, width=bar_w, color=color,
+                   alpha=0.85, label=label, edgecolor="white", linewidth=0.4)
+
+        ax.set_xticks(xm)
+        ax.set_xticklabels(machine_pipes, rotation=15, ha="right")
+        ax.set_ylabel("Relative resource demand\n(1 = pipeline's own peak component)")
+        ax.set_ylim(0, 1.05)
+        ax.set_title(machine.capitalize())
+        ax.legend(title="Resource type")
+
+    fig.suptitle(
+        "Resource profile per pipeline\n"
+        "(each metric normalised to global max — bar height shows relative demand)"
+    )
+    fig.tight_layout()
+
+    if save:
+        os.makedirs(save_dir, exist_ok=True)
+        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        fig.savefig(os.path.join(save_dir, f"resource_profile_{ts}.png"),
+                    dpi=300, bbox_inches="tight")
     return fig
 
 
