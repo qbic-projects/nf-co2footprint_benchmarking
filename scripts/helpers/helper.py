@@ -1,11 +1,38 @@
 import os
 import yaml
+import getpass
+import subprocess
 
-def read_env() -> dict[str, str]:
+def get_bechmark_config(env_path:str=".env") -> dict[str, str]:
+    env = read_env(env_path)
+    
+    benchmark_config = {}
+    benchmark_config ["server_name"]        = env.get("BENCHMARKING_NAME")      or "benchmarking"
+    benchmark_config["address"]             = env.get("BENCHMARKING_ADDRESS")   or input("Address:")
+    benchmark_config["user"]                = env.get("BENCHMARKING_USER")      or input("Username:")
+    benchmark_config["password"]            = env.get("BENCHMARKING_PASSWORD")  or getpass.getpass()
+    benchmark_config["out_dir"]             = env.get("BENCHMARKING_OUT")       or os.path.join(os.environ["HOME"], "EnergyMeasurements", "out")
+    benchmark_config["containerization"]    = env.get("BENCHMARKING_CONTAINER") or "singularity"
+    benchmark_config["device_address"]      = env.get("BENCHMARKING_DEVICE")    or None
+    
+    return benchmark_config
+
+
+def determine_ssh_pass(password:str, ssh_pass_path:str|None = None) -> list[str]:
+    if not ssh_pass_path:
+        try:
+            ssh_pass_path = subprocess.check_output(["which", "sshpass"]).strip().decode()
+        except Exception as ignore:
+            ssh_pass_path = "/usr/local/bin/sshpass"
+
+    return [ssh_pass_path, "-p", password]
+
+
+def read_env(env_path:str='.env') -> dict[str, str]:
     """
     Determines the environement, depending on whether a file is found at `.env`.
     """
-    if (os.path.isfile('.env')):
+    if (os.path.isfile(env_path)):
         with open(".env", "r") as env_file:
             env = {}
             for line in env_file.readlines():
