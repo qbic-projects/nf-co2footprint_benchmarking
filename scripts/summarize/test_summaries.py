@@ -230,7 +230,7 @@ def test_summarize_ichnos(tmp_path):
         "Energy": [
             {
                 "Energy Consumption (inc. PUE)": "1 kWh",
-                "Memory Energy Consumption (inc. PUE)": "0.5 kWh",
+                "Task Memory Energy Consumption (inc. PUE)": "0.5 kWh",
                 "Operational Carbon Emissions": "2 g",
                 "Embodied Carbon Emissions": "3 g",
                 "power model selected": "ichnos_linear",

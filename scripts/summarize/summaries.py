@@ -591,7 +591,7 @@ def summarize_ichnos(path: str, run_name: str, machine: str, pipeline: str) -> p
 
     # Total energy consumption in Wh (CPU + memory energy, including PUE)
     energy_consumption_cpu = match_value(raw["Energy Consumption (inc. PUE)"]) * 10**3
-    energy_consumption_memory = match_value(raw["Memory Energy Consumption (inc. PUE)"]) * 10**3
+    energy_consumption_memory = match_value(raw["Task Memory Energy Consumption (inc. PUE)"]) * 10**3
     energy_consumption = energy_consumption_cpu + energy_consumption_memory
 
     # Power model name (take last underscore-separated part)

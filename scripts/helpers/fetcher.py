@@ -18,6 +18,15 @@ from scripts.measure.measuring import Runner
 
 
 def fetch_timestamped(root_dir:str, remote_root:str, target_prefix:str, timestamped_file_prefix:str|None):
+    """
+    Fetch timestamped data from remote machines.
+
+    Args:
+        root_dir: Directory to start searching timestamps in and copy found files from the remote machine to
+        remote_root: Directory to search for the target file (prefix + timestamp), includes sub-directories
+        target_prefix: Prefix of files that are searched for on the remote machine
+        timestamped_file_prefix: Prefix of files that are matched locally to extract timestamps, defaults to "execution_trace_"
+    """
     if not timestamped_file_prefix:
         timestamped_file_prefix = "execution_trace_"
     
@@ -33,13 +42,10 @@ def fetch_timestamped(root_dir:str, remote_root:str, target_prefix:str, timestam
         for file in files:
             if file.startswith(timestamped_file_prefix):
                 timestamp = ".".join(file.removeprefix(timestamped_file_prefix).split(".")[:-1])
-                timestamp_min = "-".join(timestamp.split("-")[:-1])
                 try:
-                    runner.fetch_remote_files(root, f"{remote_root}**/{target_prefix}*{timestamp_min}*")
+                    runner.fetch_remote_files(root, f"{remote_root}**/{target_prefix}*{timestamp}*")
                 except Exception as ignore:
                     pass
-
-        
 
     
 # --- CLI --------------------------------------------------------------------
