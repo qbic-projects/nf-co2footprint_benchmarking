@@ -36,12 +36,12 @@ class Runner:
         # Commands
         uv_run = ["uv", "run", "python"]
         self.ichnos_emissions_cmd = uv_run + ["-m", "src.scripts.IchnosCF"]
-        self.ichnos_nf_convert_cmd = uv_run + ["-m", "src.scripts.NFTracesToUniversal"]
+        self.ichnos_nf_convert_cmd = uv_run + ["-m", "src.scripts.NFTracesToIchnos"]
 
         # Fixed folders
         self.ichnos_trace_dir = join(self.ichnos_dir, "data", "trace")
         os.makedirs(self.ichnos_trace_dir, exist_ok=True)
-        self.ichnos_universal_trace_dir = join(self.ichnos_dir, "data", "universal_traces")
+        self.ichnos_universal_trace_dir = join(self.ichnos_dir, "data", "ichnos_traces")
         os.makedirs(self.ichnos_universal_trace_dir, exist_ok=True)
         self.ichnos_node_path = join(self.ichnos_dir, "node_config_models", "nodes.json")
         self.ichnos_output_path = join(self.ichnos_dir, "output")
