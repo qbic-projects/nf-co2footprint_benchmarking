@@ -323,7 +323,7 @@ def summarize_wattmeter(
         "avg_total_power[W]": df["power_W"].mean(),
         "avg_current[A]": df["current_mA"].mean() / 1000,
         "avg_voltage[V]": df["voltage_V"].mean(),
-        "path": os.path.abspath(path),
+        "path": path,
     }
 
     # Calculate runtime from localized start/end timestamps.
