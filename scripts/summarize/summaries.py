@@ -787,14 +787,23 @@ def summarize_execution_trace(path: str, run_name: str = "", machine: str = "", 
     }
     summary["misc_time[s]"] = summary["duration[s]"] - summary["runtime[s]"]
 
-    # Time series dependent values
-    df[r"%cpu"] = df[r"%cpu"] / df["cpus"]
+    # CPU-time / memory-time: total resource work done by the pipeline.
+    # realtime is in milliseconds; ms_to_h converts to hours.
+    ms_to_h = 1 / 1000 / 3600
+    summary["cpu_time[CPUh]"]       = float((df["cpus"]          * df["realtime"]).sum() * ms_to_h)
+    summary["cpu_usage_time[CPUh]"] = float((df[r"%cpu"] / 100   * df["realtime"]).sum() * ms_to_h)
+    summary["mem_time[GBh]"]        = float((df["memory"]        * df["realtime"]).sum() * ms_to_h / 10**9)
+    summary["peak_rss_time[GBh]"]   = float((df["peak_rss"]      * df["realtime"]).sum() * ms_to_h / 10**9)
+
+    # Concurrent time-weighted mean: cumulative sum of resources in use simultaneously,
+    # weighted by the duration of each concurrency level. Reflects machine parallelism.
+    df[r"%cpu"] = df[r"%cpu"] / 100
     time_specific_values = time_specific_usage(df, [r"%cpu", "cpus", "memory", "peak_rss"])
     total_time = time_specific_values['dt'].sum()
-    summary["cpu_usage[%]"] = (time_specific_values[r'%cpu_in_use'] * time_specific_values['dt']).sum() / total_time
-    summary["cpus"] = (time_specific_values['cpus_in_use'] * time_specific_values['dt']).sum() / total_time
-    summary["memory[GB]"] = ((time_specific_values['memory_in_use'] * time_specific_values['dt']).sum() / total_time) / 10**9
-    summary["utilized_memory[GB]"] = ((time_specific_values['peak_rss_in_use'] * time_specific_values['dt']).sum() / total_time) / 10**9
+    summary["cpus_concurrent"]             = (time_specific_values['cpus_in_use']     * time_specific_values['dt']).sum() / total_time
+    summary["cpu_usage_concurrent[CPUs]"]  = (time_specific_values[r'%cpu_in_use']   * time_specific_values['dt']).sum() / total_time
+    summary["memory_concurrent[GB]"]       = ((time_specific_values['memory_in_use']  * time_specific_values['dt']).sum() / total_time) / 10**9
+    summary["peak_rss_concurrent[GB]"]     = ((time_specific_values['peak_rss_in_use']* time_specific_values['dt']).sum() / total_time) / 10**9
 
     return pd.DataFrame({k: [v] for k, v in summary.items()})
 
