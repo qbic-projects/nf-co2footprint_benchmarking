@@ -146,6 +146,7 @@ def _energy_legend(fig, has_session):
 def plot_energy_components(
     acc: pd.DataFrame,
     pipeline_order: list[str] = PIPELINE_ORDER,
+    title: str | None = None,
     save: bool = False,
     save_dir: str = "out/plots",
 ) -> plt.Figure:
@@ -154,7 +155,7 @@ def plot_energy_components(
     per pipeline, one panel per machine.
     """
     machines = sorted(acc["machine"].unique())
-    fig, axes = plt.subplots(len(machines), 1, figsize=(9, 5.5 * len(machines)), sharey=False)
+    fig, axes = plt.subplots(1, len(machines), figsize=(6 * len(machines), 5.5), sharey=False)
     if len(machines) == 1:
         axes = [axes]
 
@@ -164,9 +165,9 @@ def plot_energy_components(
     )
 
     bar_groups = [
-        ("RAPL_workflow[Wh]",    "RAPL_baseline[Wh]",    METHOD_COLOR["RAPL"],      1.00, 0.30, None,   "RAPL"),
-        ("Wattmeter_workflow[Wh]", "Wattmeter_baseline[Wh]", METHOD_COLOR["Wattmeter"], 1.00, 0.30, None, "Wattmeter"),
-        ("Plugin_CPU[Wh]",       "Plugin_memory[Wh]",    PLUGIN_COLOR,              0.85, 0.85, "////", "Plugin workflow"),
+        ("RAPL_workflow[Wh]",      "RAPL_baseline[Wh]",      METHOD_COLOR["RAPL"],      1.00, 0.30, None,   "RAPL"),
+        ("Wattmeter_workflow[Wh]", "Wattmeter_baseline[Wh]", METHOD_COLOR["Wattmeter"], 1.00, 0.30, None,   "Wattmeter"),
+        ("Plugin_CPU[Wh]",         "Plugin_memory[Wh]",      PLUGIN_COLOR,              0.85, 0.85, "////", "Plugin workflow"),
     ]
     if has_session:
         bar_groups.append(
@@ -182,8 +183,37 @@ def plot_energy_components(
         ax.set_ylabel("Energy [Wh]")
         ax.set_title(machine.capitalize())
 
-    _energy_legend(fig, has_session)
-    fig.suptitle("Workflow energy components vs. RAPL and Wattmeter")
+    # Legend inside the last (rightmost) subplot
+    _H = lambda lbl: mpatches.Patch(facecolor="none", edgecolor="none", label=lbl)
+    def _patch(fc, alpha, lbl, hatch=None):
+        return mpatches.Patch(facecolor=fc, alpha=alpha, edgecolor="white",
+                              linewidth=0.4, hatch=hatch, label=lbl)
+    handles = [
+        _H("RAPL"),
+        _patch(METHOD_COLOR["RAPL"], 1.00, "  workflow"),
+        _patch(METHOD_COLOR["RAPL"], 0.30, "  idle baseline"),
+        _H("Wattmeter"),
+        _patch(METHOD_COLOR["Wattmeter"], 1.00, "  workflow"),
+        _patch(METHOD_COLOR["Wattmeter"], 0.30, "  idle baseline"),
+        _H(""),
+        _H("Plugin workflow"),
+        _patch(PLUGIN_COLOR, 0.85, "  CPU"),
+        _patch(PLUGIN_COLOR, 0.85, "  memory", hatch="////"),
+    ]
+    if has_session:
+        handles += [
+            _H("Plugin session"),
+            _patch(SESSION_COLOR, 0.85, "  CPU"),
+            _patch(SESSION_COLOR, 0.85, "  memory", hatch="////"),
+        ]
+    leg = axes[-1].legend(handles=handles, title="Method / component",
+                          loc="upper left", handlelength=1.5, fontsize=8)
+    for text in leg.get_texts():
+        if text.get_text() in ("RAPL", "Wattmeter", "Plugin workflow", "Plugin session"):
+            text.set_fontweight("bold")
+
+    if title is not None:
+        fig.suptitle(title)
     fig.tight_layout()
 
     if save:
@@ -806,6 +836,78 @@ def plot_parallelism_timeline(
         os.makedirs(save_dir, exist_ok=True)
         ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         fig.savefig(os.path.join(save_dir, f"parallelism_timeline_{ts}.png"), dpi=300, bbox_inches="tight")
+    return fig
+
+
+def plot_task_cpu_distribution(
+    raw_df: pd.DataFrame,
+    pipeline_order: list[str] = PIPELINE_ORDER,
+    save: bool = False,
+    save_dir: str = "out/plots",
+) -> plt.Figure:
+    """
+    Runtime-weighted density of per-task CPU core usage per pipeline and machine.
+
+    Each task contributes to the density proportional to its realtime, so the
+    curve answers: "across all CPU-time spent, at what core-usage level was the
+    pipeline running?" X-axis is cores used (%cpu / 100). Densities are computed
+    per replicate via scipy gaussian_kde with realtime weights, then averaged.
+    """
+    from scipy.stats import gaussian_kde
+
+    machines  = sorted(raw_df["machine"].unique())
+    pipelines = [p for p in pipeline_order if p in raw_df["pipeline"].unique()]
+
+    fig, axes = plt.subplots(1, len(machines), figsize=(5.5 * len(machines), 4.5), sharey=False)
+    if len(machines) == 1:
+        axes = [axes]
+
+    for ax, machine in zip(axes, machines):
+        mdf = raw_df[raw_df["machine"] == machine].copy()
+        mdf["cores"] = mdf[r"%cpu"] / 100
+        x_grid = np.linspace(0, mdf["cores"].max() * 1.05, 500)
+
+        for pipeline in pipelines:
+            pdf = mdf[mdf["pipeline"] == pipeline]
+            if pdf.empty:
+                continue
+
+            rep_densities = []
+            for _, rep in pdf.groupby("replicate"):
+                cores   = rep["cores"].values
+                weights = rep["realtime"].values.astype(float)
+                if len(cores) < 2 or weights.sum() == 0:
+                    continue
+                try:
+                    kde = gaussian_kde(cores, weights=weights)
+                    rep_densities.append(kde(x_grid))
+                except Exception:
+                    continue
+
+            if not rep_densities:
+                continue
+
+            mean_density = np.mean(rep_densities, axis=0)
+            color = PIPELINE_PALETTE.get(pipeline, "#999999")
+            ax.plot(x_grid, mean_density, label=pipeline, color=color, linewidth=1.8)
+            if len(rep_densities) > 1:
+                ax.fill_between(x_grid,
+                                np.min(rep_densities, axis=0),
+                                np.max(rep_densities, axis=0),
+                                color=color, alpha=0.15)
+
+        ax.set_xlabel("CPU cores used per task")
+        ax.set_ylabel("Runtime-weighted density")
+        ax.set_title(machine.capitalize())
+        ax.legend(title="Pipeline")
+
+    fig.tight_layout()
+
+    if save:
+        os.makedirs(save_dir, exist_ok=True)
+        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        fig.savefig(os.path.join(save_dir, f"task_cpu_distribution_{ts}.png"),
+                    dpi=300, bbox_inches="tight")
     return fig
 
 
