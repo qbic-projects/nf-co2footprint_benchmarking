@@ -253,7 +253,11 @@ Not every summary file contains all columns, but these are the most important on
 | `power_model` | Ichnos power model (`baseline`, `linear`, `minmax`) |
 | `powerdraw_cpu[W]` | CPU power draw reported by `nf-co2footprint` |
 | `read[GB]`, `write[GB]` | I/O volume extracted from execution traces |
-| `cpu_usage[%]`, `cpus`, `memory[GB]`, `utilized_memory[GB]` | Execution-trace-derived resource usage summaries |
+| `cpus`, `memory[GB]` | Allocated CPUs / memory per task (mean across tasks, weighted by runtime) |
+| `cpu_time[CPUh]`, `cpu_usage_time[CPUh]` | Total allocated / actually used CPU-time over the run — see below |
+| `mem_time[GBh]`, `peak_rss_time[GBh]` | Total allocated / actually used memory-time over the run — see below |
+| `cpus_concurrent`, `cpu_usage_concurrent[CPUs]` | Average allocated / actually used CPUs concurrently — see below |
+| `memory_concurrent[GB]`, `peak_rss_concurrent[GB]` | Average allocated / actually used memory concurrently — see below |
 
 ### Important interpretation details
 
@@ -282,6 +286,38 @@ Not every summary file contains all columns, but these are the most important on
 
 - In `summary_execution_trace_runs.tsv`, the reported runtime and resource columns
   come from the Nextflow execution trace and are not identical to wall-plug runtime.
+
+### Execution trace resource columns
+
+`summary_execution_trace_runs.tsv` contains two families of resource columns that
+answer different questions.
+
+**Time-weighted totals (`_time`)** — *How much resource work did this run require in total?*
+
+Computed as `Σ(value × realtime)` across all tasks. These are independent of
+machine parallelism (a task takes the same CPU-time regardless of whether other
+tasks ran alongside it).
+
+| Column | Formula | Meaning |
+|---|---|---|
+| `cpu_time[CPUh]` | `Σ(cpus × realtime)` | Total allocated CPU-time |
+| `cpu_usage_time[CPUh]` | `Σ(%cpu/100 × realtime)` | Total actually used CPU-time |
+| `mem_time[GBh]` | `Σ(memory × realtime)` | Total allocated memory-time |
+| `peak_rss_time[GBh]` | `Σ(peak_rss × realtime)` | Total actually used memory-time |
+
+**Concurrent averages (`_concurrent`)** — *At a typical moment during the run, how much was active simultaneously?*
+
+Computed via a sweep-line algorithm that tracks resources in use at each instant,
+then takes the time-weighted mean. These **depend on machine parallelism** — the
+same pipeline running on a machine with more parallel slots will show higher
+concurrent values.
+
+| Column | Meaning |
+|---|---|
+| `cpus_concurrent` | Average CPUs allocated concurrently |
+| `cpu_usage_concurrent[CPUs]` | Average CPUs actually used concurrently |
+| `memory_concurrent[GB]` | Average memory allocated concurrently |
+| `peak_rss_concurrent[GB]` | Average memory actually used concurrently |
 
 - In parallel-run summaries (see below), `runtime[s]` is the **maximum** across
   concurrent instances in the batch, not the sum or average.
@@ -423,9 +459,9 @@ A shell script that runs both variants for all machines and run directories is p
 | [scripts/calculate/ichnos.py](scripts/calculate/ichnos.py) | Run Ichnos on collected execution traces |
 | [scripts/calculate/post_run.py](scripts/calculate/post_run.py) | Re-run nf-co2footprint on stored traces with alternative power models |
 | [scripts/summarize/summaries.py](scripts/summarize/summaries.py) | Generate combined TSV summaries |
-| [scripts/evaluate/accuracy_stats.py](scripts/evaluate/accuracy_stats.py) | Compute accuracy metrics (MPE, MAPE, within-band fraction) |
-| [scripts/visualize/visualize.py](scripts/visualize/visualize.py) | Standard plotting helpers |
-| [scripts/visualize/accuracy_plots.py](scripts/visualize/accuracy_plots.py) | Accuracy analysis plots (faceted energy, percentage errors) |
+| [scripts/evaluate/accuracy_stats.py](scripts/evaluate/accuracy_stats.py) | Load and merge summaries, compute accuracy metrics (MPE, MAPE, within-band fraction) |
+| [scripts/visualize/paper_visualizations.py](scripts/visualize/paper_visualizations.py) | Publication-quality plots (energy components, model comparison, resource requirements, parallelism) |
+| [scripts/visualize/visualize.py](scripts/visualize/visualize.py) | Lower-level plotting helpers |
 
 ## Accuracy Analysis
 
@@ -437,27 +473,37 @@ the lower bound (RAPL / `perf`) and the upper bound (Wattmeter wall-plug).
 
 ```python
 from scripts.evaluate.accuracy_stats import (
-    load_and_merge_summaries,
+    load_all_energy_data,
     trial_level_errors,
     compute_accuracy_metrics,
+    load_execution_traces,
+    load_raw_execution_traces,
 )
-from scripts.visualize.accuracy_plots import (
-    plot_faceted_energy,
-    plot_percentage_errors,
+from scripts.visualize.paper_visualizations import (
+    plot_energy_components,
+    plot_resource_requirements,
+    plot_parallelism_timeline,
+    plot_task_cpu_distribution,
+    PIPELINE_ORDER,
 )
 
-df = load_and_merge_summaries(
-    "out/measurements/ramses/4.1",
-    ["standard", "parallel-3", "parallel-2", "heavy"],
-    run_rename_map={"parallel": "parallel-3"},
-)
+# Load merged energy data (plugin, RAPL, Wattmeter, Ichnos)
+acc = load_all_energy_data("4.1", ["ramses", "firefly"], ["standard", "heavy"])
 
-errors = trial_level_errors(df)
+errors = trial_level_errors(acc)
 metrics = compute_accuracy_metrics(errors)
 print(metrics.to_string(index=False))
 
-plot_faceted_energy(df).show()
-plot_percentage_errors(errors).show()
+plot_energy_components(acc, pipeline_order=PIPELINE_ORDER).show()
+
+# Load execution trace summaries (resource usage per run)
+trace_df = load_execution_traces("4.1", ["ramses", "firefly"], ["standard", "heavy"])
+plot_resource_requirements(trace_df, pipeline_order=PIPELINE_ORDER).show()
+
+# Load raw per-task traces (for parallelism and CPU distribution plots)
+raw_df = load_raw_execution_traces("4.1", ["ramses", "firefly"], ["standard", "heavy"])
+plot_parallelism_timeline(raw_df, pipeline_order=PIPELINE_ORDER).show()
+plot_task_cpu_distribution(raw_df, pipeline_order=PIPELINE_ORDER).show()
 ```
 
 ### Metrics
@@ -476,8 +522,10 @@ Typical notebook workflow:
 1. run benchmarks and collect raw output
 2. generate summaries
 3. inspect or compare results in notebooks such as:
-   - `visualize_results.ipynb`
-   - `plots_by_nadja.ipynb`
+   - [`paper_visualizations.ipynb`](paper_visualizations.ipynb) — publication figures: energy components, resource requirements, parallelism timeline, CPU core usage distribution
+   - [`plots_plugin_accuracy.ipynb`](plots_plugin_accuracy.ipynb) — plugin accuracy analysis: error distributions, model comparisons, resource radar and profile plots
+   - [`tables_plugin_accuracy.ipynb`](tables_plugin_accuracy.ipynb) — accuracy metric tables
+   - [`benchmark.ipynb`](benchmark.ipynb) — exploratory analysis
 
 ## Summary
 
