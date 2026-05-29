@@ -198,12 +198,16 @@ def fit_cpu_power_model(ts_dir: str, machine: str, degree: int = 1) -> str:
         path = os.path.join(ts_dir, f"ts-{machine}-{iteration}.csv")
         with open(path, newline="") as f:
             for row in csv.DictReader(f):
-                if row["test"] != "CPUStress":
-                    continue
                 load = int(row["load"])
-                if threads is None:
+                if threads is None and row["test"] == "CPUStress":
                     threads = int(row["threads"])
-                load_watts.setdefault(load, []).append(float(row["PkgWatt"]))
+                # Use CPUStress for loads 0–90; replace 100% with the maximize row
+                # (matches ichnos FitPowerModels behaviour: stress --maximize gives a
+                # more aggressive 100%-load reading than CPUStress alone)
+                if row["test"] == "CPUStress" and load < 100:
+                    load_watts.setdefault(load, []).append(float(row["PkgWatt"]))
+                elif row["test"] == "maximize" and load == 100:
+                    load_watts.setdefault(load, []).append(float(row["PkgWatt"]))
 
     if threads is None:
         raise ValueError(f"No CPUStress rows found in turbostress files for machine '{machine}'")

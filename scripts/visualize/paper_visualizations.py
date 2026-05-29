@@ -40,8 +40,10 @@ MODEL_COLOR = {
     "Linear fit":        "#E45756",
     "Static-to-TDP":     "#54A24B",
     "Ichnos (baseline)": "#9B59B6",
+    "Ichnos (min-max)":  "#1ABC9C",
+    "Ichnos (linear)":   "#2980B9",
 }
-MODEL_ORDER = ["TDP", "Linear fit", "Static-to-TDP", "Ichnos (baseline)"]
+MODEL_ORDER = ["TDP", "Linear fit", "Static-to-TDP", "Ichnos (baseline)", "Ichnos (min-max)", "Ichnos (linear)"]
 
 # Used in percentage-error plots (reference = what you compare against)
 REF_PALETTE = {
@@ -296,9 +298,8 @@ def plot_model_comparison(
     save_dir: str = "out/plots",
 ) -> plt.Figure:
     """
-    One subplot per machine (side by side). Each subplot shows signed error
-    vs. Wattmeter (workflow) as boxes + dots, and vs. Wattmeter (total) as
-    diamond scatter overlaid in the same model colour. Single figure.
+    2-row × n_machines grid. Top row: error vs. Wattmeter (workflow);
+    bottom row: error vs. Wattmeter (total). Each cell shows boxes + dots.
     """
     machines = sorted(model_acc["machine"].unique())
     present_models = [m for m in MODEL_ORDER if m in model_acc["model"].astype(str).values]
@@ -306,51 +307,47 @@ def plot_model_comparison(
         len([p for p in pipeline_order if p in model_acc[model_acc["machine"]==m]["pipeline"].astype(str).values])
         for m in machines
     )
-    fig_h = max(4.5, n_pipes * len(present_models) * 0.38 + 1.2)
+    row_h = max(3.5, n_pipes * len(present_models) * 0.38 + 1.2)
 
-    fig, axes = plt.subplots(1, len(machines), figsize=(9 * len(machines), fig_h),
-                             sharey=False, squeeze=False)
-    axes = axes[0]
-
-    for ax, machine in zip(axes, machines):
-        mdf = model_acc[model_acc["machine"] == machine].copy()
-        mdf["pipeline"] = pd.Categorical(
-            mdf["pipeline"].astype(str),
-            categories=[p for p in pipeline_order if p in mdf["pipeline"].astype(str).values],
-            ordered=True,
-        )
-        mdf["model"] = pd.Categorical(mdf["model"].astype(str), categories=present_models, ordered=True)
-
-        # Boxes + circles for wm_workflow
-        plot_df = mdf.dropna(subset=["error_vs_wm_workflow[%]"])
-        sns.boxplot(data=plot_df, x="error_vs_wm_workflow[%]", y="pipeline", hue="model",
-                    palette=MODEL_COLOR, hue_order=present_models, orient="h",
-                    dodge=True, width=0.6, fliersize=0, linewidth=1, legend=False, ax=ax)
-        sns.stripplot(data=plot_df, x="error_vs_wm_workflow[%]", y="pipeline", hue="model",
-                      palette=MODEL_COLOR, hue_order=present_models, orient="h",
-                      dodge=True, jitter=0.12, size=5, alpha=0.7, marker="o",
-                      linewidth=0.3, edgecolor="white", legend=False, ax=ax)
-
-        # Diamonds for wm_total (no boxes, just individual points)
-        plot_df2 = mdf.dropna(subset=["error_vs_wm_total[%]"])
-        sns.stripplot(data=plot_df2, x="error_vs_wm_total[%]", y="pipeline", hue="model",
-                      palette=MODEL_COLOR, hue_order=present_models, orient="h",
-                      dodge=True, jitter=0.12, size=6, alpha=0.85, marker="D",
-                      linewidth=0.6, edgecolor="white", legend=False, ax=ax)
-
-        ax.axvline(0, color="0.3", linewidth=1, linestyle="--")
-        ax.set_xlabel("Signed error [%]")
-        ax.set_ylabel("Pipeline" if ax is axes[0] else "")
-        ax.set_title(machine.capitalize())
-
-    # Legend: models + reference markers
-    model_handles = [mpatches.Patch(color=MODEL_COLOR[m], label=m) for m in present_models]
-    ref_handles = [
-        plt.Line2D([0], [0], marker="o", color="0.4", linestyle="", markersize=6, label="Wattmeter (workflow)"),
-        plt.Line2D([0], [0], marker="D", color="0.4", linestyle="", markersize=6, label="Wattmeter (total)"),
+    references = [
+        ("error_vs_wm_workflow[%]", "vs. Wattmeter (workflow)"),
+        ("error_vs_wm_total[%]",    "vs. Wattmeter (total)"),
     ]
-    fig.legend(handles=model_handles + [plt.Line2D([0],[0],color="none")] + ref_handles,
-               title="Model / reference", bbox_to_anchor=(1.01, 0.95), loc="upper left", fontsize=8)
+
+    fig, axes = plt.subplots(
+        2, len(machines),
+        figsize=(9 * len(machines), row_h * 2),
+        sharey=False, sharex="col", squeeze=False,
+    )
+
+    for row, (err_col, row_label) in enumerate(references):
+        for col, machine in enumerate(machines):
+            ax = axes[row][col]
+            mdf = model_acc[model_acc["machine"] == machine].copy()
+            pipelines = [p for p in pipeline_order if p in mdf["pipeline"].astype(str).values]
+            mdf["pipeline"] = pd.Categorical(mdf["pipeline"].astype(str), categories=pipelines, ordered=True)
+            mdf["model"]    = pd.Categorical(mdf["model"].astype(str), categories=present_models, ordered=True)
+
+            plot_df = mdf.dropna(subset=[err_col])
+            sns.boxplot(data=plot_df, x=err_col, y="pipeline", hue="model",
+                        palette=MODEL_COLOR, hue_order=present_models, orient="h",
+                        dodge=True, width=0.6, fliersize=0, linewidth=1, legend=False, ax=ax)
+            sns.stripplot(data=plot_df, x=err_col, y="pipeline", hue="model",
+                          palette=MODEL_COLOR, hue_order=present_models, orient="h",
+                          dodge=True, jitter=0.12, size=5, alpha=0.7, marker="o",
+                          linewidth=0.3, edgecolor="white", legend=False, ax=ax)
+
+            ax.axvline(0, color="0.3", linewidth=1, linestyle="--")
+            ax.set_xlabel("Signed error [%]")
+            ax.set_ylabel("Pipeline" if col == 0 else "")
+            ax.set_title(machine.capitalize() if row == 0 else "")
+            if col == len(machines) - 1:
+                ax.yaxis.set_label_position("right")
+                ax.set_ylabel(row_label, rotation=270, labelpad=14)
+
+    model_handles = [mpatches.Patch(color=MODEL_COLOR[m], label=m) for m in present_models]
+    fig.legend(handles=model_handles, title="Model", bbox_to_anchor=(1.01, 0.95),
+               loc="upper left", fontsize=8)
     fig.suptitle("Power model comparison")
     fig.tight_layout()
 
@@ -427,8 +424,11 @@ def _load_ts_points(machine: str, threads: int, ts_dir: Path) -> tuple:
         if not path.exists():
             continue
         df = pd.read_csv(path)
-        df = df[df["test"] == "CPUStress"][["load", "PkgWatt"]].copy()
-        frames.append(df)
+        cpu = df[df["test"] == "CPUStress"][["load", "PkgWatt"]].copy()
+        cpu = cpu[cpu["load"] < 100]
+        maximize = df[df["test"] == "maximize"][["load", "PkgWatt"]].copy()
+        maximize = maximize[maximize["load"] == 100]
+        frames.append(pd.concat([cpu, maximize], ignore_index=True))
     if not frames:
         return pd.DataFrame(), pd.DataFrame()
     all_runs = pd.concat(frames)
@@ -464,6 +464,15 @@ def plot_power_model_curves(
     }
     machines = [m for m, p in machine_configs.items() if p.exists()]
 
+    ichnos_nodes_path = Path("assets") / "node_config_ichnos.json"
+    ichnos_nodes = json.loads(ichnos_nodes_path.read_text()) if ichnos_nodes_path.exists() else {}
+
+    _ICHNOS_COLOR = {
+        "Ichnos (baseline)": "#9B59B6",
+        "Ichnos (min-max)":  "#1ABC9C",
+        "Ichnos (linear)":   "#2980B9",
+    }
+
     fig, axes = plt.subplots(1, len(machines), figsize=(7 * len(machines), 4.5), sharey=False)
     if len(machines) == 1:
         axes = [axes]
@@ -493,6 +502,21 @@ def plot_power_model_curves(
         for model_name, fn in models.items():
             ax.plot(n_cores, fn(core_frac), label=model_name,
                     color=MODEL_COLOR[model_name], linewidth=2)
+
+        # Temporary: overlay ichnos baseline / min-max / linear models
+        if machine in ichnos_nodes:
+            nc = ichnos_nodes[machine]
+            gov = nc["default"]
+            min_w, max_w = gov["min_watts"], gov["max_watts"]
+            coeff, inter = gov["linear"]
+            tdp_pc = nc["tdp_per_core"]
+            ichnos_models = {
+                # min-max: idle + (max-idle) scaled linearly with utilisation
+                "Ichnos (min-max)": lambda x, mn=min_w, mx=max_w: mn + (mx - mn) * x,
+            }
+            for model_name, fn in ichnos_models.items():
+                ax.plot(n_cores, fn(core_frac), label=model_name,
+                        color=_ICHNOS_COLOR[model_name], linewidth=2, linestyle="--")
 
         ax.set_xlabel("Active cores")
         ax.set_ylabel("Total CPU package power [W]")

@@ -86,18 +86,22 @@ run_post_run \
 
 echo "--- ramses / parallel (TDP only) ---"
 for pipeline in demo taxprofiler; do
+    dir="$REPO_ROOT/out/measurements/ramses/4.1/parallel/pipelines/$pipeline"
+    [ -d "$dir" ] || { echo "Skipping $pipeline (not found)"; continue; }
     echo "=== $pipeline: TDP run ==="
     uv run python "$REPO_ROOT/scripts/calculate/post_run.py" \
-        -i "$REPO_ROOT/out/measurements/ramses/4.1/parallel/pipelines/$pipeline" \
+        -i "$dir" \
         -o post_run \
         -c "$RAMSES_CONFIG"
 done
 
 echo "--- ramses / parallel-2 (TDP only) ---"
 for pipeline in demo taxprofiler; do
+    dir="$REPO_ROOT/out/measurements/ramses/4.1/parallel-2/pipelines/$pipeline"
+    [ -d "$dir" ] || { echo "Skipping $pipeline (not found)"; continue; }
     echo "=== $pipeline: TDP run ==="
     uv run python "$REPO_ROOT/scripts/calculate/post_run.py" \
-        -i "$REPO_ROOT/out/measurements/ramses/4.1/parallel-2/pipelines/$pipeline" \
+        -i "$dir" \
         -o post_run \
         -c "$RAMSES_CONFIG"
 done

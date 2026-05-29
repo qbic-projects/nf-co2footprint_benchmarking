@@ -164,6 +164,8 @@ def load_model_comparison_data(
 
     ICHNOS_FILES = {
         "Ichnos (baseline)": "summary_ichnos_baseline_runs.tsv",
+        "Ichnos (min-max)":  "summary_ichnos_minmax_runs.tsv",
+        "Ichnos (linear)":   "summary_ichnos_linear_runs.tsv",
     }
 
     model_frames = []
