@@ -111,7 +111,7 @@ async def run_benchmark(
         rapl_measurements: bool = True,
         nextflow_path: str = "nextflow",
         config_additions: str = "",
-        rapl_cmd: str = "perf stat -e power/energy-pkg/",
+        rapl_cmd: str = "perf stat -e power/energy-pkg/,power/energy-cores/,power/energy-ram/",
         retries: int = 1,
         force: bool = False
     ) -> tuple[str, list[str]]:

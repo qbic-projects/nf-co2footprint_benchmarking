@@ -41,6 +41,15 @@ def _construct_unknown_tag(loader: yaml.SafeLoader, tag_suffix: str, node: yaml.
 LenientSafeLoader.add_multi_constructor("", _construct_unknown_tag)
 
 # --- Unit / value helpers ----------------------------------------------------
+def to_float(s:str):
+    """
+    Convert a string to float and return np.nan if not possible.
+    """
+    try:
+        return float(s)
+    except ValueError:
+        return np.nan
+        
 def scale_units(
     value: float | str, scale: str | None, unit: str, targetScale: str
 ) -> float:
@@ -642,23 +651,25 @@ def summarize_perf(path: str, run_name: str = "", machine: str = "", pipeline: s
     # Extract and parse timestamp from the file name
     timestamp = parse_rapl_timestamp(path)
     
+    runtime_line = None
+    energy_line = None
+    energy_line_cpu = None
+    energy_line_memory = None
     with open(path, "r") as perf_file:
-        energy_line = None
-        runtime_line = None
         while not (energy_line and runtime_line):
             line = perf_file.readline()
             if "power/energy-pkg/" in line:
                 energy_line = line
+            if "power/energy-ram/" in line:
+                energy_line_memory = line
+            if "power/energy-cores/" in line:
+                energy_line_cpu = line
             elif "seconds time elapsed" in line:
                 runtime_line = line
 
     runtime = float(runtime_line.replace("seconds time elapsed", "").strip())
     energy_str = energy_line.strip().split(" ")[0].replace(",", "")
-    try:
-        energy_consumption = float(energy_str)
-    except ValueError:
-        energy_consumption = np.nan
-    
+    energy_consumption = to_float(energy_str)
     summary = {
         "observation_method": "RAPL (perf stats)",
         "run": run_name,
@@ -670,6 +681,20 @@ def summarize_perf(path: str, run_name: str = "", machine: str = "", pipeline: s
         "energy_consumption[Wh]": (energy_consumption - (background_W * runtime))  / 3600.0,
         "total_energy_consumption[Wh]": energy_consumption / 3600.0,        # divide by 3600 to convert from J to Wh
     }
+
+    if energy_line_cpu:
+        energy_str_cpu = energy_line_cpu.strip().split(" ")[0].replace(",", "")
+        energy_consumption_cpu = to_float(energy_str_cpu)
+        summary["energy_consumption CPU[Wh]"] = (energy_consumption_cpu - (background_W * runtime))  / 3600.0
+    else:
+        summary["energy_consumption CPU[Wh]"] = np.nan
+
+    if energy_line_memory:
+        energy_str_memory = energy_line_memory.strip().split(" ")[0].replace(",", "")
+        energy_consumption_memory = to_float(energy_str_memory)
+        summary["energy_consumption memory[Wh]"] = (energy_consumption_memory - (background_W * runtime))  / 3600.0
+    else:
+        summary["energy_consumption memory[Wh]"] = np.nan
 
     return pd.DataFrame({k: [v] for k, v in summary.items()})
 

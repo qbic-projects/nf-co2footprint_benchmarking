@@ -377,7 +377,7 @@ class Runner:
             pull_state: str = "pull",
             cores: int = 0,
             threads : int = 0,
-            rapl_cmd: str|None = "perf stat -e power/energy-pkg/",
+            rapl_cmd: str|None = "perf stat -e power/energy-pkg/,power/energy-cores/,power/energy-ram/",
             timestamp: str = datetime.now().strftime("%Y-%m-%d_%H-%M-%S"),
         ):
         """
@@ -462,7 +462,7 @@ class Runner:
         pull_state: str = "pull",
         cores: int = 0,
         threads : int = 0,
-        rapl_cmd: str|None = "perf stat -e power/energy-pkg/",
+        rapl_cmd: str|None = "perf stat -e power/energy-pkg/,power/energy-cores/,power/energy-ram/",
         retries: int = 1,
         timestamps: list[str] = [datetime.now().strftime("%Y-%m-%d_%H-%M-%S")],
     ):
