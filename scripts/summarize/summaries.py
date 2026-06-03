@@ -203,14 +203,14 @@ def parse_rapl_timestamp(path: str) -> datetime:
 
 
 # --- Background / baseline helpers ------------------------------------------
-def determine_baseline(background_dir: str, baseline_name: str, summary_method: Callable, selection_method: Callable) -> float:
+def determine_baseline(background_dir: str, baseline_name: str, summary_method: Callable, selection_method: Callable, suffix:str="") -> float:
     dir_path = join(background_dir, baseline_name)
     assert os.path.isdir(dir_path), f"No directory with background measurements found at {dir_path}"
     files = [join(dir_path, f) for f in os.listdir(dir_path) if selection_method(f)]
 
     if files:
         # summarize each baseline (background) run and append to background_runs_df
-        avg_powers = np.array([summary_method(file).get("avg_power[W]") for file in files]).flatten() # type: ignore
+        avg_powers = np.array([summary_method(file).get(f"avg_power{suffix}[W]") for file in files]).flatten() # type: ignore
         np.nan_to_num(avg_powers)
         
         # average background power used as baseline
@@ -625,7 +625,7 @@ def summarize_ichnos(path: str, run_name: str, machine: str, pipeline: str) -> p
 
     return pd.DataFrame({k: [v] for k, v in summary.items()})
 
-def summarize_perf(path: str, run_name: str = "", machine: str = "", pipeline: str = "", background_W: float = 0.0) -> pd.DataFrame:
+def summarize_perf(path: str, run_name: str = "", machine: str = "", pipeline: str = "", background_W: float = 0.0, background_cores_W: float = 0.0, background_ram_W: float = 0.0) -> pd.DataFrame:
     """
     Summarize a perf output file
 
@@ -685,16 +685,26 @@ def summarize_perf(path: str, run_name: str = "", machine: str = "", pipeline: s
     if energy_line_cpu:
         energy_str_cpu = energy_line_cpu.strip().split(" ")[0].replace(",", "")
         energy_consumption_cpu = to_float(energy_str_cpu)
-        summary["energy_consumption CPU[Wh]"] = (energy_consumption_cpu - (background_W * runtime))  / 3600.0
+        summary["energy_consumption cores[Wh]"] = (energy_consumption_cpu - (background_cores_W * runtime))  / 3600.0
+        summary["total_energy_consumption cores[Wh]"] = energy_consumption_cpu  / 3600.0
+        summary["avg_power_cores[W]"] = energy_consumption_cpu  / runtime
     else:
-        summary["energy_consumption CPU[Wh]"] = np.nan
+        summary["energy_consumption cores[Wh]"] = np.nan
+        summary["total_energy_consumption cores[Wh]"] = np.nan 
+        summary["avg_power_cores[W]"] = np.nan
 
     if energy_line_memory:
         energy_str_memory = energy_line_memory.strip().split(" ")[0].replace(",", "")
         energy_consumption_memory = to_float(energy_str_memory)
-        summary["energy_consumption memory[Wh]"] = (energy_consumption_memory - (background_W * runtime))  / 3600.0
+        summary["energy_consumption memory[Wh]"] = (energy_consumption_memory - (background_ram_W * runtime))  / 3600.0
+        summary["total_energy_consumption memory[Wh]"] = energy_consumption_memory / 3600.0
+        summary["avg_power_memory[W]"] = energy_consumption_memory  / runtime
     else:
         summary["energy_consumption memory[Wh]"] = np.nan
+        summary["total_energy_consumption memory[Wh]"] = np.nan
+        summary["avg_power_memory[W]"] = np.nan
+    
+    print(summary)
 
     return pd.DataFrame({k: [v] for k, v in summary.items()})
 
@@ -754,7 +764,7 @@ def summarize_turbostat(path: str, run_name: str = "", machine: str = "", pipeli
 
     return pd.DataFrame({k: [v] for k, v in summary.items()})
 
-def summarize_rapl(path: str, run_name: str = "", machine: str = "", pipeline: str = "", background_W: float = 0.0, runtime_single_measurement: float = 0.5) -> pd.DataFrame:
+def summarize_rapl(path: str, run_name: str = "", machine: str = "", pipeline: str = "", background_W: float = 0.0, background_cores_W: float = 0.0, background_ram_W: float = 0.0, runtime_single_measurement: float = 0.5) -> pd.DataFrame:
     """
     Wrapper method for summary of turbostat or perf readings.
     
@@ -777,7 +787,7 @@ def summarize_rapl(path: str, run_name: str = "", machine: str = "", pipeline: s
     if first_line.strip() == "PkgWatt":
         return summarize_turbostat(path, run_name, machine, pipeline, background_W, runtime_single_measurement)
     else:
-        return summarize_perf(path, run_name, machine, pipeline, background_W)
+        return summarize_perf(path, run_name, machine, pipeline, background_W, background_cores_W, background_ram_W)
 
 
 def summarize_execution_trace(path: str, run_name: str = "", machine: str = "", pipeline: str = "") -> pd.DataFrame:
@@ -963,6 +973,22 @@ def summarize_run_summary_tables(
         summarize_rapl,
         is_background_rapl_file,
     )
+
+    background_rapl_cores_W = determine_baseline(
+        background_path,
+        background_name,
+        summarize_rapl,
+        is_background_rapl_file,
+        "_cores"
+    )
+
+    background_rapl_ram_W = determine_baseline(
+        background_path,
+        background_name,
+        summarize_rapl,
+        is_background_rapl_file,
+        "_memory"
+    )
     
     # --- 2. Summarize all pipeline runs for this machine ----------    
     pipelines_path = join(run_path, "pipelines")
@@ -1124,7 +1150,7 @@ def summarize_run_summary_tables(
                         batch_dfs = [
                             summarize_rapl(
                                 p, run_name, machine=machine, pipeline=pipeline,
-                                background_W=background_rapl_W,
+                                background_W=background_rapl_W, background_cores_W=background_rapl_cores_W, background_ram_W=background_rapl_ram_W
                             )
                             for p in batch
                         ]

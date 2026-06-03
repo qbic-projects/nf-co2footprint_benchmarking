@@ -26,7 +26,7 @@ general:
   
   pull_state: "pull"
   repetitions: 1
-  rapl_cmd: "perf stat -e power/energy-pkg/" # ./measure_PkgWatt.sh
+  rapl_cmd: "perf stat -e power/energy-pkg/,power/energy-cores/,power/energy-ram/" # ./measure_PkgWatt.sh
   parallel_runs: 1
 
 runs:
