@@ -155,12 +155,21 @@ def load_model_comparison_data(
     rapl_ref = rapl[JOIN + ["total_energy_consumption[Wh]"]].rename(
         columns={"total_energy_consumption[Wh]": "RAPL[Wh]"}
     )
-    wm_ref = wm[JOIN + ["total_energy_consumption[Wh]"]].rename(
-        columns={"total_energy_consumption[Wh]": "Wattmeter[Wh]"}
+    wm_ref = wm[JOIN + ["total_energy_consumption[Wh]", "energy_consumption[Wh]"]].rename(
+        columns={
+            "total_energy_consumption[Wh]": "Wattmeter[Wh]",
+            "energy_consumption[Wh]":       "Wattmeter_workflow[Wh]",
+        }
     )
 
+    ICHNOS_FILES = {
+        "Ichnos (baseline)": "summary_ichnos_baseline_runs.tsv",
+        "Ichnos (min-max)":  "summary_ichnos_minmax_runs.tsv",
+        "Ichnos (linear)":   "summary_ichnos_linear_runs.tsv",
+    }
+
     model_frames = []
-    for model_name, filename in MODEL_FILES.items():
+    for model_name, filename in {**MODEL_FILES, **ICHNOS_FILES}.items():
         df = _load_summaries(version, machines, runs, filename, exclude_pipelines)
         if not df.empty:
             df["model"] = model_name
@@ -171,8 +180,8 @@ def load_model_comparison_data(
     model_df = pd.concat(model_frames, ignore_index=True)
     model_df = model_df[model_df["pipeline"].isin(pipeline_order)].copy()
 
-    cols = JOIN + ["model", "total_energy_consumption[Wh]", "energy_consumption CPU[Wh]"]
-    for optional in ["energy_consumption memory[Wh]", "runtime[s]"]:
+    cols = JOIN + ["model", "total_energy_consumption[Wh]"]
+    for optional in ["energy_consumption CPU[Wh]", "energy_consumption memory[Wh]", "runtime[s]"]:
         if optional in model_df.columns:
             cols.append(optional)
 
@@ -184,52 +193,72 @@ def load_model_comparison_data(
             "energy_consumption memory[Wh]": "Plugin_memory[Wh]",
         })
         .merge(rapl_ref, on=JOIN, how="left")
-        .merge(wm_ref, on=JOIN, how="left")
+        .merge(wm_ref,  on=JOIN, how="left")
     )
 
     if "runtime[s]" in acc.columns:
         acc["runtime[h]"] = acc["runtime[s]"] / 3600
 
-    acc["error_vs_rapl[%]"]      = 100 * (acc["Plugin[Wh]"] - acc["RAPL[Wh]"])      / acc["RAPL[Wh]"]
-    acc["error_vs_wattmeter[%]"] = 100 * (acc["Plugin[Wh]"] - acc["Wattmeter[Wh]"]) / acc["Wattmeter[Wh]"]
+    e = acc["Plugin[Wh]"]
+    acc["error_vs_rapl[%]"]          = 100 * (e - acc["RAPL[Wh]"])             / acc["RAPL[Wh]"]
+    acc["error_vs_wattmeter[%]"]     = 100 * (e - acc["Wattmeter[Wh]"])        / acc["Wattmeter[Wh]"]
+    acc["error_vs_wm_workflow[%]"]   = 100 * (e - acc["Wattmeter_workflow[Wh]"]) / acc["Wattmeter_workflow[Wh]"]
+    acc["error_vs_wm_total[%]"]      = 100 * (e - acc["Wattmeter[Wh]"])        / acc["Wattmeter[Wh]"]
 
-    cpu = acc["Plugin_CPU[Wh]"]
-    acc["cpu_error_vs_rapl[%]"]      = 100 * (cpu - acc["RAPL[Wh]"])      / acc["RAPL[Wh]"]
-    acc["cpu_error_vs_wattmeter[%]"] = 100 * (cpu - acc["Wattmeter[Wh]"]) / acc["Wattmeter[Wh]"]
+    if "Plugin_CPU[Wh]" in acc.columns:
+        cpu = acc["Plugin_CPU[Wh]"]
+        acc["cpu_error_vs_rapl[%]"]      = 100 * (cpu - acc["RAPL[Wh]"])      / acc["RAPL[Wh]"]
+        acc["cpu_error_vs_wattmeter[%]"] = 100 * (cpu - acc["Wattmeter[Wh]"]) / acc["Wattmeter[Wh]"]
 
     if "Plugin_memory[Wh]" in acc.columns:
         mem = acc["Plugin_memory[Wh]"]
         acc["mem_contribution_vs_rapl[%]"]      = 100 * mem / acc["RAPL[Wh]"]
         acc["mem_contribution_vs_wattmeter[%]"] = 100 * mem / acc["Wattmeter[Wh]"]
 
+    all_model_names = list(MODEL_FILES.keys()) + list(ICHNOS_FILES.keys())
     acc["pipeline"] = pd.Categorical(
         acc["pipeline"],
         categories=[p for p in pipeline_order if p in acc["pipeline"].unique()],
         ordered=True,
     )
-    acc["model"] = pd.Categorical(acc["model"], categories=list(MODEL_FILES.keys()), ordered=True)
+    acc["model"] = pd.Categorical(
+        acc["model"],
+        categories=[m for m in all_model_names if m in acc["model"].unique()],
+        ordered=True,
+    )
 
     return acc
 
 
 # ── Error analysis ─────────────────────────────────────────────────────────────
 
-def trial_level_errors(df: pd.DataFrame) -> pd.DataFrame:
+def trial_level_errors(
+    df: pd.DataFrame,
+    ref_cols: dict | None = None,
+) -> pd.DataFrame:
     """
-    Compute per-trial percentage errors for Plugin, Plugin_CPU, and Ichnos
-    against RAPL (lower bound) and Wattmeter (upper bound).
+    Compute per-trial percentage errors for Plugin, Plugin_CPU, and Ichnos.
 
     Takes the output of ``load_all_energy_data``.
+
+    Parameters
+    ----------
+    ref_cols : dict mapping reference label → column name, e.g.
+        ``{"Wattmeter (workflow)": "Wattmeter_workflow[Wh]",
+           "Wattmeter (total)":    "Wattmeter[Wh]"}``
+        Defaults to those two Wattmeter references.
 
     Returns a long DataFrame with columns::
 
         machine, run, pipeline, replicate, num_parallel,
         method, reference, signed_error, abs_error
-
-    *signed_error* = (estimate - reference) / reference
-    *abs_error*    = |signed_error|
-    Plus a ``reference="within_band"`` row per trial where signed_error=1 if RAPL ≤ estimate ≤ Wattmeter.
     """
+    if ref_cols is None:
+        ref_cols = {
+            "Wattmeter (workflow)": "Wattmeter_workflow[Wh]",
+            "Wattmeter (total)":    "Wattmeter[Wh]",
+        }
+
     estimate_cols = {
         "Plugin":     "Plugin[Wh]",
         "Plugin_CPU": "Plugin_CPU[Wh]",
@@ -237,9 +266,9 @@ def trial_level_errors(df: pd.DataFrame) -> pd.DataFrame:
     }
     rows = []
     for _, trial in df.iterrows():
-        rapl = trial["RAPL[Wh]"]
-        wm   = trial["Wattmeter[Wh]"]
-        if pd.isna(rapl) or pd.isna(wm) or rapl <= 0:
+        refs = {name: trial[col] for name, col in ref_cols.items()
+                if col in trial.index and not pd.isna(trial[col]) and trial[col] > 0}
+        if not refs:
             continue
 
         for method, col in estimate_cols.items():
@@ -249,7 +278,7 @@ def trial_level_errors(df: pd.DataFrame) -> pd.DataFrame:
             if pd.isna(est) or est <= 0:
                 continue
 
-            for ref_name, ref_val in [("RAPL", rapl), ("Wattmeter", wm)]:
+            for ref_name, ref_val in refs.items():
                 signed_error = (est - ref_val) / ref_val
                 rows.append({
                     "machine":      trial["machine"],
@@ -262,18 +291,6 @@ def trial_level_errors(df: pd.DataFrame) -> pd.DataFrame:
                     "signed_error": signed_error,
                     "abs_error":    abs(signed_error),
                 })
-
-            rows.append({
-                "machine":      trial["machine"],
-                "run":          trial["run"],
-                "pipeline":     trial["pipeline"],
-                "replicate":    trial["replicate"],
-                "num_parallel": trial["num_parallel"],
-                "method":       method,
-                "reference":    "within_band",
-                "signed_error": int(rapl <= est <= wm),
-                "abs_error":    int(rapl <= est <= wm),
-            })
 
     return pd.DataFrame(rows)
 

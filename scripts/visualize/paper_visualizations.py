@@ -17,7 +17,7 @@ rc_params = {
     "font.size": 12,
     "axes.titlesize": 14,
     "axes.labelsize": 12,
-    "axes.titleweight": "bold",
+    "axes.titleweight": "normal",
 }
 sns.set_theme(palette="Set2", color_codes=True, rc=rc_params)
 
@@ -36,16 +36,19 @@ PLUGIN_COLOR  = METHOD_COLOR["Plugin (post-run TDP)"]
 SESSION_COLOR = METHOD_COLOR["Plugin session"]
 
 MODEL_COLOR = {
-    "TDP":           "#F58518",
-    "Linear fit":    "#E45756",
-    "Static-to-TDP": "#54A24B",
+    "TDP":               "#F58518",
+    "Linear fit":        "#E45756",
+    "Static-to-TDP":     "#54A24B",
+    "Ichnos (baseline)": "#9B59B6",
+    "Ichnos (min-max)":  "#1ABC9C",
+    "Ichnos (linear)":   "#2980B9",
 }
-MODEL_ORDER = ["TDP", "Linear fit", "Static-to-TDP"]
+MODEL_ORDER = ["TDP", "Linear fit", "Static-to-TDP", "Ichnos (baseline)", "Ichnos (min-max)", "Ichnos (linear)"]
 
 # Used in percentage-error plots (reference = what you compare against)
 REF_PALETTE = {
-    "RAPL":      METHOD_COLOR["RAPL"],
-    "Wattmeter": METHOD_COLOR["Wattmeter"],
+    "Wattmeter (workflow)": "#72829A",
+    "Wattmeter (total)":    METHOD_COLOR["Wattmeter"],
 }
 
 PIPELINE_PALETTE = {
@@ -146,18 +149,18 @@ def _energy_legend(fig, has_session):
 def plot_energy_components(
     acc: pd.DataFrame,
     pipeline_order: list[str] = PIPELINE_ORDER,
+    separate_pipelines: list[str] = ["rnaseq"],
     title: str | None = None,
     save: bool = False,
     save_dir: str = "out/plots",
 ) -> plt.Figure:
     """
     Stacked bar chart of RAPL/Wattmeter (workflow + baseline) and Plugin (CPU + memory)
-    per pipeline, one panel per machine.
+    per pipeline, one panel per machine. Pipelines in `separate_pipelines` get their own
+    panel(s) at the right with an independent y-axis; the remaining pipelines share y-axis
+    across machines.
     """
     machines = sorted(acc["machine"].unique())
-    fig, axes = plt.subplots(1, len(machines), figsize=(6 * len(machines), 5.5), sharey=False)
-    if len(machines) == 1:
-        axes = [axes]
 
     has_session = (
         "Session_CPU[Wh]" in acc.columns
@@ -174,14 +177,36 @@ def plot_energy_components(
             ("Session_CPU[Wh]", "Session_memory[Wh]", SESSION_COLOR, 0.85, 0.85, "////", "Plugin session")
         )
 
-    for ax, machine in zip(axes, machines):
+    # Build panel list: (machine, pipelines, shared_y)
+    shared_pipes = [p for p in pipeline_order if p not in separate_pipelines]
+    panels = [(m, shared_pipes, True) for m in machines]
+    for m in machines:
+        mdf = acc[acc["machine"] == m]
+        sep = [p for p in separate_pipelines if p in mdf["pipeline"].astype(str).values]
+        if sep:
+            panels.append((m, sep, False))
+
+    n_panels = len(panels)
+    fig, axes = plt.subplots(1, n_panels, figsize=(6 * n_panels, 5.5), sharey=False)
+    if n_panels == 1:
+        axes = [axes]
+
+    # Link y-axes of shared panels
+    shared_axes = [ax for ax, (_, _, shared) in zip(axes, panels) if shared]
+    for ax in shared_axes[1:]:
+        ax.sharey(shared_axes[0])
+
+    for ax, (machine, pipelines, _) in zip(axes, panels):
         mdf = acc[acc["machine"] == machine]
-        pipelines = [p for p in pipeline_order if p in mdf["pipeline"].astype(str).values]
-        x = _draw_stacked_bars(ax, mdf, "pipeline", pipelines, bar_groups)
+        pipes = [p for p in pipelines if p in mdf["pipeline"].astype(str).values]
+        x = _draw_stacked_bars(ax, mdf, "pipeline", pipes, bar_groups)
         ax.set_xticks(x)
-        ax.set_xticklabels(pipelines, rotation=15, ha="right")
+        ax.set_xticklabels(pipes, rotation=15, ha="right")
         ax.set_ylabel("Energy [Wh]")
-        ax.set_title(machine.capitalize())
+        label = machine.capitalize()
+        if any(p in separate_pipelines for p in pipes):
+            label += f" ({', '.join(pipes)})"
+        ax.set_title(label)
 
     # Legend inside the last (rightmost) subplot
     _H = lambda lbl: mpatches.Patch(facecolor="none", edgecolor="none", label=lbl)
@@ -207,7 +232,7 @@ def plot_energy_components(
             _patch(SESSION_COLOR, 0.85, "  memory", hatch="////"),
         ]
     leg = axes[-1].legend(handles=handles, title="Method / component",
-                          loc="upper left", handlelength=1.5, fontsize=8)
+                          loc="upper right", handlelength=1.5, fontsize=8)
     for text in leg.get_texts():
         if text.get_text() in ("RAPL", "Wattmeter", "Plugin workflow", "Plugin session"):
             text.set_fontweight("bold")
@@ -291,112 +316,121 @@ def _error_boxplot(ax, df, error_col, y_col, hue_col, hue_order, palette, ref_la
 def plot_model_comparison(
     model_acc: pd.DataFrame,
     pipeline_order: list[str] = PIPELINE_ORDER,
+    title: str | None = "Power model comparison",
     save: bool = False,
     save_dir: str = "out/plots",
-) -> list[plt.Figure]:
+) -> plt.Figure:
     """
-    Horizontal box+strip plot of signed error vs. RAPL and Wattmeter,
-    faceted by machine, one figure per machine.
+    2-row × n_machines grid. Top row: error vs. Wattmeter (workflow);
+    bottom row: error vs. Wattmeter (total). Each cell shows boxes + dots.
     """
-    panels = [
-        ("error_vs_rapl[%]",      "RAPL"),
-        ("error_vs_wattmeter[%]", "Wattmeter"),
+    machines = sorted(model_acc["machine"].unique())
+    present_models = [m for m in MODEL_ORDER if m in model_acc["model"].astype(str).values]
+    n_pipes = max(
+        len([p for p in pipeline_order if p in model_acc[model_acc["machine"]==m]["pipeline"].astype(str).values])
+        for m in machines
+    )
+    row_h = max(3.5, n_pipes * len(present_models) * 0.38 + 1.2)
+
+    references = [
+        ("error_vs_wm_workflow[%]", "vs. Wattmeter (workflow)"),
+        ("error_vs_wm_total[%]",    "vs. Wattmeter (total)"),
     ]
-    figs = []
-    for machine in sorted(model_acc["machine"].unique()):
+
+    fig, axes = plt.subplots(
+        2, len(machines),
+        figsize=(9 * len(machines), row_h * 2),
+        sharey=False, sharex="col", squeeze=False,
+    )
+
+    for row, (err_col, row_label) in enumerate(references):
+        for col, machine in enumerate(machines):
+            ax = axes[row][col]
+            mdf = model_acc[model_acc["machine"] == machine].copy()
+            pipelines = [p for p in pipeline_order if p in mdf["pipeline"].astype(str).values]
+            mdf["pipeline"] = pd.Categorical(mdf["pipeline"].astype(str), categories=pipelines, ordered=True)
+            mdf["model"]    = pd.Categorical(mdf["model"].astype(str), categories=present_models, ordered=True)
+
+            plot_df = mdf.dropna(subset=[err_col])
+            sns.boxplot(data=plot_df, x=err_col, y="pipeline", hue="model",
+                        palette=MODEL_COLOR, hue_order=present_models, orient="h",
+                        dodge=True, width=0.6, fliersize=0, linewidth=1, legend=False, ax=ax)
+            sns.stripplot(data=plot_df, x=err_col, y="pipeline", hue="model",
+                          palette=MODEL_COLOR, hue_order=present_models, orient="h",
+                          dodge=True, jitter=0.12, size=5, alpha=0.7, marker="o",
+                          linewidth=0.3, edgecolor="white", legend=False, ax=ax)
+
+            ax.axvline(0, color="0.3", linewidth=1, linestyle="--")
+            ax.set_xlabel("Signed error [%]")
+            ax.set_ylabel("Pipeline" if col == 0 else "")
+            ax.set_title(machine.capitalize() if row == 0 else "")
+            if col == len(machines) - 1:
+                ax.yaxis.set_label_position("right")
+                ax.set_ylabel(row_label, rotation=270, labelpad=14)
+
+    model_handles = [mpatches.Patch(color=MODEL_COLOR[m], label=m) for m in present_models]
+    fig.legend(handles=model_handles, title="Model", bbox_to_anchor=(1.01, 0.95),
+               loc="upper left", fontsize=8)
+    if title is not None:
+        fig.suptitle(title)
+    fig.tight_layout()
+
+    if save:
+        os.makedirs(save_dir, exist_ok=True)
+        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        fig.savefig(os.path.join(save_dir, f"model_comparison_{ts}.png"), dpi=300, bbox_inches="tight")
+
+    return fig
+
+
+def plot_cpu_vs_rapl_models(
+    model_acc: pd.DataFrame,
+    pipeline_order: list[str] = PIPELINE_ORDER,
+    title: str | None = "CPU energy estimate error vs. total RAPL",
+    save: bool = False,
+    save_dir: str = "out/plots",
+) -> plt.Figure:
+    """
+    Signed error of CPU energy estimates vs. total RAPL measurement, one panel
+    per machine (side by side). Uses cpu_error_vs_rapl[%] = (CPU_est - RAPL) / RAPL.
+    """
+    machines = sorted(model_acc["machine"].unique())
+    present_models = [m for m in MODEL_ORDER if m in model_acc["model"].astype(str).values]
+    n_pipes = max(
+        len([p for p in pipeline_order if p in model_acc[model_acc["machine"]==m]["pipeline"].astype(str).values])
+        for m in machines
+    )
+    fig_h = max(4.5, n_pipes * len(present_models) * 0.38 + 1.2)
+
+    fig, axes = plt.subplots(1, len(machines), figsize=(8 * len(machines), fig_h),
+                             sharey=False, squeeze=False)
+    axes = axes[0]
+
+    for ax, machine in zip(axes, machines):
         mdf = model_acc[model_acc["machine"] == machine].copy()
         mdf["pipeline"] = pd.Categorical(
             mdf["pipeline"].astype(str),
             categories=[p for p in pipeline_order if p in mdf["pipeline"].astype(str).values],
             ordered=True,
         )
-        present_models = [m for m in MODEL_ORDER if m in mdf["model"].astype(str).values]
         mdf["model"] = pd.Categorical(mdf["model"].astype(str), categories=present_models, ordered=True)
+        _error_boxplot(ax, mdf, "cpu_error_vs_rapl[%]", "pipeline", "model",
+                       present_models, MODEL_COLOR, "RAPL (total)")
+        ax.set_ylabel("Pipeline" if ax is axes[0] else "")
+        ax.set_title(machine.capitalize())
 
-        n_pipelines = mdf["pipeline"].cat.categories.shape[0]
-        fig_h = max(4.5, n_pipelines * len(present_models) * 0.38 + 1.2)
-        fig, axes = plt.subplots(1, 2, figsize=(14, fig_h), sharey=True)
-        for ax, (error_col, ref_label) in zip(axes, panels):
-            _error_boxplot(ax, mdf, error_col, "pipeline", "model",
-                           present_models, MODEL_COLOR, ref_label)
-            ax.set_ylabel("Pipeline" if ax is axes[0] else "")
-        handles = [mpatches.Patch(color=MODEL_COLOR[m], label=m) for m in present_models]
-        fig.legend(handles=handles, title="Power model", bbox_to_anchor=(1.01, 0.9), loc="upper left")
-        fig.suptitle(f"Power model comparison — {machine.capitalize()}")
-        fig.tight_layout()
+    handles = [mpatches.Patch(color=MODEL_COLOR[m], label=m) for m in present_models]
+    fig.legend(handles=handles, title="Power model", bbox_to_anchor=(1.01, 0.9), loc="upper left")
+    if title is not None:
+        fig.suptitle(title)
+    fig.tight_layout()
 
-        if save:
-            os.makedirs(save_dir, exist_ok=True)
-            ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-            fig.savefig(os.path.join(save_dir, f"model_comparison_{machine}_{ts}.png"), dpi=300, bbox_inches="tight")
+    if save:
+        os.makedirs(save_dir, exist_ok=True)
+        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        fig.savefig(os.path.join(save_dir, f"cpu_vs_rapl_models_{ts}.png"), dpi=300, bbox_inches="tight")
 
-        figs.append(fig)
-    return figs
-
-
-def plot_cpu_vs_rapl_models(
-    model_acc: pd.DataFrame,
-    pipeline_order: list[str] = PIPELINE_ORDER,
-    save: bool = False,
-    save_dir: str = "out/plots",
-) -> list[plt.Figure]:
-    """
-    Horizontal box+strip plot comparing CPU energy estimates from each model vs. RAPL.
-    One figure per machine.
-    """
-    figs = []
-    for machine in sorted(model_acc["machine"].unique()):
-        mdf = model_acc[model_acc["machine"] == machine].copy()
-
-        cpu_long = mdf[["run", "pipeline", "replicate", "model",
-                         "Plugin_CPU[Wh]"]].rename(
-            columns={"Plugin_CPU[Wh]": "energy[Wh]"}
-        )
-        rapl_long = (
-            mdf[["run", "pipeline", "replicate", "RAPL[Wh]"]]
-            .drop_duplicates()
-            .rename(columns={"RAPL[Wh]": "energy[Wh]"})
-            .assign(model="RAPL")
-        )
-        long = pd.concat([cpu_long, rapl_long], ignore_index=True)
-
-        hue_order = ["RAPL"] + [m for m in MODEL_ORDER if m in long["model"].astype(str).values]
-        palette = {"RAPL": METHOD_COLOR["RAPL"], **MODEL_COLOR}
-        long["pipeline"] = pd.Categorical(
-            long["pipeline"].astype(str),
-            categories=[p for p in pipeline_order if p in long["pipeline"].astype(str).values],
-            ordered=True,
-        )
-        long["model"] = pd.Categorical(long["model"].astype(str), categories=hue_order, ordered=True)
-
-        n_p = long["pipeline"].cat.categories.shape[0]
-        fig_h = max(4.5, n_p * len(hue_order) * 0.18 + 1.5)
-        fig, ax = plt.subplots(figsize=(10, fig_h))
-        sns.boxplot(
-            data=long, x="energy[Wh]", y="pipeline", hue="model",
-            palette=palette, hue_order=hue_order, orient="h",
-            dodge=True, width=0.7, fliersize=0, linewidth=1, legend=False, ax=ax,
-        )
-        sns.stripplot(
-            data=long, x="energy[Wh]", y="pipeline", hue="model",
-            palette=palette, hue_order=hue_order, orient="h",
-            dodge=True, jitter=0.15, size=5, alpha=0.7,
-            linewidth=0.3, edgecolor="white", legend=False, ax=ax,
-        )
-        ax.set_xlabel("Energy [Wh]")
-        ax.set_ylabel("Pipeline")
-        handles = [mpatches.Patch(color=palette[h], label=h) for h in hue_order]
-        fig.legend(handles=handles, title="Model", bbox_to_anchor=(1.01, 0.9), loc="upper left")
-        fig.suptitle(f"CPU energy vs. RAPL — all models ({machine.capitalize()})")
-        fig.tight_layout()
-
-        if save:
-            os.makedirs(save_dir, exist_ok=True)
-            ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-            fig.savefig(os.path.join(save_dir, f"cpu_vs_rapl_models_{machine}_{ts}.png"), dpi=300, bbox_inches="tight")
-
-        figs.append(fig)
-    return figs
+    return fig
 
 
 # ── Power model curve plots ───────────────────────────────────────────────────
@@ -416,16 +450,21 @@ def _load_ts_points(machine: str, threads: int, ts_dir: Path) -> tuple:
         if not path.exists():
             continue
         df = pd.read_csv(path)
-        df = df[df["test"] == "CPUStress"][["load", "PkgWatt"]].copy()
-        frames.append(df)
+        cpu = df[df["test"] == "CPUStress"][["load", "PkgWatt"]].copy()
+        cpu = cpu[cpu["load"] < 100]
+        maximize = df[df["test"] == "maximize"][["load", "PkgWatt"]].copy()
+        maximize = maximize[maximize["load"] == 100]
+        frames.append(pd.concat([cpu, maximize], ignore_index=True))
     if not frames:
         return pd.DataFrame(), pd.DataFrame()
     all_runs = pd.concat(frames)
     all_runs["run"] = np.repeat(np.arange(1, len(frames) + 1), len(frames[0]))
-    all_runs["power_per_core"] = all_runs["PkgWatt"] / threads
-    all_runs["coreUsage_pct"] = all_runs["load"]
-    avg = all_runs.groupby("load")["power_per_core"].mean().reset_index()
-    avg.columns = ["coreUsage_pct", "power_per_core_mean"]
+    all_runs["total_power"] = all_runs["PkgWatt"]
+    all_runs["n_cores"] = all_runs["load"] / 100 * threads
+    avg = all_runs.groupby("load").agg(
+        n_cores=("n_cores", "first"),
+        total_power_mean=("total_power", "mean"),
+    ).reset_index()
     return all_runs, avg
 
 
@@ -433,6 +472,7 @@ def plot_power_model_curves(
     version: str = "4.1",
     base_dir: Path | None = None,
     ts_dir: Path | None = None,
+    title: str | None = "CPU power model curves",
     save: bool = False,
     save_dir: str = "out/plots",
 ) -> plt.Figure:
@@ -451,43 +491,68 @@ def plot_power_model_curves(
     }
     machines = [m for m, p in machine_configs.items() if p.exists()]
 
+    ichnos_nodes_path = Path("assets") / "node_config_ichnos.json"
+    ichnos_nodes = json.loads(ichnos_nodes_path.read_text()) if ichnos_nodes_path.exists() else {}
+
+    _ICHNOS_COLOR = {
+        "Ichnos (baseline)": "#9B59B6",
+        "Ichnos (min-max)":  "#1ABC9C",
+        "Ichnos (linear)":   "#2980B9",
+    }
+
     fig, axes = plt.subplots(1, len(machines), figsize=(7 * len(machines), 4.5), sharey=False)
     if len(machines) == 1:
         axes = [axes]
-
-    util = np.linspace(0, 1, 300)
-    util_pct = util * 100
 
     for ax, machine in zip(axes, machines):
         cfg = json.loads(machine_configs[machine].read_text())
         tdp = cfg["tdp_per_core"]
         threads = cfg["logical_cores"]
+        n_cores = np.linspace(0, threads, 300)
+        core_frac = n_cores / threads
 
+        # Models take coreUsage in [0,1], return per-core watts → scale to total
         models = {
-            "TDP":           lambda x, t=tdp: t * x,
-            "Linear fit":    _parse_model(cfg["cpu_power_model_linear"]),
-            "Static-to-TDP": _parse_model(cfg["cpu_power_model_static_tdp"]),
+            "TDP":           lambda x, t=tdp: t * x * threads,
+            "Linear fit":    lambda x, f=_parse_model(cfg["cpu_power_model_linear"]),      th=threads: f(x) * th,
+            "Static-to-TDP": lambda x, f=_parse_model(cfg["cpu_power_model_static_tdp"]), th=threads: f(x) * th,
         }
 
         ts_runs, ts_avg = _load_ts_points(machine, threads, ts_dir)
         if not ts_runs.empty:
-            ax.scatter(ts_runs["coreUsage_pct"], ts_runs["power_per_core"],
+            ax.scatter(ts_runs["n_cores"], ts_runs["total_power"],
                        color="0.5", s=20, alpha=0.4, zorder=2, label="_nolegend_")
-            ax.plot(ts_avg["coreUsage_pct"], ts_avg["power_per_core_mean"],
+            ax.plot(ts_avg["n_cores"], ts_avg["total_power_mean"],
                     color="0.2", linewidth=1.5, linestyle=":", marker="o",
                     markersize=5, zorder=3, label="Turbostress (avg)")
 
         for model_name, fn in models.items():
-            ax.plot(util_pct, fn(util), label=model_name,
+            ax.plot(n_cores, fn(core_frac), label=model_name,
                     color=MODEL_COLOR[model_name], linewidth=2)
 
-        ax.set_xlabel("CPU utilization [%]")
-        ax.set_ylabel("Power per core [W]")
+        # Temporary: overlay ichnos baseline / min-max / linear models
+        if machine in ichnos_nodes:
+            nc = ichnos_nodes[machine]
+            gov = nc["default"]
+            min_w, max_w = gov["min_watts"], gov["max_watts"]
+            coeff, inter = gov["linear"]
+            tdp_pc = nc["tdp_per_core"]
+            ichnos_models = {
+                # min-max: idle + (max-idle) scaled linearly with utilisation
+                "Ichnos (min-max)": lambda x, mn=min_w, mx=max_w: mn + (mx - mn) * x,
+            }
+            for model_name, fn in ichnos_models.items():
+                ax.plot(n_cores, fn(core_frac), label=model_name,
+                        color=_ICHNOS_COLOR[model_name], linewidth=2, linestyle="--")
+
+        ax.set_xlabel("Active cores")
+        ax.set_ylabel("Total CPU package power [W]")
         ax.set_title(machine.capitalize())
-        ax.set_xlim(0, 100)
+        ax.set_xlim(0, threads)
         ax.legend(title="Model / data")
 
-    fig.suptitle("CPU power model curves")
+    if title is not None:
+        fig.suptitle(title)
     fig.tight_layout()
 
     if save:
@@ -503,6 +568,7 @@ def plot_power_model_curves(
 def plot_resource_requirements(
     trace_df: pd.DataFrame,
     pipeline_order: list[str] = PIPELINE_ORDER,
+    title: str | None = "Pipeline resource requirements  (solid = allocated, light = used)",
     save: bool = False,
     save_dir: str = "out/plots",
 ) -> plt.Figure:
@@ -577,7 +643,8 @@ def plot_resource_requirements(
         else:
             ax.legend(title="Machine · type", fontsize=8)
 
-    fig.suptitle("Pipeline resource requirements  (solid = allocated, light = used)")
+    if title is not None:
+        fig.suptitle(title)
     fig.tight_layout()
 
     if save:
@@ -670,7 +737,7 @@ def plot_resource_radar(
                     clip_on=False,
                 )
 
-        ax.set_title(machine.capitalize(), pad=20, fontweight="bold")
+        ax.set_title(machine.capitalize(), pad=20)
         ax.legend(loc="upper right", bbox_to_anchor=(1.4, 1.15), title="Pipeline")
 
     fig.suptitle("Resource profile per pipeline (per-axis normalisation)", y=1.02)
@@ -793,18 +860,32 @@ def plot_parallelism_timeline(
     raw_df: pd.DataFrame,
     pipeline_order: list[str] = PIPELINE_ORDER,
     col: str = "cpus",
+    scale: float = 1.0,
+    ylabel: str | None = None,
     save: bool = False,
     save_dir: str = "out/plots",
 ) -> plt.Figure:
     """
-    Concurrent resource usage over normalised pipeline time (option 1).
+    Concurrent resource usage over normalised pipeline time.
 
     One subplot per pipeline. Mean across replicates as a solid line;
     min–max band across replicates shaded. One line per machine.
+
+    Parameters
+    ----------
+    col    : column in raw_df to sweep (e.g. "cpus", "memory")
+    scale  : divide raw values by this factor before plotting
+             (e.g. 1e9 to convert bytes → GB)
+    ylabel : y-axis label; defaults to "Concurrent {col}"
     """
     pipelines = [p for p in pipeline_order if p in raw_df["pipeline"].unique()]
     machines  = sorted(raw_df["machine"].unique())
     machine_palette = {m: MACHINE_PALETTE.get(m.capitalize(), "#999999") for m in machines}
+
+    df = raw_df.copy()
+    if scale != 1.0:
+        df = df.copy()
+        df[col] = df[col] / scale
 
     fig, axes = plt.subplots(1, len(pipelines), figsize=(5 * len(pipelines), 4), sharey=False)
     if len(pipelines) == 1:
@@ -812,7 +893,7 @@ def plot_parallelism_timeline(
 
     for ax, pipeline in zip(axes, pipelines):
         for machine in machines:
-            sub = raw_df[(raw_df["pipeline"] == pipeline) & (raw_df["machine"] == machine)]
+            sub = df[(df["pipeline"] == pipeline) & (df["machine"] == machine)]
             if sub.empty:
                 continue
             profiles = np.array([
@@ -826,7 +907,7 @@ def plot_parallelism_timeline(
             ax.fill_between(norm_t, profiles.min(axis=0), profiles.max(axis=0),
                             color=color, alpha=0.15)
         ax.set_xlabel("Normalised time")
-        ax.set_ylabel(f"Concurrent {col}")
+        ax.set_ylabel(ylabel or f"Concurrent {col}")
         ax.set_title(pipeline)
         ax.legend(title="Machine")
 
@@ -836,6 +917,221 @@ def plot_parallelism_timeline(
         os.makedirs(save_dir, exist_ok=True)
         ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         fig.savefig(os.path.join(save_dir, f"parallelism_timeline_{ts}.png"), dpi=300, bbox_inches="tight")
+    return fig
+
+
+def plot_concurrent_cpu_power(
+    raw_df: pd.DataFrame,
+    version: str = "4.1",
+    base_dir: Path | None = None,
+    ts_dir: Path | None = None,
+    pipeline_order: list[str] = PIPELINE_ORDER,
+    title: str | None = "Concurrent CPU power over pipeline runtime",
+    save: bool = False,
+    save_dir: str = "out/plots",
+) -> plt.Figure:
+    """
+    Concurrent CPU power draw over normalised pipeline time.
+
+    At each time step, the concurrent CPU core usage (sweep-line over %cpu/100)
+    is mapped through the TDP model (dashed) and a cubic spline fitted exactly
+    through the turbostress calibration points (solid) to estimate total CPU
+    package power [W]. The spline interpolates between measured load levels;
+    values outside the measured range are linearly extrapolated.
+
+    One subplot per pipeline, one line-style per model, one colour per machine.
+    """
+    from scipy.interpolate import CubicSpline
+
+    if base_dir is None:
+        base_dir = Path("out") / "measurements"
+    if ts_dir is None:
+        ts_dir = Path("dependencies") / "ichnos" / "data" / "ts"
+
+    machines  = sorted(raw_df["machine"].unique())
+    pipelines = [p for p in pipeline_order if p in raw_df["pipeline"].unique()]
+
+    cfg_by_machine = {}
+    for m in machines:
+        p = base_dir / m / version / "machine_config.json"
+        if p.exists():
+            cfg_by_machine[m] = json.loads(p.read_text())
+
+    # Build cubic spline per machine from turbostress averages
+    spline_by_machine = {}
+    for m, cfg in cfg_by_machine.items():
+        _, ts_avg = _load_ts_points(m, cfg["logical_cores"], ts_dir)
+        if not ts_avg.empty:
+            xs = ts_avg["n_cores"].values.astype(float)
+            ys = ts_avg["total_power_mean"].values.astype(float)
+            spline_by_machine[m] = CubicSpline(xs, ys, extrapolate=True)
+
+    fig, axes = plt.subplots(1, len(pipelines), figsize=(5.5 * len(pipelines), 4.5), sharey=False)
+    if len(pipelines) == 1:
+        axes = [axes]
+
+    for ax, pipeline in zip(axes, pipelines):
+        for machine in machines:
+            cfg = cfg_by_machine.get(machine)
+            if cfg is None:
+                continue
+            threads = cfg["logical_cores"]
+            tdp     = cfg["tdp_per_core"]
+            spline  = spline_by_machine.get(machine)
+            color   = MACHINE_PALETTE.get(machine.capitalize(), "#999999")
+
+            mdf = raw_df[(raw_df["machine"] == machine) &
+                         (raw_df["pipeline"] == pipeline)].copy()
+            mdf["cpu_cores_used"] = mdf[r"%cpu"] / 100
+            if mdf.empty:
+                continue
+
+            profiles_tdp, profiles_fit = [], []
+            for _, rep in mdf.groupby("replicate"):
+                norm_t, cores = _concurrent_profile(rep, col="cpu_cores_used")
+                profiles_tdp.append(tdp * cores)
+                if spline is not None:
+                    profiles_fit.append(np.clip(spline(cores), 0, None))
+                else:
+                    profiles_fit.append(tdp * cores)
+
+            norm_t   = np.linspace(0, 1, len(profiles_tdp[0]))
+            mean_tdp = np.mean(profiles_tdp, axis=0)
+            mean_fit = np.mean(profiles_fit, axis=0)
+
+            ax.plot(norm_t, mean_tdp, color=color, linewidth=1.8, linestyle="--",
+                    label=f"{machine.capitalize()} TDP")
+            ax.plot(norm_t, mean_fit, color=color, linewidth=1.8, linestyle="-",
+                    label=f"{machine.capitalize()} Turbostress spline")
+            if len(profiles_tdp) > 1:
+                ax.fill_between(norm_t,
+                                np.min(profiles_tdp, axis=0),
+                                np.max(profiles_tdp, axis=0),
+                                color=color, alpha=0.08)
+
+        ax.set_xlabel("Normalised time")
+        ax.set_ylabel("Estimated CPU power [W]")
+        ax.set_title(pipeline)
+        ax.legend(fontsize=7, title="Machine · model")
+
+    if title is not None:
+        fig.suptitle(title)
+    fig.tight_layout()
+
+    if save:
+        os.makedirs(save_dir, exist_ok=True)
+        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        fig.savefig(os.path.join(save_dir, f"concurrent_cpu_power_{ts}.png"),
+                    dpi=300, bbox_inches="tight")
+    return fig
+
+
+def plot_cpus_and_power_timeline(
+    raw_df: pd.DataFrame,
+    version: str = "4.1",
+    base_dir: Path | None = None,
+    ts_dir: Path | None = None,
+    pipeline_order: list[str] = PIPELINE_ORDER,
+    title: str | None = "Concurrent CPU usage (top) and estimated power (bottom) over pipeline runtime",
+    save: bool = False,
+    save_dir: str = "out/plots",
+) -> plt.Figure:
+    """
+    Combined dual-axis plot: concurrent CPUs (left y-axis, solid) and estimated
+    CPU power from TDP and turbostress spline models (right y-axis, dashed/dotted).
+    One subplot per pipeline, one colour per machine.
+    """
+    from scipy.interpolate import CubicSpline
+
+    if base_dir is None:
+        base_dir = Path("out") / "measurements"
+    if ts_dir is None:
+        ts_dir = Path("dependencies") / "ichnos" / "data" / "ts"
+
+    machines  = sorted(raw_df["machine"].unique())
+    pipelines = [p for p in pipeline_order if p in raw_df["pipeline"].unique()]
+
+    cfg_by_machine = {}
+    for m in machines:
+        p = base_dir / m / version / "machine_config.json"
+        if p.exists():
+            cfg_by_machine[m] = json.loads(p.read_text())
+
+    spline_by_machine = {}
+    for m, cfg in cfg_by_machine.items():
+        _, ts_avg = _load_ts_points(m, cfg["logical_cores"], ts_dir)
+        if not ts_avg.empty:
+            xs = ts_avg["n_cores"].values.astype(float)
+            ys = ts_avg["total_power_mean"].values.astype(float)
+            spline_by_machine[m] = CubicSpline(xs, ys, extrapolate=True)
+
+    machine_palette = {m: MACHINE_PALETTE.get(m.capitalize(), "#999999") for m in machines}
+
+    fig, axes = plt.subplots(2, len(pipelines),
+                             figsize=(5 * len(pipelines), 7),
+                             sharex=True, sharey="row", squeeze=False)
+
+    for col, pipeline in enumerate(pipelines):
+        ax_cpu   = axes[0][col]
+        ax_power = axes[1][col]
+
+        for machine in machines:
+            cfg = cfg_by_machine.get(machine)
+            if cfg is None:
+                continue
+            threads = cfg["logical_cores"]
+            tdp     = cfg["tdp_per_core"]
+            spline  = spline_by_machine.get(machine)
+            color   = machine_palette[machine]
+
+            mdf = raw_df[(raw_df["machine"] == machine) &
+                         (raw_df["pipeline"] == pipeline)].copy()
+            mdf["cpu_cores_used"] = mdf[r"%cpu"] / 100
+            if mdf.empty:
+                continue
+
+            cpu_profiles, tdp_profiles, spline_profiles = [], [], []
+            for _, rep in mdf.groupby("replicate"):
+                norm_t, cores = _concurrent_profile(rep, col="cpu_cores_used")
+                cpu_profiles.append(cores)
+                tdp_profiles.append(tdp * cores)
+                if spline is not None:
+                    spline_profiles.append(np.clip(spline(cores), 0, None))
+
+            norm_t = np.linspace(0, 1, len(cpu_profiles[0]))
+            label  = machine.capitalize()
+
+            # Row 0: concurrent CPUs
+            mean_cpus = np.mean(cpu_profiles, axis=0)
+            ax_cpu.plot(norm_t, mean_cpus, color=color, linewidth=2, label=label)
+            ax_cpu.fill_between(norm_t, np.min(cpu_profiles, axis=0),
+                                np.max(cpu_profiles, axis=0), color=color, alpha=0.12)
+
+            # Row 1: estimated power
+            ax_power.plot(norm_t, np.mean(tdp_profiles, axis=0), color=color,
+                          linewidth=1.8, linestyle="--", label=f"{label} TDP")
+            if spline_profiles:
+                ax_power.plot(norm_t, np.mean(spline_profiles, axis=0), color=color,
+                              linewidth=1.8, linestyle="-", label=f"{label} Spline")
+
+        ax_cpu.set_title(pipeline)
+        ax_cpu.set_ylabel("Concurrent CPUs" if col == 0 else "")
+        ax_power.set_xlabel("Normalised time")
+        ax_power.set_ylabel("Estimated CPU power [W]" if col == 0 else "")
+
+        if col == 0:
+            ax_cpu.legend(title="Machine", fontsize=7)
+            ax_power.legend(title="Machine · model", fontsize=7)
+
+    if title is not None:
+        fig.suptitle(title)
+    fig.tight_layout()
+
+    if save:
+        os.makedirs(save_dir, exist_ok=True)
+        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        fig.savefig(os.path.join(save_dir, f"cpus_and_power_timeline_{ts}.png"),
+                    dpi=300, bbox_inches="tight")
     return fig
 
 
@@ -865,7 +1161,7 @@ def plot_task_cpu_distribution(
     for ax, machine in zip(axes, machines):
         mdf = raw_df[raw_df["machine"] == machine].copy()
         mdf["cores"] = mdf[r"%cpu"] / 100
-        x_grid = np.linspace(0, mdf["cores"].max() * 1.05, 500)
+        x_grid = np.linspace(mdf["cores"].min(), mdf["cores"].max(), 500)
 
         for pipeline in pipelines:
             pdf = mdf[mdf["pipeline"] == pipeline]
@@ -911,7 +1207,497 @@ def plot_task_cpu_distribution(
     return fig
 
 
+# ── Parallel scaling plots ────────────────────────────────────────────────────
+
+def plot_parallel_run_cpu_timeline(
+    raw_df: pd.DataFrame,
+    machine: str = "ramses",
+    pipeline: str = "taxprofiler",
+    runs: list[str] = ["standard", "parallel-2", "parallel-3"],
+    save: bool = False,
+    save_dir: str = "out/plots",
+) -> plt.Figure:
+    """
+    Two-panel shared-x plot: concurrent CPU utilisation (%cpu/100, top) and
+    concurrent allocated memory [GB] (bottom) over normalised time for
+    1 / 2 / 3 concurrent instances. Concurrent replicates are grouped by
+    start-time proximity and tasks pooled so _concurrent_profile sums across
+    all simultaneous instances. Shaded band = min–max across groups.
+    """
+    df = raw_df[
+        (raw_df["machine"] == machine) &
+        (raw_df["pipeline"] == pipeline) &
+        (raw_df["run"].isin(runs))
+    ].copy()
+    df["cpu_cores"] = df["%cpu"] / 100
+    df["mem_gb"]    = df["memory"] / 1e9
+    df["rss_gb"]    = df["peak_rss"] / 1e9
+
+    def _group_concurrent(run_df):
+        rep_starts = run_df.groupby("replicate")["start"].min().sort_values()
+        groups, cur = [], [rep_starts.index[0]]
+        for rep, t in rep_starts.iloc[1:].items():
+            if t - rep_starts[cur[-1]] < 5 * 60 * 1000:
+                cur.append(rep)
+            else:
+                groups.append(cur); cur = [rep]
+        groups.append(cur)
+        return groups
+
+    run_palette = {
+        "standard":   "#4C78A8",
+        "parallel-2": "#F58518",
+        "parallel-3": "#54A24B",
+    }
+
+    fig, (ax_cpu, ax_mem, ax_rss) = plt.subplots(3, 1, figsize=(7, 8), sharex=True)
+
+    for run in runs:
+        rdf = df[df["run"] == run]
+        if rdf.empty:
+            continue
+        color = run_palette.get(run, "#999")
+        groups = _group_concurrent(rdf)
+        n_instances = len(groups[0])
+        label = f"{n_instances} instance{'s' if n_instances > 1 else ''}"
+
+        cpu_profiles, mem_profiles, rss_profiles = [], [], []
+        for group in groups:
+            tasks = rdf[rdf["replicate"].isin(group)]
+            _, cpus = _concurrent_profile(tasks, col="cpu_cores")
+            _, mems = _concurrent_profile(tasks, col="mem_gb")
+            _, rsss = _concurrent_profile(tasks, col="rss_gb")
+            cpu_profiles.append(cpus)
+            mem_profiles.append(mems)
+            rss_profiles.append(rsss)
+
+        norm_t = np.linspace(0, 1, len(cpu_profiles[0]))
+
+        for ax, profiles in [(ax_cpu, cpu_profiles), (ax_mem, mem_profiles), (ax_rss, rss_profiles)]:
+            ax.plot(norm_t, np.mean(profiles, axis=0), color=color, linewidth=2, label=label)
+            ax.fill_between(norm_t, np.min(profiles, axis=0),
+                            np.max(profiles, axis=0), color=color, alpha=0.12)
+
+    ax_cpu.set_ylabel("Concurrent CPUs\n(%cpu / 100)")
+    ax_cpu.legend(title="Concurrent runs")
+    ax_mem.set_ylabel("Concurrent allocated\nmemory [GB]")
+    ax_rss.set_ylabel("Concurrent peak\nRSS [GB]")
+    ax_rss.set_xlabel("Normalised time")
+    fig.suptitle(f"{pipeline.capitalize()} on {machine.capitalize()} — concurrent resource usage")
+    fig.tight_layout()
+
+    if save:
+        os.makedirs(save_dir, exist_ok=True)
+        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        fig.savefig(os.path.join(save_dir, f"parallel_cpu_timeline_{machine}_{ts}.png"),
+                    dpi=300, bbox_inches="tight")
+    return fig
+
+
+
+def plot_parallel_estimation_errors(
+    energy_df: pd.DataFrame,
+    runs: list[str] = ["standard", "parallel-2", "parallel-3"],
+    title: str | None = "Plugin estimation error vs. concurrent instances (Ramses)",
+    save: bool = False,
+    save_dir: str = "out/plots",
+) -> plt.Figure:
+    """
+    Two-panel figure showing how plugin estimation error improves with parallelism.
+    Left:  Plugin CPU [Wh] vs. RAPL total (workflow + baseline).
+    Right: Plugin total CPU+memory [Wh] vs. Wattmeter total (workflow + baseline).
+    Each point is one replicate; mean ± SD errorbar + connected line overlaid.
+    Improvement factor relative to single instance annotated at n=2 and n=3.
+    """
+    df = energy_df[energy_df["run"].isin(runs)].copy()
+    df["RAPL_total[Wh]"]      = df["RAPL_workflow[Wh]"]     + df["RAPL_baseline[Wh]"]
+    df["Plugin_total[Wh]"]    = df["Plugin_CPU[Wh]"]         + df["Plugin_memory[Wh]"]
+    df["Wattmeter_total[Wh]"] = df["Wattmeter_workflow[Wh]"] + df["Wattmeter_baseline[Wh]"]
+    df["err_cpu_rapl[%]"]     = 100 * (df["Plugin_CPU[Wh]"]   - df["RAPL_total[Wh]"])      / df["RAPL_total[Wh]"]
+    df["err_total_wm[%]"]     = 100 * (df["Plugin_total[Wh]"] - df["Wattmeter_total[Wh]"]) / df["Wattmeter_total[Wh]"]
+    df = df.sort_values("num_parallel")
+
+    series = [
+        ("err_cpu_rapl[%]", "Plugin CPU vs. RAPL total",           "#E45756", -0.15),
+        ("err_total_wm[%]", "Plugin (CPU+mem) vs. Wattmeter total", "#4C78A8",  0.15),
+    ]
+    x_vals = sorted(df["num_parallel"].unique())
+    x_map  = {v: i for i, v in enumerate(x_vals)}
+
+    fig, ax = plt.subplots(figsize=(6, 4.5))
+    rng = np.random.default_rng(42)
+
+    for col, label, color, x_offset in series:
+        means = []
+        for np_val in x_vals:
+            sub = df[df["num_parallel"] == np_val][col].dropna()
+            xi  = x_map[np_val]
+            ax.scatter(xi + rng.uniform(-0.10, 0.10, len(sub)), sub,
+                       color=color, edgecolor="white", linewidth=0.4, s=30, alpha=0.7, zorder=3)
+            mean, std = sub.mean(), sub.std(ddof=1)
+            ax.errorbar(xi + x_offset, mean, yerr=std, fmt=".", color=color,
+                        capsize=4, capthick=1.5, markersize=9,
+                        markeredgecolor="black", markeredgewidth=0.5, zorder=4)
+            means.append(mean)
+
+        ax.plot([x_map[v] + x_offset for v in x_vals], means,
+                color=color, linewidth=1.5, label=label, zorder=2)
+
+        # Annotate improvement factor relative to n=1
+        base = abs(means[0])
+        for np_val, mean in zip(x_vals[1:], means[1:]):
+            xi = x_map[np_val]
+            factor = base / abs(mean) if abs(mean) > 0.5 else float("inf")
+            annotation = f"{factor:.1f}×" if factor < 50 else "≈0"
+            dy = -14 if color == "#4C78A8" else 16
+            ax.annotate(annotation, xy=(xi + x_offset, mean),
+                        xytext=(6, dy), textcoords="offset points",
+                        fontsize=8, color=color, fontweight="bold", va="center")
+
+    ax.axhline(0, color="gray", linestyle="--", linewidth=0.8)
+    ax.set_xticks(range(len(x_vals)))
+    ax.set_xticklabels([str(v) for v in x_vals])
+    ax.set_xlabel("Concurrent taxprofiler instances")
+    ax.set_ylabel("Signed error [%]")
+    if title is not None:
+        ax.set_title(title)
+    ax.legend(fontsize=8, loc="lower right")
+    fig.tight_layout()
+
+    if save:
+        os.makedirs(save_dir, exist_ok=True)
+        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        fig.savefig(os.path.join(save_dir, f"parallel_estimation_errors_{ts}.png"), dpi=300, bbox_inches="tight")
+    return fig
+
+
+def plot_parallel_combined(
+    energy_df: pd.DataFrame,
+    raw_df: pd.DataFrame,
+    machine: str = "ramses",
+    pipeline: str = "taxprofiler",
+    runs: list[str] = ["standard", "parallel-2", "parallel-3"],
+    save: bool = False,
+    save_dir: str = "out/plots",
+) -> plt.Figure:
+    """
+    Side-by-side figure:
+      (a) Plugin estimation error vs. concurrent instances
+      (b) Concurrent CPU / memory / RSS timeline (3-panel)
+    """
+    fig = plt.figure(figsize=(14, 8))
+    gs = fig.add_gridspec(3, 2, wspace=0.35, hspace=0.12)
+    ax_err = fig.add_subplot(gs[:, 0])
+    ax_cpu = fig.add_subplot(gs[0, 1])
+    ax_mem = fig.add_subplot(gs[1, 1], sharex=ax_cpu)
+    ax_rss = fig.add_subplot(gs[2, 1], sharex=ax_cpu)
+
+    # --- (a) estimation errors ---
+    df_e = energy_df[energy_df["run"].isin(runs)].copy()
+    df_e["RAPL_total[Wh]"]      = df_e["RAPL_workflow[Wh]"]     + df_e["RAPL_baseline[Wh]"]
+    df_e["Plugin_total[Wh]"]    = df_e["Plugin_CPU[Wh]"]         + df_e["Plugin_memory[Wh]"]
+    df_e["Wattmeter_total[Wh]"] = df_e["Wattmeter_workflow[Wh]"] + df_e["Wattmeter_baseline[Wh]"]
+    df_e["err_cpu_rapl[%]"]     = 100 * (df_e["Plugin_CPU[Wh]"]   - df_e["RAPL_total[Wh]"])      / df_e["RAPL_total[Wh]"]
+    df_e["err_total_wm[%]"]     = 100 * (df_e["Plugin_total[Wh]"] - df_e["Wattmeter_total[Wh]"]) / df_e["Wattmeter_total[Wh]"]
+    df_e = df_e.sort_values("num_parallel")
+
+    series_e = [
+        ("err_cpu_rapl[%]", "Plugin CPU vs. RAPL total",            "#E45756", -0.15),
+        ("err_total_wm[%]", "Plugin (CPU+mem) vs. Wattmeter total", "#4C78A8",  0.15),
+    ]
+    x_vals = sorted(df_e["num_parallel"].unique())
+    x_map  = {v: i for i, v in enumerate(x_vals)}
+    rng = np.random.default_rng(42)
+
+    for col, label, color, x_offset in series_e:
+        means = []
+        for np_val in x_vals:
+            sub = df_e[df_e["num_parallel"] == np_val][col].dropna()
+            xi  = x_map[np_val]
+            ax_err.scatter(xi + rng.uniform(-0.10, 0.10, len(sub)), sub,
+                           color=color, edgecolor="white", linewidth=0.4, s=30, alpha=0.7, zorder=3)
+            mean, std = sub.mean(), sub.std(ddof=1)
+            ax_err.errorbar(xi + x_offset, mean, yerr=std, fmt=".", color=color,
+                            capsize=4, capthick=1.5, markersize=9,
+                            markeredgecolor="black", markeredgewidth=0.5, zorder=4)
+            means.append(mean)
+        ax_err.plot([x_map[v] + x_offset for v in x_vals], means,
+                    color=color, linewidth=1.5, label=label, zorder=2)
+        base = abs(means[0])
+        for np_val, mean in zip(x_vals[1:], means[1:]):
+            xi = x_map[np_val]
+            factor = base / abs(mean) if abs(mean) > 0.5 else float("inf")
+            annotation = f"{factor:.1f}×" if factor < 50 else "≈0"
+            dy = -14 if color == "#4C78A8" else 16
+            ax_err.annotate(annotation, xy=(xi + x_offset, mean),
+                            xytext=(6, dy), textcoords="offset points",
+                            fontsize=8, color=color, fontweight="bold", va="center")
+
+    ax_err.axhline(0, color="gray", linestyle="--", linewidth=0.8)
+    ax_err.set_xticks(range(len(x_vals)))
+    ax_err.set_xticklabels([str(v) for v in x_vals])
+    ax_err.set_xlabel("Concurrent taxprofiler instances")
+    ax_err.set_ylabel("Signed error [%]")
+    ax_err.legend(fontsize=8, loc="lower right")
+
+    # --- (b) CPU timeline ---
+    df_r = raw_df[
+        (raw_df["machine"] == machine) &
+        (raw_df["pipeline"] == pipeline) &
+        (raw_df["run"].isin(runs))
+    ].copy()
+    df_r["cpu_cores"] = df_r["%cpu"] / 100
+    df_r["mem_gb"]    = df_r["memory"] / 1e9
+    df_r["rss_gb"]    = df_r["peak_rss"] / 1e9
+
+    def _group_concurrent(run_df):
+        rep_starts = run_df.groupby("replicate")["start"].min().sort_values()
+        groups, cur = [], [rep_starts.index[0]]
+        for rep, t in rep_starts.iloc[1:].items():
+            if t - rep_starts[cur[-1]] < 5 * 60 * 1000:
+                cur.append(rep)
+            else:
+                groups.append(cur); cur = [rep]
+        groups.append(cur)
+        return groups
+
+    run_palette = {
+        "standard":   "#4C78A8",
+        "parallel-2": "#F58518",
+        "parallel-3": "#54A24B",
+    }
+
+    for run in runs:
+        rdf = df_r[df_r["run"] == run]
+        if rdf.empty:
+            continue
+        color = run_palette.get(run, "#999")
+        groups = _group_concurrent(rdf)
+        n_instances = len(groups[0])
+        label = f"{n_instances} instance{'s' if n_instances > 1 else ''}"
+
+        cpu_profiles, mem_profiles, rss_profiles = [], [], []
+        for group in groups:
+            tasks = rdf[rdf["replicate"].isin(group)]
+            _, cpus = _concurrent_profile(tasks, col="cpu_cores")
+            _, mems = _concurrent_profile(tasks, col="mem_gb")
+            _, rsss = _concurrent_profile(tasks, col="rss_gb")
+            cpu_profiles.append(cpus)
+            mem_profiles.append(mems)
+            rss_profiles.append(rsss)
+
+        norm_t = np.linspace(0, 1, len(cpu_profiles[0]))
+
+        for ax, profiles in [(ax_cpu, cpu_profiles), (ax_mem, mem_profiles), (ax_rss, rss_profiles)]:
+            ax.plot(norm_t, np.mean(profiles, axis=0), color=color, linewidth=2, label=label)
+            ax.fill_between(norm_t, np.min(profiles, axis=0),
+                            np.max(profiles, axis=0), color=color, alpha=0.12)
+
+    ax_cpu.set_ylabel("Concurrent CPUs\n(%cpu / 100)")
+    ax_cpu.legend(title="Concurrent runs", fontsize=8)
+    ax_mem.set_ylabel("Concurrent allocated\nmemory [GB]")
+    ax_rss.set_ylabel("Concurrent peak\nRSS [GB]")
+    ax_rss.set_xlabel("Normalised time")
+    plt.setp(ax_cpu.get_xticklabels(), visible=False)
+    plt.setp(ax_mem.get_xticklabels(), visible=False)
+
+    # subplot labels
+    for ax, label in [(ax_err, "(a)"), (ax_cpu, "(b)")]:
+        ax.text(-0.12, 1.02, label, transform=ax.transAxes,
+                fontsize=13, fontweight="bold", va="bottom", ha="left")
+
+    if save:
+        os.makedirs(save_dir, exist_ok=True)
+        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        fig.savefig(os.path.join(save_dir, f"parallel_combined_{ts}.png"),
+                    dpi=300, bbox_inches="tight")
+    return fig
+
+
+def plot_parallel_energy_scaling(
+    energy_df: pd.DataFrame,
+    runs: list[str] = ["standard", "parallel-2", "parallel-3"],
+    title: str | None = "CPU energy scaling — Plugin vs. RAPL (Ramses)",
+    save: bool = False,
+    save_dir: str = "out/plots",
+) -> plt.Figure:
+    """
+    Plugin CPU estimate vs. total RAPL energy across concurrent run counts.
+    Both series as absolute Wh: replicate dots + connected means.
+    Makes visible that Plugin scales faster than RAPL (idle double-counting)
+    and that the gap grows but at a decreasing rate.
+    """
+    df = energy_df[energy_df["run"].isin(runs)].copy()
+    df["RAPL_total[Wh]"] = df["RAPL_workflow[Wh]"] + df["RAPL_baseline[Wh]"]
+    df = df.sort_values("num_parallel")
+
+    series = {
+        "Plugin CPU":  ("Plugin_CPU[Wh]",  "#E45756"),
+        "RAPL (total)": ("RAPL_total[Wh]", "#4C78A8"),
+    }
+
+    x_vals = sorted(df["num_parallel"].unique())
+    x_map  = {v: i for i, v in enumerate(x_vals)}
+
+    fig, ax = plt.subplots(figsize=(5, 4.5))
+    rng = np.random.default_rng(42)
+
+    for label, (col, color) in series.items():
+        means, xs = [], []
+        for np_val in x_vals:
+            sub = df[df["num_parallel"] == np_val]
+            xi  = x_map[np_val]
+            jitter = rng.uniform(-0.12, 0.12, len(sub))
+            ax.scatter(xi + jitter, sub[col], color=color, edgecolor="white",
+                       linewidth=0.4, s=30, alpha=0.7, zorder=3)
+            means.append(sub[col].mean())
+            xs.append(xi)
+        ax.plot(xs, means, color=color, linewidth=2, marker="o",
+                markersize=7, markeredgecolor="white", markeredgewidth=0.8,
+                label=label, zorder=4)
+        # Dashed linear reference: N × single-instance mean
+        base = means[0]
+        linear = [base * np_val for np_val in x_vals]
+        ax.plot(xs, linear, color=color, linewidth=1, linestyle="--", alpha=0.5, zorder=2)
+        # Annotate each point with its multiplier relative to single instance
+        for xi, mean, np_val in zip(xs[1:], means[1:], x_vals[1:]):
+            dy = 20 if np_val == 2 else 0
+            ax.annotate(f"{mean/base:.2f}×", xy=(xi, mean),
+                        xytext=(8, dy), textcoords="offset points",
+                        color=color, fontsize=8, fontweight="bold", va="center")
+
+    ax.set_xticks(range(len(x_vals)))
+    ax.set_xticklabels([str(v) for v in x_vals])
+    ax.set_xlabel("Concurrent taxprofiler instances")
+    ax.set_ylabel("Energy [Wh]")
+    if title is not None:
+        ax.set_title(title)
+    legend_extra = plt.Line2D([0], [0], color="0.5", linewidth=1, linestyle="--", alpha=0.7, label="Expected linear")
+    handles, labels = ax.get_legend_handles_labels()
+    ax.legend(handles + [legend_extra], labels + ["Expected linear"])
+    fig.tight_layout()
+
+    if save:
+        os.makedirs(save_dir, exist_ok=True)
+        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        fig.savefig(os.path.join(save_dir, f"parallel_energy_scaling_{ts}.png"), dpi=300, bbox_inches="tight")
+
+    return fig
+
+
+def plot_parallel_memory_scaling(
+    energy_df: pd.DataFrame,
+    runs: list[str] = ["standard", "parallel-2", "parallel-3"],
+    title: str | None = "Memory energy scaling (Ramses)",
+    save: bool = False,
+    save_dir: str = "out/plots",
+) -> plt.Figure:
+    """
+    Plugin memory energy across concurrent run counts with expected linear
+    scaling as a dashed reference line (N × single-instance mean).
+    """
+    df = energy_df[energy_df["run"].isin(runs)].copy()
+    df = df.sort_values("num_parallel")
+
+    x_vals   = sorted(df["num_parallel"].unique())
+    x_map    = {v: i for i, v in enumerate(x_vals)}
+    baseline = df[df["num_parallel"] == 1]["Plugin_memory[Wh]"].mean()
+    color    = "#B07AA1"
+
+    fig, ax = plt.subplots(figsize=(5, 4.5))
+    rng = np.random.default_rng(42)
+    means = []
+
+    for np_val in x_vals:
+        sub = df[df["num_parallel"] == np_val]
+        xi  = x_map[np_val]
+        jitter = rng.uniform(-0.12, 0.12, len(sub))
+        ax.scatter(xi + jitter, sub["Plugin_memory[Wh]"], color=color,
+                   edgecolor="white", linewidth=0.4, s=30, alpha=0.7, zorder=3)
+        means.append(sub["Plugin_memory[Wh]"].mean())
+
+    ax.plot(range(len(x_vals)), means, color=color, linewidth=2, marker="o",
+            markersize=7, markeredgecolor="white", markeredgewidth=0.8,
+            label="Plugin memory", zorder=4)
+
+    # Expected linear scaling reference
+    linear_ref = [baseline * v for v in x_vals]
+    ax.plot(range(len(x_vals)), linear_ref, color="0.4", linewidth=1.5,
+            linestyle="--", label="Expected (linear)", zorder=2)
+
+    ax.set_xticks(range(len(x_vals)))
+    ax.set_xticklabels([str(v) for v in x_vals])
+    ax.set_xlabel("Concurrent taxprofiler instances")
+    ax.set_ylabel("Plugin memory energy [Wh]")
+    if title is not None:
+        ax.set_title(title)
+    ax.legend()
+    fig.tight_layout()
+
+    if save:
+        os.makedirs(save_dir, exist_ok=True)
+        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        fig.savefig(os.path.join(save_dir, f"parallel_memory_scaling_{ts}.png"), dpi=300, bbox_inches="tight")
+
+    return fig
+
+
 # ── Percentage-error plots (existing, kept and updated) ──────────────────────
+
+def plot_parallel_cpu_vs_rapl(
+    energy_df: pd.DataFrame,
+    runs: list[str] = ["standard", "parallel-2", "parallel-3"],
+    title: str | None = "Plugin CPU energy vs. RAPL — parallel scaling (Ramses)",
+    save: bool = False,
+    save_dir: str = "out/plots",
+) -> plt.Figure:
+    """
+    Signed error (%) of Plugin CPU energy estimate vs. total RAPL package energy,
+    for concurrent parallel runs of taxprofiler on Ramses.
+    One dot per replicate, mean ± SD line overlaid.
+    """
+    df = energy_df[energy_df["run"].isin(runs)].copy()
+    df["RAPL_total[Wh]"] = df["RAPL_workflow[Wh]"] + df["RAPL_baseline[Wh]"]
+    df["error[%]"] = 100 * (df["Plugin_CPU[Wh]"] - df["RAPL_total[Wh]"]) / df["RAPL_total[Wh]"]
+    df = df.sort_values("num_parallel")
+    df["run"] = pd.Categorical(df["run"], categories=runs, ordered=True)
+
+    color = "#4C78A8"
+    fig, ax = plt.subplots(figsize=(5, 4.5))
+
+    for i, run in enumerate(runs):
+        sub = df[df["run"] == run]
+        if sub.empty:
+            continue
+        jitter = np.random.default_rng(42).uniform(-0.12, 0.12, len(sub))
+        ax.scatter(i + jitter, sub["error[%]"], color=color, edgecolor="white",
+                   linewidth=0.4, s=30, alpha=0.7, zorder=3)
+        mean = sub["error[%]"].mean()
+        std  = sub["error[%]"].std(ddof=1)
+        ax.errorbar(i - 0.22, mean, yerr=std, fmt=".", color=color,
+                    capsize=4, capthick=1.5, markersize=9,
+                    markeredgecolor="black", markeredgewidth=0.5, zorder=4)
+
+    means = [df[df["run"] == r]["error[%]"].mean() for r in runs if not df[df["run"] == r].empty]
+    x_means = [i - 0.22 for i, r in enumerate(runs) if not df[df["run"] == r].empty]
+    ax.plot(x_means, means, color=color, linewidth=1.2, zorder=2)
+
+    ax.axhline(0, color="gray", linestyle="--", linewidth=0.8)
+    ax.set_xticks(range(len(runs)))
+    ax.set_xticklabels([str(df[df["run"] == r]["num_parallel"].iloc[0]) for r in runs if not df[df["run"] == r].empty])
+    ax.set_xlabel("Concurrent taxprofiler instances")
+    ax.set_ylabel("Plugin CPU error vs. RAPL total [%]")
+    if title is not None:
+        ax.set_title(title)
+    fig.tight_layout()
+
+    if save:
+        os.makedirs(save_dir, exist_ok=True)
+        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        fig.savefig(os.path.join(save_dir, f"parallel_cpu_vs_rapl_{ts}.png"), dpi=300, bbox_inches="tight")
+
+    return fig
+
 
 def plot_parallel_percentage_errors(
     error_df: pd.DataFrame,
@@ -928,7 +1714,7 @@ def plot_parallel_percentage_errors(
     Individual trials are coloured by reference (RAPL/Wattmeter) and shaped by pipeline.
     Mean ± SD line per reference overlaid.
     """
-    plot_df = error_df[error_df["reference"].isin(["RAPL", "Wattmeter"])].copy()
+    plot_df = error_df[error_df["reference"].isin(["Wattmeter (workflow)", "Wattmeter (total)"])].copy()
     plot_df = plot_df[plot_df["run"].isin(runs)].sort_values("num_parallel", ascending=True)
     plot_df["run"] = pd.Categorical(plot_df["run"], categories=runs)
 
@@ -1028,60 +1814,58 @@ def plot_overall_percentage_errors(
     save_dir: str = "out/plots",
 ) -> plt.Figure:
     """
-    Percentage-error box/dot plot per pipeline, faceted by estimation method.
+    Percentage-error box/dot plot per pipeline, faceted by method (columns)
+    and machine (rows). All machines present in error_df are shown.
     """
-    plot_df = error_df[error_df["reference"].isin(["RAPL", "Wattmeter"])].copy()
+    plot_df = error_df[error_df["reference"].isin(["Wattmeter (workflow)", "Wattmeter (total)"])].copy()
     plot_df["pipeline"] = pd.Categorical(plot_df["pipeline"], categories=pipelines)
 
-    pipelines_in_plot = plot_df["pipeline"].unique()
-    pipelines = [p for p in pipelines if p in pipelines_in_plot]
+    machines = sorted(plot_df["machine"].unique())
+    methods  = sorted(plot_df["method"].unique())
+    pipelines = [p for p in pipelines if p in plot_df["pipeline"].unique()]
 
-    methods = plot_df["method"].unique()
     fig, axes = plt.subplots(
-        nrows=1, ncols=len(methods),
-        figsize=(7 * len(methods), 5),
-        sharey=False, squeeze=False,
+        nrows=len(methods), ncols=len(machines),
+        figsize=(5.5 * len(machines), 4.5 * len(methods)),
+        sharey="row", squeeze=False,
     )
-    axes = axes[0]
 
-    for ax, method in zip(axes, methods):
-        data = plot_df[plot_df["method"] == method]
+    for row, method in enumerate(methods):
+        for col, machine in enumerate(machines):
+            ax = axes[row][col]
+            data = plot_df[(plot_df["machine"] == machine) & (plot_df["method"] == method)]
+            machine_pipes = [p for p in pipelines if p in data["pipeline"].unique()]
 
-        references_in_data = sorted(data["reference"].unique())
-        for reference, pipeline in product(references_in_data, pipelines):
-            pipeline_reference_data = data[(data["pipeline"] == pipeline) & (data["reference"] == reference)]
-            if pipeline_reference_data.empty:
-                continue
+            references_in_data = sorted(data["reference"].unique())
+            for reference, pipeline in product(references_in_data, machine_pipes):
+                prd = data[(data["pipeline"] == pipeline) & (data["reference"] == reference)]
+                if prd.empty:
+                    continue
 
-            x_base = np.array([list(pipelines).index(pipeline)
-                                for pipeline in pipeline_reference_data["pipeline"]])
-            jitter = np.random.default_rng(42).uniform(-0.18, 0.18, len(x_base))
-            x_pos = x_base + jitter
-            color = REF_PALETTE.get(reference, "#333333")
-            errors = pipeline_reference_data["signed_error"] * 100
-            ax.scatter(
-                x_pos, errors,
-                color=color, edgecolor="black",
-                linewidth=0.3, s=25, alpha=0.55, label=pipeline, zorder=3,
-            )
+                x_base = np.array([machine_pipes.index(pipeline) for _ in range(len(prd))])
+                jitter = np.random.default_rng(42).uniform(-0.18, 0.18, len(x_base))
+                color  = REF_PALETTE.get(reference, "#333333")
+                errors = prd["signed_error"] * 100
+                ax.scatter(x_base + jitter, errors, color=color, edgecolor="black",
+                           linewidth=0.3, s=25, alpha=0.55, zorder=3)
+                box_ax = ax.boxplot(errors, positions=[x_base[0]], patch_artist=True,
+                                    showfliers=False)
+                for box, median in zip(box_ax["boxes"], box_ax["medians"]):
+                    box.set(alpha=0.5, facecolor=color)
+                    median.set_color("black")
 
-            box_ax = ax.boxplot(errors, positions=[x_base[0]], patch_artist=True, showfliers=False)
-            for box, median in zip(box_ax["boxes"], box_ax["medians"]):
-                box.set(alpha=0.5, facecolor=color)
-                median.set_color("black")
+            ax.axhline(0, color="gray", linestyle="--", linewidth=0.8)
+            ax.set_xticks(range(len(machine_pipes)))
+            ax.set_xticklabels(machine_pipes, rotation=15, ha="right")
 
-        ax.axhline(0, color="gray", linestyle="--", linewidth=0.8)
-        ax.set_xlabel("Pipeline")
-        ax.set_ylabel("Percentage error [%]")
-        ax.set_xticks(range(len(pipelines)))
-        ax.set_xticklabels(pipelines, fontfamily="Nimbus Mono PS")
+            if row == 0:
+                ax.set_title(machine.capitalize())
+            if col == 0:
+                ax.set_ylabel(f"{method}\nPercentage error [%]")
 
-        ref_patches = [Patch(color=REF_PALETTE[r], label=r) for r in references_in_data]
-        leg2 = ax.legend(
-            handles=ref_patches, title="Reference",
-            frameon=True, loc="upper left", bbox_to_anchor=(0, 1),
-        )
-        ax.add_artist(leg2)
+            if row == 0 and col == len(machines) - 1:
+                ref_patches = [Patch(color=REF_PALETTE[r], label=r) for r in references_in_data]
+                ax.legend(handles=ref_patches, title="Reference", loc="upper right", fontsize=8)
 
     fig.tight_layout()
 
