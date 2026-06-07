@@ -76,35 +76,46 @@ MACHINE_PALETTE = {
 # ── Stacked-bar helpers ───────────────────────────────────────────────────────
 
 def _draw_stacked_bars(ax, df, x_col, x_vals, bar_groups):
-    """Draw grouped stacked bars with scatter points for individual observations."""
+    """Draw grouped stacked bars with scatter points for individual observations.
+
+    bar_groups: list of dicts with keys:
+        label:    str
+        color:    str
+        segments: list of (col, alpha, hatch) stacked bottom-to-top
+    """
     n_g = len(bar_groups)
     group_w = 0.72
     bar_w = group_w / n_g
     offsets = np.linspace(-group_w / 2 + bar_w / 2, group_w / 2 - bar_w / 2, n_g)
     x = np.arange(len(x_vals))
 
-    for i, (bot_col, top_col, color, bot_alpha, top_alpha, top_hatch, label) in enumerate(bar_groups):
+    for i, group in enumerate(bar_groups):
+        label    = group["label"]
+        color    = group["color"]
+        segments = group["segments"]
+
         for j, xval in enumerate(x_vals):
-            pdf = df[df[x_col].astype(str) == str(xval)]
-            if bot_col not in pdf.columns or pdf[bot_col].isna().all():
-                continue
-
+            pdf  = df[df[x_col].astype(str) == str(xval)]
             xpos = x[j] + offsets[i]
-            bot_mean = pdf[bot_col].mean()
-            ax.bar(xpos, bot_mean, width=bar_w, facecolor=color, alpha=bot_alpha,
-                   edgecolor="white", linewidth=0.4,
-                   label=label if j == 0 else "_nolegend_")
 
-            scatter_vals = pdf[bot_col]
-            if top_col is not None and top_col in pdf.columns and not pdf[top_col].isna().all():
-                top_mean = pdf[top_col].mean()
-                ax.bar(xpos, top_mean, width=bar_w, facecolor=color, alpha=top_alpha,
-                       hatch=top_hatch, edgecolor="white", linewidth=0.4, bottom=bot_mean,
-                       label=f"{label} top" if j == 0 else "_nolegend_")
-                scatter_vals = pdf[bot_col] + pdf[top_col]
+            running_bottom = 0.0
+            total_vals     = None
+            first          = True
 
-            ax.scatter([xpos] * len(pdf), scatter_vals.dropna(),
-                       color="0.15", s=20, alpha=0.7, zorder=3, linewidths=0)
+            for col, alpha, hatch in segments:
+                if col not in pdf.columns or pdf[col].isna().all():
+                    continue
+                seg_mean = pdf[col].mean()
+                ax.bar(xpos, seg_mean, width=bar_w, facecolor=color, alpha=alpha,
+                       hatch=hatch, edgecolor="white", linewidth=0.4, bottom=running_bottom,
+                       label=label if (j == 0 and first) else "_nolegend_")
+                running_bottom += seg_mean
+                first = False
+                total_vals = pdf[col].fillna(0) if total_vals is None else total_vals + pdf[col].fillna(0)
+
+            if total_vals is not None:
+                ax.scatter([xpos] * len(total_vals), total_vals,
+                           color="0.15", s=20, alpha=0.7, zorder=3, linewidths=0)
     return x
 
 
@@ -150,7 +161,7 @@ def plot_energy_components(
     acc: pd.DataFrame,
     pipeline_order: list[str] = PIPELINE_ORDER,
     separate_pipelines: list[str] = ["rnaseq"],
-    title: str | None = None,
+    title: str | None = "Energy components by pipeline and machine",
     save: bool = False,
     save_dir: str = "out/plots",
 ) -> plt.Figure:
@@ -162,20 +173,40 @@ def plot_energy_components(
     """
     machines = sorted(acc["machine"].unique())
 
-    has_session = (
-        "Session_CPU[Wh]" in acc.columns
-        and acc["Session_CPU[Wh]"].notna().any()
-    )
+    has_session  = "Session_CPU[Wh]" in acc.columns and acc["Session_CPU[Wh]"].notna().any()
+    has_rapl_mem = "RAPL_memory_workflow[Wh]" in acc.columns and acc["RAPL_memory_workflow[Wh]"].notna().any()
 
-    bar_groups = [
-        ("RAPL_workflow[Wh]",      "RAPL_baseline[Wh]",      METHOD_COLOR["RAPL"],      1.00, 0.30, None,   "RAPL"),
-        ("Wattmeter_workflow[Wh]", "Wattmeter_baseline[Wh]", METHOD_COLOR["Wattmeter"], 1.00, 0.30, None,   "Wattmeter"),
-        ("Plugin_CPU[Wh]",         "Plugin_memory[Wh]",      PLUGIN_COLOR,              0.85, 0.85, "////", "Plugin workflow"),
-    ]
-    if has_session:
-        bar_groups.append(
-            ("Session_CPU[Wh]", "Session_memory[Wh]", SESSION_COLOR, 0.85, 0.85, "////", "Plugin session")
-        )
+    def _rapl_segments(mdf):
+        if has_rapl_mem and "RAPL_memory_workflow[Wh]" in mdf.columns and mdf["RAPL_memory_workflow[Wh]"].notna().any():
+            return [
+                ("RAPL_CPU_workflow[Wh]",    1.00, None),
+                ("RAPL_CPU_baseline[Wh]",    0.30, None),
+                ("RAPL_memory_workflow[Wh]", 1.00, "////"),
+                ("RAPL_memory_baseline[Wh]", 0.30, "////"),
+            ]
+        return [
+            ("RAPL_workflow[Wh]", 1.00, None),
+            ("RAPL_baseline[Wh]", 0.30, None),
+        ]
+
+    def _bar_groups(mdf):
+        groups = [
+            {"label": "RAPL",           "color": METHOD_COLOR["RAPL"],      "segments": _rapl_segments(mdf)},
+            {"label": "Wattmeter",      "color": METHOD_COLOR["Wattmeter"], "segments": [
+                ("Wattmeter_workflow[Wh]", 1.00, None),
+                ("Wattmeter_baseline[Wh]", 0.30, None),
+            ]},
+            {"label": "Plugin workflow", "color": PLUGIN_COLOR, "segments": [
+                ("Plugin_CPU[Wh]",    0.85, None),
+                ("Plugin_memory[Wh]", 0.85, "////"),
+            ]},
+        ]
+        if has_session:
+            groups.append({"label": "Plugin session", "color": SESSION_COLOR, "segments": [
+                ("Session_CPU[Wh]",    0.85, None),
+                ("Session_memory[Wh]", 0.85, "////"),
+            ]})
+        return groups
 
     # Build panel list: (machine, pipelines, shared_y)
     shared_pipes = [p for p in pipeline_order if p not in separate_pipelines]
@@ -199,27 +230,38 @@ def plot_energy_components(
     for ax, (machine, pipelines, _) in zip(axes, panels):
         mdf = acc[acc["machine"] == machine]
         pipes = [p for p in pipelines if p in mdf["pipeline"].astype(str).values]
-        x = _draw_stacked_bars(ax, mdf, "pipeline", pipes, bar_groups)
+        x = _draw_stacked_bars(ax, mdf, "pipeline", pipes, _bar_groups(mdf))
         ax.set_xticks(x)
-        ax.set_xticklabels(pipes, rotation=15, ha="right")
-        ax.set_ylabel("Energy [Wh]")
+        ax.set_xticklabels(pipes, rotation=15, ha="right", fontsize=12)
+        ax.set_ylabel("Energy [Wh]", fontsize=12)
+        ax.tick_params(axis="y", labelsize=11)
         label = machine.capitalize()
         if any(p in separate_pipelines for p in pipes):
             label += f" ({', '.join(pipes)})"
-        ax.set_title(label)
+        ax.set_title(label, fontsize=14)
 
     # Legend inside the last (rightmost) subplot
     _H = lambda lbl: mpatches.Patch(facecolor="none", edgecolor="none", label=lbl)
     def _patch(fc, alpha, lbl, hatch=None):
         return mpatches.Patch(facecolor=fc, alpha=alpha, edgecolor="white",
                               linewidth=0.4, hatch=hatch, label=lbl)
-    handles = [
-        _H("RAPL"),
-        _patch(METHOD_COLOR["RAPL"], 1.00, "  workflow"),
-        _patch(METHOD_COLOR["RAPL"], 0.30, "  idle baseline"),
+    handles = [_H("RAPL")]
+    if has_rapl_mem:
+        handles += [
+            _patch(METHOD_COLOR["RAPL"], 1.00, "  pkg"),
+            _patch(METHOD_COLOR["RAPL"], 1.00, "  ram", hatch="////"),
+            _patch(METHOD_COLOR["RAPL"], 0.30, "  idle (pkg)"),
+            _patch(METHOD_COLOR["RAPL"], 0.30, "  idle (ram)", hatch="////"),
+        ]
+    else:
+        handles += [
+            _patch(METHOD_COLOR["RAPL"], 1.00, "  workflow"),
+            _patch(METHOD_COLOR["RAPL"], 0.30, "  idle baseline"),
+        ]
+    handles += [
         _H("Wattmeter"),
         _patch(METHOD_COLOR["Wattmeter"], 1.00, "  workflow"),
-        _patch(METHOD_COLOR["Wattmeter"], 0.30, "  idle baseline"),
+        _patch(METHOD_COLOR["Wattmeter"], 0.30, "  idle"),
         _H(""),
         _H("Plugin workflow"),
         _patch(PLUGIN_COLOR, 0.85, "  CPU"),
@@ -231,10 +273,12 @@ def plot_energy_components(
             _patch(SESSION_COLOR, 0.85, "  CPU"),
             _patch(SESSION_COLOR, 0.85, "  memory", hatch="////"),
         ]
+    bold_labels = {"RAPL", "Wattmeter", "Plugin workflow", "Plugin session"}
     leg = axes[-1].legend(handles=handles, title="Method / component",
-                          loc="upper right", handlelength=1.5, fontsize=8)
+                          loc="upper left", bbox_to_anchor=(1.02, 1.0),
+                          handlelength=1.5, fontsize=10, borderaxespad=0)
     for text in leg.get_texts():
-        if text.get_text() in ("RAPL", "Wattmeter", "Plugin workflow", "Plugin session"):
+        if text.get_text() in bold_labels:
             text.set_fontweight("bold")
 
     if title is not None:
@@ -264,14 +308,24 @@ def plot_parallel_energy(
     )
 
     bar_groups = [
-        ("RAPL_workflow[Wh]",      "RAPL_baseline[Wh]",      METHOD_COLOR["RAPL"],      1.00, 0.30, None,   "RAPL"),
-        ("Wattmeter_workflow[Wh]", "Wattmeter_baseline[Wh]", METHOD_COLOR["Wattmeter"], 1.00, 0.30, None,   "Wattmeter"),
-        ("Plugin_CPU[Wh]",         "Plugin_memory[Wh]",      PLUGIN_COLOR,              0.85, 0.85, "////", "Plugin workflow"),
+        {"label": "RAPL",            "color": METHOD_COLOR["RAPL"],      "segments": [
+            ("RAPL_workflow[Wh]",  1.00, None),
+            ("RAPL_baseline[Wh]",  0.30, None),
+        ]},
+        {"label": "Wattmeter",       "color": METHOD_COLOR["Wattmeter"], "segments": [
+            ("Wattmeter_workflow[Wh]",  1.00, None),
+            ("Wattmeter_baseline[Wh]",  0.30, None),
+        ]},
+        {"label": "Plugin workflow",  "color": PLUGIN_COLOR,             "segments": [
+            ("Plugin_CPU[Wh]",    0.85, None),
+            ("Plugin_memory[Wh]", 0.85, "////"),
+        ]},
     ]
     if has_session:
-        bar_groups.append(
-            ("Session_CPU[Wh]", "Session_memory[Wh]", SESSION_COLOR, 0.85, 0.85, "////", "Plugin session")
-        )
+        bar_groups.append({"label": "Plugin session", "color": SESSION_COLOR, "segments": [
+            ("Session_CPU[Wh]",    0.85, None),
+            ("Session_memory[Wh]", 0.85, "////"),
+        ]})
 
     x_vals = sorted(par_acc["num_parallel"].unique())
     fig, ax = plt.subplots(figsize=(7, 4.5))
@@ -321,8 +375,8 @@ def plot_model_comparison(
     save_dir: str = "out/plots",
 ) -> plt.Figure:
     """
-    2-row × n_machines grid. Top row: error vs. Wattmeter (workflow);
-    bottom row: error vs. Wattmeter (total). Each cell shows boxes + dots.
+    2-row × n_machines grid. Top row: plugin total error vs. RAPL (pkg + memory) total;
+    bottom row: plugin total error vs. Wattmeter total. Each cell shows boxes + dots.
     """
     machines = sorted(model_acc["machine"].unique())
     present_models = [m for m in MODEL_ORDER if m in model_acc["model"].astype(str).values]
@@ -332,9 +386,10 @@ def plot_model_comparison(
     )
     row_h = max(3.5, n_pipes * len(present_models) * 0.38 + 1.2)
 
+    rapl_col = "error_vs_rapl_combined[%]" if "error_vs_rapl_combined[%]" in model_acc.columns and model_acc["error_vs_rapl_combined[%]"].notna().any() else "error_vs_rapl[%]"
     references = [
-        ("error_vs_wm_workflow[%]", "vs. Wattmeter (workflow)"),
-        ("error_vs_wm_total[%]",    "vs. Wattmeter (total)"),
+        (rapl_col,               "Total vs. RAPL (pkg + memory)"),
+        ("error_vs_wm_total[%]", "Total vs. Wattmeter (total)"),
     ]
 
     fig, axes = plt.subplots(
@@ -386,12 +441,12 @@ def plot_model_comparison(
 def plot_cpu_vs_rapl_models(
     model_acc: pd.DataFrame,
     pipeline_order: list[str] = PIPELINE_ORDER,
-    title: str | None = "CPU energy estimate error vs. total RAPL",
+    title: str | None = "CPU energy estimate error vs. RAP-pkg-total",
     save: bool = False,
     save_dir: str = "out/plots",
 ) -> plt.Figure:
     """
-    Signed error of CPU energy estimates vs. total RAPL measurement, one panel
+    Signed error of CPU energy estimates vs. total RAPL pkg measurement, one panel
     per machine (side by side). Uses cpu_error_vs_rapl[%] = (CPU_est - RAPL) / RAPL.
     """
     machines = sorted(model_acc["machine"].unique())
@@ -420,7 +475,7 @@ def plot_cpu_vs_rapl_models(
         ax.set_title(machine.capitalize())
 
     handles = [mpatches.Patch(color=MODEL_COLOR[m], label=m) for m in present_models]
-    fig.legend(handles=handles, title="Power model", bbox_to_anchor=(1.01, 0.9), loc="upper left")
+    fig.legend(handles=handles, title="Power model", bbox_to_anchor=(1.01, 0.9), loc="upper left", fontsize=10)
     if title is not None:
         fig.suptitle(title)
     fig.tight_layout()
@@ -486,7 +541,7 @@ def plot_power_model_curves(
         ts_dir = Path("dependencies") / "ichnos" / "data" / "ts"
 
     machine_configs = {
-        m: base_dir / m / version / "machine_config.json"
+        m: base_dir / m / "machine_config.json"
         for m in ["firefly", "ramses"]
     }
     machines = [m for m, p in machine_configs.items() if p.exists()]
@@ -953,7 +1008,7 @@ def plot_concurrent_cpu_power(
 
     cfg_by_machine = {}
     for m in machines:
-        p = base_dir / m / version / "machine_config.json"
+        p = base_dir / m / "machine_config.json"
         if p.exists():
             cfg_by_machine[m] = json.loads(p.read_text())
 
@@ -1053,7 +1108,7 @@ def plot_cpus_and_power_timeline(
 
     cfg_by_machine = {}
     for m in machines:
-        p = base_dir / m / version / "machine_config.json"
+        p = base_dir / m / "machine_config.json"
         if p.exists():
             cfg_by_machine[m] = json.loads(p.read_text())
 
@@ -1114,14 +1169,16 @@ def plot_cpus_and_power_timeline(
                 ax_power.plot(norm_t, np.mean(spline_profiles, axis=0), color=color,
                               linewidth=1.8, linestyle="-", label=f"{label} Spline")
 
-        ax_cpu.set_title(pipeline)
-        ax_cpu.set_ylabel("Concurrent CPUs" if col == 0 else "")
-        ax_power.set_xlabel("Normalised time")
-        ax_power.set_ylabel("Estimated CPU power [W]" if col == 0 else "")
+        ax_cpu.set_title(pipeline, fontsize=14)
+        ax_cpu.set_ylabel("Concurrent CPUs" if col == 0 else "", fontsize=12)
+        ax_cpu.tick_params(labelsize=11)
+        ax_power.set_xlabel("Normalised time", fontsize=12)
+        ax_power.set_ylabel("Estimated CPU power [W]" if col == 0 else "", fontsize=12)
+        ax_power.tick_params(labelsize=11)
 
         if col == 0:
-            ax_cpu.legend(title="Machine", fontsize=7)
-            ax_power.legend(title="Machine · model", fontsize=7)
+            ax_cpu.legend(title="Machine", fontsize=10)
+            ax_power.legend(title="Machine · model", fontsize=10)
 
     if title is not None:
         fig.suptitle(title)
