@@ -703,8 +703,6 @@ def summarize_perf(path: str, run_name: str = "", machine: str = "", pipeline: s
         summary["energy_consumption memory[Wh]"] = np.nan
         summary["total_energy_consumption memory[Wh]"] = np.nan
         summary["avg_power_memory[W]"] = np.nan
-    
-    print(summary)
 
     return pd.DataFrame({k: [v] for k, v in summary.items()})
 
