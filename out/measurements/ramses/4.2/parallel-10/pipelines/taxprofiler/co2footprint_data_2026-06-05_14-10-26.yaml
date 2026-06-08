@@ -1,0 +1,3214 @@
+name: nasty_albattani
+metaData: {level: session}
+values:
+  task_id:
+    raw: {value: '-1', type: str}
+    readable: '-1'
+  hash:
+    raw: {value: 1473247236, type: str}
+    readable: '1473247236'
+  native_id:
+    raw: {value: '1111006', type: str}
+    readable: '1111006'
+  process:
+    raw: {value: main.nf, type: str}
+    readable: main.nf
+  container:
+    raw: {value: JVM, type: str}
+    readable: JVM
+  tag:
+    raw: {value: Session, type: str}
+    readable: Session
+  name:
+    raw: {value: nasty_albattani, type: str}
+    readable: nasty_albattani
+  status:
+    raw: {value: COMPLETED, type: str}
+    readable: COMPLETED
+  submit:
+    raw: {value: 1780661455066, type: DateTime, unit: ms, description: Unix time,
+      scale: ''}
+    readable: '2026-06-05 14:10:55.066'
+  start:
+    raw: {value: 1780661469637, type: DateTime, unit: ms, description: Unix time,
+      scale: ''}
+    readable: '2026-06-05 14:11:09.637'
+  complete:
+    raw: {value: 1780665943108, type: DateTime, unit: ms, description: Unix time,
+      scale: ''}
+    readable: '2026-06-05 15:25:43.108'
+  duration:
+    raw: {value: 4488042, type: Duration, unit: ms, scale: ''}
+    readable: 1h 14m 48s
+  realtime:
+    raw: {value: 4488139, type: Duration, unit: ms, scale: ''}
+    readable: 1h 14min 48s 139ms
+  '%cpu':
+    raw: {value: 76.59729085, type: Percentage, unit: '', scale: '%'}
+    readable: 76.6%
+  rss:
+    raw: {value: 3091455008, type: Bytes, unit: B, scale: ''}
+    readable: 2.9 GB
+  vmem:
+    raw: {value: 61362878907, type: Bytes, unit: B, scale: ''}
+    readable: 57.1 GB
+  peak_rss:
+    raw: {value: 19826606080, type: Bytes, unit: B, scale: ''}
+    readable: 18.5 GB
+  peak_vmem:
+    raw: {value: 113279184896, type: Bytes, unit: B, scale: ''}
+    readable: 105.5 GB
+  read_bytes:
+    raw: {value: 83092399616, type: Bytes, unit: B, scale: ''}
+    readable: 77.4 GB
+  write_bytes:
+    raw: {value: 51723689984, type: Bytes, unit: B, scale: ''}
+    readable: 48.2 GB
+  attempt:
+    raw: {value: 1, type: Number, unit: '', scale: ''}
+    readable: '1'
+  cpus:
+    raw: {value: 64, type: Number, unit: '', scale: ''}
+    readable: '64'
+  memory:
+    raw: {value: 31138512896, type: Bytes, unit: B, scale: ''}
+    readable: 29 GB
+  time:
+    raw: {value: 4488139.0000800000000, type: Duration, unit: ms, scale: ''}
+    readable: 1h 14min 48s 139ms
+  vol_ctxt:
+    raw: {value: 9918179, type: Number, unit: '', scale: ''}
+    readable: '9918179'
+  inv_ctxt:
+    raw: {value: 34007, type: Number, unit: '', scale: ''}
+    readable: '34007'
+  cpu_model:
+    raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+    readable: AMD EPYC 7543P 32-Core Processor
+  energy:
+    raw: {value: 17.27463866372377, type: Number, unit: Wh, scale: ''}
+    readable: 17.27 Wh
+  co2e:
+    raw: {value: 5.765756146791084, type: Number, unit: g, scale: ''}
+    readable: 5.77 g
+  ci:
+    raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+    readable: 333.77 gCO₂e/kWh
+  cpuUsage:
+    raw: {value: 76.59729085, type: Percentage, unit: '', scale: '%'}
+    readable: 76.6 %
+  powerdrawCPU:
+    raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+    readable: 3.52 W
+  rawEnergyProcessor:
+    raw: {value: 3.357219612933163, type: Number, unit: Wh, scale: ''}
+    readable: 3.36 Wh
+  rawEnergyMemory:
+    raw: {value: 13.91741905079061, type: Number, unit: Wh, scale: ''}
+    readable: 13.92 Wh
+children:
+- name: nasty_albattani
+  metaData: {level: workflow}
+  values:
+    module:
+      raw:
+        value: &id001 []
+        type: str
+      readable: '-'
+    submit:
+      raw: {value: 1780661507502, type: DateTime, unit: ms, description: Unix time,
+        scale: ''}
+      readable: '2026-06-05 14:11:47.502'
+    start:
+      raw: {value: 1780661507590, type: DateTime, unit: ms, description: Unix time,
+        scale: ''}
+      readable: '2026-06-05 14:11:47.590'
+    attempt:
+      raw: {value: 2, type: Number, unit: '', scale: ''}
+      readable: '2'
+    cpus:
+      raw: {value: 6.513391808845992, type: Number, unit: '', scale: ''}
+      readable: '6.513391808845992'
+    memory:
+      raw: {value: 77309411328, type: Bytes, unit: B, scale: ''}
+      readable: 72 GB
+    time:
+      raw: {value: 1100784.99995999982000000000, type: Duration, unit: ms, scale: ''}
+      readable: 18min 20s 785ms
+    env:
+      raw:
+        value: |
+          PYTHONNOUSERSITE=1
+          R_PROFILE_USER=/.Rprofile
+          R_ENVIRON_USER=/.Renviron
+          JULIA_DEPOT_PATH=/usr/local/share/julia
+        type: str
+      readable: |
+        PYTHONNOUSERSITE=1
+        R_PROFILE_USER=/.Rprofile
+        R_ENVIRON_USER=/.Renviron
+        JULIA_DEPOT_PATH=/usr/local/share/julia
+    energy:
+      raw: {value: 22.15541527885526, type: Number, unit: Wh, scale: ''}
+      readable: 22.16 Wh
+    co2e:
+      raw: {value: 7.39481295762352, type: Number, unit: g, scale: ''}
+      readable: 7.39 g
+    ci:
+      raw: {value: 333.76999999999987, type: Number, unit: gCO₂e/kWh, scale: ''}
+      readable: 333.77 gCO₂e/kWh
+    cpuUsage:
+      raw: {value: 550.429514820352, type: Percentage, unit: '', scale: '%'}
+      readable: 550.43 %
+    powerdrawCPU:
+      raw: {value: 11.255995260761816, type: Number, unit: W, scale: ''}
+      readable: 11.26 W
+    rawEnergyProcessor:
+      raw: {value: 18.48509217253726, type: Number, unit: Wh, scale: ''}
+      readable: 18.49 Wh
+    rawEnergyMemory:
+      raw: {value: 3.6703231063179995, type: Number, unit: Wh, scale: ''}
+      readable: 3.67 Wh
+  children:
+  - name: NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:MINIMAP2_INDEX
+    metaData: {level: process}
+    values:
+      task_id: &id002
+        raw: {value: !!float '5', type: str}
+        readable: '5'
+      hash: &id003
+        raw: {value: 60/c59daa, type: str}
+        readable: 60/c59daa
+      native_id: &id004
+        raw: {value: 1122928, type: str}
+        readable: '1122928'
+      process: &id005
+        raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:MINIMAP2_INDEX',
+          type: str}
+        readable: NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:MINIMAP2_INDEX
+      module: &id006
+        raw:
+          value: *id001
+          type: str
+        readable: '-'
+      container: &id007
+        raw: {value: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-minimap2-2.29--h577a1d6_0.img,
+          type: str}
+        readable: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-minimap2-2.29--h577a1d6_0.img
+      name: &id008
+        raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:MINIMAP2_INDEX',
+          type: str}
+        readable: NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:MINIMAP2_INDEX
+      status: &id009
+        raw: {value: COMPLETED, type: str}
+        readable: COMPLETED
+      exit: &id010
+        raw: {value: 0, type: str}
+        readable: '0'
+      submit: &id011
+        raw: {value: 1780661507502, type: DateTime, unit: ms, description: Unix time,
+          scale: ''}
+        readable: '2026-06-05 14:11:47.502'
+      start: &id012
+        raw: {value: 1780661507590, type: DateTime, unit: ms, description: Unix time,
+          scale: ''}
+        readable: '2026-06-05 14:11:47.590'
+      complete: &id013
+        raw: {value: 1780661507829, type: DateTime, unit: ms, description: Unix time,
+          scale: ''}
+        readable: '2026-06-05 14:11:47.829'
+      duration: &id014
+        raw: {value: 327, type: Duration, unit: ms, scale: ''}
+        readable: 327ms
+      realtime: &id015
+        raw: {value: 0, type: Duration, unit: ms, scale: ''}
+        readable: 0ms
+      '%cpu': &id016
+        raw: {value: 83.8, type: Percentage, unit: '', scale: '%'}
+        readable: 83.8%
+      '%mem': &id017
+        raw: {value: 0.0, type: Percentage, unit: '', scale: '%'}
+        readable: 0.0%
+      rss: &id018
+        raw: {value: 3325952, type: Bytes, unit: B, scale: ''}
+        readable: 3.2 MB
+      vmem: &id019
+        raw: {value: 4489216, type: Bytes, unit: B, scale: ''}
+        readable: 4.3 MB
+      peak_rss: &id020
+        raw: {value: 3325952, type: Bytes, unit: B, scale: ''}
+        readable: 3.2 MB
+      peak_vmem: &id021
+        raw: {value: 4489216, type: Bytes, unit: B, scale: ''}
+        readable: 4.3 MB
+      rchar: &id022
+        raw: {value: 100188, type: Bytes, unit: B, scale: ''}
+        readable: 97.8 KB
+      wchar: &id023
+        raw: {value: 150801, type: Bytes, unit: B, scale: ''}
+        readable: 147.3 KB
+      syscr: &id024
+        raw: {value: 199, type: Number, unit: '', scale: ''}
+        readable: '199'
+      syscw: &id025
+        raw: {value: 69, type: Number, unit: '', scale: ''}
+        readable: '69'
+      read_bytes: &id026
+        raw: {value: 0, type: Bytes, unit: B, scale: ''}
+        readable: '0'
+      write_bytes: &id027
+        raw: {value: 155648, type: Bytes, unit: B, scale: ''}
+        readable: 152 KB
+      attempt: &id028
+        raw: {value: 1, type: Number, unit: '', scale: ''}
+        readable: '1'
+      workdir: &id029
+        raw: {value: /home/bbgjc01/measurements/work/60/c59daa850c0967ec60ab27b2dcfc32,
+          type: str}
+        readable: /home/bbgjc01/measurements/work/60/c59daa850c0967ec60ab27b2dcfc32
+      script: &id030
+        raw:
+          value: "\n    minimap2 \\\n        -t 2 \\\n        -d GCA_000819615.1_ViralProj14015_genomic.fna.mmi\
+            \ \\\n        -x map-ont \\\n        GCA_000819615.1_ViralProj14015_genomic.fna.gz\n\
+            \n    cat <<-END_VERSIONS > versions.yml\n    \"NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:MINIMAP2_INDEX\"\
+            :\n        minimap2: $(minimap2 --version 2>&1)\n    END_VERSIONS\n  \
+            \  "
+          type: str
+        readable: "\n    minimap2 \\\n        -t 2 \\\n        -d GCA_000819615.1_ViralProj14015_genomic.fna.mmi\
+          \ \\\n        -x map-ont \\\n        GCA_000819615.1_ViralProj14015_genomic.fna.gz\n\
+          \n    cat <<-END_VERSIONS > versions.yml\n    \"NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:MINIMAP2_INDEX\"\
+          :\n        minimap2: $(minimap2 --version 2>&1)\n    END_VERSIONS\n    "
+      cpus: &id031
+        raw: {value: 2, type: Number, unit: '', scale: ''}
+        readable: '2'
+      memory: &id032
+        raw: {value: 1073741824, type: Bytes, unit: B, scale: ''}
+        readable: 1 GB
+      time: &id033
+        raw: {value: 0.0, type: Duration, unit: ms, scale: ''}
+        readable: 0ms
+      env: &id034
+        raw:
+          value: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+          type: str
+        readable: |
+          PYTHONNOUSERSITE=1
+          R_PROFILE_USER=/.Rprofile
+          R_ENVIRON_USER=/.Renviron
+          JULIA_DEPOT_PATH=/usr/local/share/julia
+      vol_ctxt: &id035
+        raw: {value: 60, type: Number, unit: '', scale: ''}
+        readable: '60'
+      inv_ctxt: &id036
+        raw: {value: 11, type: Number, unit: '', scale: ''}
+        readable: '11'
+      cpu_model: &id037
+        raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+        readable: AMD EPYC 7543P 32-Core Processor
+      energy: &id038
+        raw: {value: 0.0, type: Number, unit: Wh, scale: ''}
+        readable: 0 Wh
+      co2e: &id039
+        raw: {value: 0.0, type: Number, unit: g, scale: ''}
+        readable: 0 g
+      ci: &id040
+        raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+        readable: 333.77 gCO₂e/kWh
+      cpuUsage: &id041
+        raw: {value: 83.8, type: Percentage, unit: '', scale: '%'}
+        readable: 83.8 %
+      powerdrawCPU: &id042
+        raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+        readable: 3.52 W
+      rawEnergyProcessor: &id043
+        raw: {value: 0.0, type: Number, unit: Wh, scale: ''}
+        readable: 0 Wh
+      rawEnergyMemory: &id044
+        raw: {value: 0.0, type: Number, unit: Wh, scale: ''}
+        readable: 0 Wh
+    children:
+    - name: '5'
+      metaData: {level: task}
+      values:
+        task_id: *id002
+        hash: *id003
+        native_id: *id004
+        process: *id005
+        module: *id006
+        container: *id007
+        name: *id008
+        status: *id009
+        exit: *id010
+        submit: *id011
+        start: *id012
+        complete: *id013
+        duration: *id014
+        realtime: *id015
+        '%cpu': *id016
+        '%mem': *id017
+        rss: *id018
+        vmem: *id019
+        peak_rss: *id020
+        peak_vmem: *id021
+        rchar: *id022
+        wchar: *id023
+        syscr: *id024
+        syscw: *id025
+        read_bytes: *id026
+        write_bytes: *id027
+        attempt: *id028
+        workdir: *id029
+        script: *id030
+        cpus: *id031
+        memory: *id032
+        time: *id033
+        env: *id034
+        vol_ctxt: *id035
+        inv_ctxt: *id036
+        cpu_model: *id037
+        energy: *id038
+        co2e: *id039
+        ci: *id040
+        cpuUsage: *id041
+        powerdrawCPU: *id042
+        rawEnergyProcessor: *id043
+        rawEnergyMemory: *id044
+      children: []
+  - name: NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_BUILD
+    metaData: {level: process}
+    values:
+      task_id: &id045
+        raw: {value: !!float '4', type: str}
+        readable: '4'
+      hash: &id046
+        raw: {value: 3b/2f8609, type: str}
+        readable: 3b/2f8609
+      native_id: &id047
+        raw: {value: 1122958, type: str}
+        readable: '1122958'
+      process: &id048
+        raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_BUILD',
+          type: str}
+        readable: NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_BUILD
+      module: &id049
+        raw:
+          value: *id001
+          type: str
+        readable: '-'
+      container: &id050
+        raw: {value: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-bowtie2_htslib_samtools_pigz-edeb13799090a2a6.img,
+          type: str}
+        readable: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-bowtie2_htslib_samtools_pigz-edeb13799090a2a6.img
+      tag: &id051
+        raw: {value: GCA_000819615.1_ViralProj14015_genomic.fna.gz, type: str}
+        readable: GCA_000819615.1_ViralProj14015_genomic.fna.gz
+      name: &id052
+        raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_BUILD
+            (GCA_000819615.1_ViralProj14015_genomic.fna.gz)', type: str}
+        readable: NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_BUILD
+          (GCA_000819615.1_ViralProj14015_genomic.fna.gz)
+      status: &id053
+        raw: {value: COMPLETED, type: str}
+        readable: COMPLETED
+      exit: &id054
+        raw: {value: 0, type: str}
+        readable: '0'
+      submit: &id055
+        raw: {value: 1780661507518, type: DateTime, unit: ms, description: Unix time,
+          scale: ''}
+        readable: '2026-06-05 14:11:47.518'
+      start: &id056
+        raw: {value: 1780661507598, type: DateTime, unit: ms, description: Unix time,
+          scale: ''}
+        readable: '2026-06-05 14:11:47.598'
+      complete: &id057
+        raw: {value: 1780661508807, type: DateTime, unit: ms, description: Unix time,
+          scale: ''}
+        readable: '2026-06-05 14:11:48.807'
+      duration: &id058
+        raw: {value: 1289, type: Duration, unit: ms, scale: ''}
+        readable: 1.3s
+      realtime: &id059
+        raw: {value: 956, type: Duration, unit: ms, scale: ''}
+        readable: 956ms
+      '%cpu': &id060
+        raw: {value: 55.5, type: Percentage, unit: '', scale: '%'}
+        readable: 55.5%
+      '%mem': &id061
+        raw: {value: 0.0, type: Percentage, unit: '', scale: '%'}
+        readable: 0.0%
+      rss: &id062
+        raw: {value: 10911744, type: Bytes, unit: B, scale: ''}
+        readable: 10.4 MB
+      vmem: &id063
+        raw: {value: 18219008, type: Bytes, unit: B, scale: ''}
+        readable: 17.4 MB
+      peak_rss: &id064
+        raw: {value: 10911744, type: Bytes, unit: B, scale: ''}
+        readable: 10.4 MB
+      peak_vmem: &id065
+        raw: {value: 18219008, type: Bytes, unit: B, scale: ''}
+        readable: 17.4 MB
+      rchar: &id066
+        raw: {value: 2160700, type: Bytes, unit: B, scale: ''}
+        readable: 2.1 MB
+      wchar: &id067
+        raw: {value: 8529230, type: Bytes, unit: B, scale: ''}
+        readable: 8.1 MB
+      syscr: &id068
+        raw: {value: 692, type: Number, unit: '', scale: ''}
+        readable: '692'
+      syscw: &id069
+        raw: {value: 4571, type: Number, unit: '', scale: ''}
+        readable: '4571'
+      read_bytes: &id070
+        raw: {value: 116224, type: Bytes, unit: B, scale: ''}
+        readable: 113.5 KB
+      write_bytes: &id071
+        raw: {value: 9117696, type: Bytes, unit: B, scale: ''}
+        readable: 8.7 MB
+      attempt: &id072
+        raw: {value: 1, type: Number, unit: '', scale: ''}
+        readable: '1'
+      workdir: &id073
+        raw: {value: /home/bbgjc01/measurements/work/3b/2f860902eac14ccb6f275a28489f38,
+          type: str}
+        readable: /home/bbgjc01/measurements/work/3b/2f860902eac14ccb6f275a28489f38
+      script: &id074
+        raw:
+          value: "\n    mkdir bowtie2\n    bowtie2-build  --threads 12 GCA_000819615.1_ViralProj14015_genomic.fna.gz\
+            \ bowtie2/GCA_000819615.1_ViralProj14015_genomic.fna\n    cat <<-END_VERSIONS\
+            \ > versions.yml\n    \"NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_BUILD\"\
+            :\n        bowtie2: $(echo $(bowtie2 --version 2>&1) | sed 's/^.*bowtie2-align-s\
+            \ version //; s/ .*$//')\n    END_VERSIONS\n    "
+          type: str
+        readable: "\n    mkdir bowtie2\n    bowtie2-build  --threads 12 GCA_000819615.1_ViralProj14015_genomic.fna.gz\
+          \ bowtie2/GCA_000819615.1_ViralProj14015_genomic.fna\n    cat <<-END_VERSIONS\
+          \ > versions.yml\n    \"NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_BUILD\"\
+          :\n        bowtie2: $(echo $(bowtie2 --version 2>&1) | sed 's/^.*bowtie2-align-s\
+          \ version //; s/ .*$//')\n    END_VERSIONS\n    "
+      cpus: &id075
+        raw: {value: 12, type: Number, unit: '', scale: ''}
+        readable: '12'
+      memory: &id076
+        raw: {value: 77309411328, type: Bytes, unit: B, scale: ''}
+        readable: 72 GB
+      time: &id077
+        raw: {value: 956.0001600000000, type: Duration, unit: ms, scale: ''}
+        readable: 956ms
+      env: &id078
+        raw:
+          value: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+          type: str
+        readable: |
+          PYTHONNOUSERSITE=1
+          R_PROFILE_USER=/.Rprofile
+          R_ENVIRON_USER=/.Renviron
+          JULIA_DEPOT_PATH=/usr/local/share/julia
+      vol_ctxt: &id079
+        raw: {value: 168, type: Number, unit: '', scale: ''}
+        readable: '168'
+      inv_ctxt: &id080
+        raw: {value: 30, type: Number, unit: '', scale: ''}
+        readable: '30'
+      cpu_model: &id081
+        raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+        readable: AMD EPYC 7543P 32-Core Processor
+      energy: &id082
+        raw: {value: 0.007640345809968751, type: Number, unit: Wh, scale: ''}
+        readable: 7.64 mWh
+      co2e: &id083
+        raw: {value: 0.0025501182209932698, type: Number, unit: g, scale: ''}
+        readable: 2.55 mg
+      ci: &id084
+        raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+        readable: 333.77 gCO₂e/kWh
+      cpuUsage: &id085
+        raw: {value: 55.5, type: Percentage, unit: '', scale: '%'}
+        readable: 55.5 %
+      powerdrawCPU: &id086
+        raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+        readable: 3.52 W
+      rawEnergyProcessor: &id087
+        raw: {value: 0.00051814461796875, type: Number, unit: Wh, scale: ''}
+        readable: 518.14 uWh
+      rawEnergyMemory: &id088
+        raw: {value: 0.007122201192, type: Number, unit: Wh, scale: ''}
+        readable: 7.12 mWh
+    children:
+    - name: '4'
+      metaData: {level: task}
+      values:
+        task_id: *id045
+        hash: *id046
+        native_id: *id047
+        process: *id048
+        module: *id049
+        container: *id050
+        tag: *id051
+        name: *id052
+        status: *id053
+        exit: *id054
+        submit: *id055
+        start: *id056
+        complete: *id057
+        duration: *id058
+        realtime: *id059
+        '%cpu': *id060
+        '%mem': *id061
+        rss: *id062
+        vmem: *id063
+        peak_rss: *id064
+        peak_vmem: *id065
+        rchar: *id066
+        wchar: *id067
+        syscr: *id068
+        syscw: *id069
+        read_bytes: *id070
+        write_bytes: *id071
+        attempt: *id072
+        workdir: *id073
+        script: *id074
+        cpus: *id075
+        memory: *id076
+        time: *id077
+        env: *id078
+        vol_ctxt: *id079
+        inv_ctxt: *id080
+        cpu_model: *id081
+        energy: *id082
+        co2e: *id083
+        ci: *id084
+        cpuUsage: *id085
+        powerdrawCPU: *id086
+        rawEnergyProcessor: *id087
+        rawEnergyMemory: *id088
+      children: []
+  - name: NFCORE_TAXPROFILER:TAXPROFILER:UNTAR
+    metaData: {level: process}
+    values:
+      process:
+        raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR', type: str}
+        readable: NFCORE_TAXPROFILER:TAXPROFILER:UNTAR
+      module:
+        raw:
+          value: *id001
+          type: str
+        readable: '-'
+      container:
+        raw: {value: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-coreutils_grep_gzip_lbzip2_pruned-838ba80435a629f8.img,
+          type: str}
+        readable: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-coreutils_grep_gzip_lbzip2_pruned-838ba80435a629f8.img
+      submit:
+        raw: {value: 1780661744094, type: DateTime, unit: ms, description: Unix time,
+          scale: ''}
+        readable: '2026-06-05 14:15:44.094'
+      start:
+        raw: {value: 1780661744168, type: DateTime, unit: ms, description: Unix time,
+          scale: ''}
+        readable: '2026-06-05 14:15:44.168'
+      attempt:
+        raw: {value: 1, type: Number, unit: '', scale: ''}
+        readable: '1'
+      cpus:
+        raw: {value: 1.1074408059282406, type: Number, unit: '', scale: ''}
+        readable: '1.1074408059282406'
+      memory:
+        raw: {value: 1073741824, type: Bytes, unit: B, scale: ''}
+        readable: 1 GB
+      time:
+        raw: {value: 242970.9998400000000, type: Duration, unit: ms, scale: ''}
+        readable: 4min 2s 971ms
+      env:
+        raw:
+          value: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+          type: str
+        readable: |
+          PYTHONNOUSERSITE=1
+          R_PROFILE_USER=/.Rprofile
+          R_ENVIRON_USER=/.Renviron
+          JULIA_DEPOT_PATH=/usr/local/share/julia
+      energy:
+        raw: {value: 0.1635645324576328, type: Number, unit: Wh, scale: ''}
+        readable: 163.56 mWh
+      co2e:
+        raw: {value: 0.05459293399838411, type: Number, unit: g, scale: ''}
+        readable: 54.59 mg
+      ci:
+        raw: {value: 333.77000000000004, type: Number, unit: gCO₂e/kWh, scale: ''}
+        readable: 333.77 gCO₂e/kWh
+      cpuUsage:
+        raw: {value: 58.33863056003465, type: Percentage, unit: '', scale: '%'}
+        readable: 58.34 %
+      powerdrawCPU:
+        raw: {value: 3.5156250000000004, type: Number, unit: W, scale: ''}
+        readable: 3.52 W
+      rawEnergyProcessor:
+        raw: {value: 0.13842378316863282, type: Number, unit: Wh, scale: ''}
+        readable: 138.42 mWh
+      rawEnergyMemory:
+        raw: {value: 0.025140749288999998, type: Number, unit: Wh, scale: ''}
+        readable: 25.14 mWh
+    children:
+    - name: '19'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '19', type: str}
+          readable: '19'
+        hash:
+          raw: {value: 2f/d3fc44, type: str}
+          readable: 2f/d3fc44
+        native_id:
+          raw: {value: 1169677, type: str}
+          readable: '1169677'
+        process:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR', type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:UNTAR
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-coreutils_grep_gzip_lbzip2_pruned-838ba80435a629f8.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-coreutils_grep_gzip_lbzip2_pruned-838ba80435a629f8.img
+        tag:
+          raw: {value: kaiju.tar.gz, type: str}
+          readable: kaiju.tar.gz
+        name:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR (kaiju.tar.gz)', type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:UNTAR (kaiju.tar.gz)
+        status:
+          raw: {value: COMPLETED, type: str}
+          readable: COMPLETED
+        exit:
+          raw: {value: 0, type: str}
+          readable: '0'
+        submit:
+          raw: {value: 1780661744194, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 14:15:44.194'
+        start:
+          raw: {value: 1780661744268, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 14:15:44.268'
+        complete:
+          raw: {value: 1780661751209, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 14:15:51.209'
+        duration:
+          raw: {value: 7015, type: Duration, unit: ms, scale: ''}
+          readable: 7s
+        realtime:
+          raw: {value: 6782, type: Duration, unit: ms, scale: ''}
+          readable: 6s 782ms
+        '%cpu':
+          raw: {value: 112.7, type: Percentage, unit: '', scale: '%'}
+          readable: 112.7%
+        '%mem':
+          raw: {value: 0.0, type: Percentage, unit: '', scale: '%'}
+          readable: 0.0%
+        rss:
+          raw: {value: 16175104, type: Bytes, unit: B, scale: ''}
+          readable: 15.4 MB
+        vmem:
+          raw: {value: 28692480, type: Bytes, unit: B, scale: ''}
+          readable: 27.4 MB
+        peak_rss:
+          raw: {value: 16175104, type: Bytes, unit: B, scale: ''}
+          readable: 15.4 MB
+        peak_vmem:
+          raw: {value: 28692480, type: Bytes, unit: B, scale: ''}
+          readable: 27.4 MB
+        rchar:
+          raw: {value: 1409971404, type: Bytes, unit: B, scale: ''}
+          readable: 1.3 GB
+        wchar:
+          raw: {value: 1669288026, type: Bytes, unit: B, scale: ''}
+          readable: 1.6 GB
+        syscr:
+          raw: {value: 136285, type: Number, unit: '', scale: ''}
+          readable: '136285'
+        syscw:
+          raw: {value: 88330, type: Number, unit: '', scale: ''}
+          readable: '88330'
+        read_bytes:
+          raw: {value: 83911168, type: Bytes, unit: B, scale: ''}
+          readable: 80 MB
+        write_bytes:
+          raw: {value: 556433408, type: Bytes, unit: B, scale: ''}
+          readable: 530.7 MB
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/2f/d3fc44abb28749fb83c2aee0f14ca6,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/2f/d3fc44abb28749fb83c2aee0f14ca6
+        script:
+          raw:
+            value: "\n    mkdir kaiju\n\n    ## Ensures --strip-components only applied\
+              \ when top level of tar contents is a directory\n    ## If just files\
+              \ or multiple directories, place all in prefix\n    if [[ $(tar -taf\
+              \ kaiju.tar.gz | grep -o -P \"^.*?\\/\" | uniq | wc -l) -eq 1 ]]; then\n\
+              \        tar \\\n            -C kaiju --strip-components 1 \\\n    \
+              \        -xavf \\\n             \\\n            kaiju.tar.gz \\\n  \
+              \          \n    else\n        tar \\\n            -C kaiju \\\n   \
+              \         -xavf \\\n             \\\n            kaiju.tar.gz \\\n \
+              \           \n    fi\n\n    cat <<-END_VERSIONS > versions.yml\n   \
+              \ \"NFCORE_TAXPROFILER:TAXPROFILER:UNTAR\":\n        untar: $(echo $(tar\
+              \ --version 2>&1) | sed 's/^.*(GNU tar) //; s/ Copyright.*$//')\n  \
+              \  END_VERSIONS\n    "
+            type: str
+          readable: "\n    mkdir kaiju\n\n    ## Ensures --strip-components only applied\
+            \ when top level of tar contents is a directory\n    ## If just files\
+            \ or multiple directories, place all in prefix\n    if [[ $(tar -taf kaiju.tar.gz\
+            \ | grep -o -P \"^.*?\\/\" | uniq | wc -l) -eq 1 ]]; then\n        tar\
+            \ \\\n            -C kaiju --strip-components 1 \\\n            -xavf\
+            \ \\\n             \\\n            kaiju.tar.gz \\\n            \n   \
+            \ else\n        tar \\\n            -C kaiju \\\n            -xavf \\\n\
+            \             \\\n            kaiju.tar.gz \\\n            \n    fi\n\n\
+            \    cat <<-END_VERSIONS > versions.yml\n    \"NFCORE_TAXPROFILER:TAXPROFILER:UNTAR\"\
+            :\n        untar: $(echo $(tar --version 2>&1) | sed 's/^.*(GNU tar) //;\
+            \ s/ Copyright.*$//')\n    END_VERSIONS\n    "
+        cpus:
+          raw: {value: 2, type: Number, unit: '', scale: ''}
+          readable: '2'
+        memory:
+          raw: {value: 1073741824, type: Bytes, unit: B, scale: ''}
+          readable: 1 GB
+        time:
+          raw: {value: 6782.0000400000000, type: Duration, unit: ms, scale: ''}
+          readable: 6s 782ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+        vol_ctxt:
+          raw: {value: 14525, type: Number, unit: '', scale: ''}
+          readable: '14525'
+        inv_ctxt:
+          raw: {value: 761, type: Number, unit: '', scale: ''}
+          readable: '761'
+        cpu_model:
+          raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+          readable: AMD EPYC 7543P 32-Core Processor
+        energy:
+          raw: {value: 0.008165922487398437, type: Number, unit: Wh, scale: ''}
+          readable: 8.17 mWh
+        co2e:
+          raw: {value: 0.0027255399486189767, type: Number, unit: g, scale: ''}
+          readable: 2.73 mg
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 112.7, type: Percentage, unit: '', scale: '%'}
+          readable: 112.7 %
+        powerdrawCPU:
+          raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+          readable: 3.52 W
+        rawEnergyProcessor:
+          raw: {value: 0.007464173872148437, type: Number, unit: Wh, scale: ''}
+          readable: 7.46 mWh
+        rawEnergyMemory:
+          raw: {value: 0.00070174861525, type: Number, unit: Wh, scale: ''}
+          readable: 701.75 uWh
+      children: []
+    - name: '22'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '22', type: str}
+          readable: '22'
+        hash:
+          raw: {value: 92/10f03f, type: str}
+          readable: 92/10f03f
+        native_id:
+          raw: {value: 1169618, type: str}
+          readable: '1169618'
+        process:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR', type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:UNTAR
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-coreutils_grep_gzip_lbzip2_pruned-838ba80435a629f8.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-coreutils_grep_gzip_lbzip2_pruned-838ba80435a629f8.img
+        tag:
+          raw: {value: malt.tar.gz, type: str}
+          readable: malt.tar.gz
+        name:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR (malt.tar.gz)', type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:UNTAR (malt.tar.gz)
+        status:
+          raw: {value: COMPLETED, type: str}
+          readable: COMPLETED
+        exit:
+          raw: {value: 0, type: str}
+          readable: '0'
+        submit:
+          raw: {value: 1780661744094, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 14:15:44.094'
+        start:
+          raw: {value: 1780661744168, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 14:15:44.168'
+        complete:
+          raw: {value: 1780661752702, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 14:15:52.702'
+        duration:
+          raw: {value: 8608, type: Duration, unit: ms, scale: ''}
+          readable: 8.6s
+        realtime:
+          raw: {value: 8382, type: Duration, unit: ms, scale: ''}
+          readable: 8s 382ms
+        '%cpu':
+          raw: {value: 111.2, type: Percentage, unit: '', scale: '%'}
+          readable: 111.2%
+        '%mem':
+          raw: {value: 0.0, type: Percentage, unit: '', scale: '%'}
+          readable: 0.0%
+        rss:
+          raw: {value: 16166912, type: Bytes, unit: B, scale: ''}
+          readable: 15.4 MB
+        vmem:
+          raw: {value: 28692480, type: Bytes, unit: B, scale: ''}
+          readable: 27.4 MB
+        peak_rss:
+          raw: {value: 16166912, type: Bytes, unit: B, scale: ''}
+          readable: 15.4 MB
+        peak_vmem:
+          raw: {value: 28692480, type: Bytes, unit: B, scale: ''}
+          readable: 27.4 MB
+        rchar:
+          raw: {value: 1399973892, type: Bytes, unit: B, scale: ''}
+          readable: 1.3 GB
+        wchar:
+          raw: {value: 1591613609, type: Bytes, unit: B, scale: ''}
+          readable: 1.5 GB
+        syscr:
+          raw: {value: 130412, type: Number, unit: '', scale: ''}
+          readable: '130412'
+        syscw:
+          raw: {value: 84238, type: Number, unit: '', scale: ''}
+          readable: '84238'
+        read_bytes:
+          raw: {value: 125727232, type: Bytes, unit: B, scale: ''}
+          readable: 119.9 MB
+        write_bytes:
+          raw: {value: 530550784, type: Bytes, unit: B, scale: ''}
+          readable: 506 MB
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/92/10f03fec2fc07f8e0b6191badae208,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/92/10f03fec2fc07f8e0b6191badae208
+        script:
+          raw:
+            value: "\n    mkdir malt\n\n    ## Ensures --strip-components only applied\
+              \ when top level of tar contents is a directory\n    ## If just files\
+              \ or multiple directories, place all in prefix\n    if [[ $(tar -taf\
+              \ malt.tar.gz | grep -o -P \"^.*?\\/\" | uniq | wc -l) -eq 1 ]]; then\n\
+              \        tar \\\n            -C malt --strip-components 1 \\\n     \
+              \       -xavf \\\n             \\\n            malt.tar.gz \\\n    \
+              \        \n    else\n        tar \\\n            -C malt \\\n      \
+              \      -xavf \\\n             \\\n            malt.tar.gz \\\n     \
+              \       \n    fi\n\n    cat <<-END_VERSIONS > versions.yml\n    \"NFCORE_TAXPROFILER:TAXPROFILER:UNTAR\"\
+              :\n        untar: $(echo $(tar --version 2>&1) | sed 's/^.*(GNU tar)\
+              \ //; s/ Copyright.*$//')\n    END_VERSIONS\n    "
+            type: str
+          readable: "\n    mkdir malt\n\n    ## Ensures --strip-components only applied\
+            \ when top level of tar contents is a directory\n    ## If just files\
+            \ or multiple directories, place all in prefix\n    if [[ $(tar -taf malt.tar.gz\
+            \ | grep -o -P \"^.*?\\/\" | uniq | wc -l) -eq 1 ]]; then\n        tar\
+            \ \\\n            -C malt --strip-components 1 \\\n            -xavf \\\
+            \n             \\\n            malt.tar.gz \\\n            \n    else\n\
+            \        tar \\\n            -C malt \\\n            -xavf \\\n      \
+            \       \\\n            malt.tar.gz \\\n            \n    fi\n\n    cat\
+            \ <<-END_VERSIONS > versions.yml\n    \"NFCORE_TAXPROFILER:TAXPROFILER:UNTAR\"\
+            :\n        untar: $(echo $(tar --version 2>&1) | sed 's/^.*(GNU tar) //;\
+            \ s/ Copyright.*$//')\n    END_VERSIONS\n    "
+        cpus:
+          raw: {value: 2, type: Number, unit: '', scale: ''}
+          readable: '2'
+        memory:
+          raw: {value: 1073741824, type: Bytes, unit: B, scale: ''}
+          readable: 1 GB
+        time:
+          raw: {value: 8381.9998800000000, type: Duration, unit: ms, scale: ''}
+          readable: 8s 382ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+        vol_ctxt:
+          raw: {value: 14821, type: Number, unit: '', scale: ''}
+          readable: '14821'
+        inv_ctxt:
+          raw: {value: 834, type: Number, unit: '', scale: ''}
+          readable: '834'
+        cpu_model:
+          raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+          readable: AMD EPYC 7543P 32-Core Processor
+        energy:
+          raw: {value: 0.0099696321489375, type: Number, unit: Wh, scale: ''}
+          readable: 9.97 mWh
+        co2e:
+          raw: {value: 0.0033275641223508693, type: Number, unit: g, scale: ''}
+          readable: 3.33 mg
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 111.2, type: Percentage, unit: '', scale: '%'}
+          readable: 111.2 %
+        powerdrawCPU:
+          raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+          readable: 3.52 W
+        rawEnergyProcessor:
+          raw: {value: 0.0091023279946875, type: Number, unit: Wh, scale: ''}
+          readable: 9.1 mWh
+        rawEnergyMemory:
+          raw: {value: 0.00086730415425, type: Number, unit: Wh, scale: ''}
+          readable: 867.3 uWh
+      children: []
+    - name: '26'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '26', type: str}
+          readable: '26'
+        hash:
+          raw: {value: ad/8b67aa, type: str}
+          readable: ad/8b67aa
+        native_id:
+          raw: {value: 1208731, type: str}
+          readable: '1208731'
+        process:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR', type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:UNTAR
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-coreutils_grep_gzip_lbzip2_pruned-838ba80435a629f8.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-coreutils_grep_gzip_lbzip2_pruned-838ba80435a629f8.img
+        tag:
+          raw: {value: kmcp.tar.gz, type: str}
+          readable: kmcp.tar.gz
+        name:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR (kmcp.tar.gz)', type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:UNTAR (kmcp.tar.gz)
+        status:
+          raw: {value: COMPLETED, type: str}
+          readable: COMPLETED
+        exit:
+          raw: {value: 0, type: str}
+          readable: '0'
+        submit:
+          raw: {value: 1780661978295, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 14:19:38.295'
+        start:
+          raw: {value: 1780661978372, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 14:19:38.372'
+        complete:
+          raw: {value: 1780661986596, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 14:19:46.596'
+        duration:
+          raw: {value: 8301, type: Duration, unit: ms, scale: ''}
+          readable: 8.3s
+        realtime:
+          raw: {value: 8055, type: Duration, unit: ms, scale: ''}
+          readable: 8s 55ms
+        '%cpu':
+          raw: {value: 113.9, type: Percentage, unit: '', scale: '%'}
+          readable: 113.9%
+        '%mem':
+          raw: {value: 0.0, type: Percentage, unit: '', scale: '%'}
+          readable: 0.0%
+        rss:
+          raw: {value: 16232448, type: Bytes, unit: B, scale: ''}
+          readable: 15.5 MB
+        vmem:
+          raw: {value: 28692480, type: Bytes, unit: B, scale: ''}
+          readable: 27.4 MB
+        peak_rss:
+          raw: {value: 16232448, type: Bytes, unit: B, scale: ''}
+          readable: 15.5 MB
+        peak_vmem:
+          raw: {value: 28692480, type: Bytes, unit: B, scale: ''}
+          readable: 27.4 MB
+        rchar:
+          raw: {value: 1440766405, type: Bytes, unit: B, scale: ''}
+          readable: 1.3 GB
+        wchar:
+          raw: {value: 1709706649, type: Bytes, unit: B, scale: ''}
+          readable: 1.6 GB
+        syscr:
+          raw: {value: 139400, type: Number, unit: '', scale: ''}
+          readable: '139400'
+        syscw:
+          raw: {value: 90501, type: Number, unit: '', scale: ''}
+          readable: '90501'
+        read_bytes:
+          raw: {value: 201381376, type: Bytes, unit: B, scale: ''}
+          readable: 192.1 MB
+        write_bytes:
+          raw: {value: 569925632, type: Bytes, unit: B, scale: ''}
+          readable: 543.5 MB
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/ad/8b67aa824a4445432c786599e0c9b6,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/ad/8b67aa824a4445432c786599e0c9b6
+        script:
+          raw:
+            value: "\n    mkdir kmcp\n\n    ## Ensures --strip-components only applied\
+              \ when top level of tar contents is a directory\n    ## If just files\
+              \ or multiple directories, place all in prefix\n    if [[ $(tar -taf\
+              \ kmcp.tar.gz | grep -o -P \"^.*?\\/\" | uniq | wc -l) -eq 1 ]]; then\n\
+              \        tar \\\n            -C kmcp --strip-components 1 \\\n     \
+              \       -xavf \\\n             \\\n            kmcp.tar.gz \\\n    \
+              \        \n    else\n        tar \\\n            -C kmcp \\\n      \
+              \      -xavf \\\n             \\\n            kmcp.tar.gz \\\n     \
+              \       \n    fi\n\n    cat <<-END_VERSIONS > versions.yml\n    \"NFCORE_TAXPROFILER:TAXPROFILER:UNTAR\"\
+              :\n        untar: $(echo $(tar --version 2>&1) | sed 's/^.*(GNU tar)\
+              \ //; s/ Copyright.*$//')\n    END_VERSIONS\n    "
+            type: str
+          readable: "\n    mkdir kmcp\n\n    ## Ensures --strip-components only applied\
+            \ when top level of tar contents is a directory\n    ## If just files\
+            \ or multiple directories, place all in prefix\n    if [[ $(tar -taf kmcp.tar.gz\
+            \ | grep -o -P \"^.*?\\/\" | uniq | wc -l) -eq 1 ]]; then\n        tar\
+            \ \\\n            -C kmcp --strip-components 1 \\\n            -xavf \\\
+            \n             \\\n            kmcp.tar.gz \\\n            \n    else\n\
+            \        tar \\\n            -C kmcp \\\n            -xavf \\\n      \
+            \       \\\n            kmcp.tar.gz \\\n            \n    fi\n\n    cat\
+            \ <<-END_VERSIONS > versions.yml\n    \"NFCORE_TAXPROFILER:TAXPROFILER:UNTAR\"\
+            :\n        untar: $(echo $(tar --version 2>&1) | sed 's/^.*(GNU tar) //;\
+            \ s/ Copyright.*$//')\n    END_VERSIONS\n    "
+        cpus:
+          raw: {value: 2, type: Number, unit: '', scale: ''}
+          readable: '2'
+        memory:
+          raw: {value: 1073741824, type: Bytes, unit: B, scale: ''}
+          readable: 1 GB
+        time:
+          raw: {value: 8055.0000000000, type: Duration, unit: ms, scale: ''}
+          readable: 8s 55ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+        vol_ctxt:
+          raw: {value: 16551, type: Number, unit: '', scale: ''}
+          readable: '16551'
+        inv_ctxt:
+          raw: {value: 3235, type: Number, unit: '', scale: ''}
+          readable: '3235'
+        cpu_model:
+          raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+          readable: AMD EPYC 7543P 32-Core Processor
+        energy:
+          raw: {value: 0.0097930830078125, type: Number, unit: Wh, scale: ''}
+          readable: 9.79 mWh
+        co2e:
+          raw: {value: 0.0032686373155175782, type: Number, unit: g, scale: ''}
+          readable: 3.27 mg
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 113.9, type: Percentage, unit: '', scale: '%'}
+          readable: 113.9 %
+        powerdrawCPU:
+          raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+          readable: 3.52 W
+        rawEnergyProcessor:
+          raw: {value: 0.0089596142578125, type: Number, unit: Wh, scale: ''}
+          readable: 8.96 mWh
+        rawEnergyMemory:
+          raw: {value: 0.00083346875, type: Number, unit: Wh, scale: ''}
+          readable: 833.47 uWh
+      children: []
+    - name: '23'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '23', type: str}
+          readable: '23'
+        hash:
+          raw: {value: 45/0f7105, type: str}
+          readable: 45/0f7105
+        native_id:
+          raw: {value: 1997214, type: str}
+          readable: '1997214'
+        process:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR', type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:UNTAR
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-coreutils_grep_gzip_lbzip2_pruned-838ba80435a629f8.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-coreutils_grep_gzip_lbzip2_pruned-838ba80435a629f8.img
+        tag:
+          raw: {value: metaphlan3.tar.gz, type: str}
+          readable: metaphlan3.tar.gz
+        name:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR (metaphlan3.tar.gz)',
+            type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:UNTAR (metaphlan3.tar.gz)
+        status:
+          raw: {value: COMPLETED, type: str}
+          readable: COMPLETED
+        exit:
+          raw: {value: 0, type: str}
+          readable: '0'
+        submit:
+          raw: {value: 1780665009656, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:10:09.656'
+        start:
+          raw: {value: 1780665009755, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:10:09.755'
+        complete:
+          raw: {value: 1780665107210, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:11:47.210'
+        duration:
+          raw: {value: 97554, type: Duration, unit: ms, scale: ''}
+          readable: 1m 38s
+        realtime:
+          raw: {value: 97307, type: Duration, unit: ms, scale: ''}
+          readable: 1min 37s 307ms
+        '%cpu':
+          raw: {value: 72.7, type: Percentage, unit: '', scale: '%'}
+          readable: 72.7%
+        '%mem':
+          raw: {value: 0.0, type: Percentage, unit: '', scale: '%'}
+          readable: 0.0%
+        rss:
+          raw: {value: 16060416, type: Bytes, unit: B, scale: ''}
+          readable: 15.3 MB
+        vmem:
+          raw: {value: 28692480, type: Bytes, unit: B, scale: ''}
+          readable: 27.4 MB
+        peak_rss:
+          raw: {value: 16060416, type: Bytes, unit: B, scale: ''}
+          readable: 15.3 MB
+        peak_vmem:
+          raw: {value: 28692480, type: Bytes, unit: B, scale: ''}
+          readable: 27.4 MB
+        rchar:
+          raw: {value: 12493252511, type: Bytes, unit: B, scale: ''}
+          readable: 11.6 GB
+        wchar:
+          raw: {value: 10341651904, type: Bytes, unit: B, scale: ''}
+          readable: 9.6 GB
+        syscr:
+          raw: {value: 854539, type: Number, unit: '', scale: ''}
+          readable: '854539'
+        syscw:
+          raw: {value: 547096, type: Number, unit: '', scale: ''}
+          readable: '547096'
+        read_bytes:
+          raw: {value: 5700024832, type: Bytes, unit: B, scale: ''}
+          readable: 5.3 GB
+        write_bytes:
+          raw: {value: 3451047936, type: Bytes, unit: B, scale: ''}
+          readable: 3.2 GB
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/45/0f71057cb98ee45845865fe2b1edd5,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/45/0f71057cb98ee45845865fe2b1edd5
+        script:
+          raw:
+            value: "\n    mkdir metaphlan3\n\n    ## Ensures --strip-components only\
+              \ applied when top level of tar contents is a directory\n    ## If just\
+              \ files or multiple directories, place all in prefix\n    if [[ $(tar\
+              \ -taf metaphlan3.tar.gz | grep -o -P \"^.*?\\/\" | uniq | wc -l) -eq\
+              \ 1 ]]; then\n        tar \\\n            -C metaphlan3 --strip-components\
+              \ 1 \\\n            -xavf \\\n             \\\n            metaphlan3.tar.gz\
+              \ \\\n            \n    else\n        tar \\\n            -C metaphlan3\
+              \ \\\n            -xavf \\\n             \\\n            metaphlan3.tar.gz\
+              \ \\\n            \n    fi\n\n    cat <<-END_VERSIONS > versions.yml\n\
+              \    \"NFCORE_TAXPROFILER:TAXPROFILER:UNTAR\":\n        untar: $(echo\
+              \ $(tar --version 2>&1) | sed 's/^.*(GNU tar) //; s/ Copyright.*$//')\n\
+              \    END_VERSIONS\n    "
+            type: str
+          readable: "\n    mkdir metaphlan3\n\n    ## Ensures --strip-components only\
+            \ applied when top level of tar contents is a directory\n    ## If just\
+            \ files or multiple directories, place all in prefix\n    if [[ $(tar\
+            \ -taf metaphlan3.tar.gz | grep -o -P \"^.*?\\/\" | uniq | wc -l) -eq\
+            \ 1 ]]; then\n        tar \\\n            -C metaphlan3 --strip-components\
+            \ 1 \\\n            -xavf \\\n             \\\n            metaphlan3.tar.gz\
+            \ \\\n            \n    else\n        tar \\\n            -C metaphlan3\
+            \ \\\n            -xavf \\\n             \\\n            metaphlan3.tar.gz\
+            \ \\\n            \n    fi\n\n    cat <<-END_VERSIONS > versions.yml\n\
+            \    \"NFCORE_TAXPROFILER:TAXPROFILER:UNTAR\":\n        untar: $(echo\
+            \ $(tar --version 2>&1) | sed 's/^.*(GNU tar) //; s/ Copyright.*$//')\n\
+            \    END_VERSIONS\n    "
+        cpus:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        memory:
+          raw: {value: 1073741824, type: Bytes, unit: B, scale: ''}
+          readable: 1 GB
+        time:
+          raw: {value: 97306.9999200000000, type: Duration, unit: ms, scale: ''}
+          readable: 1min 37s 307ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+        vol_ctxt:
+          raw: {value: 103052, type: Number, unit: '', scale: ''}
+          readable: '103052'
+        inv_ctxt:
+          raw: {value: 11103, type: Number, unit: '', scale: ''}
+          readable: '11103'
+        cpu_model:
+          raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+          readable: AMD EPYC 7543P 32-Core Processor
+        energy:
+          raw: {value: 0.07915274040801562, type: Number, unit: Wh, scale: ''}
+          readable: 79.15 mWh
+        co2e:
+          raw: {value: 0.026418810165983374, type: Number, unit: g, scale: ''}
+          readable: 26.42 mg
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 72.7, type: Percentage, unit: '', scale: '%'}
+          readable: 72.7 %
+        powerdrawCPU:
+          raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+          readable: 3.52 W
+        rawEnergyProcessor:
+          raw: {value: 0.06908416888851562, type: Number, unit: Wh, scale: ''}
+          readable: 69.08 mWh
+        rawEnergyMemory:
+          raw: {value: 0.0100685715195, type: Number, unit: Wh, scale: ''}
+          readable: 10.07 mWh
+      children: []
+    - name: '25'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '25', type: str}
+          readable: '25'
+        hash:
+          raw: {value: 16/2be57b, type: str}
+          readable: 16/2be57b
+        native_id:
+          raw: {value: 2177902, type: str}
+          readable: '2177902'
+        process:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR', type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:UNTAR
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-coreutils_grep_gzip_lbzip2_pruned-838ba80435a629f8.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-coreutils_grep_gzip_lbzip2_pruned-838ba80435a629f8.img
+        tag:
+          raw: {value: ganon.tar.gz, type: str}
+          readable: ganon.tar.gz
+        name:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR (ganon.tar.gz)', type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:UNTAR (ganon.tar.gz)
+        status:
+          raw: {value: COMPLETED, type: str}
+          readable: COMPLETED
+        exit:
+          raw: {value: 0, type: str}
+          readable: '0'
+        submit:
+          raw: {value: 1780665404022, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:16:44.022'
+        start:
+          raw: {value: 1780665404069, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:16:44.069'
+        complete:
+          raw: {value: 1780665408610, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:16:48.610'
+        duration:
+          raw: {value: 4588, type: Duration, unit: ms, scale: ''}
+          readable: 4.6s
+        realtime:
+          raw: {value: 4226, type: Duration, unit: ms, scale: ''}
+          readable: 4s 226ms
+        '%cpu':
+          raw: {value: 95.1, type: Percentage, unit: '', scale: '%'}
+          readable: 95.1%
+        '%mem':
+          raw: {value: 0.0, type: Percentage, unit: '', scale: '%'}
+          readable: 0.0%
+        rss:
+          raw: {value: 16596992, type: Bytes, unit: B, scale: ''}
+          readable: 15.8 MB
+        vmem:
+          raw: {value: 28692480, type: Bytes, unit: B, scale: ''}
+          readable: 27.4 MB
+        peak_rss:
+          raw: {value: 16596992, type: Bytes, unit: B, scale: ''}
+          readable: 15.8 MB
+        peak_vmem:
+          raw: {value: 28692480, type: Bytes, unit: B, scale: ''}
+          readable: 27.4 MB
+        rchar:
+          raw: {value: 482464496, type: Bytes, unit: B, scale: ''}
+          readable: 460.1 MB
+        wchar:
+          raw: {value: 455291484, type: Bytes, unit: B, scale: ''}
+          readable: 434.2 MB
+        syscr:
+          raw: {value: 37862, type: Number, unit: '', scale: ''}
+          readable: '37862'
+        syscw:
+          raw: {value: 24111, type: Number, unit: '', scale: ''}
+          readable: '24111'
+        read_bytes:
+          raw: {value: 83894784, type: Bytes, unit: B, scale: ''}
+          readable: 80 MB
+        write_bytes:
+          raw: {value: 151760896, type: Bytes, unit: B, scale: ''}
+          readable: 144.7 MB
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/16/2be57bc603c60b92c9d6d56e56db74,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/16/2be57bc603c60b92c9d6d56e56db74
+        script:
+          raw:
+            value: "\n    mkdir ganon\n\n    ## Ensures --strip-components only applied\
+              \ when top level of tar contents is a directory\n    ## If just files\
+              \ or multiple directories, place all in prefix\n    if [[ $(tar -taf\
+              \ ganon.tar.gz | grep -o -P \"^.*?\\/\" | uniq | wc -l) -eq 1 ]]; then\n\
+              \        tar \\\n            -C ganon --strip-components 1 \\\n    \
+              \        -xavf \\\n             \\\n            ganon.tar.gz \\\n  \
+              \          \n    else\n        tar \\\n            -C ganon \\\n   \
+              \         -xavf \\\n             \\\n            ganon.tar.gz \\\n \
+              \           \n    fi\n\n    cat <<-END_VERSIONS > versions.yml\n   \
+              \ \"NFCORE_TAXPROFILER:TAXPROFILER:UNTAR\":\n        untar: $(echo $(tar\
+              \ --version 2>&1) | sed 's/^.*(GNU tar) //; s/ Copyright.*$//')\n  \
+              \  END_VERSIONS\n    "
+            type: str
+          readable: "\n    mkdir ganon\n\n    ## Ensures --strip-components only applied\
+            \ when top level of tar contents is a directory\n    ## If just files\
+            \ or multiple directories, place all in prefix\n    if [[ $(tar -taf ganon.tar.gz\
+            \ | grep -o -P \"^.*?\\/\" | uniq | wc -l) -eq 1 ]]; then\n        tar\
+            \ \\\n            -C ganon --strip-components 1 \\\n            -xavf\
+            \ \\\n             \\\n            ganon.tar.gz \\\n            \n   \
+            \ else\n        tar \\\n            -C ganon \\\n            -xavf \\\n\
+            \             \\\n            ganon.tar.gz \\\n            \n    fi\n\n\
+            \    cat <<-END_VERSIONS > versions.yml\n    \"NFCORE_TAXPROFILER:TAXPROFILER:UNTAR\"\
+            :\n        untar: $(echo $(tar --version 2>&1) | sed 's/^.*(GNU tar) //;\
+            \ s/ Copyright.*$//')\n    END_VERSIONS\n    "
+        cpus:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        memory:
+          raw: {value: 1073741824, type: Bytes, unit: B, scale: ''}
+          readable: 1 GB
+        time:
+          raw: {value: 4226.0000400000000, type: Duration, unit: ms, scale: ''}
+          readable: 4s 226ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+        vol_ctxt:
+          raw: {value: 3492, type: Number, unit: '', scale: ''}
+          readable: '3492'
+        inv_ctxt:
+          raw: {value: 212, type: Number, unit: '', scale: ''}
+          readable: '212'
+        cpu_model:
+          raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+          readable: AMD EPYC 7543P 32-Core Processor
+        energy:
+          raw: {value: 0.004362006074273437, type: Number, unit: Wh, scale: ''}
+          readable: 4.36 mWh
+        co2e:
+          raw: {value: 0.0014559067674102452, type: Number, unit: g, scale: ''}
+          readable: 1.46 mg
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 95.1, type: Percentage, unit: '', scale: '%'}
+          readable: 95.1 %
+        powerdrawCPU:
+          raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+          readable: 3.52 W
+        rawEnergyProcessor:
+          raw: {value: 0.0039247324590234375, type: Number, unit: Wh, scale: ''}
+          readable: 3.92 mWh
+        rawEnergyMemory:
+          raw: {value: 0.00043727361525, type: Number, unit: Wh, scale: ''}
+          readable: 437.27 uWh
+      children: []
+    - name: '18'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '18', type: str}
+          readable: '18'
+        hash:
+          raw: {value: c3/230a6b, type: str}
+          readable: c3/230a6b
+        native_id:
+          raw: {value: 2215545, type: str}
+          readable: '2215545'
+        process:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR', type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:UNTAR
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-coreutils_grep_gzip_lbzip2_pruned-838ba80435a629f8.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-coreutils_grep_gzip_lbzip2_pruned-838ba80435a629f8.img
+        tag:
+          raw: {value: centrifuge.tar.gz, type: str}
+          readable: centrifuge.tar.gz
+        name:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR (centrifuge.tar.gz)',
+            type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:UNTAR (centrifuge.tar.gz)
+        status:
+          raw: {value: COMPLETED, type: str}
+          readable: COMPLETED
+        exit:
+          raw: {value: 0, type: str}
+          readable: '0'
+        submit:
+          raw: {value: 1780665527549, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:18:47.549'
+        start:
+          raw: {value: 1780665527604, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:18:47.604'
+        complete:
+          raw: {value: 1780665530807, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:18:50.807'
+        duration:
+          raw: {value: 3258, type: Duration, unit: ms, scale: ''}
+          readable: 3.3s
+        realtime:
+          raw: {value: 2886, type: Duration, unit: ms, scale: ''}
+          readable: 2s 886ms
+        '%cpu':
+          raw: {value: 105.1, type: Percentage, unit: '', scale: '%'}
+          readable: 105.1%
+        '%mem':
+          raw: {value: 0.0, type: Percentage, unit: '', scale: '%'}
+          readable: 0.0%
+        rss:
+          raw: {value: 16134144, type: Bytes, unit: B, scale: ''}
+          readable: 15.4 MB
+        vmem:
+          raw: {value: 28692480, type: Bytes, unit: B, scale: ''}
+          readable: 27.4 MB
+        peak_rss:
+          raw: {value: 16134144, type: Bytes, unit: B, scale: ''}
+          readable: 15.4 MB
+        peak_vmem:
+          raw: {value: 28692480, type: Bytes, unit: B, scale: ''}
+          readable: 27.4 MB
+        rchar:
+          raw: {value: 483729976, type: Bytes, unit: B, scale: ''}
+          readable: 461.3 MB
+        wchar:
+          raw: {value: 421523698, type: Bytes, unit: B, scale: ''}
+          readable: 402 MB
+        syscr:
+          raw: {value: 35146, type: Number, unit: '', scale: ''}
+          readable: '35146'
+        syscw:
+          raw: {value: 22332, type: Number, unit: '', scale: ''}
+          readable: '22332'
+        read_bytes:
+          raw: {value: 97346048, type: Bytes, unit: B, scale: ''}
+          readable: 92.8 MB
+        write_bytes:
+          raw: {value: 142237696, type: Bytes, unit: B, scale: ''}
+          readable: 135.6 MB
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/c3/230a6b197e42c828c8aded6ce6d28f,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/c3/230a6b197e42c828c8aded6ce6d28f
+        script:
+          raw:
+            value: "\n    mkdir centrifuge\n\n    ## Ensures --strip-components only\
+              \ applied when top level of tar contents is a directory\n    ## If just\
+              \ files or multiple directories, place all in prefix\n    if [[ $(tar\
+              \ -taf centrifuge.tar.gz | grep -o -P \"^.*?\\/\" | uniq | wc -l) -eq\
+              \ 1 ]]; then\n        tar \\\n            -C centrifuge --strip-components\
+              \ 1 \\\n            -xavf \\\n             \\\n            centrifuge.tar.gz\
+              \ \\\n            \n    else\n        tar \\\n            -C centrifuge\
+              \ \\\n            -xavf \\\n             \\\n            centrifuge.tar.gz\
+              \ \\\n            \n    fi\n\n    cat <<-END_VERSIONS > versions.yml\n\
+              \    \"NFCORE_TAXPROFILER:TAXPROFILER:UNTAR\":\n        untar: $(echo\
+              \ $(tar --version 2>&1) | sed 's/^.*(GNU tar) //; s/ Copyright.*$//')\n\
+              \    END_VERSIONS\n    "
+            type: str
+          readable: "\n    mkdir centrifuge\n\n    ## Ensures --strip-components only\
+            \ applied when top level of tar contents is a directory\n    ## If just\
+            \ files or multiple directories, place all in prefix\n    if [[ $(tar\
+            \ -taf centrifuge.tar.gz | grep -o -P \"^.*?\\/\" | uniq | wc -l) -eq\
+            \ 1 ]]; then\n        tar \\\n            -C centrifuge --strip-components\
+            \ 1 \\\n            -xavf \\\n             \\\n            centrifuge.tar.gz\
+            \ \\\n            \n    else\n        tar \\\n            -C centrifuge\
+            \ \\\n            -xavf \\\n             \\\n            centrifuge.tar.gz\
+            \ \\\n            \n    fi\n\n    cat <<-END_VERSIONS > versions.yml\n\
+            \    \"NFCORE_TAXPROFILER:TAXPROFILER:UNTAR\":\n        untar: $(echo\
+            \ $(tar --version 2>&1) | sed 's/^.*(GNU tar) //; s/ Copyright.*$//')\n\
+            \    END_VERSIONS\n    "
+        cpus:
+          raw: {value: 2, type: Number, unit: '', scale: ''}
+          readable: '2'
+        memory:
+          raw: {value: 1073741824, type: Bytes, unit: B, scale: ''}
+          readable: 1 GB
+        time:
+          raw: {value: 2886.0001200000000, type: Duration, unit: ms, scale: ''}
+          readable: 2s 886ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+        vol_ctxt:
+          raw: {value: 4029, type: Number, unit: '', scale: ''}
+          readable: '4029'
+        inv_ctxt:
+          raw: {value: 1867, type: Number, unit: '', scale: ''}
+          readable: '1867'
+        cpu_model:
+          raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+          readable: AMD EPYC 7543P 32-Core Processor
+        energy:
+          raw: {value: 0.0032607166720390623, type: Number, unit: Wh, scale: ''}
+          readable: 3.26 mWh
+        co2e:
+          raw: {value: 0.0010883294036264778, type: Number, unit: g, scale: ''}
+          readable: 1.09 mg
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 105.1, type: Percentage, unit: '', scale: '%'}
+          readable: 105.1 %
+        powerdrawCPU:
+          raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+          readable: 3.52 W
+        rawEnergyProcessor:
+          raw: {value: 0.0029620958262890624, type: Number, unit: Wh, scale: ''}
+          readable: 2.96 mWh
+        rawEnergyMemory:
+          raw: {value: 0.00029862084574999997, type: Number, unit: Wh, scale: ''}
+          readable: 298.62 uWh
+      children: []
+    - name: '20'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '20', type: str}
+          readable: '20'
+        hash:
+          raw: {value: 5c/40f137, type: str}
+          readable: 5c/40f137
+        native_id:
+          raw: {value: 2401635, type: str}
+          readable: '2401635'
+        process:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR', type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:UNTAR
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-coreutils_grep_gzip_lbzip2_pruned-838ba80435a629f8.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-coreutils_grep_gzip_lbzip2_pruned-838ba80435a629f8.img
+        tag:
+          raw: {value: kraken2.tar.gz, type: str}
+          readable: kraken2.tar.gz
+        name:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR (kraken2.tar.gz)', type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:UNTAR (kraken2.tar.gz)
+        status:
+          raw: {value: COMPLETED, type: str}
+          readable: COMPLETED
+        exit:
+          raw: {value: 0, type: str}
+          readable: '0'
+        submit:
+          raw: {value: 1780665827327, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:23:47.327'
+        start:
+          raw: {value: 1780665827424, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:23:47.424'
+        complete:
+          raw: {value: 1780665894573, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:24:54.573'
+        duration:
+          raw: {value: 67246, type: Duration, unit: ms, scale: ''}
+          readable: 1m 7s
+        realtime:
+          raw: {value: 66293, type: Duration, unit: ms, scale: ''}
+          readable: 1min 6s 293ms
+        '%cpu':
+          raw: {value: 31.0, type: Percentage, unit: '', scale: '%'}
+          readable: 31.0%
+        '%mem':
+          raw: {value: 0.0, type: Percentage, unit: '', scale: '%'}
+          readable: 0.0%
+        rss:
+          raw: {value: 16375808, type: Bytes, unit: B, scale: ''}
+          readable: 15.6 MB
+        vmem:
+          raw: {value: 28692480, type: Bytes, unit: B, scale: ''}
+          readable: 27.4 MB
+        peak_rss:
+          raw: {value: 16375808, type: Bytes, unit: B, scale: ''}
+          readable: 15.6 MB
+        peak_vmem:
+          raw: {value: 28692480, type: Bytes, unit: B, scale: ''}
+          readable: 27.4 MB
+        rchar:
+          raw: {value: 1771004234, type: Bytes, unit: B, scale: ''}
+          readable: 1.6 GB
+        wchar:
+          raw: {value: 1504624175, type: Bytes, unit: B, scale: ''}
+          readable: 1.4 GB
+        syscr:
+          raw: {value: 120473, type: Number, unit: '', scale: ''}
+          readable: '120473'
+        syscw:
+          raw: {value: 79620, type: Number, unit: '', scale: ''}
+          readable: '79620'
+        read_bytes:
+          raw: {value: 868549632, type: Bytes, unit: B, scale: ''}
+          readable: 828.3 MB
+        write_bytes:
+          raw: {value: 501547008, type: Bytes, unit: B, scale: ''}
+          readable: 478.3 MB
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/5c/40f137b4f1f546b4e0f44a5eb95b7e,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/5c/40f137b4f1f546b4e0f44a5eb95b7e
+        script:
+          raw:
+            value: "\n    mkdir kraken2\n\n    ## Ensures --strip-components only\
+              \ applied when top level of tar contents is a directory\n    ## If just\
+              \ files or multiple directories, place all in prefix\n    if [[ $(tar\
+              \ -taf kraken2.tar.gz | grep -o -P \"^.*?\\/\" | uniq | wc -l) -eq 1\
+              \ ]]; then\n        tar \\\n            -C kraken2 --strip-components\
+              \ 1 \\\n            -xavf \\\n             \\\n            kraken2.tar.gz\
+              \ \\\n            \n    else\n        tar \\\n            -C kraken2\
+              \ \\\n            -xavf \\\n             \\\n            kraken2.tar.gz\
+              \ \\\n            \n    fi\n\n    cat <<-END_VERSIONS > versions.yml\n\
+              \    \"NFCORE_TAXPROFILER:TAXPROFILER:UNTAR\":\n        untar: $(echo\
+              \ $(tar --version 2>&1) | sed 's/^.*(GNU tar) //; s/ Copyright.*$//')\n\
+              \    END_VERSIONS\n    "
+            type: str
+          readable: "\n    mkdir kraken2\n\n    ## Ensures --strip-components only\
+            \ applied when top level of tar contents is a directory\n    ## If just\
+            \ files or multiple directories, place all in prefix\n    if [[ $(tar\
+            \ -taf kraken2.tar.gz | grep -o -P \"^.*?\\/\" | uniq | wc -l) -eq 1 ]];\
+            \ then\n        tar \\\n            -C kraken2 --strip-components 1 \\\
+            \n            -xavf \\\n             \\\n            kraken2.tar.gz \\\
+            \n            \n    else\n        tar \\\n            -C kraken2 \\\n\
+            \            -xavf \\\n             \\\n            kraken2.tar.gz \\\n\
+            \            \n    fi\n\n    cat <<-END_VERSIONS > versions.yml\n    \"\
+            NFCORE_TAXPROFILER:TAXPROFILER:UNTAR\":\n        untar: $(echo $(tar --version\
+            \ 2>&1) | sed 's/^.*(GNU tar) //; s/ Copyright.*$//')\n    END_VERSIONS\n\
+            \    "
+        cpus:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        memory:
+          raw: {value: 1073741824, type: Bytes, unit: B, scale: ''}
+          readable: 1 GB
+        time:
+          raw: {value: 66292.9999200000000, type: Duration, unit: ms, scale: ''}
+          readable: 1min 6s 293ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+        vol_ctxt:
+          raw: {value: 39594, type: Number, unit: '', scale: ''}
+          readable: '39594'
+        inv_ctxt:
+          raw: {value: 13817, type: Number, unit: '', scale: ''}
+          readable: '13817'
+        cpu_model:
+          raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+          readable: AMD EPYC 7543P 32-Core Processor
+        energy:
+          raw: {value: 0.02692865391715625, type: Number, unit: Wh, scale: ''}
+          readable: 26.93 mWh
+        co2e:
+          raw: {value: 0.008987976817929242, type: Number, unit: g, scale: ''}
+          readable: 8.99 mg
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 31.0, type: Percentage, unit: '', scale: '%'}
+          readable: 31 %
+        powerdrawCPU:
+          raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+          readable: 3.52 W
+        rawEnergyProcessor:
+          raw: {value: 0.02006916989765625, type: Number, unit: Wh, scale: ''}
+          readable: 20.07 mWh
+        rawEnergyMemory:
+          raw: {value: 0.0068594840195, type: Number, unit: Wh, scale: ''}
+          readable: 6.86 mWh
+      children: []
+    - name: '17'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '17', type: str}
+          readable: '17'
+        hash:
+          raw: {value: fe/770fe6, type: str}
+          readable: fe/770fe6
+        native_id:
+          raw: {value: 2416837, type: str}
+          readable: '2416837'
+        process:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR', type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:UNTAR
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-coreutils_grep_gzip_lbzip2_pruned-838ba80435a629f8.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-coreutils_grep_gzip_lbzip2_pruned-838ba80435a629f8.img
+        tag:
+          raw: {value: bracken.tar.gz, type: str}
+          readable: bracken.tar.gz
+        name:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR (bracken.tar.gz)', type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:UNTAR (bracken.tar.gz)
+        status:
+          raw: {value: COMPLETED, type: str}
+          readable: COMPLETED
+        exit:
+          raw: {value: 0, type: str}
+          readable: '0'
+        submit:
+          raw: {value: 1780665846399, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:24:06.399'
+        start:
+          raw: {value: 1780665846494, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:24:06.494'
+        complete:
+          raw: {value: 1780665896495, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:24:56.495'
+        duration:
+          raw: {value: 50096, type: Duration, unit: ms, scale: ''}
+          readable: 50.1s
+        realtime:
+          raw: {value: 49040, type: Duration, unit: ms, scale: ''}
+          readable: 49s 40ms
+        '%cpu':
+          raw: {value: 35.2, type: Percentage, unit: '', scale: '%'}
+          readable: 35.2%
+        '%mem':
+          raw: {value: 0.0, type: Percentage, unit: '', scale: '%'}
+          readable: 0.0%
+        rss:
+          raw: {value: 16363520, type: Bytes, unit: B, scale: ''}
+          readable: 15.6 MB
+        vmem:
+          raw: {value: 28692480, type: Bytes, unit: B, scale: ''}
+          readable: 27.4 MB
+        peak_rss:
+          raw: {value: 16363520, type: Bytes, unit: B, scale: ''}
+          readable: 15.6 MB
+        peak_vmem:
+          raw: {value: 28692480, type: Bytes, unit: B, scale: ''}
+          readable: 27.4 MB
+        rchar:
+          raw: {value: 1797064692, type: Bytes, unit: B, scale: ''}
+          readable: 1.7 GB
+        wchar:
+          raw: {value: 1538229826, type: Bytes, unit: B, scale: ''}
+          readable: 1.4 GB
+        syscr:
+          raw: {value: 124370, type: Number, unit: '', scale: ''}
+          readable: '124370'
+        syscw:
+          raw: {value: 81405, type: Number, unit: '', scale: ''}
+          readable: '81405'
+        read_bytes:
+          raw: {value: 825476608, type: Bytes, unit: B, scale: ''}
+          readable: 787.2 MB
+        write_bytes:
+          raw: {value: 512753664, type: Bytes, unit: B, scale: ''}
+          readable: 489 MB
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/fe/770fe68d9ef2314b104ff332b3e0e5,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/fe/770fe68d9ef2314b104ff332b3e0e5
+        script:
+          raw:
+            value: "\n    mkdir bracken\n\n    ## Ensures --strip-components only\
+              \ applied when top level of tar contents is a directory\n    ## If just\
+              \ files or multiple directories, place all in prefix\n    if [[ $(tar\
+              \ -taf bracken.tar.gz | grep -o -P \"^.*?\\/\" | uniq | wc -l) -eq 1\
+              \ ]]; then\n        tar \\\n            -C bracken --strip-components\
+              \ 1 \\\n            -xavf \\\n             \\\n            bracken.tar.gz\
+              \ \\\n            \n    else\n        tar \\\n            -C bracken\
+              \ \\\n            -xavf \\\n             \\\n            bracken.tar.gz\
+              \ \\\n            \n    fi\n\n    cat <<-END_VERSIONS > versions.yml\n\
+              \    \"NFCORE_TAXPROFILER:TAXPROFILER:UNTAR\":\n        untar: $(echo\
+              \ $(tar --version 2>&1) | sed 's/^.*(GNU tar) //; s/ Copyright.*$//')\n\
+              \    END_VERSIONS\n    "
+            type: str
+          readable: "\n    mkdir bracken\n\n    ## Ensures --strip-components only\
+            \ applied when top level of tar contents is a directory\n    ## If just\
+            \ files or multiple directories, place all in prefix\n    if [[ $(tar\
+            \ -taf bracken.tar.gz | grep -o -P \"^.*?\\/\" | uniq | wc -l) -eq 1 ]];\
+            \ then\n        tar \\\n            -C bracken --strip-components 1 \\\
+            \n            -xavf \\\n             \\\n            bracken.tar.gz \\\
+            \n            \n    else\n        tar \\\n            -C bracken \\\n\
+            \            -xavf \\\n             \\\n            bracken.tar.gz \\\n\
+            \            \n    fi\n\n    cat <<-END_VERSIONS > versions.yml\n    \"\
+            NFCORE_TAXPROFILER:TAXPROFILER:UNTAR\":\n        untar: $(echo $(tar --version\
+            \ 2>&1) | sed 's/^.*(GNU tar) //; s/ Copyright.*$//')\n    END_VERSIONS\n\
+            \    "
+        cpus:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        memory:
+          raw: {value: 1073741824, type: Bytes, unit: B, scale: ''}
+          readable: 1 GB
+        time:
+          raw: {value: 49039.9999200000000, type: Duration, unit: ms, scale: ''}
+          readable: 49s 40ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+        vol_ctxt:
+          raw: {value: 28377, type: Number, unit: '', scale: ''}
+          readable: '28377'
+        inv_ctxt:
+          raw: {value: 14996, type: Number, unit: '', scale: ''}
+          readable: '14996'
+        cpu_model:
+          raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+          readable: AMD EPYC 7543P 32-Core Processor
+        energy:
+          raw: {value: 0.021931777742, type: Number, unit: Wh, scale: ''}
+          readable: 21.93 mWh
+        co2e:
+          raw: {value: 0.00732016945694734, type: Number, unit: g, scale: ''}
+          readable: 7.32 mg
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 35.2, type: Percentage, unit: '', scale: '%'}
+          readable: 35.2 %
+        powerdrawCPU:
+          raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+          readable: 3.52 W
+        rawEnergyProcessor:
+          raw: {value: 0.0168574999725, type: Number, unit: Wh, scale: ''}
+          readable: 16.86 mWh
+        rawEnergyMemory:
+          raw: {value: 0.0050742777695000005, type: Number, unit: Wh, scale: ''}
+          readable: 5.07 mWh
+      children: []
+    - name: '24'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '24', type: str}
+          readable: '24'
+        hash:
+          raw: {value: fa/7d920b, type: str}
+          readable: fa/7d920b
+        native_id:
+          raw: {value: 2231425, type: str}
+          readable: '2231425'
+        process:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR', type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:UNTAR
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-coreutils_grep_gzip_lbzip2_pruned-838ba80435a629f8.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/community.wave.seqera.io-library-coreutils_grep_gzip_lbzip2_pruned-838ba80435a629f8.img
+        tag:
+          raw: {value: db_mOTU.tar.gz, type: str}
+          readable: db_mOTU.tar.gz
+        name:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR (db_mOTU.tar.gz)', type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:UNTAR (db_mOTU.tar.gz)
+        status:
+          raw: {value: ABORTED, type: str}
+          readable: ABORTED
+        exit:
+          raw: {value: 2147483647, type: str}
+          readable: '-'
+        submit:
+          raw: {value: 1780665563846, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:19:23.846'
+        start:
+          raw: {value: 1780665563903, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:19:23.903'
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/fa/7d920bf51ab576d5e29e436bace46b,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/fa/7d920bf51ab576d5e29e436bace46b
+        script:
+          raw:
+            value: "\n    mkdir db_mOTU\n\n    ## Ensures --strip-components only\
+              \ applied when top level of tar contents is a directory\n    ## If just\
+              \ files or multiple directories, place all in prefix\n    if [[ $(tar\
+              \ -taf db_mOTU.tar.gz | grep -o -P \"^.*?\\/\" | uniq | wc -l) -eq 1\
+              \ ]]; then\n        tar \\\n            -C db_mOTU --strip-components\
+              \ 1 \\\n            -xavf \\\n             \\\n            db_mOTU.tar.gz\
+              \ \\\n            \n    else\n        tar \\\n            -C db_mOTU\
+              \ \\\n            -xavf \\\n             \\\n            db_mOTU.tar.gz\
+              \ \\\n            \n    fi\n\n    cat <<-END_VERSIONS > versions.yml\n\
+              \    \"NFCORE_TAXPROFILER:TAXPROFILER:UNTAR\":\n        untar: $(echo\
+              \ $(tar --version 2>&1) | sed 's/^.*(GNU tar) //; s/ Copyright.*$//')\n\
+              \    END_VERSIONS\n    "
+            type: str
+          readable: "\n    mkdir db_mOTU\n\n    ## Ensures --strip-components only\
+            \ applied when top level of tar contents is a directory\n    ## If just\
+            \ files or multiple directories, place all in prefix\n    if [[ $(tar\
+            \ -taf db_mOTU.tar.gz | grep -o -P \"^.*?\\/\" | uniq | wc -l) -eq 1 ]];\
+            \ then\n        tar \\\n            -C db_mOTU --strip-components 1 \\\
+            \n            -xavf \\\n             \\\n            db_mOTU.tar.gz \\\
+            \n            \n    else\n        tar \\\n            -C db_mOTU \\\n\
+            \            -xavf \\\n             \\\n            db_mOTU.tar.gz \\\n\
+            \            \n    fi\n\n    cat <<-END_VERSIONS > versions.yml\n    \"\
+            NFCORE_TAXPROFILER:TAXPROFILER:UNTAR\":\n        untar: $(echo $(tar --version\
+            \ 2>&1) | sed 's/^.*(GNU tar) //; s/ Copyright.*$//')\n    END_VERSIONS\n\
+            \    "
+        cpus:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        memory:
+          raw: {value: 1073741824, type: Bytes, unit: B, scale: ''}
+          readable: 1 GB
+        time:
+          raw: {value: 0.0, type: Duration, unit: ms, scale: ''}
+          readable: 0ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+        energy:
+          raw: {value: 0.0, type: Number, unit: Wh, scale: ''}
+          readable: 0 Wh
+        co2e:
+          raw: {value: 0.0, type: Number, unit: g, scale: ''}
+          readable: 0 g
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 100.0, type: Percentage, unit: '', scale: '%'}
+          readable: 100 %
+        powerdrawCPU:
+          raw: {value: 11.41, type: Number, unit: W, scale: ''}
+          readable: 11.41 W
+        rawEnergyProcessor:
+          raw: {value: 0.0, type: Number, unit: Wh, scale: ''}
+          readable: 0 Wh
+        rawEnergyMemory:
+          raw: {value: 0.0, type: Number, unit: Wh, scale: ''}
+          readable: 0 Wh
+      children: []
+  - name: NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI
+    metaData: {level: process}
+    values:
+      process:
+        raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI',
+          type: str}
+        readable: NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI
+      module:
+        raw:
+          value: *id001
+          type: str
+        readable: '-'
+      container:
+        raw: {value: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-porechop_abi-0.5.0--py310h590eda1_0.img,
+          type: str}
+        readable: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-porechop_abi-0.5.0--py310h590eda1_0.img
+      submit:
+        raw: {value: 1780665275290, type: DateTime, unit: ms, description: Unix time,
+          scale: ''}
+        readable: '2026-06-05 15:14:35.290'
+      start:
+        raw: {value: 1780665275380, type: DateTime, unit: ms, description: Unix time,
+          scale: ''}
+        readable: '2026-06-05 15:14:35.380'
+      attempt:
+        raw: {value: 2, type: Number, unit: '', scale: ''}
+        readable: '2'
+      cpus:
+        raw: {value: 8.633316161709281, type: Number, unit: '', scale: ''}
+        readable: '8.633316161709281'
+      memory:
+        raw: {value: 77309411328, type: Bytes, unit: B, scale: ''}
+        readable: 72 GB
+      time:
+        raw: {value: 663857.99999999996400000000, type: Duration, unit: ms, scale: ''}
+        readable: 11min 3s 858ms
+      env:
+        raw:
+          value: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+          type: str
+        readable: |
+          PYTHONNOUSERSITE=1
+          R_PROFILE_USER=/.Rprofile
+          R_ENVIRON_USER=/.Renviron
+          JULIA_DEPOT_PATH=/usr/local/share/julia
+      energy:
+        raw: {value: 21.723203868486003, type: Number, unit: Wh, scale: ''}
+        readable: 21.72 Wh
+      co2e:
+        raw: {value: 7.250553755184573, type: Number, unit: g, scale: ''}
+        readable: 7.25 g
+      ci:
+        raw: {value: 333.7699999999999, type: Number, unit: gCO₂e/kWh, scale: ''}
+        readable: 333.77 gCO₂e/kWh
+      cpuUsage:
+        raw: {value: 863.3316161709281, type: Percentage, unit: '', scale: '%'}
+        readable: 863.33 %
+      powerdrawCPU:
+        raw: {value: 11.41, type: Number, unit: W, scale: ''}
+        readable: 11.41 W
+      rawEnergyProcessor:
+        raw: {value: 18.165024268188002, type: Number, unit: Wh, scale: ''}
+        readable: 18.17 Wh
+      rawEnergyMemory:
+        raw: {value: 3.5581796002979997, type: Number, unit: Wh, scale: ''}
+        readable: 3.56 Wh
+    children:
+    - name: '1'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '1', type: str}
+          readable: '1'
+        hash:
+          raw: {value: bd/740acc, type: str}
+          readable: bd/740acc
+        native_id:
+          raw: {value: 2132406, type: str}
+          readable: '2132406'
+        process:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI',
+            type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-porechop_abi-0.5.0--py310h590eda1_0.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-porechop_abi-0.5.0--py310h590eda1_0.img
+        tag:
+          raw: {value: MOCK_001_Minion_R9, type: str}
+          readable: MOCK_001_Minion_R9
+        name:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI
+              (MOCK_001_Minion_R9)', type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI
+            (MOCK_001_Minion_R9)
+        status:
+          raw: {value: FAILED, type: str}
+          readable: FAILED
+        exit:
+          raw: {value: 137, type: str}
+          readable: '137'
+        submit:
+          raw: {value: 1780665275290, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:14:35.290'
+        start:
+          raw: {value: 1780665275380, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:14:35.380'
+        complete:
+          raw: {value: 1780665647880, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:20:47.880'
+        duration:
+          raw: {value: 372590, type: Duration, unit: ms, scale: ''}
+          readable: 6m 13s
+        realtime:
+          raw: {value: 372500, type: Duration, unit: ms, scale: ''}
+          readable: 6min 12s 500ms
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/bd/740accebf7c1772e848443316bcf45,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/bd/740accebf7c1772e848443316bcf45
+        script:
+          raw:
+            value: "\n    porechop_abi \\\n        --input ERR9765780.fastq.gz \\\n\
+              \        --threads 6 \\\n         \\\n        --output MOCK_001_Minion_R9_1_porechop_abi.fastq.gz\
+              \ \\\n        | tee MOCK_001_Minion_R9_1_porechop_abi.log\n    cat <<-END_VERSIONS\
+              \ > versions.yml\n    \"NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI\"\
+              :\n        porechop_abi: $( porechop_abi --version )\n    END_VERSIONS\n\
+              \    "
+            type: str
+          readable: "\n    porechop_abi \\\n        --input ERR9765780.fastq.gz \\\
+            \n        --threads 6 \\\n         \\\n        --output MOCK_001_Minion_R9_1_porechop_abi.fastq.gz\
+            \ \\\n        | tee MOCK_001_Minion_R9_1_porechop_abi.log\n    cat <<-END_VERSIONS\
+            \ > versions.yml\n    \"NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI\"\
+            :\n        porechop_abi: $( porechop_abi --version )\n    END_VERSIONS\n\
+            \    "
+        cpus:
+          raw: {value: 6, type: Number, unit: '', scale: ''}
+          readable: '6'
+        memory:
+          raw: {value: 38654705664, type: Bytes, unit: B, scale: ''}
+          readable: 36 GB
+        time:
+          raw: {value: 372499.9999200000000, type: Duration, unit: ms, scale: ''}
+          readable: 6min 12s 500ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+        error_action:
+          raw: {value: RETRY, type: str}
+          readable: RETRY
+        energy:
+          raw: {value: 8.471270831514, type: Number, unit: Wh, scale: ''}
+          readable: 8.47 Wh
+        co2e:
+          raw: {value: 2.827456065434428, type: Number, unit: g, scale: ''}
+          readable: 2.83 g
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 600.0, type: Percentage, unit: '', scale: '%'}
+          readable: 600 %
+        powerdrawCPU:
+          raw: {value: 11.41, type: Number, unit: W, scale: ''}
+          readable: 11.41 W
+        rawEnergyProcessor:
+          raw: {value: 7.083708331812, type: Number, unit: Wh, scale: ''}
+          readable: 7.08 Wh
+        rawEnergyMemory:
+          raw: {value: 1.387562499702, type: Number, unit: Wh, scale: ''}
+          readable: 1.39 Wh
+      children: []
+    - name: '27'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '27', type: str}
+          readable: '27'
+        hash:
+          raw: {value: 67/3646b3, type: str}
+          readable: 67/3646b3
+        native_id:
+          raw: {value: 2292724, type: str}
+          readable: '2292724'
+        process:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI',
+            type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-porechop_abi-0.5.0--py310h590eda1_0.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-porechop_abi-0.5.0--py310h590eda1_0.img
+        tag:
+          raw: {value: MOCK_001_Minion_R9, type: str}
+          readable: MOCK_001_Minion_R9
+        name:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI
+              (MOCK_001_Minion_R9)', type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI
+            (MOCK_001_Minion_R9)
+        status:
+          raw: {value: FAILED, type: str}
+          readable: FAILED
+        exit:
+          raw: {value: 137, type: str}
+          readable: '137'
+        submit:
+          raw: {value: 1780665647945, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:20:47.945'
+        start:
+          raw: {value: 1780665648002, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:20:48.002'
+        complete:
+          raw: {value: 1780665939360, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:25:39.360'
+        duration:
+          raw: {value: 291415, type: Duration, unit: ms, scale: ''}
+          readable: 4m 51s
+        realtime:
+          raw: {value: 291358, type: Duration, unit: ms, scale: ''}
+          readable: 4min 51s 358ms
+        attempt:
+          raw: {value: 2, type: Number, unit: '', scale: ''}
+          readable: '2'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/67/3646b37042594d26fa93fd7b88fc32,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/67/3646b37042594d26fa93fd7b88fc32
+        script:
+          raw:
+            value: "\n    porechop_abi \\\n        --input ERR9765780.fastq.gz \\\n\
+              \        --threads 12 \\\n         \\\n        --output MOCK_001_Minion_R9_1_porechop_abi.fastq.gz\
+              \ \\\n        | tee MOCK_001_Minion_R9_1_porechop_abi.log\n    cat <<-END_VERSIONS\
+              \ > versions.yml\n    \"NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI\"\
+              :\n        porechop_abi: $( porechop_abi --version )\n    END_VERSIONS\n\
+              \    "
+            type: str
+          readable: "\n    porechop_abi \\\n        --input ERR9765780.fastq.gz \\\
+            \n        --threads 12 \\\n         \\\n        --output MOCK_001_Minion_R9_1_porechop_abi.fastq.gz\
+            \ \\\n        | tee MOCK_001_Minion_R9_1_porechop_abi.log\n    cat <<-END_VERSIONS\
+            \ > versions.yml\n    \"NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI\"\
+            :\n        porechop_abi: $( porechop_abi --version )\n    END_VERSIONS\n\
+            \    "
+        cpus:
+          raw: {value: 12, type: Number, unit: '', scale: ''}
+          readable: '12'
+        memory:
+          raw: {value: 77309411328, type: Bytes, unit: B, scale: ''}
+          readable: 72 GB
+        time:
+          raw: {value: 291358.0000800000000, type: Duration, unit: ms, scale: ''}
+          readable: 4min 51s 358ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+        error_action:
+          raw: {value: TERMINATE, type: str}
+          readable: TERMINATE
+        energy:
+          raw: {value: 13.251933036972, type: Number, unit: Wh, scale: ''}
+          readable: 13.25 Wh
+        co2e:
+          raw: {value: 4.423097689750144, type: Number, unit: g, scale: ''}
+          readable: 4.42 g
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 1200.0, type: Percentage, unit: '', scale: '%'}
+          readable: 1200 %
+        powerdrawCPU:
+          raw: {value: 11.41, type: Number, unit: W, scale: ''}
+          readable: 11.41 W
+        rawEnergyProcessor:
+          raw: {value: 11.081315936376, type: Number, unit: Wh, scale: ''}
+          readable: 11.08 Wh
+        rawEnergyMemory:
+          raw: {value: 2.170617100596, type: Number, unit: Wh, scale: ''}
+          readable: 2.17 Wh
+      children: []
+    - name: '16'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '16', type: str}
+          readable: '16'
+        hash:
+          raw: {value: 4a/1d7246, type: str}
+          readable: 4a/1d7246
+        native_id:
+          raw: {value: 2352843, type: str}
+          readable: '2352843'
+        process:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI',
+            type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-porechop_abi-0.5.0--py310h590eda1_0.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-porechop_abi-0.5.0--py310h590eda1_0.img
+        tag:
+          raw: {value: MOCK_003_Minion_R9, type: str}
+          readable: MOCK_003_Minion_R9
+        name:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI
+              (MOCK_003_Minion_R9)', type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI
+            (MOCK_003_Minion_R9)
+        status:
+          raw: {value: ABORTED, type: str}
+          readable: ABORTED
+        exit:
+          raw: {value: 2147483647, type: str}
+          readable: '-'
+        submit:
+          raw: {value: 1780665730295, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:22:10.295'
+        start:
+          raw: {value: 1780665730383, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:22:10.383'
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/4a/1d724692a29cd3500d831b45c143fe,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/4a/1d724692a29cd3500d831b45c143fe
+        script:
+          raw:
+            value: "\n    porechop_abi \\\n        --input ERR9765782.fastq.gz \\\n\
+              \        --threads 6 \\\n         \\\n        --output MOCK_003_Minion_R9_1_porechop_abi.fastq.gz\
+              \ \\\n        | tee MOCK_003_Minion_R9_1_porechop_abi.log\n    cat <<-END_VERSIONS\
+              \ > versions.yml\n    \"NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI\"\
+              :\n        porechop_abi: $( porechop_abi --version )\n    END_VERSIONS\n\
+              \    "
+            type: str
+          readable: "\n    porechop_abi \\\n        --input ERR9765782.fastq.gz \\\
+            \n        --threads 6 \\\n         \\\n        --output MOCK_003_Minion_R9_1_porechop_abi.fastq.gz\
+            \ \\\n        | tee MOCK_003_Minion_R9_1_porechop_abi.log\n    cat <<-END_VERSIONS\
+            \ > versions.yml\n    \"NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI\"\
+            :\n        porechop_abi: $( porechop_abi --version )\n    END_VERSIONS\n\
+            \    "
+        cpus:
+          raw: {value: 6, type: Number, unit: '', scale: ''}
+          readable: '6'
+        memory:
+          raw: {value: 38654705664, type: Bytes, unit: B, scale: ''}
+          readable: 36 GB
+        time:
+          raw: {value: 0.0, type: Duration, unit: ms, scale: ''}
+          readable: 0ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+        energy:
+          raw: {value: 0.0, type: Number, unit: Wh, scale: ''}
+          readable: 0 Wh
+        co2e:
+          raw: {value: 0.0, type: Number, unit: g, scale: ''}
+          readable: 0 g
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 600.0, type: Percentage, unit: '', scale: '%'}
+          readable: 600 %
+        powerdrawCPU:
+          raw: {value: 11.41, type: Number, unit: W, scale: ''}
+          readable: 11.41 W
+        rawEnergyProcessor:
+          raw: {value: 0.0, type: Number, unit: Wh, scale: ''}
+          readable: 0 Wh
+        rawEnergyMemory:
+          raw: {value: 0.0, type: Number, unit: Wh, scale: ''}
+          readable: 0 Wh
+      children: []
+    - name: '6'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '6', type: str}
+          readable: '6'
+        hash:
+          raw: {value: 10/c8601b, type: str}
+          readable: 10/c8601b
+        native_id:
+          raw: {value: 2483616, type: str}
+          readable: '2483616'
+        process:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI',
+            type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-porechop_abi-0.5.0--py310h590eda1_0.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-porechop_abi-0.5.0--py310h590eda1_0.img
+        tag:
+          raw: {value: MOCK_002_Minion_R9, type: str}
+          readable: MOCK_002_Minion_R9
+        name:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI
+              (MOCK_002_Minion_R9)', type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI
+            (MOCK_002_Minion_R9)
+        status:
+          raw: {value: ABORTED, type: str}
+          readable: ABORTED
+        exit:
+          raw: {value: 2147483647, type: str}
+          readable: '-'
+        submit:
+          raw: {value: 1780665939408, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:25:39.408'
+        start:
+          raw: {value: 1780665939447, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:25:39.447'
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/10/c8601b9da78dedad097c4fee88832c,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/10/c8601b9da78dedad097c4fee88832c
+        script:
+          raw:
+            value: "\n    porechop_abi \\\n        --input ERR9765781.fastq.gz \\\n\
+              \        --threads 6 \\\n         \\\n        --output MOCK_002_Minion_R9_1_porechop_abi.fastq.gz\
+              \ \\\n        | tee MOCK_002_Minion_R9_1_porechop_abi.log\n    cat <<-END_VERSIONS\
+              \ > versions.yml\n    \"NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI\"\
+              :\n        porechop_abi: $( porechop_abi --version )\n    END_VERSIONS\n\
+              \    "
+            type: str
+          readable: "\n    porechop_abi \\\n        --input ERR9765781.fastq.gz \\\
+            \n        --threads 6 \\\n         \\\n        --output MOCK_002_Minion_R9_1_porechop_abi.fastq.gz\
+            \ \\\n        | tee MOCK_002_Minion_R9_1_porechop_abi.log\n    cat <<-END_VERSIONS\
+            \ > versions.yml\n    \"NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI\"\
+            :\n        porechop_abi: $( porechop_abi --version )\n    END_VERSIONS\n\
+            \    "
+        cpus:
+          raw: {value: 6, type: Number, unit: '', scale: ''}
+          readable: '6'
+        memory:
+          raw: {value: 38654705664, type: Bytes, unit: B, scale: ''}
+          readable: 36 GB
+        time:
+          raw: {value: 0.0, type: Duration, unit: ms, scale: ''}
+          readable: 0ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+        energy:
+          raw: {value: 0.0, type: Number, unit: Wh, scale: ''}
+          readable: 0 Wh
+        co2e:
+          raw: {value: 0.0, type: Number, unit: g, scale: ''}
+          readable: 0 g
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 600.0, type: Percentage, unit: '', scale: '%'}
+          readable: 600 %
+        powerdrawCPU:
+          raw: {value: 11.41, type: Number, unit: W, scale: ''}
+          readable: 11.41 W
+        rawEnergyProcessor:
+          raw: {value: 0.0, type: Number, unit: Wh, scale: ''}
+          readable: 0 Wh
+        rawEnergyMemory:
+          raw: {value: 0.0, type: Number, unit: Wh, scale: ''}
+          readable: 0 Wh
+      children: []
+  - name: NFCORE_TAXPROFILER:TAXPROFILER:FASTQC
+    metaData: {level: process}
+    values:
+      process:
+        raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:FASTQC', type: str}
+        readable: NFCORE_TAXPROFILER:TAXPROFILER:FASTQC
+      module:
+        raw:
+          value: *id001
+          type: str
+        readable: '-'
+      container:
+        raw: {value: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-fastqc-0.12.1--hdfd78af_0.img,
+          type: str}
+        readable: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-fastqc-0.12.1--hdfd78af_0.img
+      submit:
+        raw: {value: 1780665275301, type: DateTime, unit: ms, description: Unix time,
+          scale: ''}
+        readable: '2026-06-05 15:14:35.301'
+      start:
+        raw: {value: 1780665275381, type: DateTime, unit: ms, description: Unix time,
+          scale: ''}
+        readable: '2026-06-05 15:14:35.381'
+      attempt:
+        raw: {value: 1, type: Number, unit: '', scale: ''}
+        readable: '1'
+      cpus:
+        raw: {value: 6.0, type: Number, unit: '', scale: ''}
+        readable: '6.0'
+      memory:
+        raw: {value: 4294967296, type: Bytes, unit: B, scale: ''}
+        readable: 4 GB
+      time:
+        raw: {value: 192999.9999600000000, type: Duration, unit: ms, scale: ''}
+        readable: 3min 12s 1000ms
+      env:
+        raw:
+          value: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+          type: str
+        readable: |
+          PYTHONNOUSERSITE=1
+          R_PROFILE_USER=/.Rprofile
+          R_ENVIRON_USER=/.Renviron
+          JULIA_DEPOT_PATH=/usr/local/share/julia
+      energy:
+        raw: {value: 0.26100653210165625, type: Number, unit: Wh, scale: ''}
+        readable: 261.01 mWh
+      co2e:
+        raw: {value: 0.08711615021956981, type: Number, unit: g, scale: ''}
+        readable: 87.12 mg
+      ci:
+        raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+        readable: 333.77 gCO₂e/kWh
+      cpuUsage:
+        raw: {value: 96.1, type: Percentage, unit: '', scale: '%'}
+        readable: 96.1 %
+      powerdrawCPU:
+        raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+        readable: 3.52 W
+      rawEnergyProcessor:
+        raw: {value: 0.18112597656265625, type: Number, unit: Wh, scale: ''}
+        readable: 181.13 mWh
+      rawEnergyMemory:
+        raw: {value: 0.079880555539, type: Number, unit: Wh, scale: ''}
+        readable: 79.88 mWh
+    children:
+    - name: '3'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '3', type: str}
+          readable: '3'
+        hash:
+          raw: {value: 94/a68437, type: str}
+          readable: 94/a68437
+        native_id:
+          raw: {value: 2132417, type: str}
+          readable: '2132417'
+        process:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:FASTQC', type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:FASTQC
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-fastqc-0.12.1--hdfd78af_0.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-fastqc-0.12.1--hdfd78af_0.img
+        tag:
+          raw: {value: MOCK_001_Minion_R9, type: str}
+          readable: MOCK_001_Minion_R9
+        name:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:FASTQC (MOCK_001_Minion_R9)',
+            type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:FASTQC (MOCK_001_Minion_R9)
+        status:
+          raw: {value: COMPLETED, type: str}
+          readable: COMPLETED
+        exit:
+          raw: {value: 0, type: str}
+          readable: '0'
+        submit:
+          raw: {value: 1780665275301, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:14:35.301'
+        start:
+          raw: {value: 1780665275381, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:14:35.381'
+        complete:
+          raw: {value: 1780665468922, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:17:48.922'
+        duration:
+          raw: {value: 193621, type: Duration, unit: ms, scale: ''}
+          readable: 3m 14s
+        realtime:
+          raw: {value: 193000, type: Duration, unit: ms, scale: ''}
+          readable: 3min 13s
+        '%cpu':
+          raw: {value: 96.1, type: Percentage, unit: '', scale: '%'}
+          readable: 96.1%
+        '%mem':
+          raw: {value: 1.1, type: Percentage, unit: '', scale: '%'}
+          readable: 1.1%
+        rss:
+          raw: {value: 1543598080, type: Bytes, unit: B, scale: ''}
+          readable: 1.4 GB
+        vmem:
+          raw: {value: 6458286080, type: Bytes, unit: B, scale: ''}
+          readable: 6 GB
+        peak_rss:
+          raw: {value: 1545945088, type: Bytes, unit: B, scale: ''}
+          readable: 1.4 GB
+        peak_vmem:
+          raw: {value: 6525399040, type: Bytes, unit: B, scale: ''}
+          readable: 6.1 GB
+        rchar:
+          raw: {value: 3128732930, type: Bytes, unit: B, scale: ''}
+          readable: 2.9 GB
+        wchar:
+          raw: {value: 1858018, type: Bytes, unit: B, scale: ''}
+          readable: 1.8 MB
+        syscr:
+          raw: {value: 6093912, type: Number, unit: '', scale: ''}
+          readable: '6093912'
+        syscw:
+          raw: {value: 6444, type: Number, unit: '', scale: ''}
+          readable: '6444'
+        read_bytes:
+          raw: {value: 3121390080, type: Bytes, unit: B, scale: ''}
+          readable: 2.9 GB
+        write_bytes:
+          raw: {value: 2867200, type: Bytes, unit: B, scale: ''}
+          readable: 2.7 MB
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/94/a684379f6654d3758ef314c3bd1449,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/94/a684379f6654d3758ef314c3bd1449
+        script:
+          raw:
+            value: "\n    printf \"%s %s\\n\" ERR9765780.fastq.gz MOCK_001_Minion_R9_1_raw.gz\
+              \ | while read old_name new_name; do\n        [ -f \"${new_name}\" ]\
+              \ || ln -s $old_name $new_name\n    done\n\n    fastqc \\\n        --quiet\
+              \ \\\n        --threads 6 \\\n        --memory 682.6666666667 \\\n \
+              \       MOCK_001_Minion_R9_1_raw.gz\n\n    cat <<-END_VERSIONS > versions.yml\n\
+              \    \"NFCORE_TAXPROFILER:TAXPROFILER:FASTQC\":\n        fastqc: $(\
+              \ fastqc --version | sed '/FastQC v/!d; s/.*v//' )\n    END_VERSIONS\n\
+              \    "
+            type: str
+          readable: "\n    printf \"%s %s\\n\" ERR9765780.fastq.gz MOCK_001_Minion_R9_1_raw.gz\
+            \ | while read old_name new_name; do\n        [ -f \"${new_name}\" ] ||\
+            \ ln -s $old_name $new_name\n    done\n\n    fastqc \\\n        --quiet\
+            \ \\\n        --threads 6 \\\n        --memory 682.6666666667 \\\n   \
+            \     MOCK_001_Minion_R9_1_raw.gz\n\n    cat <<-END_VERSIONS > versions.yml\n\
+            \    \"NFCORE_TAXPROFILER:TAXPROFILER:FASTQC\":\n        fastqc: $( fastqc\
+            \ --version | sed '/FastQC v/!d; s/.*v//' )\n    END_VERSIONS\n    "
+        cpus:
+          raw: {value: 6, type: Number, unit: '', scale: ''}
+          readable: '6'
+        memory:
+          raw: {value: 4294967296, type: Bytes, unit: B, scale: ''}
+          readable: 4 GB
+        time:
+          raw: {value: 192999.9999600000000, type: Duration, unit: ms, scale: ''}
+          readable: 3min 12s 1000ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+        vol_ctxt:
+          raw: {value: 523, type: Number, unit: '', scale: ''}
+          readable: '523'
+        inv_ctxt:
+          raw: {value: 8, type: Number, unit: '', scale: ''}
+          readable: '8'
+        cpu_model:
+          raw: {value: AMD EPYC 7543P 32-Core Processor, type: str}
+          readable: AMD EPYC 7543P 32-Core Processor
+        energy:
+          raw: {value: 0.26100653210165625, type: Number, unit: Wh, scale: ''}
+          readable: 261.01 mWh
+        co2e:
+          raw: {value: 0.08711615021956981, type: Number, unit: g, scale: ''}
+          readable: 87.12 mg
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 96.1, type: Percentage, unit: '', scale: '%'}
+          readable: 96.1 %
+        powerdrawCPU:
+          raw: {value: 3.515625, type: Number, unit: W, scale: ''}
+          readable: 3.52 W
+        rawEnergyProcessor:
+          raw: {value: 0.18112597656265625, type: Number, unit: Wh, scale: ''}
+          readable: 181.13 mWh
+        rawEnergyMemory:
+          raw: {value: 0.079880555539, type: Number, unit: Wh, scale: ''}
+          readable: 79.88 mWh
+      children: []
+    - name: '11'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '11', type: str}
+          readable: '11'
+        hash:
+          raw: {value: d7/6c9044, type: str}
+          readable: d7/6c9044
+        native_id:
+          raw: {value: 2352818, type: str}
+          readable: '2352818'
+        process:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:FASTQC', type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:FASTQC
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-fastqc-0.12.1--hdfd78af_0.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-fastqc-0.12.1--hdfd78af_0.img
+        tag:
+          raw: {value: MOCK_003_Minion_R9, type: str}
+          readable: MOCK_003_Minion_R9
+        name:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:FASTQC (MOCK_003_Minion_R9)',
+            type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:FASTQC (MOCK_003_Minion_R9)
+        status:
+          raw: {value: ABORTED, type: str}
+          readable: ABORTED
+        exit:
+          raw: {value: 2147483647, type: str}
+          readable: '-'
+        submit:
+          raw: {value: 1780665730277, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:22:10.277'
+        start:
+          raw: {value: 1780665730282, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:22:10.282'
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/d7/6c9044ade32f8a18b3ea0221a6e7b7,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/d7/6c9044ade32f8a18b3ea0221a6e7b7
+        script:
+          raw:
+            value: "\n    printf \"%s %s\\n\" ERR9765782.fastq.gz MOCK_003_Minion_R9_1_raw.gz\
+              \ | while read old_name new_name; do\n        [ -f \"${new_name}\" ]\
+              \ || ln -s $old_name $new_name\n    done\n\n    fastqc \\\n        --quiet\
+              \ \\\n        --threads 6 \\\n        --memory 682.6666666667 \\\n \
+              \       MOCK_003_Minion_R9_1_raw.gz\n\n    cat <<-END_VERSIONS > versions.yml\n\
+              \    \"NFCORE_TAXPROFILER:TAXPROFILER:FASTQC\":\n        fastqc: $(\
+              \ fastqc --version | sed '/FastQC v/!d; s/.*v//' )\n    END_VERSIONS\n\
+              \    "
+            type: str
+          readable: "\n    printf \"%s %s\\n\" ERR9765782.fastq.gz MOCK_003_Minion_R9_1_raw.gz\
+            \ | while read old_name new_name; do\n        [ -f \"${new_name}\" ] ||\
+            \ ln -s $old_name $new_name\n    done\n\n    fastqc \\\n        --quiet\
+            \ \\\n        --threads 6 \\\n        --memory 682.6666666667 \\\n   \
+            \     MOCK_003_Minion_R9_1_raw.gz\n\n    cat <<-END_VERSIONS > versions.yml\n\
+            \    \"NFCORE_TAXPROFILER:TAXPROFILER:FASTQC\":\n        fastqc: $( fastqc\
+            \ --version | sed '/FastQC v/!d; s/.*v//' )\n    END_VERSIONS\n    "
+        cpus:
+          raw: {value: 6, type: Number, unit: '', scale: ''}
+          readable: '6'
+        memory:
+          raw: {value: 4294967296, type: Bytes, unit: B, scale: ''}
+          readable: 4 GB
+        time:
+          raw: {value: 0.0, type: Duration, unit: ms, scale: ''}
+          readable: 0ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+        energy:
+          raw: {value: 0.0, type: Number, unit: Wh, scale: ''}
+          readable: 0 Wh
+        co2e:
+          raw: {value: 0.0, type: Number, unit: g, scale: ''}
+          readable: 0 g
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 600.0, type: Percentage, unit: '', scale: '%'}
+          readable: 600 %
+        powerdrawCPU:
+          raw: {value: 11.41, type: Number, unit: W, scale: ''}
+          readable: 11.41 W
+        rawEnergyProcessor:
+          raw: {value: 0.0, type: Number, unit: Wh, scale: ''}
+          readable: 0 Wh
+        rawEnergyMemory:
+          raw: {value: 0.0, type: Number, unit: Wh, scale: ''}
+          readable: 0 Wh
+      children: []
+    - name: '8'
+      metaData: {level: task}
+      values:
+        task_id:
+          raw: {value: !!float '8', type: str}
+          readable: '8'
+        hash:
+          raw: {value: d8/c3f4fc, type: str}
+          readable: d8/c3f4fc
+        native_id:
+          raw: {value: 2387504, type: str}
+          readable: '2387504'
+        process:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:FASTQC', type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:FASTQC
+        module:
+          raw:
+            value: *id001
+            type: str
+          readable: '-'
+        container:
+          raw: {value: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-fastqc-0.12.1--hdfd78af_0.img,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/singularity/quay.io-biocontainers-fastqc-0.12.1--hdfd78af_0.img
+        tag:
+          raw: {value: MOCK_002_Minion_R9, type: str}
+          readable: MOCK_002_Minion_R9
+        name:
+          raw: {value: 'NFCORE_TAXPROFILER:TAXPROFILER:FASTQC (MOCK_002_Minion_R9)',
+            type: str}
+          readable: NFCORE_TAXPROFILER:TAXPROFILER:FASTQC (MOCK_002_Minion_R9)
+        status:
+          raw: {value: ABORTED, type: str}
+          readable: ABORTED
+        exit:
+          raw: {value: 2147483647, type: str}
+          readable: '-'
+        submit:
+          raw: {value: 1780665781014, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:23:01.014'
+        start:
+          raw: {value: 1780665781107, type: DateTime, unit: ms, description: Unix
+              time, scale: ''}
+          readable: '2026-06-05 15:23:01.107'
+        attempt:
+          raw: {value: 1, type: Number, unit: '', scale: ''}
+          readable: '1'
+        workdir:
+          raw: {value: /home/bbgjc01/measurements/work/d8/c3f4fc62a60412cd048a07ca5a9b45,
+            type: str}
+          readable: /home/bbgjc01/measurements/work/d8/c3f4fc62a60412cd048a07ca5a9b45
+        script:
+          raw:
+            value: "\n    printf \"%s %s\\n\" ERR9765781.fastq.gz MOCK_002_Minion_R9_1_raw.gz\
+              \ | while read old_name new_name; do\n        [ -f \"${new_name}\" ]\
+              \ || ln -s $old_name $new_name\n    done\n\n    fastqc \\\n        --quiet\
+              \ \\\n        --threads 6 \\\n        --memory 682.6666666667 \\\n \
+              \       MOCK_002_Minion_R9_1_raw.gz\n\n    cat <<-END_VERSIONS > versions.yml\n\
+              \    \"NFCORE_TAXPROFILER:TAXPROFILER:FASTQC\":\n        fastqc: $(\
+              \ fastqc --version | sed '/FastQC v/!d; s/.*v//' )\n    END_VERSIONS\n\
+              \    "
+            type: str
+          readable: "\n    printf \"%s %s\\n\" ERR9765781.fastq.gz MOCK_002_Minion_R9_1_raw.gz\
+            \ | while read old_name new_name; do\n        [ -f \"${new_name}\" ] ||\
+            \ ln -s $old_name $new_name\n    done\n\n    fastqc \\\n        --quiet\
+            \ \\\n        --threads 6 \\\n        --memory 682.6666666667 \\\n   \
+            \     MOCK_002_Minion_R9_1_raw.gz\n\n    cat <<-END_VERSIONS > versions.yml\n\
+            \    \"NFCORE_TAXPROFILER:TAXPROFILER:FASTQC\":\n        fastqc: $( fastqc\
+            \ --version | sed '/FastQC v/!d; s/.*v//' )\n    END_VERSIONS\n    "
+        cpus:
+          raw: {value: 6, type: Number, unit: '', scale: ''}
+          readable: '6'
+        memory:
+          raw: {value: 4294967296, type: Bytes, unit: B, scale: ''}
+          readable: 4 GB
+        time:
+          raw: {value: 0.0, type: Duration, unit: ms, scale: ''}
+          readable: 0ms
+        env:
+          raw:
+            value: |
+              PYTHONNOUSERSITE=1
+              R_PROFILE_USER=/.Rprofile
+              R_ENVIRON_USER=/.Renviron
+              JULIA_DEPOT_PATH=/usr/local/share/julia
+            type: str
+          readable: |
+            PYTHONNOUSERSITE=1
+            R_PROFILE_USER=/.Rprofile
+            R_ENVIRON_USER=/.Renviron
+            JULIA_DEPOT_PATH=/usr/local/share/julia
+        energy:
+          raw: {value: 0.0, type: Number, unit: Wh, scale: ''}
+          readable: 0 Wh
+        co2e:
+          raw: {value: 0.0, type: Number, unit: g, scale: ''}
+          readable: 0 g
+        ci:
+          raw: {value: 333.77, type: Number, unit: gCO₂e/kWh, scale: ''}
+          readable: 333.77 gCO₂e/kWh
+        cpuUsage:
+          raw: {value: 600.0, type: Percentage, unit: '', scale: '%'}
+          readable: 600 %
+        powerdrawCPU:
+          raw: {value: 11.41, type: Number, unit: W, scale: ''}
+          readable: 11.41 W
+        rawEnergyProcessor:
+          raw: {value: 0.0, type: Number, unit: Wh, scale: ''}
+          readable: 0 Wh
+        rawEnergyMemory:
+          raw: {value: 0.0, type: Number, unit: Wh, scale: ''}
+          readable: 0 Wh
+      children: []
