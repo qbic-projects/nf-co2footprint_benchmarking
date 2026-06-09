@@ -470,7 +470,7 @@ def plot_cpu_vs_rapl_models(
         )
         mdf["model"] = pd.Categorical(mdf["model"].astype(str), categories=present_models, ordered=True)
         _error_boxplot(ax, mdf, "cpu_error_vs_rapl[%]", "pipeline", "model",
-                       present_models, MODEL_COLOR, "RAPL (total)")
+                       present_models, MODEL_COLOR, "RAPL-pkg-total")
         ax.set_ylabel("Pipeline" if ax is axes[0] else "")
         ax.set_title(machine.capitalize())
 
@@ -1375,7 +1375,7 @@ def plot_parallel_estimation_errors(
     df = df.sort_values("num_parallel")
 
     series = [
-        ("err_cpu_rapl[%]", "Plugin CPU vs. RAPL total",           "#E45756", -0.15),
+        ("err_cpu_rapl[%]", "Plugin CPU vs. RAPL-pkg-total",           "#E45756", -0.15),
         ("err_total_wm[%]", "Plugin (CPU+mem) vs. Wattmeter total", "#4C78A8",  0.15),
     ]
     x_vals = sorted(df["num_parallel"].unique())
@@ -1459,7 +1459,7 @@ def plot_parallel_combined(
     df_e = df_e.sort_values("num_parallel")
 
     series_e = [
-        ("err_cpu_rapl[%]", "Plugin CPU vs. RAPL total",            "#E45756", -0.15),
+        ("err_cpu_rapl[%]", "Plugin CPU vs. RAPL-pkg-total",            "#E45756", -0.15),
         ("err_total_wm[%]", "Plugin (CPU+mem) vs. Wattmeter total", "#4C78A8",  0.15),
     ]
     x_vals = sorted(df_e["num_parallel"].unique())
@@ -1590,7 +1590,7 @@ def plot_parallel_energy_scaling(
 
     series = {
         "Plugin CPU":  ("Plugin_CPU[Wh]",  "#E45756"),
-        "RAPL (total)": ("RAPL_total[Wh]", "#4C78A8"),
+        "RAPL-pkg-total": ("RAPL_total[Wh]", "#4C78A8"),
     }
 
     x_vals = sorted(df["num_parallel"].unique())
@@ -1743,7 +1743,7 @@ def plot_parallel_cpu_vs_rapl(
     ax.set_xticks(range(len(runs)))
     ax.set_xticklabels([str(df[df["run"] == r]["num_parallel"].iloc[0]) for r in runs if not df[df["run"] == r].empty])
     ax.set_xlabel("Concurrent taxprofiler instances")
-    ax.set_ylabel("Plugin CPU error vs. RAPL total [%]")
+    ax.set_ylabel("Plugin CPU error vs. RAPL-pkg-total [%]")
     if title is not None:
         ax.set_title(title)
     fig.tight_layout()
