@@ -11,7 +11,7 @@ remote_nextflow_home: "/home/{user}"
 remote_run_dir: "/home/{user}/measurements"
 
 # Background measurements settings
-measure_background: True
+measure_background: False
 background_name: "rapl"
 background_cmd: "perf stat -e power/energy-pkg/,power_core/energy-core/ -o <background_file>.txt sleep 10m"
 
@@ -28,12 +28,9 @@ runs:
 #  - run_name: "standard"
 #    repetitions: 6
   
-  - run_name: "parallel-5"
+  - run_name: "parallel-4"
     pipeline_runs: [{"name": "taxprofiler", "revision": "1.2.6"}]
-    parallel_runs: 5
-  - run_name: "parallel-10"
-    pipeline_runs: [{"name": "taxprofiler", "revision": "1.2.6"}]
-    parallel_runs: 10
+    parallel_runs: 4
 
 #  - run_name: "without-plugin"
 #    use_plugin: False

@@ -43,6 +43,7 @@ def fetch_timestamped(root_dir:str, remote_root:str, target_prefix:str, timestam
             if file.startswith(timestamped_file_prefix):
                 timestamp = ".".join(file.removeprefix(timestamped_file_prefix).split(".")[:-1])
                 try:
+                    timestamp = "_".join(timestamp.split("_")[:-1])   # Uncomment to match params.json (does not adhere to set timestamp, but roughly correlates)
                     runner.fetch_remote_files(root, f"{remote_root}**/{target_prefix}*{timestamp}*")
                 except Exception as ignore:
                     pass
