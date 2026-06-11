@@ -912,7 +912,7 @@ def _aggregate_batch_rows(
 
         for col in numeric_cols:
             vals = [df[col].iloc[0] for df in dfs]
-            if col == "runtime[s]":
+            if col == "runtime[s]" or "peak_" in col:
                 base[col] = max(vals)
             elif how == "mean":
                 base[col] = np.mean(vals)
