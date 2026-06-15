@@ -13,8 +13,6 @@ The main benchmarking workflow combines four measurement sources:
 
 ## Installation
 
-Clone the repository and install dependencies:
-
 ```bash
 git clone https://github.com/qbic-projects/EnergyMeasurements.git
 cd EnergyMeasurements
@@ -35,92 +33,58 @@ To run a benchmark on a remote workstation via SSH:
    BENCHMARKING_SSHPASS = /path/to/sshpass
    ```
 
-   Optionally also define `BENCHMARKING_PASSWORD`.
-
 3. Define an experiment file, for example [assets/experiments.yaml](assets/experiments.yaml).
-4. Enable Bluetooth if you want to connect to a Voltcraft SEM6000 wattmeter.
-   For dry runs, set `testing: True` in the experiment file.
-5. Run the benchmark:
+4. Enable Bluetooth to connect to the SEM6000 wattmeter (or set `testing: True` for dry runs).
+5. Run:
 
    ```bash
    uv run python benchmark.py --experiments assets/experiments.yaml
    ```
 
-   If `BENCHMARKING_PASSWORD` is not set, you may be prompted for it.
+The script connects to the remote workstation, records three background/idle
+measurements, executes all pipeline repetitions, copies raw output to `out/`,
+runs Ichnos, and generates combined TSV summaries.
 
 ## Experiment File
 
 Available top-level parameters:
 
 ```yaml
-- testing: <True/False>
-    If True, no Bluetooth wattmeter connection is established and no real idle wait
-    is performed during background measurements.
-
-- version: <version>
-- out_dir: <output directory>
-- server_name: <machine label>
-- device_address: <Voltcraft SEM6000 hardware address>
-- remote_nextflow_home: <directory containing the nextflow executable>
-- remote_run_dir: <remote run directory>
-- measure_background: <True/False>
-- background_name: <background label>
-- background_cmd: <command executed while the background is measured>
-
-- general:
-    Settings inherited by all runs unless overridden.
-
-- runs:
-    List of concrete benchmark runs.
+testing: <True/False>        # skip wattmeter and idle waits
+version: <version>
+out_dir: <output directory>
+server_name: <machine label>
+device_address: <SEM6000 hardware address>
+remote_nextflow_home: <directory containing the nextflow executable>
+remote_run_dir: <remote run directory>
+measure_background: <True/False>
+background_name: <background label>
+background_cmd: <command executed during background recording>
+general:                     # settings inherited by all runs
+runs:                        # list of concrete benchmark runs
 ```
 
 Common run-level settings:
 
 ```yaml
-- run_name: <name of the benchmark run>
-- steps: <list>
-    Default: ["run", "ichnos", "summary", "plot"]
-
-    - "run": execute the workflows and collect raw output
-    - "ichnos": calculate Ichnos results from execution traces
-    - "summary": build combined TSV summaries
-    - "plot": generate standard plots from the summary folder
-
-- pipeline_default: <dict>
-- pipeline_runs: <list of pipeline definitions>
-- repetitions: <number of repetitions per pipeline>
-- parallel_runs: <number of parallel workflow instances>
-- pull_state: "pull" | "drop" | "inspect"
-- use_plugin: <True/False>
-- config_additions: <string appended to nextflow.config>
-- cores: <number of physical cores>
-- threads: <number of logical threads>
-- force: <True/False>
+run_name: <name>
+steps: ["run", "ichnos", "summary", "plot"]   # default
+pipeline_default: <dict>
+pipeline_runs: <list of pipeline definitions>
+repetitions: <number of repetitions per pipeline>
+parallel_runs: <number of parallel workflow instances>
+pull_state: "pull" | "drop" | "inspect"
+use_plugin: <True/False>
+config_additions: <string appended to nextflow.config>
+cores: <number of physical cores>
+threads: <number of logical threads>
+force: <True/False>
 ```
 
-The standard Nextflow plugin / trace configuration is stored in
-[assets/nextflow.config](assets/nextflow.config).
-
-Available pipeline definitions are listed in [assets/pipelines.yaml](assets/pipelines.yaml).
-
-## Benchmark Workflow
-
-For each benchmark execution, the script performs the following steps:
-
-1. connect to the remote workstation
-2. connect to the SEM6000 wattmeter unless `testing: True`
-3. record **three background / idle measurements**
-4. execute the configured benchmark runs and pipeline repetitions
-5. copy raw output files into the local `out/` directory
-6. run Ichnos on the collected execution traces
-7. generate combined TSV summaries
-
-Background measurements are recorded once per benchmark execution and then copied
-into each run folder.
+Pipeline definitions: [assets/pipelines.yaml](assets/pipelines.yaml).
+Nextflow plugin/trace config: [assets/nextflow.config](assets/nextflow.config).
 
 ## Output Layout
-
-All output is written below `out/`.
 
 ```text
 out/
@@ -128,6 +92,7 @@ out/
 ├── metadata_<timestamp>.tsv
 └── measurements/
     └── <machine>/
+        ├── machine_config.json
         ├── rapl/                          # machine-level background measurements
         └── <version>/
             └── <run_name>/
@@ -138,375 +103,293 @@ out/
                 └── summaries/
 ```
 
-Example:
-
-```text
-out/measurements/ramses/4.1/standard/
-├── background/rapl/
-├── pipelines/demo/
-├── pipelines/taxprofiler/
-└── summaries/
-```
-
 ## Generated Raw Files
 
-### Background files
+### Background files (`background/<background_name>/`)
 
-Background files represent the idle / baseline power consumption of the machine.
-They are stored in:
+- `wattmeter_<timestamp>.tsv` — SEM6000 wall-plug readings during idle recording
+- `rapl_<timestamp>.txt` — RAPL / `perf stat` output during idle recording; contains
+  `energy-pkg` and, where exposed by the hardware, `energy-cores` and `energy-ram`.
+  Per-counter baseline averages are subtracted from the corresponding workflow counters.
 
-```text
-background/<background_name>/
-```
+### Pipeline files (`pipelines/<pipeline_name>/`)
 
-Current naming:
-
-- `wattmeter_<timestamp>.tsv`
-  - SEM6000 wall-plug measurement during idle/background recording
-- `rapl_<timestamp>.txt`
-  - RAPL / `perf stat` output during idle/background recording
-
-These files are used during summarization to estimate the baseline power that is
-subtracted from workflow measurements.
-
-### Pipeline files
-
-For each workflow repetition, the pipeline folder may contain:
-
-- `wattmeter_<pipeline>_<timestamp>.tsv`
-  - raw wall-plug time series from the SEM6000
-- `rapl_energy_<timestamp>.txt`
-  - RAPL / `perf stat` output for the workflow run
-- `execution_trace_<timestamp>.txt`
-  - raw Nextflow execution trace
-- `co2footprint_trace_<timestamp>.txt`
-  - task-level `nf-co2footprint` output
-- `co2footprint_data_<timestamp>.yaml`
-  - detailed `nf-co2footprint` data file
-- `co2footprint_summary_<timestamp>.txt`
-  - plugin summary output if enabled
-- `co2footprint_report_<timestamp>.html`
-  - plugin HTML report if enabled
-- `execution_timeline_<timestamp>.html`
-  - Nextflow timeline
-- `execution_report_<timestamp>.html`
-  - Nextflow execution report
-- `pipeline_dag_<timestamp>.html`
-  - Nextflow DAG visualization
-
-### Ichnos files
-
-After the `ichnos` step, each pipeline folder may additionally contain:
-
-- `ichnos_baseline/`
-- `ichnos_linear/`
-- `ichnos_minmax/`
-
-Each of these folders typically contains:
-
-- `ichnos_<timestamp>-summary.txt`
-- `ichnos_<timestamp>-detailed-summary.txt`
-- `ichnos_<timestamp>-trace.csv`
+- `wattmeter_<pipeline>_<timestamp>.tsv` — raw 0.5 s wall-plug time series
+- `rapl_energy_<timestamp>.txt` — RAPL / `perf stat` output; always contains
+  `energy-pkg`, optionally `energy-cores` and `energy-ram` if exposed by hardware
+- `execution_trace_<timestamp>.txt` — raw Nextflow execution trace
+- `co2footprint_trace_<timestamp>.txt` — task-level `nf-co2footprint` output
+- `co2footprint_data_<timestamp>.yaml` — detailed `nf-co2footprint` session data
+- `ichnos_baseline/`, `ichnos_linear/`, `ichnos_minmax/` — Ichnos output folders,
+  each containing `ichnos_<timestamp>-summary.txt`, `-detailed-summary.txt`, `-trace.csv`
+- `post_run/`, `post_run_linear_fit/`, `post_run_quadratic_fit/`, `post_run_static_to_TDP/` —
+  post-run re-estimation results (JSON provenance files per execution trace)
 
 ## Summary Files
 
-Summary files are written to:
+Summary files are written to `summaries/` inside each run directory. Each row
+corresponds to **one workflow repetition** (or one parallel batch — see
+[Parallel Run Handling](#parallel-run-handling) below).
 
-```text
-summaries/
+All summary files share these metadata columns:
+
+| Column | Meaning |
+|--------|---------|
+| `observation_method` | Source label, e.g. `"Watt-Meter"`, `"RAPL (perf stats)"`, `"nf-co2footprint (linear TDP)"` |
+| `run` | Benchmark run name |
+| `machine` | Machine label |
+| `pipeline` | Workflow name |
+| `timestamp` | Local Europe/Berlin timestamp of the measurement file |
+| `num_parallel` | Number of concurrent instances in the batch (1 for sequential runs) |
+
+---
+
+### `summary_wattmeter_runs.tsv`
+
+Source: `wattmeter_<pipeline>_<timestamp>.tsv` — raw 0.5 s power readings in mW.
+Baseline power from background wattmeter files is subtracted.
+
+| Column | How computed |
+|--------|-------------|
+| `start`, `end` | First and last timestamp in the TSV, converted to local time |
+| `runtime[s]` | `end − start` in seconds |
+| `energy_consumption[Wh]` | `Σ((power_W − background_W) × 0.5 s) ÷ 3600` — **background-subtracted** |
+| `total_energy_consumption[Wh]` | Same without background subtraction |
+| `avg_power[W]` | Mean of `(power_W − background_W)` |
+| `avg_total_power[W]` | Mean of raw `power_W` |
+| `avg_current[A]` / `avg_voltage[V]` | Mean current / voltage |
+
+---
+
+### `summary_rapl_runs.tsv`
+
+Source: `rapl_energy_<timestamp>.txt` — `perf stat` or turbostat. `energy-pkg` is
+always present; `energy-cores` and `energy-ram` appear when exposed by the hardware.
+Each counter has its own background baseline subtracted independently.
+
+| Column | How computed |
+|--------|-------------|
+| `runtime[s]` | From `"X seconds time elapsed"` (perf) or intervals × 0.5 s (turbostat) |
+| `energy_consumption[Wh]` | `(pkg_joules − background_rapl_W × runtime) ÷ 3600` — **background-subtracted** `energy-pkg` |
+| `total_energy_consumption[Wh]` | `pkg_joules ÷ 3600` — raw `energy-pkg` |
+| `avg_power[W]` | `pkg_joules ÷ runtime` |
+| `energy_consumption cores[Wh]` | Background-subtracted `energy-cores`; `NaN` if not exposed |
+| `total_energy_consumption cores[Wh]` | Raw `energy-cores`; `NaN` if not exposed |
+| `avg_power_cores[W]` | `cores_joules ÷ runtime`; `NaN` if not exposed |
+| `energy_consumption memory[Wh]` | Background-subtracted `energy-ram` (DRAM); `NaN` if not exposed |
+| `total_energy_consumption memory[Wh]` | Raw `energy-ram`; `NaN` if not exposed |
+| `avg_power_memory[W]` | `ram_joules ÷ runtime`; `NaN` if not exposed |
+
+---
+
+### `summary_plugin_runs.tsv`
+
+Source: `co2footprint_trace_<timestamp>.txt` — task-level nf-co2footprint output,
+**summed across all tasks**. No hardware baseline subtracted.
+
+| Column | How computed |
+|--------|-------------|
+| `runtime[s]` | Sum of per-task `realtime` in seconds — **not** wall-clock workflow duration |
+| `energy_consumption CPU[Wh]` | Sum of per-task `raw_energy_processor` |
+| `energy_consumption memory[Wh]` | Sum of per-task `raw_energy_memory` |
+| `energy_consumption[Wh]` | CPU + memory |
+| `total_energy_consumption[Wh]` | Same as above |
+| `CO2e[g]` | Sum of per-task CO₂e |
+| `powerdraw_cpu[W]` | TDP-per-core value used (from first task row) |
+
+---
+
+### `summary_session_runs.tsv`
+
+Source: `co2footprint_data_<timestamp>.yaml` — nf-co2footprint session-level summary
+written during the live run. All values are read directly from the file; not recomputed.
+
+| Column | Source field | Notes |
+|--------|-------------|-------|
+| `runtime[s]` | `realtime` | Wall-clock run duration |
+| `duration[s]` | `duration` | Submit-to-complete span |
+| `cpu_usage[%]` | `cpuUsage` | Sum of all task `%cpu` |
+| `cpus` | `cpus` | Sum of requested CPUs across all tasks |
+| `memory[GB]` | `memory` | Sum of requested memory across all tasks |
+| `peak_rss[GB]` | `peak_rss` | Maximum concurrent RSS (high-water mark); for parallel batches: **max** across instances |
+| `peak_vmem[GB]` | `peak_vmem` | Same for virtual memory |
+| `read[GB]` / `write[GB]` | `read_bytes` / `write_bytes` | Total I/O |
+| `energy_consumption CPU[Wh]` | `rawEnergyProcessor` | Plugin CPU energy estimate |
+| `energy_consumption memory[Wh]` | `rawEnergyMemory` | Plugin memory energy estimate |
+| `energy_consumption[Wh]` | `energy` | CPU + memory |
+| `powerdraw_cpu[W]` | `powerdrawCPU` | TDP per core used |
+| `CO2e[g]` | `co2e` | Operational CO₂e |
+| `carbon_intensity[gCO2e/kWh]` | `ci` | Carbon intensity used |
+
+---
+
+### `summary_session_post_run_runs.tsv` / `…_linear_fit_…` / `…_quadratic_fit_…` / `…_static_to_TDP_…`
+
+Source: `post_run*/co2footprint_data_<timestamp>.json` — JSON files written by
+`post_run.py`. The original YAML files are **never modified**. Column set is
+identical to `summary_session_runs.tsv`, but energy values reflect the alternative
+power model:
+
+| Variant | CPU power model |
+|---------|----------------|
+| `post_run` | `tdp_per_core` — flat TDP per core |
+| `post_run_linear_fit` | `cpu_power_model_linear` — linear polynomial from turbostress |
+| `post_run_quadratic_fit` | `cpu_power_model_quadratic` — quadratic polynomial |
+| `post_run_static_to_TDP` | `cpu_power_model_static_tdp` — static power at 0% to TDP at 100% |
+
+Per-task energy is computed as:
+```
+coreUsage          = task_%cpu / 100 / task_cpus   # per-core utilisation [0–1]
+power_per_core [W] = model(coreUsage)
+task_cpu_energy    = runtime_h × task_cpus × power_per_core
 ```
 
-Typical outputs:
+---
 
-- `summary_wattmeter_runs.tsv`
-- `summary_rapl_runs.tsv`
-- `summary_plugin_runs.tsv`
-- `summary_execution_trace_runs.tsv`
-- `summary_ichnos_baseline_runs.tsv`
-- `summary_ichnos_linear_runs.tsv`
-- `summary_ichnos_minmax_runs.tsv`
+### `summary_plugin_post_run_runs.tsv` / `…_linear_fit_…` / etc.
 
-Each row corresponds to **one workflow repetition** (or one parallel batch — see
-[Parallel Run Handling](#parallel-run-handling) below) for one measurement method.
+Source: task-level plugin trace from the corresponding `post_run*/` folder.
+Column definitions identical to `summary_plugin_runs.tsv`.
 
-## Important Summary Columns
+---
 
-Not every summary file contains all columns, but these are the most important ones.
+### `summary_ichnos_baseline_runs.tsv` / `…_linear_…` / `…_minmax_…`
 
-| Column | Meaning |
-|---|---|
-| `run` | Benchmark run name, e.g. `standard` or `without-plugin` |
-| `machine` | Machine label, e.g. `ramses` or `firefly` |
-| `pipeline` | Workflow name |
-| `observation_method` | Measurement or estimation source |
-| `timestamp` | Local Europe/Berlin timestamp associated with the run |
-| `start`, `end` | Start and end of a wattmeter measurement in local time |
-| `runtime[s]` | Runtime in seconds; interpretation depends on method |
-| `energy_consumption[Wh]` | Energy reported for the method; for Wattmeter and RAPL this is background-subtracted, for plugin and Ichnos summaries it is the raw reported/modelled energy |
-| `total_energy_consumption[Wh]` | Raw energy before baseline subtraction; for plugin and Ichnos summaries this is identical to `energy_consumption[Wh]` |
-| `avg_power[W]` | Average background-subtracted power |
-| `avg_total_power[W]` | Average raw power |
-| `energy_consumption CPU[Wh]` | CPU energy component |
-| `energy_consumption memory[Wh]` | Memory energy component |
-| `CO2e[g]` | Operational CO2 emissions in grams |
-| `embodied_CO2e[g]` | Embodied CO2 emissions in grams |
-| `power_model` | Ichnos power model (`baseline`, `linear`, `minmax`) |
-| `powerdraw_cpu[W]` | CPU power draw reported by `nf-co2footprint` |
-| `read[GB]`, `write[GB]` | I/O volume extracted from execution traces |
-| `cpus`, `memory[GB]` | Allocated CPUs / memory per task (mean across tasks, weighted by runtime) |
-| `cpu_time[CPUh]`, `cpu_usage_time[CPUh]` | Total allocated / actually used CPU-time over the run — see below |
-| `mem_time[GBh]`, `peak_rss_time[GBh]` | Total allocated / actually used memory-time over the run — see below |
-| `cpus_concurrent`, `cpu_usage_concurrent[CPUs]` | Average allocated / actually used CPUs concurrently — see below |
-| `memory_concurrent[GB]`, `peak_rss_concurrent[GB]` | Average allocated / actually used memory concurrently — see below |
+Source: `ichnos_<model>/<timestamp>-summary.txt`. No hardware baseline subtracted.
 
-### Important interpretation details
+| Column | How computed |
+|--------|-------------|
+| `power_model` | `baseline`, `linear`, or `minmax` |
+| `energy_consumption CPU[Wh]` | `Energy Consumption (inc. PUE)` × 1000 (kWh → Wh) |
+| `energy_consumption memory[Wh]` | `Task Memory Energy Consumption (inc. PUE)` × 1000 |
+| `energy_consumption[Wh]` / `total_energy_consumption[Wh]` | CPU + memory |
+| `CO2e[g]` | Operational carbon emissions |
+| `embodied_CO2e[g]` | Embodied carbon emissions |
 
-- In `summary_wattmeter_runs.tsv`, `energy_consumption[Wh]` is the
-  **background-subtracted wall-plug energy**, while `total_energy_consumption[Wh]`
-  is the **raw wall-plug energy**.
+---
 
-- In `summary_rapl_runs.tsv`, `energy_consumption[Wh]` is the
-  **background-subtracted RAPL energy**, while `total_energy_consumption[Wh]`
-  is the **raw measured RAPL energy**.
+### `summary_execution_trace_runs.tsv`
 
-- In `summary_plugin_runs.tsv`, `energy_consumption[Wh]` and
-  `total_energy_consumption[Wh]` are both the **raw plugin workflow estimate**.
-  No Wattmeter or RAPL idle baseline is subtracted from plugin estimates.
+Source: `execution_trace_<timestamp>.txt` — Nextflow task-level trace.
 
-- In `summary_session_runs.tsv`, `energy_consumption[Wh]` is the
-  **raw session total reported by `nf-co2footprint`**. No hardware background
-  subtraction is applied.
+| Column | How computed |
+|--------|-------------|
+| `runtime[s]` | `Σ(realtime) ÷ 1000` |
+| `duration[s]` | `Σ(duration) ÷ 1000` |
+| `misc_time[s]` | `duration − runtime` — scheduling overhead |
+| `read[GB]` / `write[GB]` | `Σ(bytes) ÷ 10⁹` |
+| `cpu_time[CPUh]` | `Σ(cpus × realtime) × ms→h` — total allocated CPU-time |
+| `cpu_usage_time[CPUh]` | `Σ(%cpu/100 × realtime) × ms→h` — total used CPU-time |
+| `mem_time[GBh]` | `Σ(memory × realtime) × ms→h ÷ 10⁹` — total allocated memory-time |
+| `peak_rss_time[GBh]` | `Σ(peak_rss × realtime) × ms→h ÷ 10⁹` — total used memory-time |
+| `cpus_concurrent` | Time-weighted mean of concurrently allocated CPUs |
+| `cpu_usage_concurrent[CPUs]` | Time-weighted mean of concurrently used CPUs |
+| `memory_concurrent[GB]` | Time-weighted mean of concurrently allocated memory |
+| `peak_rss_concurrent[GB]` | Time-weighted mean of concurrent RSS |
 
-- In `summary_ichnos_*_runs.tsv`, `energy_consumption[Wh]` and
-  `total_energy_consumption[Wh]` are both the **raw Ichnos model output**.
-  No Wattmeter or RAPL idle baseline is subtracted from Ichnos estimates.
+`_time` columns are independent of machine parallelism (work done regardless of
+concurrency). `_concurrent` columns depend on it — computed via a sweep-line
+algorithm tracking the running sum of resources at each instant.
 
-- In `summary_plugin_runs.tsv`, `runtime[s]` is the **sum of task runtimes**
-  from the plugin trace, not the wall-clock runtime of the whole workflow.
-
-- In `summary_execution_trace_runs.tsv`, the reported runtime and resource columns
-  come from the Nextflow execution trace and are not identical to wall-plug runtime.
-
-### Execution trace resource columns
-
-`summary_execution_trace_runs.tsv` contains two families of resource columns that
-answer different questions.
-
-**Time-weighted totals (`_time`)** — *How much resource work did this run require in total?*
-
-Computed as `Σ(value × realtime)` across all tasks. These are independent of
-machine parallelism (a task takes the same CPU-time regardless of whether other
-tasks ran alongside it).
-
-| Column | Formula | Meaning |
-|---|---|---|
-| `cpu_time[CPUh]` | `Σ(cpus × realtime)` | Total allocated CPU-time |
-| `cpu_usage_time[CPUh]` | `Σ(%cpu/100 × realtime)` | Total actually used CPU-time |
-| `mem_time[GBh]` | `Σ(memory × realtime)` | Total allocated memory-time |
-| `peak_rss_time[GBh]` | `Σ(peak_rss × realtime)` | Total actually used memory-time |
-
-**Concurrent averages (`_concurrent`)** — *At a typical moment during the run, how much was active simultaneously?*
-
-Computed via a sweep-line algorithm that tracks resources in use at each instant,
-then takes the time-weighted mean. These **depend on machine parallelism** — the
-same pipeline running on a machine with more parallel slots will show higher
-concurrent values.
-
-| Column | Meaning |
-|---|---|
-| `cpus_concurrent` | Average CPUs allocated concurrently |
-| `cpu_usage_concurrent[CPUs]` | Average CPUs actually used concurrently |
-| `memory_concurrent[GB]` | Average memory allocated concurrently |
-| `peak_rss_concurrent[GB]` | Average memory actually used concurrently |
-
-- In parallel-run summaries (see below), `runtime[s]` is the **maximum** across
-  concurrent instances in the batch, not the sum or average.
+---
 
 ## Regenerating Summaries
 
-To regenerate summaries for all 4.1 runs, run once per machine:
-
 ```bash
-uv run python -m scripts.summarize.summaries -d out/measurements/firefly/4.1 -m firefly
+# All runs for a version
 uv run python -m scripts.summarize.summaries -d out/measurements/ramses/4.1 -m ramses
+
+# Single run directory
+uv run python -m scripts.summarize.summaries -p out/measurements/ramses/4.1/standard -m ramses
 ```
 
-To regenerate for a single run directory:
-
-```bash
-uv run python -m scripts.summarize.summaries \
-  -p out/measurements/ramses/4.1/standard \
-  -m ramses
-```
-
-The script writes `summaries/summary_*.tsv` files into each run directory. If a pipeline has a `post_run/` or `post_run_linear_fit/` subdirectory, it also produces `summary_plugin_post_run_runs.tsv` and `summary_plugin_post_run_linear_fit_runs.tsv`.
+For each `post_run*/` subdirectory found inside a pipeline folder, the script also
+produces the corresponding `summary_plugin_post_run_*_runs.tsv` and
+`summary_session_post_run_*_runs.tsv` files.
 
 ## Parallel Run Handling
 
-When a run directory name contains ``parallel`` (e.g. ``parallel-2``, ``parallel-3``),
-the summariser treats the data as originating from **concurrent workflow instances**
-rather than sequential repetitions.
+Run directories whose name contains `parallel` (e.g. `parallel-2`, `parallel-3`)
+are treated as concurrent workflow instances rather than sequential repetitions.
 
-### Batch detection
+Files within each pipeline directory are grouped into **parallel batches** by
+timestamp proximity: consecutive files with a gap of ≤1 s form one batch.
+Each batch produces **one row** in every summary table.
 
-Within each pipeline directory, files are sorted by their embedded timestamp
-(``YYYY-MM-DD_HH-MM-SS`` in the filename). Consecutive files with a timestamp
-gap of **≤1 second** are grouped into the same **parallel batch**.  A larger
-gap starts a new batch.
+Within a batch, numeric columns are aggregated as follows:
 
-Example for a ``parallel-3`` run (3 concurrent instances)::
+| Summary | Aggregation |
+|---------|-------------|
+| `summary_wattmeter_runs.tsv`, `summary_rapl_runs.tsv` | **mean** — shared measurement window |
+| all plugin, session, Ichnos, and execution trace summaries | **sum** — per-instance values are additive |
 
-    Batch 1  ───  instance_1  (11:34:06)
-              ├──  instance_2  (11:34:07)   ← gap ≤ 1 s
-              └──  instance_3  (11:34:08)
-    Batch 2  ───  instance_1  (14:48:23)
-              ├──  instance_2  (14:48:24)
-              └──  instance_3  (14:48:25)
-                …
-
-### Per-batch aggregation
-
-Each parallel batch produces **one row** per summary table.  Within a batch:
-
-| Summary table | Aggregation | Rationale |
-|---------------|-------------|-----------|
-| ``summary_wattmeter_runs.tsv`` | **mean** of numeric columns | All instances share the same wall-plug measurement window; averaging reduces noise |
-| ``summary_rapl_runs.tsv`` | **mean** of numeric columns | Same argument — RAPL captures total CPU energy over the overlapping window |
-| ``summary_plugin_runs.tsv`` | **sum** of numeric columns | Plugin estimates per-instance task energy; summing gives the total estimated energy of the batch |
-| ``summary_session_runs.tsv`` | **sum** of numeric columns | Each session contributes its own resource totals |
-| ``summary_execution_trace_runs.tsv`` | **sum** of numeric columns | Each execution trace contributes its own I/O, CPU, and memory totals |
-| ``summary_ichnos_*_runs.tsv`` | **sum** of numeric columns | Per-instance post-hoc estimates are additive |
-
-**Special column:** ``runtime[s]`` is always reduced with **max** (not mean or sum),
-regardless of the table — for a parallel batch the relevant wall-clock runtime
-is the longest single instance, not the sum of overlapping runtimes.
-
-### Effect on data volume
-
-The number of summary rows decreases from ``N_files`` to ``N_batches``:
-
-| Run | Instances per batch | Files per pipeline | Batches per pipeline |
-|-----|---------------------|--------------------|--------------------|
-| ``standard`` | 1 (sequential) | 5–6 | 5–6 (unchanged) |
-| ``parallel-2`` | 2 | 6 | 3 |
-| ``parallel-3`` | 3 | 12 | 4 |
+**Special columns always reduced with max:** `runtime[s]`, `peak_rss[GB]`,
+`peak_vmem[GB]` — summing these across concurrent instances would overcount.
 
 ## Post-Run Re-estimation
 
-`post_run.py` re-runs the `nf-co2footprint:postRun` command on stored execution
-traces and patches session-level energy values using an alternative CPU power model.
-Two energy models are supported: a flat TDP-per-core value, or a linear polynomial
-fitted from turbostress readings.
+`post_run.py` re-runs `nf-co2footprint:postRun` on stored execution traces with an
+alternative CPU power model. Four variants are available: TDP-per-core, linear fit,
+quadratic fit, static-to-TDP.
 
-### Machine config files
-
-Each machine has a config file at `out/measurements/<machine>/<version>/machine_config.json`
-that stores hardware specs and the fitted CPU power model. It is **maintained manually**
-except for `cpu_power_model`, which is updated automatically from turbostress data.
-
-Required structure:
+### Machine config (`out/measurements/<machine>/machine_config.json`)
 
 ```json
 {
     "tdp_per_core": <W per logical core>,
     "logical_cores": <total logical CPU cores>,
     "memory_gb": <total RAM in GB>,
-    "cpu_power_model": "<Groovy closure, e.g. {coreUsage -> 5.056364*coreUsage + 2.724066}>"
+    "cpu_power_model_linear":     "{coreUsage -> <slope>*coreUsage + <intercept>}",
+    "cpu_power_model_quadratic":  "{coreUsage -> <a>*coreUsage**2 + <b>*coreUsage + <c>}",
+    "cpu_power_model_static_tdp": "{coreUsage -> <static> + <slope>*coreUsage}"
 }
 ```
 
-The `cpu_power_model` is a Groovy-style closure fitted by linear regression to the
-turbostress readings in `dependencies/ichnos/data/ts/`. To refit and update it:
+`tdp_per_core`, `logical_cores`, and `memory_gb` are maintained manually.
+The `cpu_power_model_*` closures are fitted automatically from turbostress data:
 
 ```bash
 uv run python scripts/calculate/post_run.py \
-    --ts_dir dependencies/ichnos/data/ts --machine firefly \
-    --fit-cpu-model out/measurements/firefly/4.1/machine_config.json
+    --ts_dir dependencies/ichnos/data/ts --machine ramses \
+    --fit-cpu-model out/measurements/ramses/machine_config.json
 ```
-
-All other fields are left unchanged. `run_post_run.sh` does this automatically at the
-start of each run.
 
 ### Running post-run re-estimation
 
-Two variants per pipeline — TDP-based and fitted linear model:
-
 ```bash
-# TDP mode (uses tdp_per_core from machine_config.json)
+# TDP mode
 uv run python scripts/calculate/post_run.py \
-    -i out/measurements/firefly/4.1/standard/pipelines/taxprofiler \
-    -o post_run \
-    -c out/measurements/firefly/4.1/machine_config.json
+    -i out/measurements/ramses/4.1/standard/pipelines/taxprofiler \
+    -o post_run -c out/measurements/ramses/machine_config.json
 
-# Fitted linear model mode
+# Linear fit mode
 uv run python scripts/calculate/post_run.py \
-    -i out/measurements/firefly/4.1/standard/pipelines/taxprofiler \
-    -o post_run_linear_fit \
-    -c out/measurements/firefly/4.1/machine_config.json \
-    --fitted
+    -i out/measurements/ramses/4.1/standard/pipelines/taxprofiler \
+    -o post_run_linear_fit -c out/measurements/ramses/machine_config.json \
+    --fitted --model-key cpu_power_model_linear
 ```
 
-A shell script that runs both variants for all machines and run directories is provided at
-[scripts/calculate/run_post_run.sh](scripts/calculate/run_post_run.sh).
+See [scripts/calculate/run_post_run.sh](scripts/calculate/run_post_run.sh) for a
+script that runs all four variants across all machines and run directories.
 
 ## Main Scripts
 
 | Script | Purpose |
-|---|---|
+|--------|---------|
 | [benchmark.py](benchmark.py) | Main benchmark orchestrator |
 | [scripts/measure/measuring.py](scripts/measure/measuring.py) | Remote execution and measurement runner |
 | [scripts/measure/Recorder.py](scripts/measure/Recorder.py) | SEM6000 recording logic |
 | [scripts/calculate/ichnos.py](scripts/calculate/ichnos.py) | Run Ichnos on collected execution traces |
-| [scripts/calculate/post_run.py](scripts/calculate/post_run.py) | Re-run nf-co2footprint on stored traces with alternative power models |
+| [scripts/calculate/post_run.py](scripts/calculate/post_run.py) | Re-run nf-co2footprint with alternative power models |
 | [scripts/summarize/summaries.py](scripts/summarize/summaries.py) | Generate combined TSV summaries |
-| [scripts/evaluate/accuracy_stats.py](scripts/evaluate/accuracy_stats.py) | Load and merge summaries, compute accuracy metrics (MPE, MAPE, within-band fraction) |
-| [scripts/visualize/paper_visualizations.py](scripts/visualize/paper_visualizations.py) | Publication-quality plots (energy components, model comparison, resource requirements, parallelism) |
+| [scripts/evaluate/accuracy_stats.py](scripts/evaluate/accuracy_stats.py) | Load and merge summaries, compute accuracy metrics |
+| [scripts/visualize/paper_visualizations.py](scripts/visualize/paper_visualizations.py) | Publication-quality plots |
 | [scripts/visualize/visualize.py](scripts/visualize/visualize.py) | Lower-level plotting helpers |
 
 ## Accuracy Analysis
 
-Scripts in `scripts/evaluate/` and `scripts/visualize/` compute and visualise
-the accuracy of estimation methods (nf-co2footprint plugin, Ichnos) relative to
-the lower bound (RAPL / `perf`) and the upper bound (Wattmeter wall-plug).
-
-### Console usage
-
-```python
-from scripts.evaluate.accuracy_stats import (
-    load_all_energy_data,
-    trial_level_errors,
-    compute_accuracy_metrics,
-    load_execution_traces,
-    load_raw_execution_traces,
-)
-from scripts.visualize.paper_visualizations import (
-    plot_energy_components,
-    plot_resource_requirements,
-    plot_parallelism_timeline,
-    plot_task_cpu_distribution,
-    PIPELINE_ORDER,
-)
-
-# Load merged energy data (plugin, RAPL, Wattmeter, Ichnos)
-acc = load_all_energy_data("4.1", ["ramses", "firefly"], ["standard", "heavy"])
-
-errors = trial_level_errors(acc)
-metrics = compute_accuracy_metrics(errors)
-print(metrics.to_string(index=False))
-
-plot_energy_components(acc, pipeline_order=PIPELINE_ORDER).show()
-
-# Load execution trace summaries (resource usage per run)
-trace_df = load_execution_traces("4.1", ["ramses", "firefly"], ["standard", "heavy"])
-plot_resource_requirements(trace_df, pipeline_order=PIPELINE_ORDER).show()
-
-# Load raw per-task traces (for parallelism and CPU distribution plots)
-raw_df = load_raw_execution_traces("4.1", ["ramses", "firefly"], ["standard", "heavy"])
-plot_parallelism_timeline(raw_df, pipeline_order=PIPELINE_ORDER).show()
-plot_task_cpu_distribution(raw_df, pipeline_order=PIPELINE_ORDER).show()
-```
-
-### Metrics
+Accuracy of estimation methods (plugin, Ichnos) is evaluated relative to RAPL as a
+lower bound and the wattmeter as an upper bound.
 
 | Metric | Formula | Interpretation |
 |--------|---------|---------------|
@@ -515,21 +398,12 @@ plot_task_cpu_distribution(raw_df, pipeline_order=PIPELINE_ORDER).show()
 | Std PE | std((est − ref) / ref) | Variability across repetitions |
 | Within-band | RAPL ≤ est ≤ Wattmeter | Fraction of trials inside the plausible energy range |
 
+See [scripts/evaluate/accuracy_stats.py](scripts/evaluate/accuracy_stats.py) for
+`load_all_energy_data`, `trial_level_errors`, and `compute_accuracy_metrics`.
+
 ## Notebooks
 
-Typical notebook workflow:
-
-1. run benchmarks and collect raw output
-2. generate summaries
-3. inspect or compare results in notebooks such as:
-   - [`paper_visualizations.ipynb`](paper_visualizations.ipynb) — publication figures: energy components, resource requirements, parallelism timeline, CPU core usage distribution
-   - [`plots_plugin_accuracy.ipynb`](plots_plugin_accuracy.ipynb) — plugin accuracy analysis: error distributions, model comparisons, resource radar and profile plots
-   - [`tables_plugin_accuracy.ipynb`](tables_plugin_accuracy.ipynb) — accuracy metric tables
-   - [`benchmark.ipynb`](benchmark.ipynb) — exploratory analysis
-
-## Summary
-
-- central output folder: `out/`
-- hierarchy: `machine -> version -> run_name -> pipeline -> files`
-- measurement sources: wattmeter, RAPL, `nf-co2footprint`, Ichnos
-- summary tables combine raw measurements and baseline subtraction for downstream analysis
+- [`paper_visualizations.ipynb`](paper_visualizations.ipynb) — publication figures: energy components, model comparison, resource requirements, parallelism
+- [`paper_tables.ipynb`](paper_tables.ipynb) — publication tables: main metrics, model comparison, plugin overhead, parallel runs
+- [`plots_plugin_accuracy.ipynb`](plots_plugin_accuracy.ipynb) — plugin accuracy analysis: error distributions, model comparisons, resource profiles
+- [`benchmark.ipynb`](benchmark.ipynb) — exploratory analysis

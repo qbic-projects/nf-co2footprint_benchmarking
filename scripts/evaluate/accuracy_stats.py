@@ -89,6 +89,14 @@ def load_all_energy_data(
     }).copy()
     rapl_ref["RAPL_baseline[Wh]"] = rapl_ref["RAPL[Wh]"] - rapl_ref["RAPL_workflow[Wh]"]
 
+    for wf_col, total_col, out_wf, out_baseline in [
+        ("energy_consumption cores[Wh]",  "total_energy_consumption cores[Wh]",  "RAPL_CPU_workflow[Wh]",    "RAPL_CPU_baseline[Wh]"),
+        ("energy_consumption memory[Wh]", "total_energy_consumption memory[Wh]", "RAPL_memory_workflow[Wh]", "RAPL_memory_baseline[Wh]"),
+    ]:
+        if wf_col in rapl.columns and total_col in rapl.columns:
+            rapl_ref[out_wf]       = rapl[wf_col]
+            rapl_ref[out_baseline] = rapl[total_col] - rapl[wf_col]
+
     wm_ref = wm[JOIN + ["total_energy_consumption[Wh]", "energy_consumption[Wh]"]].rename(columns={
         "total_energy_consumption[Wh]": "Wattmeter[Wh]",
         "energy_consumption[Wh]":       "Wattmeter_workflow[Wh]",
@@ -154,7 +162,10 @@ def load_model_comparison_data(
 
     rapl_ref = rapl[JOIN + ["total_energy_consumption[Wh]"]].rename(
         columns={"total_energy_consumption[Wh]": "RAPL[Wh]"}
-    )
+    ).copy()
+    if "total_energy_consumption memory[Wh]" in rapl.columns:
+        rapl_ref["RAPL_memory[Wh]"] = rapl["total_energy_consumption memory[Wh]"].values
+        rapl_ref["RAPL_combined[Wh]"] = rapl_ref["RAPL[Wh]"] + rapl_ref["RAPL_memory[Wh]"]
     wm_ref = wm[JOIN + ["total_energy_consumption[Wh]", "energy_consumption[Wh]"]].rename(
         columns={
             "total_energy_consumption[Wh]": "Wattmeter[Wh]",
@@ -200,10 +211,12 @@ def load_model_comparison_data(
         acc["runtime[h]"] = acc["runtime[s]"] / 3600
 
     e = acc["Plugin[Wh]"]
-    acc["error_vs_rapl[%]"]          = 100 * (e - acc["RAPL[Wh]"])             / acc["RAPL[Wh]"]
-    acc["error_vs_wattmeter[%]"]     = 100 * (e - acc["Wattmeter[Wh]"])        / acc["Wattmeter[Wh]"]
-    acc["error_vs_wm_workflow[%]"]   = 100 * (e - acc["Wattmeter_workflow[Wh]"]) / acc["Wattmeter_workflow[Wh]"]
-    acc["error_vs_wm_total[%]"]      = 100 * (e - acc["Wattmeter[Wh]"])        / acc["Wattmeter[Wh]"]
+    acc["error_vs_rapl[%]"]          = 100 * (e - acc["RAPL[Wh]"])               / acc["RAPL[Wh]"]
+    acc["error_vs_wattmeter[%]"]     = 100 * (e - acc["Wattmeter[Wh]"])          / acc["Wattmeter[Wh]"]
+    acc["error_vs_wm_workflow[%]"]   = 100 * (e - acc["Wattmeter_workflow[Wh]"])  / acc["Wattmeter_workflow[Wh]"]
+    acc["error_vs_wm_total[%]"]      = 100 * (e - acc["Wattmeter[Wh]"])          / acc["Wattmeter[Wh]"]
+    if "RAPL_combined[Wh]" in acc.columns:
+        acc["error_vs_rapl_combined[%]"] = 100 * (e - acc["RAPL_combined[Wh]"]) / acc["RAPL_combined[Wh]"]
 
     if "Plugin_CPU[Wh]" in acc.columns:
         cpu = acc["Plugin_CPU[Wh]"]
