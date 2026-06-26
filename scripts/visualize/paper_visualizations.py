@@ -1,7 +1,6 @@
 import json
 import os
 import re
-from datetime import datetime
 from itertools import product
 from pathlib import Path
 
@@ -14,10 +13,14 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
 rc_params = {
-    "font.size": 12,
-    "axes.titlesize": 14,
-    "axes.labelsize": 12,
+    "font.size": 14,
+    "axes.titlesize": 16,
+    "axes.labelsize": 16,
     "axes.titleweight": "normal",
+    "xtick.labelsize": 14,
+    "ytick.labelsize": 14,
+    "legend.fontsize": 12,
+    "legend.title_fontsize": 13,
 }
 sns.set_theme(palette="Set2", color_codes=True, rc=rc_params)
 
@@ -36,12 +39,13 @@ PLUGIN_COLOR  = METHOD_COLOR["Plugin (post-run TDP)"]
 SESSION_COLOR = METHOD_COLOR["Plugin session"]
 
 MODEL_COLOR = {
-    "TDP":               "#F58518",
-    "Linear fit":        "#E45756",
-    "Static-to-TDP":     "#54A24B",
-    "Ichnos (baseline)": "#9B59B6",
-    "Ichnos (min-max)":  "#1ABC9C",
-    "Ichnos (linear)":   "#2980B9",
+    "TDP":                          "#F58518",
+    "Linear fit":                   "#E45756",
+    "Linear fit (nf-co2footprint)": "#E45756",
+    "Static-to-TDP":                "#54A24B",
+    "Ichnos (baseline)":            "#9B59B6",
+    "Ichnos (min-max)":             "#1ABC9C",
+    "Ichnos (linear)":              "#2980B9",
 }
 MODEL_ORDER = ["TDP", "Linear fit", "Static-to-TDP", "Ichnos (baseline)", "Ichnos (min-max)", "Ichnos (linear)"]
 
@@ -161,7 +165,7 @@ def plot_energy_components(
     acc: pd.DataFrame,
     pipeline_order: list[str] = PIPELINE_ORDER,
     separate_pipelines: list[str] = ["rnaseq"],
-    title: str | None = "Energy components by pipeline and machine",
+    title: str | None = None,
     save: bool = False,
     save_dir: str = "out/plots",
 ) -> plt.Figure:
@@ -218,7 +222,7 @@ def plot_energy_components(
             panels.append((m, sep, False))
 
     n_panels = len(panels)
-    fig, axes = plt.subplots(1, n_panels, figsize=(6 * n_panels, 5.5), sharey=False)
+    fig, axes = plt.subplots(1, n_panels, figsize=(5 * n_panels, 5), sharey=False)
     if n_panels == 1:
         axes = [axes]
 
@@ -232,9 +236,9 @@ def plot_energy_components(
         pipes = [p for p in pipelines if p in mdf["pipeline"].astype(str).values]
         x = _draw_stacked_bars(ax, mdf, "pipeline", pipes, _bar_groups(mdf))
         ax.set_xticks(x)
-        ax.set_xticklabels(pipes, rotation=15, ha="right", fontsize=12)
+        ax.set_xticklabels(pipes)
         ax.set_ylabel("Energy [Wh]", fontsize=12)
-        ax.tick_params(axis="y", labelsize=11)
+        ax.tick_params(axis="y")
         label = machine.capitalize()
         if any(p in separate_pipelines for p in pipes):
             label += f" ({', '.join(pipes)})"
@@ -262,7 +266,6 @@ def plot_energy_components(
         _H("Wattmeter"),
         _patch(METHOD_COLOR["Wattmeter"], 1.00, "  workflow"),
         _patch(METHOD_COLOR["Wattmeter"], 0.30, "  idle"),
-        _H(""),
         _H("Plugin workflow"),
         _patch(PLUGIN_COLOR, 0.85, "  CPU"),
         _patch(PLUGIN_COLOR, 0.85, "  memory", hatch="////"),
@@ -274,9 +277,9 @@ def plot_energy_components(
             _patch(SESSION_COLOR, 0.85, "  memory", hatch="////"),
         ]
     bold_labels = {"RAPL", "Wattmeter", "Plugin workflow", "Plugin session"}
-    leg = axes[-1].legend(handles=handles, title="Method / component",
-                          loc="upper left", bbox_to_anchor=(1.02, 1.0),
-                          handlelength=1.5, fontsize=10, borderaxespad=0)
+    leg = axes[0].legend(handles=handles, title="Method / component",
+                          loc="upper left",
+                          handlelength=1.5, fontsize=10)
     for text in leg.get_texts():
         if text.get_text() in bold_labels:
             text.set_fontweight("bold")
@@ -287,10 +290,76 @@ def plot_energy_components(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        fig.savefig(os.path.join(save_dir, f"energy_components_{ts}.png"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(save_dir, f"energy_components.png"), dpi=300, bbox_inches="tight")
 
     return fig
+
+
+MACHINE_CORES = {
+    "ramses": 64,
+    "firefly": 12,
+}
+
+MACHINE_MEMORY_GB = {
+    "ramses": 128,
+    "firefly": 128,
+}
+
+
+def plot_energy_components_proportional(
+    acc: pd.DataFrame,
+    trace_df: pd.DataFrame,
+    pipeline_order: list[str] = PIPELINE_ORDER,
+    separate_pipelines: list[str] = ["rnaseq"],
+    title: str | None = None,
+    save: bool = False,
+    save_dir: str = "out/plots",
+) -> plt.Figure:
+    """
+    Like plot_energy_components, but CPU idle is scaled by
+    mean(cpu_usage_concurrent) / total_logical_cores and memory idle is scaled
+    by mean(memory_concurrent) / total_memory per (machine, pipeline).
+    """
+    cpu_baseline_cols = [
+        "RAPL_baseline[Wh]", "RAPL_CPU_baseline[Wh]",
+        "Wattmeter_baseline[Wh]",
+    ]
+    mem_baseline_cols = [
+        "RAPL_memory_baseline[Wh]",
+    ]
+
+    fracs = (
+        trace_df.groupby(["machine", "pipeline"], observed=True)
+        .agg(cpu_concurrent=("cpu_usage_concurrent[CPUs]", "mean"),
+             mem_concurrent=("memory_concurrent[GB]", "mean"))
+        .reset_index()
+    )
+    fracs["cpu_scale"] = fracs["cpu_concurrent"] / fracs["machine"].map(MACHINE_CORES)
+    fracs["mem_scale"] = fracs["mem_concurrent"] / fracs["machine"].map(MACHINE_MEMORY_GB)
+
+    scaled = acc.merge(
+        fracs[["machine", "pipeline", "cpu_scale", "mem_scale"]],
+        on=["machine", "pipeline"],
+        how="left",
+    ).copy()
+    for col in cpu_baseline_cols:
+        if col in scaled.columns:
+            scaled[col] = scaled[col] * scaled["cpu_scale"]
+    for col in mem_baseline_cols:
+        if col in scaled.columns:
+            scaled[col] = scaled[col] * scaled["mem_scale"]
+
+    session_cols = [c for c in scaled.columns if c.startswith("Session")]
+    scaled = scaled.drop(columns=session_cols)
+
+    return plot_energy_components(
+        scaled,
+        pipeline_order=pipeline_order,
+        separate_pipelines=separate_pipelines,
+        title=title,
+        save=False,
+        save_dir=save_dir,
+    )
 
 
 def plot_parallel_energy(
@@ -341,8 +410,7 @@ def plot_parallel_energy(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        fig.savefig(os.path.join(save_dir, f"parallel_energy_{machine}_{ts}.png"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(save_dir, f"parallel_energy_{machine}.png"), dpi=300, bbox_inches="tight")
 
     return fig
 
@@ -370,7 +438,7 @@ def _error_boxplot(ax, df, error_col, y_col, hue_col, hue_order, palette, ref_la
 def plot_model_comparison(
     model_acc: pd.DataFrame,
     pipeline_order: list[str] = PIPELINE_ORDER,
-    title: str | None = "Power model comparison",
+    title: str | None = None,
     save: bool = False,
     save_dir: str = "out/plots",
 ) -> plt.Figure:
@@ -425,15 +493,14 @@ def plot_model_comparison(
 
     model_handles = [mpatches.Patch(color=MODEL_COLOR[m], label=m) for m in present_models]
     fig.legend(handles=model_handles, title="Model", bbox_to_anchor=(1.01, 0.95),
-               loc="upper left", fontsize=8)
+               loc="upper left", )
     if title is not None:
         fig.suptitle(title)
     fig.tight_layout()
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        fig.savefig(os.path.join(save_dir, f"model_comparison_{ts}.png"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(save_dir, f"model_comparison.png"), dpi=300, bbox_inches="tight")
 
     return fig
 
@@ -441,7 +508,7 @@ def plot_model_comparison(
 def plot_cpu_vs_rapl_models(
     model_acc: pd.DataFrame,
     pipeline_order: list[str] = PIPELINE_ORDER,
-    title: str | None = "CPU energy estimate error vs. RAP-pkg-total",
+    title: str | None = None,
     save: bool = False,
     save_dir: str = "out/plots",
 ) -> plt.Figure:
@@ -475,15 +542,14 @@ def plot_cpu_vs_rapl_models(
         ax.set_title(machine.capitalize())
 
     handles = [mpatches.Patch(color=MODEL_COLOR[m], label=m) for m in present_models]
-    fig.legend(handles=handles, title="Power model", bbox_to_anchor=(1.01, 0.9), loc="upper left", fontsize=10)
+    fig.legend(handles=handles, title="Power model", bbox_to_anchor=(1.01, 0.9), loc="upper left", )
     if title is not None:
         fig.suptitle(title)
     fig.tight_layout()
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        fig.savefig(os.path.join(save_dir, f"cpu_vs_rapl_models_{ts}.png"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(save_dir, f"cpu_vs_rapl_models.png"), dpi=300, bbox_inches="tight")
 
     return fig
 
@@ -527,14 +593,16 @@ def plot_power_model_curves(
     version: str = "4.1",
     base_dir: Path | None = None,
     ts_dir: Path | None = None,
-    title: str | None = "CPU power model curves",
+    title: str | None | bool = None,
     save: bool = False,
     save_dir: str = "out/plots",
 ) -> plt.Figure:
     """
-    Line plots of CPU power model curves (TDP / Linear fit / Static-to-TDP)
-    overlaid on turbostress measurements, one panel per machine.
+    Line plots of CPU power model curves overlaid on turbostress measurements,
+    one panel per machine. Includes a proportional-idle-adjusted turbostress spline.
     """
+    from scipy.interpolate import CubicSpline
+
     if base_dir is None:
         base_dir = Path("out") / "measurements"
     if ts_dir is None:
@@ -566,11 +634,11 @@ def plot_power_model_curves(
         n_cores = np.linspace(0, threads, 300)
         core_frac = n_cores / threads
 
-        # Models take coreUsage in [0,1], return per-core watts → scale to total
+        # model(1.0) × N_active: per-core watts at full utilisation × active cores
+        linear_per_core = _parse_model(cfg["cpu_power_model_linear"])(1.0)
         models = {
-            "TDP":           lambda x, t=tdp: t * x * threads,
-            "Linear fit":    lambda x, f=_parse_model(cfg["cpu_power_model_linear"]),      th=threads: f(x) * th,
-            "Static-to-TDP": lambda x, f=_parse_model(cfg["cpu_power_model_static_tdp"]), th=threads: f(x) * th,
+            "TDP":                          lambda x, t=tdp, th=threads: t * x * th,
+            "Linear fit (nf-co2footprint)": lambda x, pc=linear_per_core, th=threads: pc * x * th,
         }
 
         ts_runs, ts_avg = _load_ts_points(machine, threads, ts_dir)
@@ -581,30 +649,33 @@ def plot_power_model_curves(
                     color="0.2", linewidth=1.5, linestyle=":", marker="o",
                     markersize=5, zorder=3, label="Turbostress (avg)")
 
+            xs = ts_avg["n_cores"].values.astype(float)
+            ys = ts_avg["total_power_mean"].values.astype(float)
+            idle_W = float(ys[xs == 0][0]) if 0 in xs else float(ys.min())
+            ys_prop = ys - idle_W + idle_W * (xs / threads)
+            spline_prop = CubicSpline(xs, ys_prop, extrapolate=True)
+            ax.plot(n_cores, np.clip(spline_prop(n_cores), 0, None),
+                    color="#54A24B", linewidth=2,
+                    label="Turbostress spline (prop. idle)")
+
         for model_name, fn in models.items():
             ax.plot(n_cores, fn(core_frac), label=model_name,
                     color=MODEL_COLOR[model_name], linewidth=2)
 
-        # Temporary: overlay ichnos baseline / min-max / linear models
         if machine in ichnos_nodes:
             nc = ichnos_nodes[machine]
             gov = nc["default"]
-            min_w, max_w = gov["min_watts"], gov["max_watts"]
             coeff, inter = gov["linear"]
-            tdp_pc = nc["tdp_per_core"]
-            ichnos_models = {
-                # min-max: idle + (max-idle) scaled linearly with utilisation
-                "Ichnos (min-max)": lambda x, mn=min_w, mx=max_w: mn + (mx - mn) * x,
-            }
-            for model_name, fn in ichnos_models.items():
-                ax.plot(n_cores, fn(core_frac), label=model_name,
-                        color=_ICHNOS_COLOR[model_name], linewidth=2, linestyle="--")
+            load_pct = core_frac * 100
+            ax.plot(n_cores, coeff * load_pct + inter, label="Linear fit (Ichnos)",
+                    color=_ICHNOS_COLOR["Ichnos (linear)"], linewidth=2)
 
         ax.set_xlabel("Active cores")
-        ax.set_ylabel("Total CPU package power [W]")
+        ax.set_ylabel("CPU power [W]")
         ax.set_title(machine.capitalize())
         ax.set_xlim(0, threads)
-        ax.legend(title="Model / data")
+        if ax == axes[0]:
+            ax.legend(title="Model / data")
 
     if title is not None:
         fig.suptitle(title)
@@ -612,8 +683,7 @@ def plot_power_model_curves(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        fig.savefig(os.path.join(save_dir, f"cpu_power_model_curves_{ts}.png"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(save_dir, f"cpu_power_model_curves.png"), dpi=300, bbox_inches="tight")
 
     return fig
 
@@ -623,7 +693,7 @@ def plot_power_model_curves(
 def plot_resource_requirements(
     trace_df: pd.DataFrame,
     pipeline_order: list[str] = PIPELINE_ORDER,
-    title: str | None = "Pipeline resource requirements  (solid = allocated, light = used)",
+    title: str | None = None,
     save: bool = False,
     save_dir: str = "out/plots",
 ) -> plt.Figure:
@@ -690,13 +760,13 @@ def plot_resource_requirements(
         ax.set_xlabel("")
         ax.set_ylabel(ylabel)
         ax.set_xticks(range(len(pipelines)))
-        ax.set_xticklabels(pipelines, rotation=15, ha="right")
+        ax.set_xticklabels(pipelines, rotation=0, ha="center")
         if log_scale:
             ax.set_yscale("log")
         if ax is not axes[0]:
             ax.get_legend().remove()
         else:
-            ax.legend(title="Machine · type", fontsize=8)
+            ax.legend(title="Machine · type", )
 
     if title is not None:
         fig.suptitle(title)
@@ -704,8 +774,7 @@ def plot_resource_requirements(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        fig.savefig(os.path.join(save_dir, f"resource_requirements_{ts}.png"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(save_dir, f"resource_requirements.png"), dpi=300, bbox_inches="tight")
 
     return fig
 
@@ -800,8 +869,7 @@ def plot_resource_radar(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        fig.savefig(os.path.join(save_dir, f"resource_radar_{ts}.png"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(save_dir, f"resource_radar.png"), dpi=300, bbox_inches="tight")
 
     return fig
 
@@ -872,7 +940,7 @@ def plot_resource_profile(
                    alpha=0.85, label=label, edgecolor="white", linewidth=0.4)
 
         ax.set_xticks(xm)
-        ax.set_xticklabels(machine_pipes, rotation=15, ha="right")
+        ax.set_xticklabels(machine_pipes, rotation=0, ha="center")
         ax.set_ylabel("Relative resource demand\n(1 = pipeline's own peak component)")
         ax.set_ylim(0, 1.05)
         ax.set_title(machine.capitalize())
@@ -886,8 +954,7 @@ def plot_resource_profile(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        fig.savefig(os.path.join(save_dir, f"resource_profile_{ts}.png"),
+        fig.savefig(os.path.join(save_dir, f"resource_profile.png"),
                     dpi=300, bbox_inches="tight")
     return fig
 
@@ -970,8 +1037,7 @@ def plot_parallelism_timeline(
     fig.tight_layout()
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        fig.savefig(os.path.join(save_dir, f"parallelism_timeline_{ts}.png"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(save_dir, f"parallelism_timeline.png"), dpi=300, bbox_inches="tight")
     return fig
 
 
@@ -981,7 +1047,7 @@ def plot_concurrent_cpu_power(
     base_dir: Path | None = None,
     ts_dir: Path | None = None,
     pipeline_order: list[str] = PIPELINE_ORDER,
-    title: str | None = "Concurrent CPU power over pipeline runtime",
+    title: str | None = None,
     save: bool = False,
     save_dir: str = "out/plots",
 ) -> plt.Figure:
@@ -1067,7 +1133,7 @@ def plot_concurrent_cpu_power(
         ax.set_xlabel("Normalised time")
         ax.set_ylabel("Estimated CPU power [W]")
         ax.set_title(pipeline)
-        ax.legend(fontsize=7, title="Machine · model")
+        ax.legend(title="Machine · model")
 
     if title is not None:
         fig.suptitle(title)
@@ -1075,26 +1141,27 @@ def plot_concurrent_cpu_power(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        fig.savefig(os.path.join(save_dir, f"concurrent_cpu_power_{ts}.png"),
+        fig.savefig(os.path.join(save_dir, f"concurrent_cpu_power.png"),
                     dpi=300, bbox_inches="tight")
     return fig
 
 
 def plot_cpus_and_power_timeline(
     raw_df: pd.DataFrame,
+    machine: str,
     version: str = "4.1",
     base_dir: Path | None = None,
     ts_dir: Path | None = None,
     pipeline_order: list[str] = PIPELINE_ORDER,
-    title: str | None = "Concurrent CPU usage (top) and estimated power (bottom) over pipeline runtime",
+    title: str | None = None,
+    label: str | None = None,
     save: bool = False,
     save_dir: str = "out/plots",
 ) -> plt.Figure:
     """
-    Combined dual-axis plot: concurrent CPUs (left y-axis, solid) and estimated
-    CPU power from TDP and turbostress spline models (right y-axis, dashed/dotted).
-    One subplot per pipeline, one colour per machine.
+    One figure per machine, one column per pipeline. Each subplot has dual
+    y-axes: left = concurrent CPUs, right = estimated CPU power with
+    proportional idle attribution (spline adjusted to remove unattributed idle).
     """
     from scipy.interpolate import CubicSpline
 
@@ -1103,91 +1170,104 @@ def plot_cpus_and_power_timeline(
     if ts_dir is None:
         ts_dir = Path("dependencies") / "ichnos" / "data" / "ts"
 
-    machines  = sorted(raw_df["machine"].unique())
-    pipelines = [p for p in pipeline_order if p in raw_df["pipeline"].unique()]
+    mdf_all = raw_df[raw_df["machine"] == machine]
+    pipelines = [p for p in pipeline_order if p in mdf_all["pipeline"].unique()]
 
-    cfg_by_machine = {}
-    for m in machines:
-        p = base_dir / m / "machine_config.json"
-        if p.exists():
-            cfg_by_machine[m] = json.loads(p.read_text())
+    cfg_path = base_dir / machine / "machine_config.json"
+    if not cfg_path.exists():
+        return plt.figure()
+    cfg = json.loads(cfg_path.read_text())
+    threads = cfg["logical_cores"]
+    tdp = cfg["tdp_per_core"]
 
-    spline_by_machine = {}
-    for m, cfg in cfg_by_machine.items():
-        _, ts_avg = _load_ts_points(m, cfg["logical_cores"], ts_dir)
-        if not ts_avg.empty:
-            xs = ts_avg["n_cores"].values.astype(float)
-            ys = ts_avg["total_power_mean"].values.astype(float)
-            spline_by_machine[m] = CubicSpline(xs, ys, extrapolate=True)
+    spline, idle_W = None, 0.0
+    _, ts_avg = _load_ts_points(machine, threads, ts_dir)
+    if not ts_avg.empty:
+        xs = ts_avg["n_cores"].values.astype(float)
+        ys = ts_avg["total_power_mean"].values.astype(float)
+        idle_W = float(ys[xs == 0][0]) if 0 in xs else float(ys.min())
+        ys_prop = ys - idle_W + idle_W * (xs / threads)
+        spline = CubicSpline(xs, ys_prop, extrapolate=True)
 
-    machine_palette = {m: MACHINE_PALETTE.get(m.capitalize(), "#999999") for m in machines}
+    color = MACHINE_PALETTE.get(machine.capitalize(), "#999999")
+    n_cols = len(pipelines)
 
-    fig, axes = plt.subplots(2, len(pipelines),
-                             figsize=(5 * len(pipelines), 7),
-                             sharex=True, sharey="row", squeeze=False)
+    # Pass 1: compute all profiles and find global y-limits
+    all_data = {}
+    global_cpu_max, global_pow_max = 0.0, 0.0
+    for pipeline in pipelines:
+        pdf = mdf_all[mdf_all["pipeline"] == pipeline].copy()
+        pdf["cpu_cores_used"] = pdf[r"%cpu"] / 100
+        if pdf.empty:
+            continue
+        cpu_profiles, spline_profiles = [], []
+        for _, rep in pdf.groupby("replicate"):
+            norm_t, cores = _concurrent_profile(rep, col="cpu_cores_used")
+            cpu_profiles.append(cores)
+            if spline is not None:
+                spline_profiles.append(np.clip(spline(cores), 0, None))
+        all_data[pipeline] = (cpu_profiles, spline_profiles)
+        global_cpu_max = max(global_cpu_max, max(np.max(p) for p in cpu_profiles))
+        if spline_profiles:
+            global_pow_max = max(global_pow_max, max(np.max(p) for p in spline_profiles))
+
+    # Pass 2: plot with shared scales
+    fig, axes = plt.subplots(1, n_cols, figsize=(5 * n_cols, 5),
+                             sharex=True, squeeze=False)
 
     for col, pipeline in enumerate(pipelines):
-        ax_cpu   = axes[0][col]
-        ax_power = axes[1][col]
+        ax_cpu = axes[0][col]
+        ax_pow = ax_cpu.twinx()
 
-        for machine in machines:
-            cfg = cfg_by_machine.get(machine)
-            if cfg is None:
-                continue
-            threads = cfg["logical_cores"]
-            tdp     = cfg["tdp_per_core"]
-            spline  = spline_by_machine.get(machine)
-            color   = machine_palette[machine]
+        if pipeline not in all_data:
+            continue
+        cpu_profiles, spline_profiles = all_data[pipeline]
 
-            mdf = raw_df[(raw_df["machine"] == machine) &
-                         (raw_df["pipeline"] == pipeline)].copy()
-            mdf["cpu_cores_used"] = mdf[r"%cpu"] / 100
-            if mdf.empty:
-                continue
+        norm_t = np.linspace(0, 1, len(cpu_profiles[0]))
+        mean_cpus = np.mean(cpu_profiles, axis=0)
 
-            cpu_profiles, tdp_profiles, spline_profiles = [], [], []
-            for _, rep in mdf.groupby("replicate"):
-                norm_t, cores = _concurrent_profile(rep, col="cpu_cores_used")
-                cpu_profiles.append(cores)
-                tdp_profiles.append(tdp * cores)
-                if spline is not None:
-                    spline_profiles.append(np.clip(spline(cores), 0, None))
+        ax_cpu.plot(norm_t, mean_cpus, color=color, linewidth=2,
+                    label="CPUs used / nf-co2footprint estimate [W]")
+        ax_cpu.fill_between(norm_t, np.min(cpu_profiles, axis=0),
+                            np.max(cpu_profiles, axis=0), color=color, alpha=0.12)
 
-            norm_t = np.linspace(0, 1, len(cpu_profiles[0]))
-            label  = machine.capitalize()
+        if spline_profiles:
+            ax_pow.plot(norm_t, np.mean(spline_profiles, axis=0), color="#54A24B",
+                        linewidth=1.5, linestyle="-", label="Turbostress spline (prop. idle) [W]")
 
-            # Row 0: concurrent CPUs
-            mean_cpus = np.mean(cpu_profiles, axis=0)
-            ax_cpu.plot(norm_t, mean_cpus, color=color, linewidth=2, label=label)
-            ax_cpu.fill_between(norm_t, np.min(cpu_profiles, axis=0),
-                                np.max(cpu_profiles, axis=0), color=color, alpha=0.12)
+        ax_cpu.set_ylim(0, global_cpu_max * 1.1)
+        ax_pow.set_ylim(0, global_cpu_max * 1.1 * tdp)
 
-            # Row 1: estimated power
-            ax_power.plot(norm_t, np.mean(tdp_profiles, axis=0), color=color,
-                          linewidth=1.8, linestyle="--", label=f"{label} TDP")
-            if spline_profiles:
-                ax_power.plot(norm_t, np.mean(spline_profiles, axis=0), color=color,
-                              linewidth=1.8, linestyle="-", label=f"{label} Spline")
+        ax_cpu.set_axisbelow(True)
+        ax_pow.grid(False)
 
-        ax_cpu.set_title(pipeline, fontsize=14)
-        ax_cpu.set_ylabel("Concurrent CPUs" if col == 0 else "", fontsize=12)
-        ax_cpu.tick_params(labelsize=11)
-        ax_power.set_xlabel("Normalised time", fontsize=12)
-        ax_power.set_ylabel("Estimated CPU power [W]" if col == 0 else "", fontsize=12)
-        ax_power.tick_params(labelsize=11)
+        ax_cpu.set_title(pipeline)
+        if col == 0:
+            ax_cpu.set_ylabel("Concurrent CPUs")
+        else:
+            ax_cpu.tick_params(axis="y", left=False, labelleft=False)
+        if col == n_cols - 1:
+            ax_pow.set_ylabel("Estimated power [W]")
+        else:
+            ax_pow.tick_params(axis="y", right=False, labelright=False)
+        ax_cpu.set_xlabel("Normalised time")
 
         if col == 0:
-            ax_cpu.legend(title="Machine", fontsize=10)
-            ax_power.legend(title="Machine · model", fontsize=10)
+            lines_cpu, labels_cpu = ax_cpu.get_legend_handles_labels()
+            lines_pow, labels_pow = ax_pow.get_legend_handles_labels()
+            ax_cpu.legend(lines_cpu + lines_pow, labels_cpu + labels_pow,
+                          loc="upper right", fontsize=10)
 
+    if label is not None:
+        axes[0][0].text(-0.12, 1.08, label, transform=axes[0][0].transAxes,
+                        fontsize=18, fontweight="bold", va="bottom", ha="left")
     if title is not None:
         fig.suptitle(title)
     fig.tight_layout()
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        fig.savefig(os.path.join(save_dir, f"cpus_and_power_timeline_{ts}.png"),
+        fig.savefig(os.path.join(save_dir, f"cpus_and_power_timeline_{machine}.png"),
                     dpi=300, bbox_inches="tight")
     return fig
 
@@ -1258,8 +1338,7 @@ def plot_task_cpu_distribution(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        fig.savefig(os.path.join(save_dir, f"task_cpu_distribution_{ts}.png"),
+        fig.savefig(os.path.join(save_dir, f"task_cpu_distribution.png"),
                     dpi=300, bbox_inches="tight")
     return fig
 
@@ -1345,8 +1424,7 @@ def plot_parallel_run_cpu_timeline(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        fig.savefig(os.path.join(save_dir, f"parallel_cpu_timeline_{machine}_{ts}.png"),
+        fig.savefig(os.path.join(save_dir, f"parallel_cpu_timeline_{machine}.png"),
                     dpi=300, bbox_inches="tight")
     return fig
 
@@ -1355,7 +1433,7 @@ def plot_parallel_run_cpu_timeline(
 def plot_parallel_estimation_errors(
     energy_df: pd.DataFrame,
     runs: list[str] = ["standard", "parallel-2", "parallel-3"],
-    title: str | None = "Plugin estimation error vs. concurrent instances (Ramses)",
+    title: str | None = None,
     save: bool = False,
     save_dir: str = "out/plots",
 ) -> plt.Figure:
@@ -1418,13 +1496,12 @@ def plot_parallel_estimation_errors(
     ax.set_ylabel("Signed error [%]")
     if title is not None:
         ax.set_title(title)
-    ax.legend(fontsize=8, loc="lower right")
+    ax.legend(loc="lower right")
     fig.tight_layout()
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        fig.savefig(os.path.join(save_dir, f"parallel_estimation_errors_{ts}.png"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(save_dir, f"parallel_estimation_errors.png"), dpi=300, bbox_inches="tight")
     return fig
 
 
@@ -1442,12 +1519,11 @@ def plot_parallel_combined(
       (a) Plugin estimation error vs. concurrent instances
       (b) Concurrent CPU / memory / RSS timeline (3-panel)
     """
-    fig = plt.figure(figsize=(14, 8))
-    gs = fig.add_gridspec(3, 2, wspace=0.35, hspace=0.12)
+    fig = plt.figure(figsize=(14, 6))
+    gs = fig.add_gridspec(2, 2, wspace=0.35, hspace=0.12)
     ax_err = fig.add_subplot(gs[:, 0])
     ax_cpu = fig.add_subplot(gs[0, 1])
-    ax_mem = fig.add_subplot(gs[1, 1], sharex=ax_cpu)
-    ax_rss = fig.add_subplot(gs[2, 1], sharex=ax_cpu)
+    ax_rss = fig.add_subplot(gs[1, 1], sharex=ax_cpu)
 
     # --- (a) estimation errors ---
     df_e = energy_df[energy_df["run"].isin(runs)].copy()
@@ -1456,11 +1532,45 @@ def plot_parallel_combined(
     df_e["Wattmeter_total[Wh]"] = df_e["Wattmeter_workflow[Wh]"] + df_e["Wattmeter_baseline[Wh]"]
     df_e["err_cpu_rapl[%]"]     = 100 * (df_e["Plugin_CPU[Wh]"]   - df_e["RAPL_total[Wh]"])      / df_e["RAPL_total[Wh]"]
     df_e["err_total_wm[%]"]     = 100 * (df_e["Plugin_total[Wh]"] - df_e["Wattmeter_total[Wh]"]) / df_e["Wattmeter_total[Wh]"]
+
+    # Proportional idle: scale RAPL baseline by mean concurrent CPU fraction
+    df_r_all = raw_df[
+        (raw_df["machine"] == machine) &
+        (raw_df["pipeline"] == pipeline) &
+        (raw_df["run"].isin(runs))
+    ].copy()
+    df_r_all["cpu_cores"] = df_r_all["%cpu"] / 100
+    total_cores = MACHINE_CORES[machine]
+    scale_map = {}
+    for run in runs:
+        rdf = df_r_all[df_r_all["run"] == run]
+        if rdf.empty:
+            continue
+        rep_starts = rdf.groupby("replicate")["start"].min().sort_values()
+        groups, cur = [], [rep_starts.index[0]]
+        for rep, t in rep_starts.iloc[1:].items():
+            if t - rep_starts[cur[-1]] < 5 * 60 * 1000:
+                cur.append(rep)
+            else:
+                groups.append(cur); cur = [rep]
+        groups.append(cur)
+        batch_means = []
+        for group in groups:
+            tasks = rdf[rdf["replicate"].isin(group)]
+            _, cpus = _concurrent_profile(tasks, col="cpu_cores")
+            batch_means.append(cpus.mean())
+        scale_map[run] = np.mean(batch_means) / total_cores
+
+    df_e["idle_scale"] = df_e["run"].map(scale_map)
+    df_e["RAPL_proportional[Wh]"] = df_e["RAPL_workflow[Wh]"] + df_e["RAPL_baseline[Wh]"] * df_e["idle_scale"]
+    df_e["err_cpu_rapl_prop[%]"]  = 100 * (df_e["Plugin_CPU[Wh]"] - df_e["RAPL_proportional[Wh]"]) / df_e["RAPL_proportional[Wh]"]
+
     df_e = df_e.sort_values("num_parallel")
 
     series_e = [
-        ("err_cpu_rapl[%]", "Plugin CPU vs. RAPL-pkg-total",            "#E45756", -0.15),
-        ("err_total_wm[%]", "Plugin (CPU+mem) vs. Wattmeter total", "#4C78A8",  0.15),
+        ("err_cpu_rapl[%]",      "Plugin CPU vs. RAPL-pkg-total",              "#E45756", -0.20),
+        ("err_cpu_rapl_prop[%]", "Plugin CPU vs. RAPL-pkg (proportional idle)", "#9B59B6",  0.00),
+        ("err_total_wm[%]",     "Plugin (CPU+mem) vs. Wattmeter total",        "#4C78A8",  0.20),
     ]
     x_vals = sorted(df_e["num_parallel"].unique())
     x_map  = {v: i for i, v in enumerate(x_vals)}
@@ -1495,7 +1605,7 @@ def plot_parallel_combined(
     ax_err.set_xticklabels([str(v) for v in x_vals])
     ax_err.set_xlabel("Concurrent taxprofiler instances")
     ax_err.set_ylabel("Signed error [%]")
-    ax_err.legend(fontsize=8, loc="lower right")
+    ax_err.legend(loc="lower right")
 
     # --- (b) CPU timeline ---
     df_r = raw_df[
@@ -1504,7 +1614,6 @@ def plot_parallel_combined(
         (raw_df["run"].isin(runs))
     ].copy()
     df_r["cpu_cores"] = df_r["%cpu"] / 100
-    df_r["mem_gb"]    = df_r["memory"] / 1e9
     df_r["rss_gb"]    = df_r["peak_rss"] / 1e9
 
     def _group_concurrent(run_df):
@@ -1533,30 +1642,26 @@ def plot_parallel_combined(
         n_instances = len(groups[0])
         label = f"{n_instances} instance{'s' if n_instances > 1 else ''}"
 
-        cpu_profiles, mem_profiles, rss_profiles = [], [], []
+        cpu_profiles, rss_profiles = [], []
         for group in groups:
             tasks = rdf[rdf["replicate"].isin(group)]
             _, cpus = _concurrent_profile(tasks, col="cpu_cores")
-            _, mems = _concurrent_profile(tasks, col="mem_gb")
             _, rsss = _concurrent_profile(tasks, col="rss_gb")
             cpu_profiles.append(cpus)
-            mem_profiles.append(mems)
             rss_profiles.append(rsss)
 
         norm_t = np.linspace(0, 1, len(cpu_profiles[0]))
 
-        for ax, profiles in [(ax_cpu, cpu_profiles), (ax_mem, mem_profiles), (ax_rss, rss_profiles)]:
+        for ax, profiles in [(ax_cpu, cpu_profiles), (ax_rss, rss_profiles)]:
             ax.plot(norm_t, np.mean(profiles, axis=0), color=color, linewidth=2, label=label)
             ax.fill_between(norm_t, np.min(profiles, axis=0),
                             np.max(profiles, axis=0), color=color, alpha=0.12)
 
     ax_cpu.set_ylabel("Concurrent CPUs\n(%cpu / 100)")
-    ax_cpu.legend(title="Concurrent runs", fontsize=8)
-    ax_mem.set_ylabel("Concurrent allocated\nmemory [GB]")
+    ax_cpu.legend(title="Concurrent runs")
     ax_rss.set_ylabel("Concurrent peak\nRSS [GB]")
     ax_rss.set_xlabel("Normalised time")
     plt.setp(ax_cpu.get_xticklabels(), visible=False)
-    plt.setp(ax_mem.get_xticklabels(), visible=False)
 
     # subplot labels
     for ax, label in [(ax_err, "(a)"), (ax_cpu, "(b)")]:
@@ -1565,8 +1670,7 @@ def plot_parallel_combined(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        fig.savefig(os.path.join(save_dir, f"parallel_combined_{ts}.png"),
+        fig.savefig(os.path.join(save_dir, f"parallel_combined.png"),
                     dpi=300, bbox_inches="tight")
     return fig
 
@@ -1574,7 +1678,7 @@ def plot_parallel_combined(
 def plot_parallel_energy_scaling(
     energy_df: pd.DataFrame,
     runs: list[str] = ["standard", "parallel-2", "parallel-3"],
-    title: str | None = "CPU energy scaling — Plugin vs. RAPL (Ramses)",
+    title: str | None = None,
     save: bool = False,
     save_dir: str = "out/plots",
 ) -> plt.Figure:
@@ -1621,7 +1725,7 @@ def plot_parallel_energy_scaling(
             dy = 20 if np_val == 2 else 0
             ax.annotate(f"{mean/base:.2f}×", xy=(xi, mean),
                         xytext=(8, dy), textcoords="offset points",
-                        color=color, fontsize=8, fontweight="bold", va="center")
+                        color=color,  fontweight="bold", va="center")
 
     ax.set_xticks(range(len(x_vals)))
     ax.set_xticklabels([str(v) for v in x_vals])
@@ -1636,8 +1740,7 @@ def plot_parallel_energy_scaling(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        fig.savefig(os.path.join(save_dir, f"parallel_energy_scaling_{ts}.png"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(save_dir, f"parallel_energy_scaling.png"), dpi=300, bbox_inches="tight")
 
     return fig
 
@@ -1645,7 +1748,7 @@ def plot_parallel_energy_scaling(
 def plot_parallel_memory_scaling(
     energy_df: pd.DataFrame,
     runs: list[str] = ["standard", "parallel-2", "parallel-3"],
-    title: str | None = "Memory energy scaling (Ramses)",
+    title: str | None = None,
     save: bool = False,
     save_dir: str = "out/plots",
 ) -> plt.Figure:
@@ -1693,8 +1796,7 @@ def plot_parallel_memory_scaling(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        fig.savefig(os.path.join(save_dir, f"parallel_memory_scaling_{ts}.png"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(save_dir, f"parallel_memory_scaling.png"), dpi=300, bbox_inches="tight")
 
     return fig
 
@@ -1704,7 +1806,7 @@ def plot_parallel_memory_scaling(
 def plot_parallel_cpu_vs_rapl(
     energy_df: pd.DataFrame,
     runs: list[str] = ["standard", "parallel-2", "parallel-3"],
-    title: str | None = "Plugin CPU energy vs. RAPL — parallel scaling (Ramses)",
+    title: str | None = None,
     save: bool = False,
     save_dir: str = "out/plots",
 ) -> plt.Figure:
@@ -1750,8 +1852,7 @@ def plot_parallel_cpu_vs_rapl(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        fig.savefig(os.path.join(save_dir, f"parallel_cpu_vs_rapl_{ts}.png"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(save_dir, f"parallel_cpu_vs_rapl.png"), dpi=300, bbox_inches="tight")
 
     return fig
 
@@ -1855,9 +1956,8 @@ def plot_parallel_percentage_errors(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         fig.savefig(
-            os.path.join(save_dir, f"percentage_errors_{ts}.png"),
+            os.path.join(save_dir, f"percentage_errors.png"),
             dpi=300, bbox_inches="tight",
         )
 
@@ -1913,7 +2013,7 @@ def plot_overall_percentage_errors(
 
             ax.axhline(0, color="gray", linestyle="--", linewidth=0.8)
             ax.set_xticks(range(len(machine_pipes)))
-            ax.set_xticklabels(machine_pipes, rotation=15, ha="right")
+            ax.set_xticklabels(machine_pipes, rotation=0, ha="center")
 
             if row == 0:
                 ax.set_title(machine.capitalize())
@@ -1922,15 +2022,14 @@ def plot_overall_percentage_errors(
 
             if row == 0 and col == len(machines) - 1:
                 ref_patches = [Patch(color=REF_PALETTE[r], label=r) for r in references_in_data]
-                ax.legend(handles=ref_patches, title="Reference", loc="upper right", fontsize=8)
+                ax.legend(handles=ref_patches, title="Reference", loc="upper right", )
 
     fig.tight_layout()
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         fig.savefig(
-            os.path.join(save_dir, f"overall_percentage_errors_{ts}.png"),
+            os.path.join(save_dir, f"overall_percentage_errors.png"),
             dpi=300, bbox_inches="tight",
         )
 
