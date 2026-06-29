@@ -593,6 +593,7 @@ def plot_power_model_curves(
     version: str = "4.1",
     base_dir: Path | None = None,
     ts_dir: Path | None = None,
+    parallel_cpus: dict | None = None,
     title: str | None | bool = None,
     save: bool = False,
     save_dir: str = "out/plots",
@@ -676,6 +677,12 @@ def plot_power_model_curves(
         ax.set_xlim(0, threads)
         if ax == axes[0]:
             ax.legend(title="Model / data")
+
+        if parallel_cpus and machine in parallel_cpus:
+            for n_inst, mean_cpus in parallel_cpus[machine].items():
+                ax.axvline(mean_cpus, color="gray", linestyle="--", linewidth=0.8, alpha=0.6)
+                ax.annotate(f"{n_inst}×", xy=(mean_cpus, ax.get_ylim()[1] * 0.95),
+                            fontsize=10, fontweight="bold", ha="center", color="0.3")
 
     if title is not None:
         fig.suptitle(title)
@@ -1517,13 +1524,12 @@ def plot_parallel_combined(
     """
     Side-by-side figure:
       (a) Plugin estimation error vs. concurrent instances
-      (b) Concurrent CPU / memory / RSS timeline (3-panel)
+      (b) Concurrent CPU / RSS timeline (2-panel)
     """
-    fig = plt.figure(figsize=(14, 6))
-    gs = fig.add_gridspec(2, 2, wspace=0.35, hspace=0.12)
-    ax_err = fig.add_subplot(gs[:, 0])
+    fig = plt.figure(figsize=(14, 4))
+    gs = fig.add_gridspec(1, 2, wspace=0.35)
+    ax_err = fig.add_subplot(gs[0, 0])
     ax_cpu = fig.add_subplot(gs[0, 1])
-    ax_rss = fig.add_subplot(gs[1, 1], sharex=ax_cpu)
 
     # --- (a) estimation errors ---
     df_e = energy_df[energy_df["run"].isin(runs)].copy()
@@ -1568,9 +1574,8 @@ def plot_parallel_combined(
     df_e = df_e.sort_values("num_parallel")
 
     series_e = [
-        ("err_cpu_rapl[%]",      "Plugin CPU vs. RAPL-pkg-total",              "#E45756", -0.20),
-        ("err_cpu_rapl_prop[%]", "Plugin CPU vs. RAPL-pkg (proportional idle)", "#9B59B6",  0.00),
-        ("err_total_wm[%]",     "Plugin (CPU+mem) vs. Wattmeter total",        "#4C78A8",  0.20),
+        ("err_cpu_rapl_prop[%]", "Plugin CPU vs. RAPL-pkg-prop.",        "#9B59B6", -0.10),
+        ("err_total_wm[%]",     "Plugin (CPU+mem) vs. Wattmeter total", "#4C78A8",  0.10),
     ]
     x_vals = sorted(df_e["num_parallel"].unique())
     x_map  = {v: i for i, v in enumerate(x_vals)}
@@ -1614,7 +1619,6 @@ def plot_parallel_combined(
         (raw_df["run"].isin(runs))
     ].copy()
     df_r["cpu_cores"] = df_r["%cpu"] / 100
-    df_r["rss_gb"]    = df_r["peak_rss"] / 1e9
 
     def _group_concurrent(run_df):
         rep_starts = run_df.groupby("replicate")["start"].min().sort_values()
@@ -1632,7 +1636,6 @@ def plot_parallel_combined(
         "parallel-2": "#F58518",
         "parallel-3": "#54A24B",
     }
-
     for run in runs:
         rdf = df_r[df_r["run"] == run]
         if rdf.empty:
@@ -1642,30 +1645,31 @@ def plot_parallel_combined(
         n_instances = len(groups[0])
         label = f"{n_instances} instance{'s' if n_instances > 1 else ''}"
 
-        cpu_profiles, rss_profiles = [], []
+        cpu_profiles = []
         for group in groups:
             tasks = rdf[rdf["replicate"].isin(group)]
             _, cpus = _concurrent_profile(tasks, col="cpu_cores")
-            _, rsss = _concurrent_profile(tasks, col="rss_gb")
             cpu_profiles.append(cpus)
-            rss_profiles.append(rsss)
 
         norm_t = np.linspace(0, 1, len(cpu_profiles[0]))
+        mean_profile = np.mean(cpu_profiles, axis=0)
+        ax_cpu.plot(norm_t, mean_profile, color=color, linewidth=2, label=label)
+        ax_cpu.fill_between(norm_t, np.min(cpu_profiles, axis=0),
+                            np.max(cpu_profiles, axis=0), color=color, alpha=0.12)
 
-        for ax, profiles in [(ax_cpu, cpu_profiles), (ax_rss, rss_profiles)]:
-            ax.plot(norm_t, np.mean(profiles, axis=0), color=color, linewidth=2, label=label)
-            ax.fill_between(norm_t, np.min(profiles, axis=0),
-                            np.max(profiles, axis=0), color=color, alpha=0.12)
+        mean_cpus = float(mean_profile.mean())
+        ax_cpu.axhline(mean_cpus, color=color, linestyle="--", linewidth=1, alpha=0.6)
+        ax_cpu.annotate(f"{mean_cpus:.1f}",
+                        xy=(1.01, mean_cpus), xycoords=("axes fraction", "data"),
+                        fontsize=9, color=color, fontweight="bold", va="center")
 
-    ax_cpu.set_ylabel("Concurrent CPUs\n(%cpu / 100)")
+    ax_cpu.set_ylabel("Concurrent CPUs (%cpu / 100)")
+    ax_cpu.set_xlabel("Normalised time")
     ax_cpu.legend(title="Concurrent runs")
-    ax_rss.set_ylabel("Concurrent peak\nRSS [GB]")
-    ax_rss.set_xlabel("Normalised time")
-    plt.setp(ax_cpu.get_xticklabels(), visible=False)
 
     # subplot labels
-    for ax, label in [(ax_err, "(a)"), (ax_cpu, "(b)")]:
-        ax.text(-0.12, 1.02, label, transform=ax.transAxes,
+    for ax, lbl in [(ax_err, "(a)"), (ax_cpu, "(b)")]:
+        ax.text(-0.02, 1.02, lbl, transform=ax.transAxes,
                 fontsize=13, fontweight="bold", va="bottom", ha="left")
 
     if save:
