@@ -1020,7 +1020,6 @@ def summarize_run_summary_tables(
             ("session_post_run", "post_run"),
             ("session_post_run_linear_fit", "post_run_linear_fit"),
             ("session_post_run_quadratic_fit", "post_run_quadratic_fit"),
-            ("session_post_run_static_to_TDP", "post_run_static_to_TDP"),
         ):
             pr_path = join(pipeline_path, dir_name)
             if os.path.isdir(pr_path):
@@ -1040,7 +1039,6 @@ def summarize_run_summary_tables(
             ("plugin_post_run", "post_run"),
             ("plugin_post_run_linear_fit", "post_run_linear_fit"),
             ("plugin_post_run_quadratic_fit", "post_run_quadratic_fit"),
-            ("plugin_post_run_static_to_TDP", "post_run_static_to_TDP"),
         ):
             pr_path = join(pipeline_path, dir_name)
             if os.path.isdir(pr_path):
@@ -1105,8 +1103,21 @@ def summarize_run_summary_tables(
                             summarize_execution_trace(p, run_name, machine, pipeline)
                             for p in batch
                         ]
+                        agg = _aggregate_batch_rows(batch_dfs, how)
+                        if len(batch) > 1:
+                            # Recompute concurrent metrics on the combined task set so the
+                            # sweep-line runs across all parallel instances together rather
+                            # than summing per-instance time-weighted means.
+                            raw = pd.concat([pd.read_csv(p) for p in batch], ignore_index=True)
+                            raw[r"%cpu"] /= 100
+                            tsv = time_specific_usage(raw, [r"%cpu", "cpus", "memory", "peak_rss"])
+                            T = tsv["dt"].sum()
+                            agg["cpus_concurrent"]            = (tsv["cpus_in_use"]     * tsv["dt"]).sum() / T
+                            agg["cpu_usage_concurrent[CPUs]"] = (tsv[r"%cpu_in_use"]    * tsv["dt"]).sum() / T
+                            agg["memory_concurrent[GB]"]      = (tsv["memory_in_use"]   * tsv["dt"]).sum() / T / 1e9
+                            agg["peak_rss_concurrent[GB]"]    = (tsv["peak_rss_in_use"] * tsv["dt"]).sum() / T / 1e9
                         summary_dfs[label] = pd.concat(
-                            [summary_dfs[label], _aggregate_batch_rows(batch_dfs, how)],
+                            [summary_dfs[label], agg],
                             ignore_index=True,
                         )
 

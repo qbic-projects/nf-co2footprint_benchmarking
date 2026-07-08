@@ -13,9 +13,8 @@ SUMMARY_FILES = {
 }
 
 MODEL_FILES = {
-    "TDP":           "summary_plugin_post_run_runs.tsv",
-    "Linear fit":    "summary_plugin_post_run_linear_fit_runs.tsv",
-    "Static-to-TDP": "summary_plugin_post_run_static_to_TDP_runs.tsv",
+    "TDP":        "summary_plugin_post_run_runs.tsv",
+    "Linear fit": "summary_plugin_post_run_linear_fit_runs.tsv",
 }
 
 
@@ -83,11 +82,14 @@ def load_all_energy_data(
     if plug.empty:
         return pd.DataFrame()
 
-    rapl_ref = rapl[JOIN + ["num_parallel", "total_energy_consumption[Wh]", "energy_consumption[Wh]"]].rename(columns={
-        "total_energy_consumption[Wh]": "RAPL[Wh]",
-        "energy_consumption[Wh]":       "RAPL_workflow[Wh]",
-    }).copy()
-    rapl_ref["RAPL_baseline[Wh]"] = rapl_ref["RAPL[Wh]"] - rapl_ref["RAPL_workflow[Wh]"]
+    if rapl.empty:
+        rapl_ref = pd.DataFrame(columns=JOIN + ["RAPL[Wh]", "RAPL_workflow[Wh]", "RAPL_baseline[Wh]"])
+    else:
+        rapl_ref = rapl[JOIN + ["num_parallel", "total_energy_consumption[Wh]", "energy_consumption[Wh]"]].rename(columns={
+            "total_energy_consumption[Wh]": "RAPL[Wh]",
+            "energy_consumption[Wh]":       "RAPL_workflow[Wh]",
+        }).copy()
+        rapl_ref["RAPL_baseline[Wh]"] = rapl_ref["RAPL[Wh]"] - rapl_ref["RAPL_workflow[Wh]"]
 
     for wf_col, total_col, out_wf, out_baseline in [
         ("energy_consumption cores[Wh]",  "total_energy_consumption cores[Wh]",  "RAPL_CPU_workflow[Wh]",    "RAPL_CPU_baseline[Wh]"),
@@ -97,11 +99,14 @@ def load_all_energy_data(
             rapl_ref[out_wf]       = rapl[wf_col]
             rapl_ref[out_baseline] = rapl[total_col] - rapl[wf_col]
 
-    wm_ref = wm[JOIN + ["total_energy_consumption[Wh]", "energy_consumption[Wh]"]].rename(columns={
-        "total_energy_consumption[Wh]": "Wattmeter[Wh]",
-        "energy_consumption[Wh]":       "Wattmeter_workflow[Wh]",
-    }).copy()
-    wm_ref["Wattmeter_baseline[Wh]"] = wm_ref["Wattmeter[Wh]"] - wm_ref["Wattmeter_workflow[Wh]"]
+    if wm.empty:
+        wm_ref = pd.DataFrame(columns=JOIN + ["Wattmeter[Wh]", "Wattmeter_workflow[Wh]", "Wattmeter_baseline[Wh]"])
+    else:
+        wm_ref = wm[JOIN + ["total_energy_consumption[Wh]", "energy_consumption[Wh]"]].rename(columns={
+            "total_energy_consumption[Wh]": "Wattmeter[Wh]",
+            "energy_consumption[Wh]":       "Wattmeter_workflow[Wh]",
+        }).copy()
+        wm_ref["Wattmeter_baseline[Wh]"] = wm_ref["Wattmeter[Wh]"] - wm_ref["Wattmeter_workflow[Wh]"]
 
     plug_cols = JOIN + ["total_energy_consumption[Wh]", "energy_consumption CPU[Wh]"]
     if "energy_consumption memory[Wh]" in plug.columns:
@@ -166,6 +171,8 @@ def load_model_comparison_data(
     if "total_energy_consumption memory[Wh]" in rapl.columns:
         rapl_ref["RAPL_memory[Wh]"] = rapl["total_energy_consumption memory[Wh]"].values
         rapl_ref["RAPL_combined[Wh]"] = rapl_ref["RAPL[Wh]"] + rapl_ref["RAPL_memory[Wh]"]
+    if "energy_consumption[Wh]" in rapl.columns:
+        rapl_ref["RAPL_workflow[Wh]"] = rapl["energy_consumption[Wh]"].values
     wm_ref = wm[JOIN + ["total_energy_consumption[Wh]", "energy_consumption[Wh]"]].rename(
         columns={
             "total_energy_consumption[Wh]": "Wattmeter[Wh]",
@@ -207,6 +214,12 @@ def load_model_comparison_data(
         .merge(wm_ref,  on=JOIN, how="left")
     )
 
+    # Derive RAPL baseline from the RAPL summary:
+    #   RAPL_workflow[Wh] = energy_consumption[Wh] (background-subtracted from RAPL summary)
+    #   RAPL_baseline[Wh] = RAPL[Wh] - RAPL_workflow[Wh]
+    if "RAPL_workflow[Wh]" in acc.columns:
+        acc["RAPL_baseline[Wh]"] = acc["RAPL[Wh]"] - acc["RAPL_workflow[Wh]"]
+
     if "runtime[s]" in acc.columns:
         acc["runtime[h]"] = acc["runtime[s]"] / 3600
 
@@ -220,7 +233,6 @@ def load_model_comparison_data(
 
     if "Plugin_CPU[Wh]" in acc.columns:
         cpu = acc["Plugin_CPU[Wh]"]
-        acc["cpu_error_vs_rapl[%]"]      = 100 * (cpu - acc["RAPL[Wh]"])      / acc["RAPL[Wh]"]
         acc["cpu_error_vs_wattmeter[%]"] = 100 * (cpu - acc["Wattmeter[Wh]"]) / acc["Wattmeter[Wh]"]
 
     if "Plugin_memory[Wh]" in acc.columns:
@@ -312,45 +324,35 @@ def compute_accuracy_metrics(error_df: pd.DataFrame) -> pd.DataFrame:
     """
     Aggregate trial-level errors into per (method, pipeline, run, machine) metrics.
 
+    Adds one MPE/MAPE/std_PE column triplet per distinct value found in
+    ``error_df["reference"]`` (e.g. "Wattmeter (workflow)" -> "MPE_Wattmeter (workflow)[%]").
+
     Returns a DataFrame with columns::
 
         method, pipeline, run, num_parallel, machine, n_trials,
-        MPE_RAPL[%], MAPE_RAPL[%], std_PE_RAPL[%],
-        MPE_WM[%],   MAPE_WM[%],   std_PE_WM[%],
-        within_band_fraction
+        MPE_<reference>[%], MAPE_<reference>[%], std_PE_<reference>[%]  (per reference)
     """
+    references = error_df["reference"].unique()
     rows = []
     for (method, pipeline, run, num_parallel, machine), grp in error_df.groupby(
         ["method", "pipeline", "run", "num_parallel", "machine"]
     ):
-        n = len(grp[grp["reference"] == "RAPL"])
-        if n == 0:
-            continue
-
-        def _stats(ref: str):
+        row = {
+            "method":       method,
+            "pipeline":     pipeline,
+            "run":          run,
+            "num_parallel": num_parallel,
+            "machine":      machine,
+            "n_trials":     grp["replicate"].nunique(),
+        }
+        for ref in references:
             errs = grp[grp["reference"] == ref]["signed_error"].values
-            return float(np.mean(errs)), float(np.mean(np.abs(errs))), float(np.std(errs, ddof=1))
-
-        mpe_r, mape_r, std_r = _stats("RAPL")
-        mpe_w, mape_w, std_w = _stats("Wattmeter")
-        wb = grp[grp["reference"] == "within_band"]["signed_error"].values
-        wb_frac = float(np.mean(wb)) if len(wb) > 0 else 0.0
-
-        rows.append({
-            "method":               method,
-            "pipeline":             pipeline,
-            "run":                  run,
-            "num_parallel":         num_parallel,
-            "machine":              machine,
-            "n_trials":             n,
-            "MPE_RAPL[%]":          mpe_r * 100,
-            "MAPE_RAPL[%]":         mape_r * 100,
-            "std_PE_RAPL[%]":       std_r * 100,
-            "MPE_WM[%]":            mpe_w * 100,
-            "MAPE_WM[%]":           mape_w * 100,
-            "std_PE_WM[%]":         std_w * 100,
-            "within_band_fraction": wb_frac,
-        })
+            if len(errs) == 0:
+                continue
+            row[f"MPE_{ref}[%]"]    = float(np.mean(errs)) * 100
+            row[f"MAPE_{ref}[%]"]   = float(np.mean(np.abs(errs))) * 100
+            row[f"std_PE_{ref}[%]"] = float(np.std(errs, ddof=1)) * 100 if len(errs) > 1 else 0.0
+        rows.append(row)
 
     return pd.DataFrame(rows)
 

@@ -122,7 +122,7 @@ out/
 - `co2footprint_data_<timestamp>.yaml` — detailed `nf-co2footprint` session data
 - `ichnos_baseline/`, `ichnos_linear/`, `ichnos_minmax/` — Ichnos output folders,
   each containing `ichnos_<timestamp>-summary.txt`, `-detailed-summary.txt`, `-trace.csv`
-- `post_run/`, `post_run_linear_fit/`, `post_run_quadratic_fit/`, `post_run_static_to_TDP/` —
+- `post_run/`, `post_run_linear_fit/`, `post_run_quadratic_fit/` —
   post-run re-estimation results (JSON provenance files per execution trace)
 
 ## Summary Files
@@ -223,7 +223,7 @@ written during the live run. All values are read directly from the file; not rec
 
 ---
 
-### `summary_session_post_run_runs.tsv` / `…_linear_fit_…` / `…_quadratic_fit_…` / `…_static_to_TDP_…`
+### `summary_session_post_run_runs.tsv` / `…_linear_fit_…` / `…_quadratic_fit_…`
 
 Source: `post_run*/co2footprint_data_<timestamp>.json` — JSON files written by
 `post_run.py`. The original YAML files are **never modified**. Column set is
@@ -235,7 +235,6 @@ power model:
 | `post_run` | `tdp_per_core` — flat TDP per core |
 | `post_run_linear_fit` | `cpu_power_model_linear` — linear polynomial from turbostress |
 | `post_run_quadratic_fit` | `cpu_power_model_quadratic` — quadratic polynomial |
-| `post_run_static_to_TDP` | `cpu_power_model_static_tdp` — static power at 0% to TDP at 100% |
 
 Per-task energy is computed as:
 ```
@@ -329,8 +328,8 @@ Within a batch, numeric columns are aggregated as follows:
 ## Post-Run Re-estimation
 
 `post_run.py` re-runs `nf-co2footprint:postRun` on stored execution traces with an
-alternative CPU power model. Four variants are available: TDP-per-core, linear fit,
-quadratic fit, static-to-TDP.
+alternative CPU power model. Three variants are available: TDP-per-core, linear fit,
+quadratic fit.
 
 ### Machine config (`out/measurements/<machine>/machine_config.json`)
 
@@ -340,8 +339,7 @@ quadratic fit, static-to-TDP.
     "logical_cores": <total logical CPU cores>,
     "memory_gb": <total RAM in GB>,
     "cpu_power_model_linear":     "{coreUsage -> <slope>*coreUsage + <intercept>}",
-    "cpu_power_model_quadratic":  "{coreUsage -> <a>*coreUsage**2 + <b>*coreUsage + <c>}",
-    "cpu_power_model_static_tdp": "{coreUsage -> <static> + <slope>*coreUsage}"
+    "cpu_power_model_quadratic":  "{coreUsage -> <a>*coreUsage**2 + <b>*coreUsage + <c>}"
 }
 ```
 
@@ -370,7 +368,7 @@ uv run python scripts/calculate/post_run.py \
 ```
 
 See [scripts/calculate/run_post_run.sh](scripts/calculate/run_post_run.sh) for a
-script that runs all four variants across all machines and run directories.
+script that runs all three variants across all machines and run directories.
 
 ## Main Scripts
 

@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 # Run nf-co2footprint postRun for all benchmark pipelines on all machines.
 #
-# Four variants per pipeline:
+# Three variants per pipeline:
 #   post_run               -- TDP-based (tdp_per_core from machine_config.json)
 #   post_run_linear_fit    -- linear polynomial (cpu_power_model_linear)
 #   post_run_quadratic_fit -- quadratic polynomial (cpu_power_model_quadratic)
-#   post_run_static_to_TDP -- line from p_static/core at 0% to TDP at 100% (cpu_power_model_static_tdp)
 #
 # Machine configs:
 #   out/measurements/firefly/4.1/machine_config.json
@@ -61,13 +60,6 @@ run_post_run() {
             -o post_run_quadratic_fit \
             -c "$config" \
             --fitted --model-key cpu_power_model_quadratic
-
-        echo "=== $pipeline: static-to-TDP run ==="
-        uv run python "$REPO_ROOT/scripts/calculate/post_run.py" \
-            -i "$base/$pipeline" \
-            -o post_run_static_to_TDP \
-            -c "$config" \
-            --fitted --model-key cpu_power_model_static_tdp
     done
 }
 
@@ -117,4 +109,4 @@ run_post_run \
 #         -c "$RAMSES_CONFIG"
 # done
 
-echo "Done. Results written to post_run/, post_run_linear_fit/, post_run_quadratic_fit/, post_run_static_to_TDP/ inside each pipeline directory."
+echo "Done. Results written to post_run/, post_run_linear_fit/, post_run_quadratic_fit/ inside each pipeline directory."

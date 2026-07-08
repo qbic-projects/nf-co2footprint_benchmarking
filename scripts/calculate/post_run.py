@@ -39,6 +39,7 @@ plugins {{
 co2footprint {{
     // File parameters
     trace {{
+        enabled = true
         file = "{outdir}/co2footprint_trace_{timestamp}.txt"
     }}
     summary {{
@@ -154,32 +155,7 @@ def create_function_from_string(expr_str: str, params: list[str]):
     return eval(f"lambda {param_str}: {expr_str}")
 
 
-def fit_static_tdp_model(ts_dir: str, machine: str, tdp_per_core: float, logical_cores: int) -> str:
-    """
-    Build a static-to-TDP CPU power model from turbostress 0%-load readings.
-
-    Reads the average PkgWatt at 0% CPU stress across three turbostress iterations,
-    divides by logical_cores to get per-core static power, then returns a Groovy
-    closure that draws a straight line from that static value at coreUsage=0 to
-    tdp_per_core at coreUsage=1.
-    """
-    zero_load_watts: list[float] = []
-    for iteration in range(1, 4):
-        path = os.path.join(ts_dir, f"ts-{machine}-{iteration}.csv")
-        with open(path, newline="") as f:
-            for row in csv.DictReader(f):
-                if row["test"] == "CPUStress" and int(row["load"]) == 0:
-                    zero_load_watts.append(float(row["PkgWatt"]))
-
-    if not zero_load_watts:
-        raise ValueError(f"No CPUStress load=0 rows found in turbostress files for machine '{machine}'")
-
-    p_static_per_core = sum(zero_load_watts) / len(zero_load_watts) / logical_cores
-    slope = tdp_per_core - p_static_per_core
-    return "{coreUsage -> " + f"{p_static_per_core:.6f} + {slope:.6f}*coreUsage" + "}"
-
-
-def fit_cpu_power_model(ts_dir: str, machine: str, degree: int = 1) -> str:
+def fit_cpu_power_model(ts_dir: str, machine: str, degree: int = 1, proportional_idle: bool = False) -> str:
     """
     Fit a polynomial CPU power model from turbostress CSV files.
 
@@ -187,6 +163,13 @@ def fit_cpu_power_model(ts_dir: str, machine: str, degree: int = 1) -> str:
     averages CPUStress PkgWatt readings across the three iterations, divides by
     thread count to get per-core watts, and fits a polynomial of `degree` to
     coreUsage [0–1] vs watts-per-core.
+
+    If proportional_idle is True, the idle (load=0) power is redistributed
+    proportionally to coreUsage before fitting: y_prop = y - y_idle + y_idle * coreUsage.
+    This matches the proportional-idle-attribution spline used elsewhere for RAPL/
+    turbostress comparisons (see plot_power_model_curves), and is appropriate for a
+    model meant to attribute power fairly to workflows sharing a cluster node, rather
+    than assuming (as Ichnos does) that a job owns the whole machine's idle draw.
 
     Returns a Groovy-style closure string compatible with the cpu_power_model
     argument, e.g. "{coreUsage -> 1.234*coreUsage**2 + 5.678*coreUsage + 0.910}".
@@ -211,10 +194,15 @@ def fit_cpu_power_model(ts_dir: str, machine: str, degree: int = 1) -> str:
 
     if threads is None:
         raise ValueError(f"No CPUStress rows found in turbostress files for machine '{machine}'")
+    if proportional_idle and 0 not in load_watts:
+        raise ValueError(f"proportional_idle requires a load=0 reading, none found for machine '{machine}'")
 
     loads = sorted(load_watts)
     x = np.array([l / 100.0 for l in loads])
     y = np.array([sum(load_watts[l]) / len(load_watts[l]) / threads for l in loads])
+    if proportional_idle:
+        y_idle = y[loads.index(0)]
+        y = y - y_idle + y_idle * x
     coeffs = np.polyfit(x, y, degree)
 
     terms = []
@@ -346,6 +334,12 @@ def main(
     - optionally, a patched ``session`` block inside that JSON via
       :func:`modify_session`
     """
+    # Resolve to absolute paths up front: the postRun subprocess is launched with
+    # cwd=out_dir below, so any relative --tracePath/--config strings we hand it
+    # would otherwise get re-resolved against that new cwd (silently writing the
+    # trace output to a wrong nested directory that ends up empty).
+    in_dir = os.path.abspath(in_dir)
+
     # Mirror folder structure and get input-output file pairs
     files = find_files(in_dir, target_prefix + r".*")
     print(files)
@@ -433,21 +427,13 @@ if __name__ == "__main__":
                 config_out = json.load(f)
         config_out.pop("cpu_power_model", None)  # remove old key if present
 
-        linear_model = fit_cpu_power_model(args.ts_dir, args.machine, degree=1)
-        print(f"Fitted linear model:    {linear_model}")
+        linear_model = fit_cpu_power_model(args.ts_dir, args.machine, degree=1, proportional_idle=True)
+        print(f"Fitted linear model (proportional idle):    {linear_model}")
         config_out["cpu_power_model_linear"] = linear_model
 
         quadratic_model = fit_cpu_power_model(args.ts_dir, args.machine, degree=2)
         print(f"Fitted quadratic model: {quadratic_model}")
         config_out["cpu_power_model_quadratic"] = quadratic_model
-
-        tdp_per_core = config_out.get("tdp_per_core")
-        logical_cores = config_out.get("logical_cores")
-        if tdp_per_core is None or logical_cores is None:
-            raise ValueError("--fit-cpu-model: machine_config.json must contain tdp_per_core and logical_cores to fit static-to-TDP model")
-        static_tdp_model = fit_static_tdp_model(args.ts_dir, args.machine, tdp_per_core, logical_cores)
-        print(f"Fitted static-to-TDP model: {static_tdp_model}")
-        config_out["cpu_power_model_static_tdp"] = static_tdp_model
 
         with open(args.fit_cpu_model, "w") as f:
             json.dump(config_out, f, indent=4)
