@@ -440,6 +440,7 @@ def summarize_co2session(path: str, run_name: str, machine: str, pipeline: str |
     with open(path, "r") as in_file:
         info = yaml.load(in_file, Loader=LenientSafeLoader)
 
+    # TODO: FIX THIS FOR CONCURRENT Session summary
     values = info["values"] if "values" in info else info["session"]
     if pipeline is None:
         pipeline = os.path.split(os.path.dirname(path))[1]
@@ -1011,7 +1012,7 @@ def summarize_run_summary_tables(
 
         live_session_paths = select_from_list(
             os.listdir(pipeline_path),
-            lambda x: x.startswith("co2footprint_data") and x.endswith(".yaml"),
+            lambda x: x.startswith("co2footprint_data") and (x.endswith(".json") or x.endswith(".yaml") ),
             lambda x: join(pipeline_path, x),
         )
         measurement_paths = add_filled(measurement_paths, "session", live_session_paths)
