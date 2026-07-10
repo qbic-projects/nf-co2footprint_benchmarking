@@ -1,7 +1,7 @@
 # Experiments for benchmarking nf-co2footprint
-version: "4.2"
+version: "4.3"
 out_dir: "/Users/josuacarl/EnergyMeasurements/out"
-server_name: "ramses"
+server_name: "firefly"
 
 # Bluetooth Watt-Meter (Voltcraft SEM6000)
 device_address: "3BE08343-B278-1677-278E-56C8B01E7446"
@@ -25,12 +25,23 @@ general:
   rapl_cmd: "perf stat -e power/energy-pkg/,power_core/energy-core/" # ./measure_PkgWatt.sh
 
 runs:
-#  - run_name: "standard"
-#    repetitions: 6
-  
-  - run_name: "parallel-4"
-    pipeline_runs: [{"name": "taxprofiler", "revision": "1.2.6"}]
-    parallel_runs: 4
+  - run_name: "standard"
+    repetitions: 1
+
+# For RAMSES 10th July:
+#  - run_name: "heavy"
+#    pipeline_runs: [{"name": "rnaseq", "revision": "3.23.0"}]
+#    repetition: 1
+
+#  - run_name: "optimized"
+#    pipeline_runs: [{"name": "rnaseq", "revision": "3.23.0"}]
+#    repetition: 1
+
+
+### --------- OLD
+#  - run_name: "parallel-4"
+#    pipeline_runs: [{"name": "taxprofiler", "revision": "1.2.6"}]
+#    parallel_runs: 4
 
 #  - run_name: "without-plugin"
 #    use_plugin: False
@@ -45,19 +56,20 @@ runs:
 #  - run_name: "parallel-3"
 #    parallel_runs: 3
 
-# 
 #  - run_name: "10GB-memory"
 #    config_additions: "process.memory = '10G'"
-#  
+
 #  - run_name: "100GB-memory"
 #    config_additions: "process.memory = '100G'"
-#
+
 #  - run_name: "16-32"
 #    cores: 16
 #    threads: 32
+
 #  - run_name: "32-32"
 #    cores: 32
 #    threads: 32
+
 #  - run_name: "32-64"
 #    cores: 32
 #    threads: 64
