@@ -11,7 +11,7 @@ remote_nextflow_home: "/home/{user}"
 remote_run_dir: "/home/{user}/measurements"
 
 # Background measurements settings
-measure_background: True
+measure_background: False
 background_name: "rapl"
 background_cmd: "perf stat -e power/energy-pkg/,power/energy-cores/,power/energy-ram/ -o <background_file>.txt sleep 10m"
 
@@ -22,7 +22,7 @@ general:
   steps: ["run", "ichnos", "summary"]
   pull_state: "pull"
   repetitions: 3
-  rapl_cmd: "perf stat -e power/energy-pkg/,power/energy-cores/,power/energy-ram/" # ./measure_PkgWatt.sh
+  rapl_cmd: "NXF_SYNTAX_PARSER=v1 perf stat -e power/energy-pkg/,power/energy-cores/,power/energy-ram/" # ./measure_PkgWatt.sh
 
 runs:
   - run_name: "standard"
