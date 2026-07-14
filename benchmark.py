@@ -6,6 +6,7 @@ Execution:
 python benchmark.py assets/experiments.yaml
 ```
 """
+import time
 import traceback
 import argparse
 import asyncio
@@ -36,6 +37,7 @@ from scripts.visualize.visualize import plot_summary_box_arrows
 # ARGUMENTS
 parser = argparse.ArgumentParser("nf-co2footprint benchmark")
 parser.add_argument("--experiments")
+parser.add_argument("--start_time")
 parser.add_argument("--auto_login", action="store_true", help="Whether to automatically login to the server or use sshpass. If not set, the user will be prompted for the password.")
 
 metadata_recorder = Metadata_Recorder()
@@ -166,7 +168,15 @@ async def run_benchmark(
 def get_env_var(name: str, env: dict):
     return os.environ.get(name) or env.get(name)
 
-async def main(experiments_path: str, auto_login: bool):
+def wait_until(start_time_str: str):
+    if start_time_str:
+        now = datetime.now()
+        start_time = datetime.fromisoformat(start_time_str).replace(tzinfo=None)
+        if (start_time.timestamp() > now.timestamp()):
+            difference = (start_time - now)
+            time.sleep( difference.total_seconds() )
+
+async def main(experiments_path: str, start_time_str: str, auto_login: bool):
     step = "setup"
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     try:
@@ -184,7 +194,9 @@ async def main(experiments_path: str, auto_login: bool):
             password = None
             ssh_pass_cmd = []
 
-        
+        # Wait until set timestamp        
+        wait_until(start_time_str)
+
         # Define experiment options
         experiment_options = format_dict(read_yaml(experiments_path), {"address": address, "user": user, "password": password})
         experiment_options = put_if_absent(experiment_options, "measurement_out_dir", join(experiment_options["out_dir"], "measurements"))
@@ -326,4 +338,4 @@ async def main(experiments_path: str, auto_login: bool):
 
 if __name__ == "__main__":
     args = parser.parse_args()
-    asyncio.run(main(args.experiments, args.auto_login))
+    asyncio.run(main(args.experiments, args.start_time, args.auto_login))
