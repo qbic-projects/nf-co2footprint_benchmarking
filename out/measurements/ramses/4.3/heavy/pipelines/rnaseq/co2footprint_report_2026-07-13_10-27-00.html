@@ -1018,7 +1018,7 @@
       }
       function make_ci_plot() {
         let ci_plot_data = []
-        const accumulatedEnergyList= accumulate_over_tasks('energy_consumption')
+        const accumulatedEnergyList= accumulate_over_tasks('energy_consumption').map( num => num /1000)
         let ciRecords = new Map()
         for (let [key, value] of Object.entries(window.ciRecords)) {
           ciRecords.set(new Date(key), value)
@@ -1311,24 +1311,25 @@
           if (recommendedMemory) {
             let runtimeH = ((findValue(taskEvent.task.complete) || 0) - (findValue(taskEvent.task.start) || 0)) / 3_600_000
             let hypotheticalMemoryEnergy = powerdrawMem * recommendedMemory * runtimeH
+            let memoryEnergy = findValue(taskEvent.task.raw_energy_memory)
             let taskId = findValue(taskEvent.task.task_id)
             timeStepsList.push(taskEvent.time)
             customDataList.push({task_id: taskId, process: processName})
             accumulatedMemoryEnergyList.push(currentMemoryEnergy)
             accumulatedHypotheticalMemoryEnergyList.push(currentHypotheticalMemoryEnergy)
             if (taskEvent.eventType === 'start') {
-              currentMemoryEnergy += findValue(taskEvent.task.raw_energy_memory)
+              currentMemoryEnergy += memoryEnergy
               currentHypotheticalMemoryEnergy += hypotheticalMemoryEnergy
             }
             else if (taskEvent.eventType === 'complete') {
-              currentMemoryEnergy -= findValue(taskEvent.task.raw_energy_memory)
+              currentMemoryEnergy -= memoryEnergy
               currentHypotheticalMemoryEnergy -= hypotheticalMemoryEnergy
+              savedEnergy += memoryEnergy - hypotheticalMemoryEnergy
             }
             timeStepsList.push(taskEvent.time)
             customDataList.push({task_id: taskId, process: processName})
             accumulatedMemoryEnergyList.push(currentMemoryEnergy)
             accumulatedHypotheticalMemoryEnergyList.push(currentHypotheticalMemoryEnergy)
-            savedEnergy += currentMemoryEnergy-currentHypotheticalMemoryEnergy
           }
         })
         if (timeStepsList.length === 0) return null
@@ -1390,7 +1391,7 @@
           hovermode: 'closest',
           hoverlabel: HOVERLABEL,
         }
-        return Plotly.newPlot('memory-optimization-plot', memory_plot_data, layout, { responsive: true }), savedEnergy
+        return [Plotly.newPlot('memory-optimization-plot', memory_plot_data, layout, { responsive: true }), savedEnergy]
       }
       let blockRelayout = false
       function mirrorLayout(targetPlotDiv, eventData) {
@@ -1455,8 +1456,9 @@
         let memoryOptimizationPlot = document.createElement('div')
         memoryOptimizationPlot.id = 'memory-optimization-plot'
         let memoryOptimizationText = document.createElement('p')
+        memoryOptimizationText.id = 'memory-optimization-text'
         memoryOptimizationText.classList.add('mt-3', 'mb-3')
-        memoryOptimizationText.innerHTML = 'The primary trace (' + 'raw_energy_memory'.italics() + ') shows the actual memory-attributed energy consumption per task (in Wh).' +
+        memoryOptimizationText.innerHTML = 'The primary trace (' + 'raw_energy_memory'.italics() + ') shows the actual memory-attributed energy consumption per task (in Wh). ' +
             'The alternative trace (' + 'hypothetical energy'.italics() + ') shows what the energy would be if each task used the maximum RSS observed by any task in its process plus and additional 20% to account for variation.'
         return [memoryOptimizationDiv, memoryOptimizationPlot, memoryOptimizationText]
       }
@@ -1481,9 +1483,9 @@
         }
         let optimizationPromises = []
         if (window.data.memoryRecommendations?.size > 0) {
-          let memoryOptimizationPlot, savedEnergy = make_memory_optimization_plot()
-          optimizationPromises.push( memoryOptimizationPlot )
-          document.getElementById('memory-optimization-text').innerHTML += ' Applying the following config can save up to ' + Math.round(savedEnergy * 1000) / 1000 + ' Wh of energy:'
+          let memoryOptimizationPlotResults = make_memory_optimization_plot()
+          optimizationPromises.push( memoryOptimizationPlotResults[0] )
+          document.getElementById('memory-optimization-text').innerHTML += ' Applying the following config can save up to ' + Math.round(memoryOptimizationPlotResults[1] * 1000) / 1000 + ' Wh of energy:'
         }
         return optimizationPromises
       }
