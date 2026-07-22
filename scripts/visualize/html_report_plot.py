@@ -152,41 +152,64 @@ def _make_ci_energy_plot(data, ci_color, en_color):
     ci_trace = go.Scatter(
         x=data["time"],
         y=data["ci"],
-        mode="lines",
-        line=dict(shape="hv", width=2.5, color=ci_color),
-        name="CI",
-        hovertemplate="<b>CI</b><br>%{y:.1f} g/kWh<extra></extra>",
+        line=dict(shape="hv", width=3, color=ci_color),
+        name="Carbon intensity",
+        hovertemplate="<b>Carbon intensity</b><br>%{y:.1f} g/kWh<extra></extra>",
     )
     energy_trace = go.Scatter(
         x=data["time"],
         y=data["energy"],
-        name="Energy",
+        name="Energy consumption",
         fill="tozeroy",
         yaxis="y2",
-        fillcolor=f"rgba(255, 140, 0, 0.25)",
-        line=dict(shape="hv", width=2.5, color=en_color),
-        hovertemplate="<b>Energy</b><br>%{y:.2f} Wh<extra></extra>",
+        fillcolor="rgba(244, 162, 31, 0.24)",
+        line=dict(shape="hv", width=1.8, color=en_color),
+        hovertemplate="<b>Energy</b><br>%{y:.4f} kWh<extra></extra>",
     )
     fig = go.Figure(data=[ci_trace, energy_trace])
     fig.update_layout(
+        title=dict(text="Carbon intensity & energy over time"),
         template="simple_white",
         height=320,
-        margin=dict(l=140, r=100, t=30, b=20),
-        plot_bgcolor="white",
+        margin=dict(l=140, r=100, t=40, b=60),
+        plot_bgcolor="#FCFEFF",
+        paper_bgcolor="#FFFFFF",
+        legend=dict(
+            x=0.99, y=0.99, xanchor="right", yanchor="top",
+            bgcolor="rgba(255,255,255,0.80)",
+            bordercolor="rgba(36,64,87,0.20)",
+            borderwidth=1,
+        ),
         yaxis=dict(
-            title=dict(text="CI (g/kWh)", font_color=ci_color),
-            tickfont_color=ci_color,
-            gridcolor="rgba(36,64,87,0.08)",
+            title=dict(text="Carbon intensity (g/kWh)", font=dict(color="#000000")),
+            rangemode="tozero",
+            zeroline=True,
+            gridcolor="hsla(195, 83%, 30%, 0.12)",
         ),
         yaxis2=dict(
-            title=dict(text="Energy (Wh)", font_color=en_color),
-            tickfont_color=en_color,
+            title=dict(text="Energy (kWh)", font=dict(color="#000000")),
+            rangemode="tozero",
             overlaying="y",
             side="right",
+            automargin=True,
             showgrid=False,
+            zeroline=False,
+        ),
+        hovermode="x unified",
+        hoverlabel=dict(
+            bgcolor="rgba(28, 48, 66, 0.92)",
+            bordercolor="rgba(28, 48, 66, 0.0)",
+            font=dict(size=12, color="#FFFFFF"),
+            align="left",
         ),
     )
-    fig.update_xaxes(type="date", gridcolor="rgba(36,64,87,0.08)")
+    fig.update_xaxes(
+        type="date",
+        gridcolor="rgba(36,64,87,0.08)",
+        zeroline=False,
+        showline=False,
+        ticklabelstandoff=10,
+    )
     return fig
 
 
@@ -194,40 +217,63 @@ def _make_memory_plot(data, allocated_color, hypothetical_color):
     """
     Create a memory optimization plot with Plotly.
 
-    y-axis: Memory energy (Wh)
-    - Allocated: solid step line
-    - Hypothetical: dashed step line
+    y-axis: Memory Energy (Wh)
+    - Allocated: step line (filled)
+    - Hypothetical: step line (filled)
 
     Returns a plotly graph_objects.Figure.
     """
     allocated_trace = go.Scatter(
         x=data["time"],
         y=data["allocated"],
-        mode="lines",
-        line=dict(shape="hv", width=2.5, color=allocated_color),
-        name="Allocated",
-        hovertemplate="<b>Allocated</b><br>%{y:.2f} Wh<extra></extra>",
+        line=dict(shape="hv", width=3, color="#0D6A8A"),
+        name="Allocated energy consumption",
+        fill="tozeroy",
+        fillcolor="rgba(13, 106, 138, 0.24)",
+        hovertemplate="<b>Allocated energy consumption</b><br>Energy: %{y:.5f} Wh<extra></extra>",
     )
     hypothetical_trace = go.Scatter(
         x=data["time"],
         y=data["hypothetical"],
-        mode="lines",
-        line=dict(shape="hv", width=2.5, color=hypothetical_color, dash="dash"),
-        name="Hypothetical",
-        hovertemplate="<b>Hypothetical</b><br>%{y:.2f} Wh<extra></extra>",
+        line=dict(shape="hv", width=3, color="#E76F51"),
+        name="Hypothetical energy consumption",
+        fill="tozeroy",
+        fillcolor="rgba(231, 111, 81, 0.24)",
+        hovertemplate="<b>Hypothetical energy consumption</b><br>Energy: %{y:.5f} Wh<extra></extra>",
     )
     fig = go.Figure(data=[allocated_trace, hypothetical_trace])
     fig.update_layout(
+        title=dict(text="Memory optimization"),
         template="simple_white",
-        height=280,
-        margin=dict(l=140, r=100, t=30, b=20),
-        plot_bgcolor="white",
+        height=320,
+        margin=dict(l=140, r=100, t=40, b=60),
+        plot_bgcolor="#FCFEFF",
+        paper_bgcolor="#FFFFFF",
         yaxis=dict(
-            title=dict(text="Memory energy (Wh)"),
-            gridcolor="rgba(36,64,87,0.08)",
+            title=dict(text="Memory Energy (Wh)"),
+            rangemode="tozero",
+        ),
+        legend=dict(
+            x=0.99, y=0.99, xanchor="right", yanchor="top",
+            bgcolor="rgba(255,255,255,0.80)",
+            bordercolor="rgba(36,64,87,0.20)",
+            borderwidth=1,
+        ),
+        showlegend=True,
+        hovermode="closest",
+        hoverlabel=dict(
+            bgcolor="rgba(28, 48, 66, 0.92)",
+            bordercolor="rgba(28, 48, 66, 0.0)",
+            font=dict(size=12, color="#FFFFFF"),
+            align="left",
         ),
     )
-    fig.update_xaxes(type="date", gridcolor="rgba(36,64,87,0.08)")
+    fig.update_xaxes(
+        type="date",
+        gridcolor="rgba(36,64,87,0.08)",
+        zeroline=False,
+        showline=False,
+    )
     return fig
 
 
@@ -253,8 +299,9 @@ def plot_combined_report(data_left, data_right, output_path=None):
         raise ValueError("Both JSON files must contain at least one valid run in hasPart[].")
 
     # Colors matching HTML report palette
-    ci_color = "darkblue"
-    energy_color = "darkorange"
+    ci_color = "#0D6A8A"
+    energy_color = "#F4A21F"
+    hypo_color = "#E76F51"
 
     # ---- Build stepwise data for both datasets ----
     data_left_ci = _build_ci_stepwise_data(events_left, wf_ci_left)
@@ -295,20 +342,21 @@ def plot_combined_report(data_left, data_right, output_path=None):
         specs=specs,
     )
 
-    # ---- Helper to add CI+Energry traces to a subplot with dual y-axis ----
+    # ---- Helper to add CI+Energy traces to a subplot with dual y-axis ----
     def add_ci_energy(scatter_x, scatter_ci, scatter_energy, row, col):
-        """Add CI (y) and Energy (y2) traces to a subplot."""
+        """Add CI (yaxis) and Energy (overlaying yaxis) traces to a subplot."""
         sub.add_trace(go.Scatter(
             x=scatter_x, y=scatter_ci,
-            mode="lines", line=dict(shape="hv", width=2.5, color=ci_color),
-            name="CI", hovertemplate="<b>CI</b><br>%{y:.1f} g/kWh<extra></extra>",
+            line=dict(shape="hv", width=3, color="#0D6A8A"),
+            name="Carbon intensity",
+            hovertemplate="<b>Carbon intensity</b><br>%{y:.1f} g/kWh<extra></extra>",
         ), row=row, col=col)
         sub.add_trace(go.Scatter(
             x=scatter_x, y=scatter_energy,
-            mode="lines", fill="tozeroy", fillcolor="rgba(255, 140, 0, 0.25)",
-            line=dict(shape="hv", width=2.5, color=energy_color),
-            name="Energy", yaxis="y2",
-            hovertemplate="<b>Energy</b><br>%{y:.2f} Wh<extra></extra>",
+            fill="tozeroy", fillcolor="rgba(244, 162, 31, 0.24)",
+            line=dict(shape="hv", width=1.8, color="#F4A21F"),
+            name="Energy consumption", yaxis="y2",
+            hovertemplate="<b>Energy</b><br>%{y:.4f} kWh<extra></extra>",
         ), row=row, col=col, secondary_y=True)
 
     # ---- Helper to add memory traces ----
@@ -316,16 +364,20 @@ def plot_combined_report(data_left, data_right, output_path=None):
         """Add Allocated and Hypothetical traces to a subplot."""
         sub.add_trace(go.Scatter(
             x=scatter_x, y=scatter_alloc,
-            mode="lines", line=dict(shape="hv", width=2.5, color=ci_color),
-            name="Allocated", hovertemplate="<b>Allocated</b><br>%{y:.2f} Wh<extra></extra>",
+            fill="tozeroy", fillcolor="rgba(13, 106, 138, 0.24)",
+            line=dict(shape="hv", width=3, color="#0D6A8A"),
+            name="Allocated energy consumption",
+            hovertemplate="<b>Allocated energy consumption</b><br>Energy: %{y:.5f} Wh<extra></extra>",
         ), row=row, col=col)
         sub.add_trace(go.Scatter(
             x=scatter_x, y=scatter_hypo,
-            mode="lines", line=dict(shape="hv", width=2.5, color=energy_color, dash="dash"),
-            name="Hypothetical", hovertemplate="<b>Hypothetical</b><br>%{y:.2f} Wh<extra></extra>",
+            fill="tozeroy", fillcolor="rgba(231, 111, 81, 0.24)",
+            line=dict(shape="hv", width=3, color="#E76F51"),
+            name="Hypothetical energy consumption",
+            hovertemplate="<b>Hypothetical energy consumption</b><br>Energy: %{y:.5f} Wh<extra></extra>",
         ), row=row, col=col)
 
-    # ---- Row 0: CI plots (row=1 in Plotly) ----
+    # ---- Row 0: CI plots (dual y-axis: CI right, Energy overlaying at right) ----
     add_ci_energy(
         data_left_ci["time"], data_left_ci["ci"], data_left_ci["energy"],
         row=1, col=1,
@@ -335,7 +387,29 @@ def plot_combined_report(data_left, data_right, output_path=None):
         row=1, col=2,
     )
 
-    # ---- Row 1: Memory plots (row=2 in Plotly) ----
+    # Row 0 primary y-axis: CI (left) — both columns
+    sub.update_yaxes(
+        title=dict(text="Carbon intensity (g/kWh)", font=dict(color="#000000")),
+        rangemode="tozero",
+        zeroline=True,
+        gridcolor="hsla(195, 83%, 30%, 0.12)",
+        row=1,
+    )
+    # Row 0 secondary y-axis: Energy (right) — both columns
+    sub.update_yaxes(
+        title=dict(text="Energy (kWh)", font=dict(color="#000000")),
+        rangemode="tozero",
+        overlaying="y",
+        side="right",
+        automargin=True,
+        showgrid=False,
+        zeroline=False,
+        visible=True,
+        secondary_y=True,
+        row=1,
+    )
+
+    # Row 1: Memory plots (no secondary y)
     add_memory(
         data_left_mem["time"], data_left_mem["allocated"], data_left_mem["hypothetical"],
         row=2, col=1,
@@ -345,65 +419,42 @@ def plot_combined_report(data_left, data_right, output_path=None):
         row=2, col=2,
     )
 
-    # ---- Apply y-axis settings ----
-    # Row 0 primary y-axis: CI
+    # Row 1 primary y-axis: Memory Energy (left) — both columns
     sub.update_yaxes(
-        title=dict(text="CI (g/kWh)", font_color=ci_color),
-        tickfont_color=ci_color,
+        title=dict(text="Memory Energy (Wh)"),
+        rangemode="tozero",
         gridcolor="rgba(36,64,87,0.08)",
-        row=1, col=1,
-    )
-    # Row 0 secondary y-axis: Energy (overlaying)
-    sub.update_yaxes(
-        title=dict(text="Energy (Wh)", font_color=energy_color),
-        tickfont_color=energy_color,
-        overlaying="y",
-        side="right",
-        showgrid=False,
-        secondary_y=True,
-        row=1, col=1,
+        row=2,
     )
 
-    # Hide right column y-axes for row 0
-    sub.update_yaxes(visible=False, row=1, col=2)
-    sub.update_yaxes(visible=False, row=1, col=2, secondary_y=True)
-
-    # Row 1 primary y-axis: Memory energy
-    sub.update_yaxes(
-        title=dict(text="Memory energy (Wh)"),
-        gridcolor="rgba(36,64,87,0.08)",
-        row=2, col=1,
-    )
-
-    # Hide right column for row 1
-    sub.update_yaxes(visible=False, row=2, col=2)
-
-    # ---- Apply y-axis range sync ----
+    # Apply y-axis range sync
     sub.update_yaxes(
         range=[0, ci_hi + (ci_hi - min(ci_vals)) * pad],
-        row=1, col=1,
+        row=1,
     )
     sub.update_yaxes(
         range=[0, en_hi + (en_hi - en_lo) * pad],
         overlaying="y",
         side="right",
         secondary_y=True,
-        row=1, col=1,
+        row=1,
     )
     sub.update_yaxes(
         range=[0, mem_hi + (mem_hi - min(mem_vals)) * pad],
-        row=2, col=1,
-    )
-
-    # ---- Configure x-axis ----
-    sub.update_xaxes(
-        type="date",
-        tickformat="%m-%d %H:%M",
-        gridcolor="rgba(36,64,87,0.08)",
         row=2,
     )
 
-    # ---- Title ----
+    # ---- Configure x-axis (shared vertically per column) ----
+    sub.update_xaxes(
+        type="date",
+        tickformat="%Y-%m-%d %H:%M",
+        gridcolor="rgba(36,64,87,0.08)",
+        zeroline=False,
+        showline=False,
+        ticklabelstandoff=10,
+    )
+
+    # ---- Title and overall layout ----
     sub.update_layout(
         title={
             "text": "CI & Memory Optimization — Comparison",
@@ -415,9 +466,10 @@ def plot_combined_report(data_left, data_right, output_path=None):
         },
         height=720,
         width=1400,
-        margin=dict(l=100, r=100, t=80, b=60),
+        margin=dict(l=140, r=100, t=40, b=60),
+        plot_bgcolor="#FCFEFF",
+        paper_bgcolor="#FFFFFF",
         template="simple_white",
-        plot_bgcolor="white",
     )
 
     if output_path:
