@@ -84,9 +84,9 @@ def _extract_events(data: dict[str, Any], powerdraw_memory: float|None = None) -
                 max_process_peak_rss = max(max_process_peak_rss, _find(task, "peak_rss"))
             
             # Calculate hypothetical energy
-            peak_rss_gb = max_process_peak_rss / (1000**3)
+            memory_recommendation_gb = (max_process_peak_rss / (1000**3)) * 1.2
             for task_value in task_values:
-                hypothetical_energy = powerdraw_memory * peak_rss_gb * task_value["duration_h"]
+                hypothetical_energy = powerdraw_memory * memory_recommendation_gb * task_value["duration_h"]
                 task_value["hypothetical_energy"] = hypothetical_energy
                 events.append(task_value)
         elif workflow_level != "task":
@@ -97,7 +97,7 @@ def _extract_events(data: dict[str, Any], powerdraw_memory: float|None = None) -
     return events
 
 
-def _build_ci_stepwise_data(events, wf_ci):
+def _build_ci_stepwise_data(events):
     """
     Build stepwise data for the CI+energy plot via sweep.
 
@@ -110,7 +110,7 @@ def _build_ci_stepwise_data(events, wf_ci):
 
     for event in events:
         cumulative_energy += event["energy_consumption"]
-        ci_val = event["carbon_intensity"] or wf_ci
+        ci_val = event["carbon_intensity"] or ci[-1]
 
         time.append(event["time"])
         ci.append(ci_val)
@@ -140,19 +140,17 @@ def _build_memory_stepwise_data(events):
     return {"time": time, "allocated": alloc, "hypothetical": hypo}
 
 
-def _make_ci_energy_plot(data, ci_color, en_color):
+def _make_ci_energy_plot(data):
     """
-    Create a CI + energy plot with dual y-axes using Plotly.
+    Return CI and Energy traces for embedding in a subplot.
 
     Left y-axis:  Carbon intensity (g/kWh)  — step line
     Right y-axis: Energy (Wh)               — filled area + step line
-
-    Returns a plotly graph_objects.Figure.
     """
     ci_trace = go.Scatter(
         x=data["time"],
         y=data["ci"],
-        line=dict(shape="hv", width=3, color=ci_color),
+        line=dict(shape="hv", width=3, color="#0D6A8A"),
         name="Carbon intensity",
         hovertemplate="<b>Carbon intensity</b><br>%{y:.1f} g/kWh<extra></extra>",
     )
@@ -161,67 +159,18 @@ def _make_ci_energy_plot(data, ci_color, en_color):
         y=data["energy"],
         name="Energy consumption",
         fill="tozeroy",
-        yaxis="y2",
         fillcolor="rgba(244, 162, 31, 0.24)",
-        line=dict(shape="hv", width=1.8, color=en_color),
+        line=dict(shape="hv", width=1.8, color="#F4A21F"),
         hovertemplate="<b>Energy</b><br>%{y:.4f} kWh<extra></extra>",
     )
-    fig = go.Figure(data=[ci_trace, energy_trace])
-    fig.update_layout(
-        title=dict(text="Carbon intensity & energy over time"),
-        template="simple_white",
-        height=320,
-        margin=dict(l=140, r=100, t=40, b=60),
-        plot_bgcolor="#FCFEFF",
-        paper_bgcolor="#FFFFFF",
-        legend=dict(
-            x=0.99, y=0.99, xanchor="right", yanchor="top",
-            bgcolor="rgba(255,255,255,0.80)",
-            bordercolor="rgba(36,64,87,0.20)",
-            borderwidth=1,
-        ),
-        yaxis=dict(
-            title=dict(text="Carbon intensity (g/kWh)", font=dict(color="#000000")),
-            rangemode="tozero",
-            zeroline=True,
-            gridcolor="hsla(195, 83%, 30%, 0.12)",
-        ),
-        yaxis2=dict(
-            title=dict(text="Energy (kWh)", font=dict(color="#000000")),
-            rangemode="tozero",
-            overlaying="y",
-            side="right",
-            automargin=True,
-            showgrid=False,
-            zeroline=False,
-        ),
-        hovermode="x unified",
-        hoverlabel=dict(
-            bgcolor="rgba(28, 48, 66, 0.92)",
-            bordercolor="rgba(28, 48, 66, 0.0)",
-            font=dict(size=12, color="#FFFFFF"),
-            align="left",
-        ),
-    )
-    fig.update_xaxes(
-        type="date",
-        gridcolor="rgba(36,64,87,0.08)",
-        zeroline=False,
-        showline=False,
-        ticklabelstandoff=10,
-    )
-    return fig
+    return [ci_trace, energy_trace]
 
 
-def _make_memory_plot(data, allocated_color, hypothetical_color):
+def _make_memory_plot(data):
     """
-    Create a memory optimization plot with Plotly.
+    Return memory Allocated and Hypothetical traces for embedding in a subplot.
 
-    y-axis: Memory Energy (Wh)
-    - Allocated: step line (filled)
-    - Hypothetical: step line (filled)
-
-    Returns a plotly graph_objects.Figure.
+    y-axis: Memory Energy (Wh), range [0, tozero]
     """
     allocated_trace = go.Scatter(
         x=data["time"],
@@ -241,40 +190,7 @@ def _make_memory_plot(data, allocated_color, hypothetical_color):
         fillcolor="rgba(231, 111, 81, 0.24)",
         hovertemplate="<b>Hypothetical energy consumption</b><br>Energy: %{y:.5f} Wh<extra></extra>",
     )
-    fig = go.Figure(data=[allocated_trace, hypothetical_trace])
-    fig.update_layout(
-        title=dict(text="Memory optimization"),
-        template="simple_white",
-        height=320,
-        margin=dict(l=140, r=100, t=40, b=60),
-        plot_bgcolor="#FCFEFF",
-        paper_bgcolor="#FFFFFF",
-        yaxis=dict(
-            title=dict(text="Memory Energy (Wh)"),
-            rangemode="tozero",
-        ),
-        legend=dict(
-            x=0.99, y=0.99, xanchor="right", yanchor="top",
-            bgcolor="rgba(255,255,255,0.80)",
-            bordercolor="rgba(36,64,87,0.20)",
-            borderwidth=1,
-        ),
-        showlegend=True,
-        hovermode="closest",
-        hoverlabel=dict(
-            bgcolor="rgba(28, 48, 66, 0.92)",
-            bordercolor="rgba(28, 48, 66, 0.0)",
-            font=dict(size=12, color="#FFFFFF"),
-            align="left",
-        ),
-    )
-    fig.update_xaxes(
-        type="date",
-        gridcolor="rgba(36,64,87,0.08)",
-        zeroline=False,
-        showline=False,
-    )
-    return fig
+    return [allocated_trace, hypothetical_trace]
 
 
 def plot_combined_report(data_left, data_right, output_path=None):
@@ -287,10 +203,6 @@ def plot_combined_report(data_left, data_right, output_path=None):
     Shared x-axis across all 4 cells.
     y-axes sync: both datasets share the same scale per row.
     """
-    # --- Workflow-level metadata ---
-    wf_ci_left = float(_find(data_left, "carbon_intensity") or 0)
-    wf_ci_right = float(_find(data_right, "carbon_intensity") or 0)
-
     # --- Per-run data ---
     events_left = _extract_events(data_left)
     events_right = _extract_events(data_right)
@@ -301,12 +213,11 @@ def plot_combined_report(data_left, data_right, output_path=None):
     # Colors matching HTML report palette
     ci_color = "#0D6A8A"
     energy_color = "#F4A21F"
-    hypo_color = "#E76F51"
 
     # ---- Build stepwise data for both datasets ----
-    data_left_ci = _build_ci_stepwise_data(events_left, wf_ci_left)
+    data_left_ci = _build_ci_stepwise_data(events_left)
     data_left_mem = _build_memory_stepwise_data(events_left)
-    data_right_ci = _build_ci_stepwise_data(events_right, wf_ci_right)
+    data_right_ci = _build_ci_stepwise_data(events_right)
     data_right_mem = _build_memory_stepwise_data(events_right)
 
     # ---- Extract data for y-axis sync ----
@@ -321,9 +232,6 @@ def plot_combined_report(data_left, data_right, output_path=None):
     pad = 0.08
 
     # ---- Create 2x2 subplots ----
-    # The specs arg tells Plotly which subplots use secondary_y
-    # Row 0: both cols use secondary_y for dual y-axis
-    # Row 1: both cols do NOT use secondary_y (memory plots)
     specs = [
         [{"secondary_y": True}, {"secondary_y": True}],
         [{"secondary_y": False}, {"secondary_y": False}],
@@ -342,52 +250,25 @@ def plot_combined_report(data_left, data_right, output_path=None):
         specs=specs,
     )
 
-    # ---- Helper to add CI+Energy traces to a subplot with dual y-axis ----
-    def add_ci_energy(scatter_x, scatter_ci, scatter_energy, row, col):
-        """Add CI (yaxis) and Energy (overlaying yaxis) traces to a subplot."""
-        sub.add_trace(go.Scatter(
-            x=scatter_x, y=scatter_ci,
-            line=dict(shape="hv", width=3, color="#0D6A8A"),
-            name="Carbon intensity",
-            hovertemplate="<b>Carbon intensity</b><br>%{y:.1f} g/kWh<extra></extra>",
-        ), row=row, col=col)
-        sub.add_trace(go.Scatter(
-            x=scatter_x, y=scatter_energy,
-            fill="tozeroy", fillcolor="rgba(244, 162, 31, 0.24)",
-            line=dict(shape="hv", width=1.8, color="#F4A21F"),
-            name="Energy consumption", yaxis="y2",
-            hovertemplate="<b>Energy</b><br>%{y:.4f} kWh<extra></extra>",
-        ), row=row, col=col, secondary_y=True)
+    # ---- Build traces from helper functions and add to subplots ----
+    left_ci_traces = _make_ci_energy_plot(data_left_ci)
+    right_ci_traces = _make_ci_energy_plot(data_right_ci)
+    left_mem_traces = _make_memory_plot(data_left_mem)
+    right_mem_traces = _make_memory_plot(data_right_mem)
 
-    # ---- Helper to add memory traces ----
-    def add_memory(scatter_x, scatter_alloc, scatter_hypo, row, col):
-        """Add Allocated and Hypothetical traces to a subplot."""
-        sub.add_trace(go.Scatter(
-            x=scatter_x, y=scatter_alloc,
-            fill="tozeroy", fillcolor="rgba(13, 106, 138, 0.24)",
-            line=dict(shape="hv", width=3, color="#0D6A8A"),
-            name="Allocated energy consumption",
-            hovertemplate="<b>Allocated energy consumption</b><br>Energy: %{y:.5f} Wh<extra></extra>",
-        ), row=row, col=col)
-        sub.add_trace(go.Scatter(
-            x=scatter_x, y=scatter_hypo,
-            fill="tozeroy", fillcolor="rgba(231, 111, 81, 0.24)",
-            line=dict(shape="hv", width=3, color="#E76F51"),
-            name="Hypothetical energy consumption",
-            hovertemplate="<b>Hypothetical energy consumption</b><br>Energy: %{y:.5f} Wh<extra></extra>",
-        ), row=row, col=col)
+    # Row 0: CI + Energy traces (row=1 in Plotly, secondary_y for energy)
+    sub.add_trace(left_ci_traces[0], row=1, col=1)
+    sub.add_trace(left_ci_traces[1], row=1, col=1, secondary_y=True)
+    sub.add_trace(right_ci_traces[0], row=1, col=2)
+    sub.add_trace(right_ci_traces[1], row=1, col=2, secondary_y=True)
 
-    # ---- Row 0: CI plots (dual y-axis: CI right, Energy overlaying at right) ----
-    add_ci_energy(
-        data_left_ci["time"], data_left_ci["ci"], data_left_ci["energy"],
-        row=1, col=1,
-    )
-    add_ci_energy(
-        data_right_ci["time"], data_right_ci["ci"], data_right_ci["energy"],
-        row=1, col=2,
-    )
+    # Row 1: Memory traces (row=2 in Plotly)
+    sub.add_trace(left_mem_traces[0], row=2, col=1)
+    sub.add_trace(left_mem_traces[1], row=2, col=1)
+    sub.add_trace(right_mem_traces[0], row=2, col=2)
+    sub.add_trace(right_mem_traces[1], row=2, col=2)
 
-    # Row 0 primary y-axis: CI (left) — both columns
+    # ---- Y-axis titles ----
     sub.update_yaxes(
         title=dict(text="Carbon intensity (g/kWh)", font=dict(color="#000000")),
         rangemode="tozero",
@@ -395,7 +276,6 @@ def plot_combined_report(data_left, data_right, output_path=None):
         gridcolor="hsla(195, 83%, 30%, 0.12)",
         row=1,
     )
-    # Row 0 secondary y-axis: Energy (right) — both columns
     sub.update_yaxes(
         title=dict(text="Energy (kWh)", font=dict(color="#000000")),
         rangemode="tozero",
@@ -408,18 +288,6 @@ def plot_combined_report(data_left, data_right, output_path=None):
         secondary_y=True,
         row=1,
     )
-
-    # Row 1: Memory plots (no secondary y)
-    add_memory(
-        data_left_mem["time"], data_left_mem["allocated"], data_left_mem["hypothetical"],
-        row=2, col=1,
-    )
-    add_memory(
-        data_right_mem["time"], data_right_mem["allocated"], data_right_mem["hypothetical"],
-        row=2, col=2,
-    )
-
-    # Row 1 primary y-axis: Memory Energy (left) — both columns
     sub.update_yaxes(
         title=dict(text="Memory Energy (Wh)"),
         rangemode="tozero",
