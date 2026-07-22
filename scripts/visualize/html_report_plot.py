@@ -2,7 +2,7 @@
 Create CI and memory optimization plots from co2footprint_data JSON files.
 
 Mimics the CI plot and memory optimization plot from the nf-co2footprint HTML report,
-but uses matplotlib/seaborn instead of Plotly (JavaScript).
+using Plotly (JavaScript).
 
 Usage:
     uv run python -m scripts.visualize.html_report_plot \\
@@ -15,9 +15,8 @@ import sys
 from datetime import datetime, timezone
 from typing import Any
 
-import matplotlib.dates as mdates
-import matplotlib.pyplot as plt
-import seaborn as sns
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 
 
 def _parse_iso(s: str) -> datetime:
@@ -141,58 +140,100 @@ def _build_memory_stepwise_data(events):
     return {"time": time, "allocated": alloc, "hypothetical": hypo}
 
 
-def _make_ci_energy_plot(ax, data, ci_color, en_color):
+def _make_ci_energy_plot(data, ci_color, en_color):
     """
-    Draw CI + energy plot on ax with dual y-axes.
+    Create a CI + energy plot with dual y-axes using Plotly.
 
     Left y-axis:  Carbon intensity (g/kWh)  — step line
     Right y-axis: Energy (Wh)               — filled area + step line
 
-    Returns the right-y-axis (twinx).
+    Returns a plotly graph_objects.Figure.
     """
-    # CI → left y-axis
-    ax.plot(data["time"], data["ci"],
-            drawstyle="steps-post", linewidth=2.5, color=ci_color, label="CI")
-    ax.set_ylabel("CI (g/kWh)", color=ci_color)
-    ax.tick_params(axis="y", labelcolor=ci_color)
-    ax.grid(True, alpha=0.15)
+    ci_trace = go.Scatter(
+        x=data["time"],
+        y=data["ci"],
+        mode="lines",
+        line=dict(shape="hv", width=2.5, color=ci_color),
+        name="CI",
+        hovertemplate="<b>CI</b><br>%{y:.1f} g/kWh<extra></extra>",
+    )
+    energy_trace = go.Scatter(
+        x=data["time"],
+        y=data["energy"],
+        name="Energy",
+        fill="tozeroy",
+        yaxis="y2",
+        fillcolor=f"rgba(255, 140, 0, 0.25)",
+        line=dict(shape="hv", width=2.5, color=en_color),
+        hovertemplate="<b>Energy</b><br>%{y:.2f} Wh<extra></extra>",
+    )
+    fig = go.Figure(data=[ci_trace, energy_trace])
+    fig.update_layout(
+        template="simple_white",
+        height=320,
+        margin=dict(l=140, r=100, t=30, b=20),
+        plot_bgcolor="white",
+        yaxis=dict(
+            title=dict(text="CI (g/kWh)", font_color=ci_color),
+            tickfont_color=ci_color,
+            gridcolor="rgba(36,64,87,0.08)",
+        ),
+        yaxis2=dict(
+            title=dict(text="Energy (Wh)", font_color=en_color),
+            tickfont_color=en_color,
+            overlaying="y",
+            side="right",
+            showgrid=False,
+        ),
+    )
+    fig.update_xaxes(type="date", gridcolor="rgba(36,64,87,0.08)")
+    return fig
 
-    # Energy → right y-axis
-    ax_r = ax.twinx()
-    ax_r.fill_between(data["time"], data["energy"], 0, facecolor=en_color, alpha=0.25)
-    ax_r.plot(data["time"], data["energy"], drawstyle="steps-post", linewidth=2.5, color=en_color, label="Energy")
-    ax_r.set_ylabel("Energy (Wh)", color=en_color)
-    ax_r.tick_params(axis="y", labelcolor=en_color)
 
-    return ax_r
-
-
-def _make_memory_plot(ax, data, allocated_color, hypothetical_color):
+def _make_memory_plot(data, allocated_color, hypothetical_color):
     """
-    Draw memory plot on ax with a single y-axis.
+    Create a memory optimization plot with Plotly.
 
     y-axis: Memory energy (Wh)
     - Allocated: solid step line
     - Hypothetical: dashed step line
+
+    Returns a plotly graph_objects.Figure.
     """
-    ax.plot(data["time"], data["allocated"],
-            drawstyle="steps-post", linewidth=2.5, color=allocated_color, label="Allocated")
-    ax.plot(data["time"], data["hypothetical"],
-            drawstyle="steps-post", linewidth=2.5, color=hypothetical_color, linestyle="--", label="Hypothetical")
-    ax.set_ylabel("Memory energy (Wh)")
-    ax.grid(True, alpha=0.15)
-
-
-def _setup_time_ax(ax):
-    """Configure x-axis for datetime display."""
-    ax.tick_params(axis="x", labelsize=10)
-    ax.xaxis.set_major_formatter(mdates.DateFormatter("%m-%d %H:%M"))
-    ax.grid(True, alpha=0.15)
+    allocated_trace = go.Scatter(
+        x=data["time"],
+        y=data["allocated"],
+        mode="lines",
+        line=dict(shape="hv", width=2.5, color=allocated_color),
+        name="Allocated",
+        hovertemplate="<b>Allocated</b><br>%{y:.2f} Wh<extra></extra>",
+    )
+    hypothetical_trace = go.Scatter(
+        x=data["time"],
+        y=data["hypothetical"],
+        mode="lines",
+        line=dict(shape="hv", width=2.5, color=hypothetical_color, dash="dash"),
+        name="Hypothetical",
+        hovertemplate="<b>Hypothetical</b><br>%{y:.2f} Wh<extra></extra>",
+    )
+    fig = go.Figure(data=[allocated_trace, hypothetical_trace])
+    fig.update_layout(
+        template="simple_white",
+        height=280,
+        margin=dict(l=140, r=100, t=30, b=20),
+        plot_bgcolor="white",
+        yaxis=dict(
+            title=dict(text="Memory energy (Wh)"),
+            gridcolor="rgba(36,64,87,0.08)",
+        ),
+    )
+    fig.update_xaxes(type="date", gridcolor="rgba(36,64,87,0.08)")
+    return fig
 
 
 def plot_combined_report(data_left, data_right, output_path=None):
     """
-    Create 2x2 grid of CI and memory optimization plots.
+    Create 2x2 grid of CI and memory optimization plots using Plotly.
 
       Row 0 ─ CI plots (dual y-axis: CI left, energy right)
       Row 1 ─ Memory plots (single y-axis, allocated + hypothetical)
@@ -200,23 +241,6 @@ def plot_combined_report(data_left, data_right, output_path=None):
     Shared x-axis across all 4 cells.
     y-axes sync: both datasets share the same scale per row.
     """
-    sns.set_theme(context="notebook", style="white")
-    plt.rcParams.update({
-        "font.size": 12,
-        "axes.titlesize": 14,
-        "axes.labelsize": 12,
-    })
-
-    fig, axes = plt.subplots(
-        nrows=2, ncols=2,
-        figsize=(14.0, 10.0),
-        gridspec_kw={"height_ratios": [1.0, 0.85]},
-    )
-    ax_ci_left = axes[0, 0]
-    ax_ci_right = axes[0, 1]
-    ax_mem_left = axes[1, 0]
-    ax_mem_right = axes[1, 1]
-
     # --- Workflow-level metadata ---
     wf_ci_left = float(_find(data_left, "carbon_intensity") or 0)
     wf_ci_right = float(_find(data_right, "carbon_intensity") or 0)
@@ -238,73 +262,174 @@ def plot_combined_report(data_left, data_right, output_path=None):
     data_right_ci = _build_ci_stepwise_data(events_right, wf_ci_right)
     data_right_mem = _build_memory_stepwise_data(events_right)
 
-    # ---- Row 0: CI Plots (dual y-axis) ----
-
-    # Plot A (left column) — shows both y-axes
-    ax_en_left = _make_ci_energy_plot(ax_ci_left, data_left_ci, ci_color, energy_color)
-    ax_en_left.set_ylabel("")
-    ax_en_left.tick_params(axis="y", left=False, labelleft=False, right=False, labelright=False)
-
-    ax_ci_left.set_title("CI & Energy — Dataset A")
-    ax_ci_left.set_ylabel("CI (g/kWh)", color=ci_color)
-
-    # Plot B (right column) — only right y-axis visible
-    ax_en_right = _make_ci_energy_plot(ax_ci_right, data_right_ci, ci_color, energy_color)
-    ax_en_right.set_ylabel("Energy (Wh)", color=energy_color)
-
-    ax_ci_right.set_title("CI & Energy — Dataset B")
-    ax_ci_right.set_ylabel("")          # remove CI label
-    ax_ci_right.tick_params(axis="y", left=False, labelleft=False, right=False, labelright=False)
-
-    # Sync y-axes: CI on left, Energy on right (from both datasets)
+    # ---- Extract data for y-axis sync ----
     ci_vals = data_left_ci["ci"] + data_right_ci["ci"]
     en_vals = data_left_ci["energy"] + data_right_ci["energy"]
-    ci_lo, ci_hi = min(ci_vals), max(ci_vals)
-    en_lo, en_hi = min(en_vals), max(en_vals)
+    ci_hi = max(ci_vals)
+    en_hi = max(en_vals)
+    en_lo = min(en_vals)
+    mem_vals = data_left_mem["allocated"] + data_left_mem["hypothetical"] + \
+               data_right_mem["allocated"] + data_right_mem["hypothetical"]
+    mem_hi = max(mem_vals)
     pad = 0.08
 
-    ax_ci_left.set_ylim(0, ci_hi + (ci_hi - ci_lo) * pad)
-    ax_ci_right.set_ylim(ax_ci_left.get_ylim())
-    ax_en_left.set_ylim(0, en_hi + (en_hi - en_lo) * pad)
-    ax_en_right.set_ylim(ax_en_left.get_ylim())
+    # ---- Create 2x2 subplots ----
+    # The specs arg tells Plotly which subplots use secondary_y
+    # Row 0: both cols use secondary_y for dual y-axis
+    # Row 1: both cols do NOT use secondary_y (memory plots)
+    specs = [
+        [{"secondary_y": True}, {"secondary_y": True}],
+        [{"secondary_y": False}, {"secondary_y": False}],
+    ]
+    sub = make_subplots(
+        rows=2, cols=2,
+        shared_xaxes=True,
+        vertical_spacing=0.12,
+        row_heights=[1.0, 0.85],
+        subplot_titles=[
+            "CI & Energy — Dataset A",
+            "CI & Energy — Dataset B",
+            "Memory Optimization — Dataset A",
+            "Memory Optimization — Dataset B",
+        ],
+        specs=specs,
+    )
 
-    # ---- Row 1: Memory Plots (single y-axis) ----
-    allocated_color = "darkblue"
-    hypothetical_color = "darkred"
+    # ---- Helper to add CI+Energry traces to a subplot with dual y-axis ----
+    def add_ci_energy(scatter_x, scatter_ci, scatter_energy, row, col):
+        """Add CI (y) and Energy (y2) traces to a subplot."""
+        sub.add_trace(go.Scatter(
+            x=scatter_x, y=scatter_ci,
+            mode="lines", line=dict(shape="hv", width=2.5, color=ci_color),
+            name="CI", hovertemplate="<b>CI</b><br>%{y:.1f} g/kWh<extra></extra>",
+        ), row=row, col=col)
+        sub.add_trace(go.Scatter(
+            x=scatter_x, y=scatter_energy,
+            mode="lines", fill="tozeroy", fillcolor="rgba(255, 140, 0, 0.25)",
+            line=dict(shape="hv", width=2.5, color=energy_color),
+            name="Energy", yaxis="y2",
+            hovertemplate="<b>Energy</b><br>%{y:.2f} Wh<extra></extra>",
+        ), row=row, col=col, secondary_y=True)
 
-    _make_memory_plot(ax_mem_left, data_left_mem, allocated_color, hypothetical_color)
-    ax_mem_left.set_title("Memory Optimization — Dataset A")
-    ax_mem_left.legend()
+    # ---- Helper to add memory traces ----
+    def add_memory(scatter_x, scatter_alloc, scatter_hypo, row, col):
+        """Add Allocated and Hypothetical traces to a subplot."""
+        sub.add_trace(go.Scatter(
+            x=scatter_x, y=scatter_alloc,
+            mode="lines", line=dict(shape="hv", width=2.5, color=ci_color),
+            name="Allocated", hovertemplate="<b>Allocated</b><br>%{y:.2f} Wh<extra></extra>",
+        ), row=row, col=col)
+        sub.add_trace(go.Scatter(
+            x=scatter_x, y=scatter_hypo,
+            mode="lines", line=dict(shape="hv", width=2.5, color=energy_color, dash="dash"),
+            name="Hypothetical", hovertemplate="<b>Hypothetical</b><br>%{y:.2f} Wh<extra></extra>",
+        ), row=row, col=col)
 
-    _make_memory_plot(ax_mem_right, data_right_mem, allocated_color, hypothetical_color)
-    ax_mem_right.set_title("Memory Optimization — Dataset B")
-    ax_mem_right.set_ylabel("")         # hide memory label on right column
-    ax_mem_right.tick_params(axis="y", left=False, labelleft=False)
+    # ---- Row 0: CI plots (row=1 in Plotly) ----
+    add_ci_energy(
+        data_left_ci["time"], data_left_ci["ci"], data_left_ci["energy"],
+        row=1, col=1,
+    )
+    add_ci_energy(
+        data_right_ci["time"], data_right_ci["ci"], data_right_ci["energy"],
+        row=1, col=2,
+    )
 
-    # Sync y-axis: memory energy from both datasets
-    mem_vals = data_left_mem["allocated"] + data_left_mem["hypothetical"] + data_right_mem["allocated"] + data_right_mem["hypothetical"]
-    mem_lo, mem_hi = min(mem_vals), max(mem_vals)
-    pad = 0.08
-    ax_mem_left.set_ylim(0, mem_hi + (mem_hi - mem_lo) * pad)
-    ax_mem_right.set_ylim(ax_mem_left.get_ylim())
+    # ---- Row 1: Memory plots (row=2 in Plotly) ----
+    add_memory(
+        data_left_mem["time"], data_left_mem["allocated"], data_left_mem["hypothetical"],
+        row=2, col=1,
+    )
+    add_memory(
+        data_right_mem["time"], data_right_mem["allocated"], data_right_mem["hypothetical"],
+        row=2, col=2,
+    )
 
-    # ---- Shared x-axis (bottom only) ----
-    _setup_time_ax(ax_mem_left)
-    _setup_time_ax(ax_mem_right)
-    _setup_time_ax(ax_ci_right)
-    ax_ci_left.tick_params(axis="x", bottom=False, labelbottom=False)
-    fig.autofmt_xdate()
+    # ---- Apply y-axis settings ----
+    # Row 0 primary y-axis: CI
+    sub.update_yaxes(
+        title=dict(text="CI (g/kWh)", font_color=ci_color),
+        tickfont_color=ci_color,
+        gridcolor="rgba(36,64,87,0.08)",
+        row=1, col=1,
+    )
+    # Row 0 secondary y-axis: Energy (overlaying)
+    sub.update_yaxes(
+        title=dict(text="Energy (Wh)", font_color=energy_color),
+        tickfont_color=energy_color,
+        overlaying="y",
+        side="right",
+        showgrid=False,
+        secondary_y=True,
+        row=1, col=1,
+    )
 
-    fig.suptitle("CI & Memory Optimization — Comparison", fontsize=14, fontweight="bold", y=0.98)
+    # Hide right column y-axes for row 0
+    sub.update_yaxes(visible=False, row=1, col=2)
+    sub.update_yaxes(visible=False, row=1, col=2, secondary_y=True)
 
-    fig.tight_layout()
+    # Row 1 primary y-axis: Memory energy
+    sub.update_yaxes(
+        title=dict(text="Memory energy (Wh)"),
+        gridcolor="rgba(36,64,87,0.08)",
+        row=2, col=1,
+    )
+
+    # Hide right column for row 1
+    sub.update_yaxes(visible=False, row=2, col=2)
+
+    # ---- Apply y-axis range sync ----
+    sub.update_yaxes(
+        range=[0, ci_hi + (ci_hi - min(ci_vals)) * pad],
+        row=1, col=1,
+    )
+    sub.update_yaxes(
+        range=[0, en_hi + (en_hi - en_lo) * pad],
+        overlaying="y",
+        side="right",
+        secondary_y=True,
+        row=1, col=1,
+    )
+    sub.update_yaxes(
+        range=[0, mem_hi + (mem_hi - min(mem_vals)) * pad],
+        row=2, col=1,
+    )
+
+    # ---- Configure x-axis ----
+    sub.update_xaxes(
+        type="date",
+        tickformat="%m-%d %H:%M",
+        gridcolor="rgba(36,64,87,0.08)",
+        row=2,
+    )
+
+    # ---- Title ----
+    sub.update_layout(
+        title={
+            "text": "CI & Memory Optimization — Comparison",
+            "y": 0.96,
+            "x": 0.5,
+            "xanchor": "center",
+            "yanchor": "top",
+            "font": {"size": 14, "weight": "bold"},
+        },
+        height=720,
+        width=1400,
+        margin=dict(l=100, r=100, t=80, b=60),
+        template="simple_white",
+        plot_bgcolor="white",
+    )
 
     if output_path:
         os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
-        fig.savefig(output_path, dpi=600, bbox_inches="tight")
-        print(f"Figure saved to {output_path}")
+        if output_path.endswith(".html"):
+            sub.write_html(output_path)
+            print(f"HTML saved to {output_path}")
+        else:
+            sub.write_image(output_path, scale=2)
+            print(f"Figure saved to {output_path}")
 
-    return fig
+    return sub
 
 
 def main():
