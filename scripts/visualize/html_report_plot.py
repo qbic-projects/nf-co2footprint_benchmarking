@@ -19,8 +19,8 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
 
-def _parse_iso(s: str) -> datetime:
-    return datetime.fromisoformat(s.replace("Z", "+00:00"))
+def _parse_iso(s: str, shift: str = "+00:00") -> datetime:
+    return datetime.fromisoformat( s.replace("Z", shift) ).astimezone(timezone.utc)
 
 
 def _find(entry: dict[str, Any], key: str) -> Any:
@@ -33,16 +33,36 @@ def _find(entry: dict[str, Any], key: str) -> Any:
     return val
 
 
-def _extract_events(data: dict[str, Any], powerdraw_memory: float|None = None) -> list[dict[str, Any]]:
-    """Extract runs from co2footprint_data JSON. Returns (runs, powerdraw_memory)."""
+def _extract_events(data: dict[str, Any], powerdraw_memory: float|None = None):
+    """Extract task events and carbon_intensity_records from co2footprint_data JSON.
+
+    Returns (events, ci_records) where:
+      - events: list of task-time-point dicts (for energy/memory sweeps)
+      - ci_records: list of {"time": datetime, "carbon_intensity": float} from session level
+    """
     if powerdraw_memory is None:
         powerdraw_memory = float(_find(data, "powerdraw_memory") or 0.3725)
+    
+    ci_records = {"time": [], "ci": []}
+    workflow_level = _find(data, "workflowLevel")
+    if workflow_level == "session":
+        # Extract step-like CI records from session level
+        raw_ci_records = sorted(
+            [(_parse_iso(time + ":00.000Z", "+02:00") if isinstance(time, str) else time, ci) for time, ci in _find(data, "carbon_intensity_records").items()]
+        )
+        prev_ci = raw_ci_records[0][1]
+        for time, ci in raw_ci_records:
+            ci_records["time"].append(time)
+            ci_records["ci"].append(prev_ci)
+            
+            ci_records["time"].append(time)
+            ci_records["ci"].append(float(ci))
+            prev_ci = ci
 
     events = []
     for part in data.get("hasPart", []):
         workflow_level = _find(part, "workflowLevel")
         if workflow_level == "process":
-
             # Extract raw values
             task_values = []
             max_process_peak_rss = 0
@@ -62,12 +82,10 @@ def _extract_events(data: dict[str, Any], powerdraw_memory: float|None = None) -
                 duration_s = max((p_complete - p_start).total_seconds(), 0)
                 duration_h = duration_s / 3600.0
 
-                carbon_intensity = float(_find(task, "carbon_intensity") or 0.0)
                 energy_consumption = float(_find(task, "energy_consumption") or 0.0)
                 raw_energy_memory = float(_find(task, "raw_energy_memory") or 0.0)
                 task_values.append({
                     "time": p_start,
-                    "carbon_intensity": carbon_intensity,
                     "duration_h": duration_h,
                     "energy_consumption": energy_consumption,
                     "raw_energy_memory": raw_energy_memory,
@@ -75,14 +93,13 @@ def _extract_events(data: dict[str, Any], powerdraw_memory: float|None = None) -
 
                 task_values.append({
                     "time": p_complete,
-                    "carbon_intensity": carbon_intensity,
                     "duration_h": -1 * duration_h,
                     "energy_consumption": -1 * energy_consumption,
                     "raw_energy_memory": -1 * raw_energy_memory,
                 })
 
                 max_process_peak_rss = max(max_process_peak_rss, _find(task, "peak_rss"))
-            
+
             # Calculate hypothetical energy
             memory_recommendation_gb = (max_process_peak_rss / (1000**3)) * 1.2
             for task_value in task_values:
@@ -90,33 +107,37 @@ def _extract_events(data: dict[str, Any], powerdraw_memory: float|None = None) -
                 task_value["hypothetical_energy"] = hypothetical_energy
                 events.append(task_value)
         elif workflow_level != "task":
-            sub_events = _extract_events(part, powerdraw_memory)
+            sub_events, _ = _extract_events(part, powerdraw_memory)
             events += sub_events
 
     events.sort(key=lambda r: r["time"])
-    return events
+    if ci_records["time"]:
+        ci_records["time"].append(events[-1]["time"])
+        ci_records["ci"].append(ci_records["ci"][-1])
+
+    return events, ci_records
 
 
-def _build_ci_stepwise_data(events):
+def _build_energy_stepwise_data(events):
     """
-    Build stepwise data for the CI+energy plot via sweep.
+    Build stepwise CI+energy data by merging task-level events with session-level CI records.
 
-    At each run start: CI changes to that run's value; cumulative energy increases.
+    Timeline is the sorted union of:
+      - task event times (energy changes at start/complete)
+      - CI record timestamps (CI changes stepwise)
 
-    Returns dict with keys 'ci' and 'energy', each list of (datetime, value) tuples.
+    Returns dict with keys 'time', 'ci', 'energy', each sorted lists of (datetime, value).
     """
-    time, ci, energy = [], [], []
+    time, energy = [], []
     cumulative_energy = 0.0
-
+    
     for event in events:
         cumulative_energy += event["energy_consumption"]
-        ci_val = event["carbon_intensity"] or ci[-1]
 
         time.append(event["time"])
-        ci.append(ci_val)
         energy.append(cumulative_energy)
 
-    return {"time": time, "ci": ci, "energy": energy}
+    return {"time": time, "energy": energy}
 
 
 def _build_memory_stepwise_data(events):
@@ -140,7 +161,7 @@ def _build_memory_stepwise_data(events):
     return {"time": time, "allocated": alloc, "hypothetical": hypo}
 
 
-def _make_ci_energy_plot(data):
+def _make_ci_energy_plot(data, ci_records):
     """
     Return CI and Energy traces for embedding in a subplot.
 
@@ -148,11 +169,12 @@ def _make_ci_energy_plot(data):
     Right y-axis: Energy (Wh)               — filled area + step line
     """
     ci_trace = go.Scatter(
-        x=data["time"],
-        y=data["ci"],
+        x=ci_records["time"],
+        y=ci_records["ci"],
         line=dict(shape="hv", width=3, color="#0D6A8A"),
         name="Carbon intensity",
         hovertemplate="<b>Carbon intensity</b><br>%{y:.1f} g/kWh<extra></extra>",
+        legendgroup = 'Ci-Energy'
     )
     energy_trace = go.Scatter(
         x=data["time"],
@@ -162,8 +184,9 @@ def _make_ci_energy_plot(data):
         fillcolor="rgba(244, 162, 31, 0.24)",
         line=dict(shape="hv", width=1.8, color="#F4A21F"),
         hovertemplate="<b>Energy</b><br>%{y:.4f} kWh<extra></extra>",
+        legendgroup = 'Ci-Energy'
     )
-    return [ci_trace, energy_trace]
+    return ci_trace, energy_trace
 
 
 def _make_memory_plot(data):
@@ -180,6 +203,7 @@ def _make_memory_plot(data):
         fill="tozeroy",
         fillcolor="rgba(13, 106, 138, 0.24)",
         hovertemplate="<b>Allocated energy consumption</b><br>Energy: %{y:.5f} Wh<extra></extra>",
+        legendgroup = 'Memory'
     )
     hypothetical_trace = go.Scatter(
         x=data["time"],
@@ -189,8 +213,9 @@ def _make_memory_plot(data):
         fill="tozeroy",
         fillcolor="rgba(231, 111, 81, 0.24)",
         hovertemplate="<b>Hypothetical energy consumption</b><br>Energy: %{y:.5f} Wh<extra></extra>",
+        legendgroup = 'Memory'
     )
-    return [allocated_trace, hypothetical_trace]
+    return allocated_trace, hypothetical_trace
 
 
 def plot_combined_report(data_left, data_right, output_path=None):
@@ -204,8 +229,8 @@ def plot_combined_report(data_left, data_right, output_path=None):
     y-axes sync: both datasets share the same scale per row.
     """
     # --- Per-run data ---
-    events_left = _extract_events(data_left)
-    events_right = _extract_events(data_right)
+    events_left, ci_records_left = _extract_events(data_left)
+    events_right, ci_records_right = _extract_events(data_right)
 
     if not events_left or not events_right:
         raise ValueError("Both JSON files must contain at least one valid run in hasPart[].")
@@ -215,19 +240,19 @@ def plot_combined_report(data_left, data_right, output_path=None):
     energy_color = "#F4A21F"
 
     # ---- Build stepwise data for both datasets ----
-    data_left_ci = _build_ci_stepwise_data(events_left)
-    data_left_mem = _build_memory_stepwise_data(events_left)
-    data_right_ci = _build_ci_stepwise_data(events_right)
-    data_right_mem = _build_memory_stepwise_data(events_right)
+    data_energy_left = _build_energy_stepwise_data(events_left)
+    data_mem_left = _build_memory_stepwise_data(events_left)
+    data_energy_right = _build_energy_stepwise_data(events_right)
+    data_mem_right = _build_memory_stepwise_data(events_right)
 
     # ---- Extract data for y-axis sync ----
-    ci_vals = data_left_ci["ci"] + data_right_ci["ci"]
-    en_vals = data_left_ci["energy"] + data_right_ci["energy"]
+    ci_vals = ci_records_left["ci"] + ci_records_right["ci"]
+    en_vals = data_energy_left["energy"] + data_energy_right["energy"]
     ci_hi = max(ci_vals)
     en_hi = max(en_vals)
     en_lo = min(en_vals)
-    mem_vals = data_left_mem["allocated"] + data_left_mem["hypothetical"] + \
-               data_right_mem["allocated"] + data_right_mem["hypothetical"]
+    mem_vals = data_mem_left["allocated"] + data_mem_left["hypothetical"] + \
+               data_mem_right["allocated"] + data_mem_right["hypothetical"]
     mem_hi = max(mem_vals)
     pad = 0.08
 
@@ -239,102 +264,122 @@ def plot_combined_report(data_left, data_right, output_path=None):
     sub = make_subplots(
         rows=2, cols=2,
         shared_xaxes=True,
-        vertical_spacing=0.12,
-        row_heights=[1.0, 0.85],
+        shared_yaxes=True,
+        horizontal_spacing=0.025,
+        vertical_spacing=0.075,
+        column_widths=[1.0, 0.9],
+        row_heights=[1.0, 0.9],
         subplot_titles=[
-            "CI & Energy — Dataset A",
-            "CI & Energy — Dataset B",
-            "Memory Optimization — Dataset A",
-            "Memory Optimization — Dataset B",
+            "CI & Energy — Standard",
+            "CI & Energy — Optimized",
+            "Memory Optimization — Standard",
+            "Memory Optimization — Optimized",
         ],
         specs=specs,
     )
 
     # ---- Build traces from helper functions and add to subplots ----
-    left_ci_traces = _make_ci_energy_plot(data_left_ci)
-    right_ci_traces = _make_ci_energy_plot(data_right_ci)
-    left_mem_traces = _make_memory_plot(data_left_mem)
-    right_mem_traces = _make_memory_plot(data_right_mem)
+    ci_traces_left, energy_traces_left = _make_ci_energy_plot(data_energy_left, ci_records_left)
+    ci_traces_right, energy_traces_right = _make_ci_energy_plot(data_energy_right, ci_records_right)
+    allocated_trace_left, hypothetical_trace_left = _make_memory_plot(data_mem_left)
+    allocated_trace_right, hypothetical_trace_right = _make_memory_plot(data_mem_right)
 
     # Row 0: CI + Energy traces (row=1 in Plotly, secondary_y for energy)
-    sub.add_trace(left_ci_traces[0], row=1, col=1)
-    sub.add_trace(left_ci_traces[1], row=1, col=1, secondary_y=True)
-    sub.add_trace(right_ci_traces[0], row=1, col=2)
-    sub.add_trace(right_ci_traces[1], row=1, col=2, secondary_y=True)
+    sub.add_trace(ci_traces_left, row=1, col=1)
+    sub.add_trace(energy_traces_left, row=1, col=1, secondary_y=True)
+    sub.add_trace(ci_traces_right, row=1, col=2)
+    sub.add_trace(energy_traces_right, row=1, col=2, secondary_y=True)
 
     # Row 1: Memory traces (row=2 in Plotly)
-    sub.add_trace(left_mem_traces[0], row=2, col=1)
-    sub.add_trace(left_mem_traces[1], row=2, col=1)
-    sub.add_trace(right_mem_traces[0], row=2, col=2)
-    sub.add_trace(right_mem_traces[1], row=2, col=2)
+    sub.add_trace(allocated_trace_left, row=2, col=1)
+    sub.add_trace(hypothetical_trace_left, row=2, col=1)
+    sub.add_trace(allocated_trace_right, row=2, col=2)
+    sub.add_trace(hypothetical_trace_right, row=2, col=2)
 
-    # ---- Y-axis titles ----
+    # Hide legends on right column
+    sub.update_traces(showlegend=False, row=1, col=2)
+    sub.update_traces(showlegend=False, row=2, col=2)
+
+    # ---- Y-axis titles and ranges ----
     sub.update_yaxes(
         title=dict(text="Carbon intensity (g/kWh)", font=dict(color="#000000")),
+        range=[0, ci_hi + (ci_hi - min(ci_vals)) * pad],
         rangemode="tozero",
         zeroline=True,
+        showgrid=True,
         gridcolor="hsla(195, 83%, 30%, 0.12)",
         row=1,
     )
     sub.update_yaxes(
         title=dict(text="Energy (kWh)", font=dict(color="#000000")),
+        range=[0, en_hi + (en_hi - en_lo) * pad],
         rangemode="tozero",
         overlaying="y",
         side="right",
         automargin=True,
         showgrid=False,
-        zeroline=False,
+        zeroline=True,
         visible=True,
         secondary_y=True,
         row=1,
     )
     sub.update_yaxes(
         title=dict(text="Memory Energy (Wh)"),
+        range=[0, mem_hi + (mem_hi - min(mem_vals)) * pad],
         rangemode="tozero",
         gridcolor="rgba(36,64,87,0.08)",
+        zeroline=True,
+        showgrid=True,
         row=2,
     )
 
-    # Apply y-axis range sync
+    # Remove axis titles on inner side
     sub.update_yaxes(
-        range=[0, ci_hi + (ci_hi - min(ci_vals)) * pad],
-        row=1,
-    )
-    sub.update_yaxes(
-        range=[0, en_hi + (en_hi - en_lo) * pad],
-        overlaying="y",
-        side="right",
+        title=dict(text=""),
         secondary_y=True,
         row=1,
+        col=1
     )
     sub.update_yaxes(
-        range=[0, mem_hi + (mem_hi - min(mem_vals)) * pad],
-        row=2,
+        title=dict(text=""),
+        secondary_y=False,
+        row=1,
+        col=2
     )
+    sub.update_yaxes(
+        title=dict(text=""),
+        row=2,
+        col=2
+    )
+
 
     # ---- Configure x-axis (shared vertically per column) ----
     sub.update_xaxes(
         type="date",
-        tickformat="%Y-%m-%d %H:%M",
+        tickformat="%H:%M",
         gridcolor="rgba(36,64,87,0.08)",
         zeroline=False,
         showline=False,
+        showgrid=True,
         ticklabelstandoff=10,
     )
 
-    # ---- Title and overall layout ----
+    # ---- Top-left legend (native Plotly legend) ----
     sub.update_layout(
-        title={
-            "text": "CI & Memory Optimization — Comparison",
-            "y": 0.96,
-            "x": 0.5,
-            "xanchor": "center",
-            "yanchor": "top",
-            "font": {"size": 14, "weight": "bold"},
-        },
+        legend=dict(
+            x=0.02, y=0.98, xanchor="left", yanchor="top",
+            bgcolor="rgba(255,255,255,0.00)",
+            bordercolor="rgba(0,0,0,0.00)",
+            font=dict(size=12),
+        ),
+        legend_tracegroupgap=325
+    )
+
+    # ---- Overall title (moved up) and layout ----
+    sub.update_layout(
         height=720,
         width=1400,
-        margin=dict(l=140, r=100, t=40, b=60),
+        margin=dict(l=10, r=0, t=20, b=0),
         plot_bgcolor="#FCFEFF",
         paper_bgcolor="#FFFFFF",
         template="simple_white",
