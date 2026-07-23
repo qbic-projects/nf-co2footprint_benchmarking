@@ -284,13 +284,13 @@ def plot_combined_report(data_left, data_right, output_path=None):
     allocated_trace_left, hypothetical_trace_left = _make_memory_plot(data_mem_left)
     allocated_trace_right, hypothetical_trace_right = _make_memory_plot(data_mem_right)
 
-    # Row 0: CI + Energy traces (row=1 in Plotly, secondary_y for energy)
+    # Row 1: CI + Energy traces (row=1 in Plotly, secondary_y for energy)
     sub.add_trace(ci_traces_left, row=1, col=1)
     sub.add_trace(energy_traces_left, row=1, col=1, secondary_y=True)
     sub.add_trace(ci_traces_right, row=1, col=2)
     sub.add_trace(energy_traces_right, row=1, col=2, secondary_y=True)
 
-    # Row 1: Memory traces (row=2 in Plotly)
+    # Row 2: Memory traces (row=2 in Plotly)
     sub.add_trace(allocated_trace_left, row=2, col=1)
     sub.add_trace(hypothetical_trace_left, row=2, col=1)
     sub.add_trace(allocated_trace_right, row=2, col=2)
@@ -334,26 +334,14 @@ def plot_combined_report(data_left, data_right, output_path=None):
     )
 
     # Remove axis titles on inner side
-    sub.update_yaxes(
-        title=dict(text=""),
-        secondary_y=True,
-        row=1,
-        col=1
-    )
-    sub.update_yaxes(
-        title=dict(text=""),
-        secondary_y=False,
-        row=1,
-        col=2
-    )
-    sub.update_yaxes(
-        title=dict(text=""),
-        row=2,
-        col=2
-    )
+    sub.update_yaxes(title=dict(text=""), secondary_y=True, row=1, col=1)
+    sub.update_yaxes(title=dict(text=""), secondary_y=False, row=1, col=2)
+    sub.update_yaxes(title=dict(text=""), row=2, col=2)
 
 
     # ---- Configure x-axis (shared vertically per column) ----
+    sub.update_xaxes(range=[min(energy_traces_left.x), max(energy_traces_left.x)],col=1)
+    sub.update_xaxes(range=[min(energy_traces_right.x), max(energy_traces_right.x)],col=2)
     sub.update_xaxes(
         type="date",
         tickformat="%H:%M",
