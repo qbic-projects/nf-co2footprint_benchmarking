@@ -29,7 +29,7 @@ import numpy as np
 from tqdm.auto import tqdm
 import yaml
 
-PLUGIN_ID = "nf-co2footprint@1.3.0"
+PLUGIN_ID = "nf-co2footprint@1.4.0"
 
 default_config = """
 plugins {{

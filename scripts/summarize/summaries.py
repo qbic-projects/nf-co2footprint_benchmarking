@@ -428,20 +428,74 @@ def summarize_co2trace(path: str, run_name: str, machine: str, pipeline: str | N
     return pd.DataFrame(summary)
 
 
+def _normalize_ro_crate_session(info: dict) -> dict:
+    """
+    Adapt the RO-Crate-style live-session JSON (no top-level ``values``/``session``
+    key; the session fields sit directly on ``info``, each shaped as
+    ``{"value": ..., "unitText": ..., "additionalProperty": {"readable": ...}}``)
+    into the ``{"raw": {"value", "unit"}, "readable": ...}`` shape the rest of
+    this function expects, so it can be treated just like the older formats.
+
+    A few fields were renamed going from the old camelCase session schema to
+    the new snake_case RO-Crate one (e.g. ``energy`` -> ``energy_consumption``);
+    those are mapped back to their old names here. ``duration``/``realtime``
+    and ``submit``/``start``/``complete`` are encoded as ISO 8601 duration/
+    datetime strings (schema:Duration / schema:DateTime) rather than raw
+    millisecond numbers, so they need parsing instead of a straight passthrough.
+    """
+    rename_to_old = {
+        "energy_consumption":   "energy",
+        "raw_energy_processor": "rawEnergyProcessor",
+        "raw_energy_memory":    "rawEnergyMemory",
+        "CO2e":                 "co2e",
+        "%cpu":                 "cpuUsage",
+        "carbon_intensity":     "ci",
+        "powerdraw_cpu":        "powerdrawCPU",
+    }
+    skip_keys = {"@context", "@id", "@type", "workflowLevel", "hasPart"}
+
+    values = {}
+    for key, entry in info.items():
+        if key in skip_keys or not isinstance(entry, dict) or "value" not in entry:
+            continue
+
+        value = entry["value"]
+        unit = entry.get("unitText", "")
+        schema_type = entry.get("@type")
+        if schema_type == "schema:Duration":
+            value = pd.Timedelta(value).total_seconds() * 1000
+            unit = "ms"
+        elif schema_type == "schema:DateTime":
+            value = pd.to_datetime(value).value / 1e6
+            unit = "ms"
+
+        out_key = rename_to_old.get(key, key)
+        values[out_key] = {
+            "raw": {"value": value, "unit": unit},
+            "readable": entry.get("additionalProperty", {}).get("readable"),
+        }
+    return values
+
+
 def summarize_co2session(path: str, run_name: str, machine: str, pipeline: str | None = None) -> pd.DataFrame:
     """
     Summarize a single nf-co2footprint session file into one aggregated row.
 
-    Handles both the YAML format produced during live pipeline runs
-    (``co2footprint_data_<timestamp>.yaml``, data under ``values`` key) and the
+    Handles the YAML format produced during live pipeline runs
+    (``co2footprint_data_<timestamp>.yaml``, data under ``values`` key), the
     JSON provenance format produced by postRun (``co2footprint_data_<timestamp>.json``,
-    data under ``session`` key).
+    data under ``session`` key), and the newer RO-Crate-style live-session JSON
+    (data on the top-level object itself, see ``_normalize_ro_crate_session``).
     """
     with open(path, "r") as in_file:
         info = yaml.load(in_file, Loader=LenientSafeLoader)
 
-    # TODO: FIX THIS FOR CONCURRENT Session summary
-    values = info["values"] if "values" in info else info["session"]
+    if "values" in info:
+        values = info["values"]
+    elif "session" in info:
+        values = info["session"]
+    else:
+        values = _normalize_ro_crate_session(info)
     if pipeline is None:
         pipeline = os.path.split(os.path.dirname(path))[1]
     ts = _extract_file_timestamp(path)
@@ -834,6 +888,10 @@ def summarize_execution_trace(path: str, run_name: str = "", machine: str = "", 
     df[r"%cpu"] = df[r"%cpu"] / 100
     time_specific_values = time_specific_usage(df, [r"%cpu", "cpus", "memory", "peak_rss"])
     total_time = time_specific_values['dt'].sum()
+    # True wall-clock span of the run (first task start to last task complete). Distinct
+    # from "runtime[s]" above, which sums every task's own realtime and is therefore
+    # inflated by however much concurrency the run had — not a substitute for wall-clock time.
+    summary["wall_clock_runtime[s]"]       = total_time / 1000
     summary["cpus_concurrent"]             = (time_specific_values['cpus_in_use']     * time_specific_values['dt']).sum() / total_time
     summary["cpu_usage_concurrent[CPUs]"]  = (time_specific_values[r'%cpu_in_use']   * time_specific_values['dt']).sum() / total_time
     summary["memory_concurrent[GB]"]       = ((time_specific_values['memory_in_use']  * time_specific_values['dt']).sum() / total_time) / 10**9
