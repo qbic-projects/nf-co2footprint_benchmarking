@@ -172,6 +172,7 @@ def _make_ci_energy_plot(data, ci_records):
         x=ci_records["time"],
         y=ci_records["ci"],
         line=dict(shape="hv", width=3, color="#0D6A8A"),
+        mode="lines",
         name="Carbon intensity",
         hovertemplate="<b>Carbon intensity</b><br>%{y:.1f} g/kWh<extra></extra>",
         legendgroup = 'Ci-Energy'
@@ -296,6 +297,7 @@ def plot_combined_report(data_left, data_right, output_path=None):
     sub.add_trace(allocated_trace_right, row=2, col=2)
     sub.add_trace(hypothetical_trace_right, row=2, col=2)
 
+
     # Hide legends on right column
     sub.update_traces(showlegend=False, row=1, col=2)
     sub.update_traces(showlegend=False, row=2, col=2)
@@ -310,19 +312,18 @@ def plot_combined_report(data_left, data_right, output_path=None):
         gridcolor="hsla(195, 83%, 30%, 0.12)",
         row=1,
     )
+
     sub.update_yaxes(
         title=dict(text="Energy (kWh)", font=dict(color="#000000")),
         range=[0, en_hi + (en_hi - en_lo) * pad],
         rangemode="tozero",
-        overlaying="y",
         side="right",
-        automargin=True,
         showgrid=False,
         zeroline=True,
-        visible=True,
         secondary_y=True,
         row=1,
     )
+
     sub.update_yaxes(
         title=dict(text="Memory Energy (Wh)"),
         range=[0, mem_hi + (mem_hi - min(mem_vals)) * pad],
@@ -337,7 +338,6 @@ def plot_combined_report(data_left, data_right, output_path=None):
     sub.update_yaxes(title=dict(text=""), secondary_y=True, row=1, col=1)
     sub.update_yaxes(title=dict(text=""), secondary_y=False, row=1, col=2)
     sub.update_yaxes(title=dict(text=""), row=2, col=2)
-
 
     # ---- Configure x-axis (shared vertically per column) ----
     sub.update_xaxes(range=[min(energy_traces_left.x), max(energy_traces_left.x)],col=1)
@@ -358,7 +358,7 @@ def plot_combined_report(data_left, data_right, output_path=None):
             x=0.02, y=0.98, xanchor="left", yanchor="top",
             bgcolor="rgba(255,255,255,0.00)",
             bordercolor="rgba(0,0,0,0.00)",
-            font=dict(size=12),
+            font=dict(size=16),
         ),
         legend_tracegroupgap=325
     )
@@ -367,11 +367,15 @@ def plot_combined_report(data_left, data_right, output_path=None):
     sub.update_layout(
         height=720,
         width=1400,
+        font=dict(size=14),
         margin=dict(l=10, r=0, t=20, b=0),
         plot_bgcolor="#FCFEFF",
         paper_bgcolor="#FFFFFF",
         template="simple_white",
     )
+
+    # Sub-titles
+    sub.update_annotations(font=dict(size=16, weight=700))
 
     if output_path:
         os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
