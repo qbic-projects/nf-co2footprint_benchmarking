@@ -352,30 +352,6 @@ def plot_combined_report(data_left, data_right, output_path=None):
         ticklabelstandoff=10,
     )
 
-    # ---- Annotation labels (a)–(d) in top-left of each subplot ----
-    y_1, y_2 = 1.025, 0.45
-    x_1, x_2 = -0.015, 0.4975
-    fig.add_annotation(
-        x=x_1, y=y_1, xref="paper", yref="paper",
-        text="a)", showarrow=False,
-        font=dict(size=18, weight=700),
-    )
-    fig.add_annotation(
-        x=x_2, y=y_1, xref="paper", yref="paper",
-        text="b)", showarrow=False,
-        font=dict(size=18, weight=700),
-    )
-    fig.add_annotation(
-        x=x_1, y=y_2, xref="paper", yref="paper",
-        text="c)", showarrow=False,
-        font=dict(size=18, weight=700),
-    )
-    fig.add_annotation(
-        x=x_2, y=y_2, xref="paper", yref="paper",
-        text="d)", showarrow=False,
-        font=dict(size=18, weight=700),
-    )
-
     # ---- Top-left legend (native Plotly legend) ----
     fig.update_layout(
         legend=dict(
@@ -400,6 +376,27 @@ def plot_combined_report(data_left, data_right, output_path=None):
 
     # Sub-titles
     fig.update_annotations(font=dict(size=16, weight=700))
+
+    # ---- Annotation labels (a)–(d) in top-left of each subplot ----
+    y_1, y_2 = 1.03, 0.45
+    x_1, x_2 = -0.016, 0.4975
+    annotation_font = dict(size=20, weight=800)
+    fig.add_annotation(
+        x=x_1, y=y_1, xref="paper", yref="paper",
+        text="a)", showarrow=False, font=annotation_font,
+    )
+    fig.add_annotation(
+        x=x_2, y=y_1, xref="paper", yref="paper",
+        text="b)", showarrow=False, font=annotation_font,
+    )
+    fig.add_annotation(
+        x=x_1, y=y_2, xref="paper", yref="paper",
+        text="c)", showarrow=False, font=annotation_font,
+    )
+    fig.add_annotation(
+        x=x_2, y=y_2, xref="paper", yref="paper",
+        text="d)", showarrow=False, font=annotation_font,
+    )
 
     if output_path:
         os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
