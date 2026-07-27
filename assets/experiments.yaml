@@ -1,7 +1,7 @@
 # Experiments for benchmarking nf-co2footprint
-version: "4.3"
+version: "4.4"
 out_dir: "/Users/josuacarl/EnergyMeasurements/out"
-server_name: "firefly"
+server_name: "ramses"
 
 # Bluetooth Watt-Meter (Voltcraft SEM6000)
 device_address: "3BE08343-B278-1677-278E-56C8B01E7446"
@@ -13,7 +13,7 @@ remote_run_dir: "/home/{user}/measurements"
 # Background measurements settings
 measure_background: False
 background_name: "rapl"
-background_cmd: "perf stat -e power/energy-pkg/,power/energy-cores/,power/energy-ram/ -o <background_file>.txt sleep 10m"
+background_cmd: "perf stat -e power/energy-pkg/,power_core/energy-core/ -o <background_file>.txt sleep 10m"
 
 # Experiments:
 general:
@@ -22,23 +22,24 @@ general:
   steps: ["run", "ichnos", "summary"]
   pull_state: "pull"
   repetitions: 3
-  rapl_cmd: "NXF_SYNTAX_PARSER=v1 perf stat -e power/energy-pkg/,power/energy-cores/,power/energy-ram/" # ./measure_PkgWatt.sh
-
-runs:
-  - run_name: "standard"
-    repetitions: 1
+  rapl_cmd: "perf stat -e power/energy-pkg/,power_core/energy-core/" # ./measure_PkgWatt.sh
 
 # For RAMSES 10th July:
-#  - run_name: "heavy"
-#    pipeline_runs: [{"name": "rnaseq", "revision": "3.23.0"}]
-#    repetition: 1
+runs:
+  - run_name: "heavy"
+    pipeline_runs: [{"name": "rnaseq", "revision": "3.23.0"}]
+    repetitions: 1
 
 #  - run_name: "optimized"
 #    pipeline_runs: [{"name": "rnaseq", "revision": "3.23.0"}]
-#    repetition: 1
+#    repetitions: 1
 
 
 ### --------- OLD
+
+#  - run_name: "standard"
+#    repetitions: 1
+
 #  - run_name: "parallel-4"
 #    pipeline_runs: [{"name": "taxprofiler", "revision": "1.2.6"}]
 #    parallel_runs: 4
