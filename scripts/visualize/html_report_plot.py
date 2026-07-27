@@ -262,7 +262,7 @@ def plot_combined_report(data_left, data_right, output_path=None):
         [{"secondary_y": True}, {"secondary_y": True}],
         [{"secondary_y": False}, {"secondary_y": False}],
     ]
-    sub = make_subplots(
+    fig = make_subplots(
         rows=2, cols=2,
         shared_xaxes=True,
         shared_yaxes=True,
@@ -286,24 +286,24 @@ def plot_combined_report(data_left, data_right, output_path=None):
     allocated_trace_right, hypothetical_trace_right = _make_memory_plot(data_mem_right)
 
     # Row 1: CI + Energy traces (row=1 in Plotly, secondary_y for energy)
-    sub.add_trace(ci_traces_left, row=1, col=1)
-    sub.add_trace(energy_traces_left, row=1, col=1, secondary_y=True)
-    sub.add_trace(ci_traces_right, row=1, col=2)
-    sub.add_trace(energy_traces_right, row=1, col=2, secondary_y=True)
+    fig.add_trace(ci_traces_left, row=1, col=1)
+    fig.add_trace(energy_traces_left, row=1, col=1, secondary_y=True)
+    fig.add_trace(ci_traces_right, row=1, col=2)
+    fig.add_trace(energy_traces_right, row=1, col=2, secondary_y=True)
 
     # Row 2: Memory traces (row=2 in Plotly)
-    sub.add_trace(allocated_trace_left, row=2, col=1)
-    sub.add_trace(hypothetical_trace_left, row=2, col=1)
-    sub.add_trace(allocated_trace_right, row=2, col=2)
-    sub.add_trace(hypothetical_trace_right, row=2, col=2)
+    fig.add_trace(allocated_trace_left, row=2, col=1)
+    fig.add_trace(hypothetical_trace_left, row=2, col=1)
+    fig.add_trace(allocated_trace_right, row=2, col=2)
+    fig.add_trace(hypothetical_trace_right, row=2, col=2)
 
 
     # Hide legends on right column
-    sub.update_traces(showlegend=False, row=1, col=2)
-    sub.update_traces(showlegend=False, row=2, col=2)
+    fig.update_traces(showlegend=False, row=1, col=2)
+    fig.update_traces(showlegend=False, row=2, col=2)
 
     # ---- Y-axis titles and ranges ----
-    sub.update_yaxes(
+    fig.update_yaxes(
         title=dict(text="Carbon intensity (g/kWh)", font=dict(color="#000000")),
         range=[0, ci_hi + (ci_hi - min(ci_vals)) * pad],
         rangemode="tozero",
@@ -313,7 +313,7 @@ def plot_combined_report(data_left, data_right, output_path=None):
         row=1,
     )
 
-    sub.update_yaxes(
+    fig.update_yaxes(
         title=dict(text="Energy (kWh)", font=dict(color="#000000")),
         range=[0, en_hi + (en_hi - en_lo) * pad],
         rangemode="tozero",
@@ -324,7 +324,7 @@ def plot_combined_report(data_left, data_right, output_path=None):
         row=1,
     )
 
-    sub.update_yaxes(
+    fig.update_yaxes(
         title=dict(text="Memory Energy (Wh)"),
         range=[0, mem_hi + (mem_hi - min(mem_vals)) * pad],
         rangemode="tozero",
@@ -335,14 +335,14 @@ def plot_combined_report(data_left, data_right, output_path=None):
     )
 
     # Remove axis titles on inner side
-    sub.update_yaxes(title=dict(text=""), secondary_y=True, row=1, col=1)
-    sub.update_yaxes(title=dict(text=""), secondary_y=False, row=1, col=2)
-    sub.update_yaxes(title=dict(text=""), row=2, col=2)
+    fig.update_yaxes(title=dict(text=""), secondary_y=True, row=1, col=1)
+    fig.update_yaxes(title=dict(text=""), secondary_y=False, row=1, col=2)
+    fig.update_yaxes(title=dict(text=""), row=2, col=2)
 
     # ---- Configure x-axis (shared vertically per column) ----
-    sub.update_xaxes(range=[min(energy_traces_left.x), max(energy_traces_left.x)],col=1)
-    sub.update_xaxes(range=[min(energy_traces_right.x), max(energy_traces_right.x)],col=2)
-    sub.update_xaxes(
+    fig.update_xaxes(range=[min(energy_traces_left.x), max(energy_traces_left.x)],col=1)
+    fig.update_xaxes(range=[min(energy_traces_right.x), max(energy_traces_right.x)],col=2)
+    fig.update_xaxes(
         type="date",
         tickformat="%H:%M",
         gridcolor="rgba(36,64,87,0.08)",
@@ -352,8 +352,32 @@ def plot_combined_report(data_left, data_right, output_path=None):
         ticklabelstandoff=10,
     )
 
+    # ---- Annotation labels (a)–(d) in top-left of each subplot ----
+    y_1, y_2 = 1.025, 0.45
+    x_1, x_2 = -0.015, 0.4975
+    fig.add_annotation(
+        x=x_1, y=y_1, xref="paper", yref="paper",
+        text="a)", showarrow=False,
+        font=dict(size=18, weight=700),
+    )
+    fig.add_annotation(
+        x=x_2, y=y_1, xref="paper", yref="paper",
+        text="b)", showarrow=False,
+        font=dict(size=18, weight=700),
+    )
+    fig.add_annotation(
+        x=x_1, y=y_2, xref="paper", yref="paper",
+        text="c)", showarrow=False,
+        font=dict(size=18, weight=700),
+    )
+    fig.add_annotation(
+        x=x_2, y=y_2, xref="paper", yref="paper",
+        text="d)", showarrow=False,
+        font=dict(size=18, weight=700),
+    )
+
     # ---- Top-left legend (native Plotly legend) ----
-    sub.update_layout(
+    fig.update_layout(
         legend=dict(
             x=0.02, y=0.98, xanchor="left", yanchor="top",
             bgcolor="rgba(255,255,255,0.00)",
@@ -364,7 +388,7 @@ def plot_combined_report(data_left, data_right, output_path=None):
     )
 
     # ---- Overall title (moved up) and layout ----
-    sub.update_layout(
+    fig.update_layout(
         height=720,
         width=1400,
         font=dict(size=14),
@@ -375,18 +399,18 @@ def plot_combined_report(data_left, data_right, output_path=None):
     )
 
     # Sub-titles
-    sub.update_annotations(font=dict(size=16, weight=700))
+    fig.update_annotations(font=dict(size=16, weight=700))
 
     if output_path:
         os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
         if output_path.endswith(".html"):
-            sub.write_html(output_path)
+            fig.write_html(output_path)
             print(f"HTML saved to {output_path}")
         else:
-            sub.write_image(output_path, scale=2)
+            fig.write_image(output_path, scale=2)
             print(f"Figure saved to {output_path}")
 
-    return sub
+    return fig
 
 
 def main():
