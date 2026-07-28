@@ -18,7 +18,7 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 MACHINE="${MACHINE:-firefly}"
-MODEL_NAMES="${MODEL_NAMES:-linear baseline minmax}"
+MODEL_NAMES="${MODEL_NAMES:-linear}"
 PUE="${PUE:-1.0}"
 
 pipelines=()
