@@ -378,24 +378,24 @@ def plot_combined_report(data_left, data_right, output_path=None):
     fig.update_annotations(font=dict(size=16, weight=700))
 
     # ---- Annotation labels (a)–(d) in top-left of each subplot ----
-    y_1, y_2 = 1.03, 0.45
-    x_1, x_2 = -0.016, 0.4975
+    y_1, y_2 = 1.04, 0.46
+    x_1, x_2 = -0.01, 0.512
     annotation_font = dict(size=20, weight=800)
     fig.add_annotation(
         x=x_1, y=y_1, xref="paper", yref="paper",
-        text="a)", showarrow=False, font=annotation_font,
+        text="(a)", showarrow=False, font=annotation_font,
     )
     fig.add_annotation(
         x=x_2, y=y_1, xref="paper", yref="paper",
-        text="b)", showarrow=False, font=annotation_font,
+        text="(b)", showarrow=False, font=annotation_font,
     )
     fig.add_annotation(
         x=x_1, y=y_2, xref="paper", yref="paper",
-        text="c)", showarrow=False, font=annotation_font,
+        text="(c)", showarrow=False, font=annotation_font,
     )
     fig.add_annotation(
         x=x_2, y=y_2, xref="paper", yref="paper",
-        text="d)", showarrow=False, font=annotation_font,
+        text="(d)", showarrow=False, font=annotation_font,
     )
 
     if output_path:
