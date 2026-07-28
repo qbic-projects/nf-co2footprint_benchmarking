@@ -21,6 +21,10 @@ rc_params = {
     "ytick.labelsize": 14,
     "legend.fontsize": 12,
     "legend.title_fontsize": 13,
+    # Embed fonts as real text (not outlines) in PDF/PS output, per journal
+    # figure requirements (e.g. GigaScience) for vector figures.
+    "pdf.fonttype": 42,
+    "ps.fonttype": 42,
 }
 sns.set_theme(palette="Set2", color_codes=True, rc=rc_params)
 
@@ -290,7 +294,7 @@ def plot_energy_components(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        fig.savefig(os.path.join(save_dir, f"energy_components.png"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(save_dir, f"energy_components.pdf"), dpi=300, bbox_inches="tight")
 
     return fig
 
@@ -460,7 +464,7 @@ def plot_linear_ichnos_cpu_comparison(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        fig.savefig(os.path.join(save_dir, "linear_ichnos_cpu_comparison.png"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(save_dir, "linear_ichnos_cpu_comparison.pdf"), dpi=300, bbox_inches="tight")
 
     return fig
 
@@ -685,7 +689,7 @@ def plot_idle_attribution_explainer(
     if save:
         os.makedirs(save_dir, exist_ok=True)
         suffix = "" if fit_method == "linear" else f"_{fit_method}"
-        fig.savefig(os.path.join(save_dir, f"idle_attribution_explainer{suffix}.png"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(save_dir, f"idle_attribution_explainer{suffix}.pdf"), dpi=300, bbox_inches="tight")
 
     return fig
 
@@ -705,12 +709,32 @@ def plot_dynamic_only_comparison(
     One row per machine, one column per pipeline. For Ichnos and the
     nf-co2footprint hybrid (Ichnos slope/intercept + allocated-core idle),
     strips the true turbostat-measured idle power (not the fitted intercept)
-    out of each tool's own total estimate — full wall-clock runtime for
-    Ichnos, allocated core-hours for the hybrid — leaving just the "actual
-    dynamic" energy implied by that estimate. RAPL is shown as its plain
-    workflow (non-idle) energy on both sides, so both bars in a pair are
-    dynamic-only quantities with no idle in either of them.
+    out of each tool's own total estimate — full active-time for Ichnos,
+    allocated core-hours for the hybrid — leaving just the "actual dynamic"
+    energy implied by that estimate. RAPL is shown as its plain workflow
+    (non-idle) energy on both sides, so both bars in a pair are dynamic-only
+    quantities with no idle in either of them.
+
+    "Full active-time" here is computed exactly as Ichnos's own
+    compute_active_time_per_host does: task start/complete intervals are
+    merged (deduplicating concurrent overlap) into the true union of time
+    during which any task was running — not RAPL's measured session runtime,
+    which also counts brief gaps between tasks.
     """
+    from scripts.evaluate.accuracy_stats import load_raw_execution_traces
+
+    def _merged_active_hours(task_df: pd.DataFrame) -> float:
+        ivs = sorted(zip(task_df["start"], task_df["complete"]))
+        if not ivs:
+            return 0.0
+        merged = [list(ivs[0])]
+        for s, e in ivs[1:]:
+            if s <= merged[-1][1]:
+                merged[-1][1] = max(merged[-1][1], e)
+            else:
+                merged.append([s, e])
+        return sum(e - s for s, e in merged) / 1000 / 3600
+
     if base_dir is None:
         base_dir = Path("out") / "measurements"
     if ts_dir is None:
@@ -760,9 +784,15 @@ def plot_dynamic_only_comparison(
         )
         rapl_g = rapl.groupby("pipeline", observed=True).agg(
             rapl_workflow=("energy_consumption[Wh]", "mean"),
-            # RAPL's own measured session runtime — the true wall-clock workflow
-            # duration, unlike the execution trace's task-summed runtime[s].
-            runtime_h=("runtime[s]", lambda s: s.mean() / 3600),
+        )
+
+        raw = load_raw_execution_traces(
+            version=version[machine], machines=[machine], runs=runs[machine], exclude_pipelines=["demo"],
+        )
+        active_h = (
+            raw.groupby(["pipeline", "replicate"])
+            .apply(_merged_active_hours, include_groups=False)
+            .groupby("pipeline").mean()
         )
 
         pipes = [p for p in pipeline_order if p in trace_g.index]
@@ -778,23 +808,30 @@ def plot_dynamic_only_comparison(
                 & (model_acc["machine"] == machine)
             ]["Plugin_CPU[Wh]"].mean()
 
-            idle_true_full = min_watts * rapl_g.loc[pipeline, "runtime_h"]
+            idle_true_full = min_watts * active_h.loc[pipeline]
             idle_true_alloc = (min_watts / threads) * trace_g.loc[pipeline, "cpu_time"]
+            # Hypothetical: what if the plugin added idle the same way Ichnos does
+            # (intercept x full active-time) instead of its own allocated-core
+            # convention? Isolates whether the two tools' dynamic term really agrees
+            # once the idle-attribution convention itself is held constant.
+            idle_full_Wh = b_raw * active_h.loc[pipeline]
 
             rows_data[(machine, pipeline)] = dict(
                 ichnos_dynamic_only=ichnos_actual - idle_true_full,
                 plugin_dynamic_only=(dynamic_Wh + idle_alloc_Wh) - idle_true_alloc,
+                plugin_dynamic_only_fullruntime=(dynamic_Wh + idle_full_Wh) - idle_true_full,
                 rapl_workflow=rapl_g.loc[pipeline, "rapl_workflow"],
             )
 
     n_cols = max(len(p) for p in pipelines_by_machine.values())
-    fig, axes = plt.subplots(len(machines), n_cols, figsize=(4.2 * n_cols, 5.5 * len(machines)), squeeze=False)
+    fig, axes = plt.subplots(len(machines), n_cols, figsize=(5.8 * n_cols, 5.5 * len(machines)), squeeze=False)
 
     WORKFLOW_COLOR = "#54A24B"
     GROUP_COLORS = {"ichnos": "#E45756", "alloc": "#F58518"}
     groups = [
-        (f"Ichnos ({fit_label})\n(full active-time)", "ichnos_dynamic_only", "ichnos"),
-        (f"nf-co2footprint ({fit_label})\n(allocated cores)", "plugin_dynamic_only", "alloc"),
+        (f"Ichnos ({fit_label})\n(full active-time)", "ichnos_dynamic_only", "ichnos", None),
+        (f"nf-co2footprint ({fit_label})\n(allocated cores)", "plugin_dynamic_only", "alloc", None),
+        (f"nf-co2footprint ({fit_label})\n(full active-time, hypothetical)", "plugin_dynamic_only_fullruntime", "alloc", "//"),
     ]
     bar_w = 0.35
 
@@ -810,13 +847,13 @@ def plot_dynamic_only_comparison(
             rwf = row["rapl_workflow"]
 
             xticks, xlabels = [], []
-            for gi, (label, est_col, key) in enumerate(groups):
+            for gi, (label, est_col, key, hatch) in enumerate(groups):
                 color = GROUP_COLORS[key]
                 base = gi * 2.2
                 x_est, x_rapl = base, base + bar_w * 1.3
 
                 est = row[est_col]
-                ax.bar(x_est, est, color=color, width=bar_w,
+                ax.bar(x_est, est, color=color, width=bar_w, hatch=hatch,
                        label="Dynamic-only estimate" if (mi == 0 and ci == 0 and gi == 0) else "_nolegend_")
                 ax.bar(x_rapl, rwf, color=WORKFLOW_COLOR, width=bar_w, alpha=0.5,
                        label="RAPL workflow (true)" if (mi == 0 and ci == 0 and gi == 0) else "_nolegend_")
@@ -851,22 +888,25 @@ def plot_dynamic_only_comparison(
 
     handles = [
         mpatches.Patch(color=GROUP_COLORS["ichnos"], label="Ichnos dynamic-only estimate"),
-        mpatches.Patch(color=GROUP_COLORS["alloc"], label="nf-co2footprint dynamic-only estimate"),
+        mpatches.Patch(color=GROUP_COLORS["alloc"], label="nf-co2footprint (allocated-core idle)"),
+        mpatches.Patch(color=GROUP_COLORS["alloc"], hatch="//", label="nf-co2footprint (full-runtime idle, hypothetical)"),
         mpatches.Patch(color=WORKFLOW_COLOR, alpha=0.5, label="RAPL workflow energy (measured, non-idle)"),
         mpatches.Patch(facecolor="white", edgecolor="0.3", label="Δ% = error of Est. relative to RAPL workflow"),
     ]
-    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 1.05), ncol=2, fontsize=9)
-    fig.suptitle("Dynamic-only estimate vs. RAPL workflow energy", y=1.14, fontsize=13)
+    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 1.07), ncol=2, fontsize=9)
+    fig.suptitle("Dynamic-only estimate vs. RAPL workflow energy", y=1.18, fontsize=13)
     fig.text(0.5, -0.02,
-              "Idle removed using turbostat's measured minimum power (not the fitted intercept): "
-              "full wall-clock runtime for Ichnos, allocated core-hours for nf-co2footprint.",
+              "Idle removed using turbostat's measured minimum power (not the fitted intercept). \"Full active-time\" "
+              "is the merged union of task-running intervals, exactly as Ichnos computes it. The hatched nf-co2footprint "
+              "bar recomputes its idle the same way (intercept x full active-time, not allocated core-hours), to "
+              "isolate whether the dynamic term alone agrees between the two tools.",
               ha="center", fontsize=8, style="italic")
     fig.tight_layout()
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
         suffix = "" if fit_method == "linear" else f"_{fit_method}"
-        fig.savefig(os.path.join(save_dir, f"dynamic_only_comparison{suffix}.png"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(save_dir, f"dynamic_only_comparison{suffix}.pdf"), dpi=300, bbox_inches="tight")
 
     return fig
 
@@ -919,7 +959,7 @@ def plot_parallel_energy(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        fig.savefig(os.path.join(save_dir, f"parallel_energy_{machine}.png"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(save_dir, f"parallel_energy_{machine}.pdf"), dpi=300, bbox_inches="tight")
 
     return fig
 
@@ -991,7 +1031,7 @@ def plot_model_comparison(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        fig.savefig(os.path.join(save_dir, f"model_comparison.png"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(save_dir, f"model_comparison.pdf"), dpi=300, bbox_inches="tight")
 
     return fig
 
@@ -1064,7 +1104,7 @@ def plot_dram_power_curve(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        fig.savefig(os.path.join(save_dir, f"{machine}_dram_power_curve.png"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(save_dir, f"{machine}_dram_power_curve.pdf"), dpi=300, bbox_inches="tight")
 
     return fig
 
@@ -1180,7 +1220,7 @@ def plot_power_model_curves(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        fig.savefig(os.path.join(save_dir, f"cpu_power_model_curves.png"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(save_dir, f"cpu_power_model_curves.pdf"), dpi=300, bbox_inches="tight")
 
     return fig
 
@@ -1271,7 +1311,7 @@ def plot_resource_requirements(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        fig.savefig(os.path.join(save_dir, f"resource_requirements.png"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(save_dir, f"resource_requirements.pdf"), dpi=300, bbox_inches="tight")
 
     return fig
 
@@ -1366,7 +1406,7 @@ def plot_resource_radar(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        fig.savefig(os.path.join(save_dir, f"resource_radar.png"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(save_dir, f"resource_radar.pdf"), dpi=300, bbox_inches="tight")
 
     return fig
 
@@ -1451,7 +1491,7 @@ def plot_resource_profile(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        fig.savefig(os.path.join(save_dir, f"resource_profile.png"),
+        fig.savefig(os.path.join(save_dir, f"resource_profile.pdf"),
                     dpi=300, bbox_inches="tight")
     return fig
 
@@ -1578,7 +1618,7 @@ def plot_parallelism_timeline(
         fig.tight_layout()
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        fig.savefig(os.path.join(save_dir, f"parallelism_timeline.png"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(save_dir, f"parallelism_timeline.pdf"), dpi=300, bbox_inches="tight")
     return fig
 
 
@@ -1682,7 +1722,7 @@ def plot_concurrent_cpu_power(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        fig.savefig(os.path.join(save_dir, f"concurrent_cpu_power.png"),
+        fig.savefig(os.path.join(save_dir, f"concurrent_cpu_power.pdf"),
                     dpi=300, bbox_inches="tight")
     return fig
 
@@ -1830,7 +1870,7 @@ def plot_cpus_and_power_timeline(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        fname = f"cpus_and_power_timeline_{machine}.png" if show_power else f"cpu_usage_timeline_{machine}.png"
+        fname = f"cpus_and_power_timeline_{machine}.pdf" if show_power else f"cpu_usage_timeline_{machine}.pdf"
         fig.savefig(os.path.join(save_dir, fname), dpi=300, bbox_inches="tight")
     return fig
 
@@ -1901,7 +1941,7 @@ def plot_task_cpu_distribution(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        fig.savefig(os.path.join(save_dir, f"task_cpu_distribution.png"),
+        fig.savefig(os.path.join(save_dir, f"task_cpu_distribution.pdf"),
                     dpi=300, bbox_inches="tight")
     return fig
 
@@ -1987,7 +2027,7 @@ def plot_parallel_run_cpu_timeline(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        fig.savefig(os.path.join(save_dir, f"parallel_cpu_timeline_{machine}.png"),
+        fig.savefig(os.path.join(save_dir, f"parallel_cpu_timeline_{machine}.pdf"),
                     dpi=300, bbox_inches="tight")
     return fig
 
@@ -2064,7 +2104,7 @@ def plot_parallel_estimation_errors(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        fig.savefig(os.path.join(save_dir, f"parallel_estimation_errors.png"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(save_dir, f"parallel_estimation_errors.pdf"), dpi=300, bbox_inches="tight")
     return fig
 
 
@@ -2228,7 +2268,7 @@ def plot_parallel_combined(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        fig.savefig(os.path.join(save_dir, f"{save_name}.png"),
+        fig.savefig(os.path.join(save_dir, f"{save_name}.pdf"),
                     dpi=300, bbox_inches="tight")
     return fig
 
@@ -2298,7 +2338,7 @@ def plot_parallel_energy_scaling(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        fig.savefig(os.path.join(save_dir, f"parallel_energy_scaling.png"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(save_dir, f"parallel_energy_scaling.pdf"), dpi=300, bbox_inches="tight")
 
     return fig
 
@@ -2354,7 +2394,7 @@ def plot_parallel_memory_scaling(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        fig.savefig(os.path.join(save_dir, f"parallel_memory_scaling.png"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(save_dir, f"parallel_memory_scaling.pdf"), dpi=300, bbox_inches="tight")
 
     return fig
 
@@ -2410,7 +2450,7 @@ def plot_parallel_cpu_vs_rapl(
 
     if save:
         os.makedirs(save_dir, exist_ok=True)
-        fig.savefig(os.path.join(save_dir, f"parallel_cpu_vs_rapl.png"), dpi=300, bbox_inches="tight")
+        fig.savefig(os.path.join(save_dir, f"parallel_cpu_vs_rapl.pdf"), dpi=300, bbox_inches="tight")
 
     return fig
 
@@ -2515,7 +2555,7 @@ def plot_parallel_percentage_errors(
     if save:
         os.makedirs(save_dir, exist_ok=True)
         fig.savefig(
-            os.path.join(save_dir, f"percentage_errors.png"),
+            os.path.join(save_dir, f"percentage_errors.pdf"),
             dpi=300, bbox_inches="tight",
         )
 
@@ -2587,7 +2627,7 @@ def plot_overall_percentage_errors(
     if save:
         os.makedirs(save_dir, exist_ok=True)
         fig.savefig(
-            os.path.join(save_dir, f"overall_percentage_errors.png"),
+            os.path.join(save_dir, f"overall_percentage_errors.pdf"),
             dpi=300, bbox_inches="tight",
         )
 
