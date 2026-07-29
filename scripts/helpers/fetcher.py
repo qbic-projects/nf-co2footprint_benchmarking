@@ -12,9 +12,9 @@ if _scripts_root not in sys.path:
     sys.path.insert(0, _scripts_root)
 
 from scripts.logging.logging import logger
-from scripts.measure.Recorder import Recorder
+from scripts.measurements.Recorder import Recorder
 from scripts.helpers.helper import get_bechmark_config, determine_ssh_pass
-from scripts.measure.measuring import Runner
+from scripts.measurements.measure import Runner
 
 
 def fetch_timestamped(root_dir:str, remote_root:str, target_prefix:str, timestamped_file_prefix:str|None):

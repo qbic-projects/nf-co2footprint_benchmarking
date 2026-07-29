@@ -6,33 +6,38 @@ Execution:
 python benchmark.py assets/experiments.yaml
 ```
 """
-import time
-import traceback
 import argparse
 import asyncio
-import os
-from os.path import join, abspath
-import shutil
-from tqdm.auto import tqdm
 import getpass
+import os
+import shutil
 import subprocess
-from datetime import datetime
-from datetime import timedelta
+import time
+import traceback
+from datetime import datetime, timedelta
+from os.path import abspath, join
 
+from tqdm.auto import tqdm
+
+from scripts.calculation.ichnos import Runner as Ichnos_Runner
+from scripts.helpers.helper import (
+    format_dict,
+    merge_on_subset,
+    put_if_absent,
+    read_env,
+    read_yaml,
+)
 from scripts.logging.logging import logger
 from scripts.logging.metadata import Metadata_Recorder
-
-from scripts.measure.measuring import test_connection
-from scripts.helpers.helper import read_env, format_dict, read_yaml, put_if_absent, merge_on_subset
-
-from scripts.measure.Recorder import Recorder
-from scripts.measure.measuring import Runner as Measurement_Runner, modify_threads, modify_plugin_usage
-
-from scripts.calculate.ichnos import Runner as Ichnos_Runner
-
-from scripts.summarize.summaries import summarize_run_summary_tables
-
-from scripts.visualize.visualize import plot_summary_box_arrows
+from scripts.measurements.measure import Runner as Measurement_Runner
+from scripts.measurements.measure import (
+    modify_plugin_usage,
+    modify_threads,
+    test_connection,
+)
+from scripts.measurements.Recorder import Recorder
+from scripts.summaries.summarize import summarize_run_summary_tables
+from scripts.visualization.general_plots import plot_summary_box_arrows
 
 # ARGUMENTS
 parser = argparse.ArgumentParser("nf-co2footprint benchmark")
@@ -48,7 +53,7 @@ async def hello_connect(ssh_pass: list[str], user: str, address: str):
     Test the connection to the remote with sshpass.
     """
     process = await test_connection(ssh_pass, user, address)
-    stdout, stderr = await process.communicate()
+    stdout, _stderr = await process.communicate()
     assert stdout == b"Hello there!\n", f"No connection to the server '{user}@{address}' could be established."
     logger.log(stdout.decode().strip(), level="DEBUG", verbosity=0)
 
@@ -332,9 +337,9 @@ async def main(experiments_path: str, start_time_str: str, auto_login: bool):
         await recorder.disconnect()
 
         logger.log("✅ Experiment finished.")
-    except Exception as e:
+    except Exception:
         metadata_recorder.record(step, False, {})
-        raise e
+        raise
 
 if __name__ == "__main__":
     args = parser.parse_args()
