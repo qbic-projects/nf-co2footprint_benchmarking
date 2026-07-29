@@ -134,7 +134,7 @@ def radar_factory(num_vars, frame="circle"):
 
         def _gen_axes_spines(self):
             if frame == "circle":
-                return super()._gen_axes_spines() # type: ignore
+                return super()._gen_axes_spines()  # type: ignore
             elif frame == "polygon":
                 # spine_type must be 'left'/'right'/'top'/'bottom'/'circle'.
                 spine = Spine(

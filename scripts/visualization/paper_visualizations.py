@@ -3670,6 +3670,7 @@ Usage:
         co2footprint_data_A.json co2footprint_data_B.json [output.png]
 """
 
+
 def _parse_iso(s: str, shift: str = "+00:00") -> datetime:
     return datetime.fromisoformat(s.replace("Z", shift)).astimezone(timezone.utc)
 
