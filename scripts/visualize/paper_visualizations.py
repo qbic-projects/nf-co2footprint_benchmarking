@@ -620,8 +620,8 @@ def plot_idle_attribution_explainer(
             xticks, xlabels = [], []
             for gi, (label, dynamic_col, idle_col, rapl_idle_col, key) in enumerate(groups):
                 color = IDLE_COLORS[key]
-                base = gi * 2.2
-                x_est, x_rapl = base, base + bar_w * 1.3
+                base = gi * 2.4
+                x_est, x_rapl = base, base + bar_w * 1.9
 
                 dyn = row[dynamic_col]
                 idle = row[idle_col] if idle_col is not None else 0.0
@@ -661,29 +661,35 @@ def plot_idle_attribution_explainer(
                             textcoords="offset points", ha="center", fontsize=8.5)
 
             ax.set_xticks(xticks)
-            ax.set_xticklabels(xlabels, fontsize=8)
+            ax.set_xticklabels(xlabels, fontsize=10)
             ax.tick_params(axis="x", pad=12)
-            ax.set_title(f"{machine.capitalize()} {pipeline}", fontsize=12)
+            ax.set_title(f"{pipeline}", fontsize=14)
             if ci == 0:
-                ax.set_ylabel("CPU energy [Wh]")
+                ax.set_ylabel("CPU energy [Wh]", fontsize=12)
             ax.set_ylim(top=ax.get_ylim()[1] * 1.22)
             ax.margins(x=0.08)
+
+        # Same y-scale across all pipeline panels within this machine's row.
+        row_axes = [axes[mi][ci] for ci in range(len(pipelines_by_machine[machine]))]
+        row_top = max(ax.get_ylim()[1] for ax in row_axes)
+        for ax in row_axes:
+            ax.set_ylim(top=row_top)
+
+        row_label = "(a)" if mi == 0 else "(b)" if mi == 1 else f"({chr(ord('a') + mi)})"
+        row_axes[0].text(-0.12, 1.05, row_label, transform=row_axes[0].transAxes,
+                          fontsize=13, fontweight="bold", va="bottom", ha="left")
 
     # Column-major legend fill: ordering here as [col0 top-to-bottom, col1 top-to-bottom]
     # puts each "+ Idle" swatch directly beside the base color it stacks onto.
     handles = [
         mpatches.Patch(color=DYNAMIC_COLOR, label="Dynamic energy (model estimate from fitted power curve)"),
+        mpatches.Patch(color="0.4", alpha=0.85, label="+ Idle energy (model estimate, added on top)"),
         mpatches.Patch(color=WORKFLOW_COLOR, alpha=0.5, label="RAPL workflow energy (measured, non-idle)"),
+        mpatches.Patch(color="0.4", alpha=0.35, hatch="//", label="+ Idle energy (RAPL-measured, scaled to comparison)"),
         mpatches.Patch(facecolor="white", edgecolor="0.3",
                         label="Δ% = error of Est. total relative to its own RAPL total"),
-        mpatches.Patch(color="0.4", alpha=0.85, label="+ Idle energy (model estimate, added on top)"),
-        mpatches.Patch(color="0.4", alpha=0.35, hatch="//", label="+ Idle energy (RAPL-measured, scaled to comparison)"),
     ]
-    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 1.05), ncol=2, fontsize=9)
-    fig.suptitle("Model estimate vs. RAPL-measured breakdown", y=1.14, fontsize=13)
-    fig.text(0.5, -0.02,
-              "TDP has no fitted intercept, so its bar is a single dynamic+idle estimate that cannot be split into segments.",
-              ha="center", fontsize=8, style="italic")
+    fig.legend(handles=handles, loc="upper right", bbox_to_anchor=(0.98, 0.90), ncol=1, fontsize=10, borderaxespad=1.0)
     fig.tight_layout()
 
     if save:
