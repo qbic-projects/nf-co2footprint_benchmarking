@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 from matplotlib.axes import Axes
+from matplotlib.figure import Figure
 from matplotlib.legend_handler import HandlerTuple
 from matplotlib.patches import Circle, Rectangle, RegularPolygon
 from matplotlib.path import Path
@@ -108,6 +109,7 @@ def radar_factory(num_vars, frame="circle"):
             lines = super().plot(*args, **kwargs)
             for line in lines:
                 self._close_line(line)
+            return lines
 
         def _close_line(self, line):
             x, y = line.get_data()
@@ -128,11 +130,11 @@ def radar_factory(num_vars, frame="circle"):
             elif frame == "polygon":
                 return RegularPolygon((0.5, 0.5), num_vars, radius=0.5, edgecolor="k")
             else:
-                raise ValueError("Unknown value for 'frame': %s" % frame)
+                raise ValueError(f"Unknown value for 'frame': {frame}")
 
         def _gen_axes_spines(self):
             if frame == "circle":
-                return super()._gen_axes_spines()
+                return super()._gen_axes_spines() # type: ignore
             elif frame == "polygon":
                 # spine_type must be 'left'/'right'/'top'/'bottom'/'circle'.
                 spine = Spine(
@@ -148,7 +150,7 @@ def radar_factory(num_vars, frame="circle"):
                 )
                 return {"polar": spine}
             else:
-                raise ValueError("Unknown value for 'frame': %s" % frame)
+                raise ValueError(f"Unknown value for 'frame': {frame}")
 
     register_projection(RadarAxes)
     return theta
@@ -1308,7 +1310,7 @@ def faceted_scatter_plot(
     machines: list[str] | None = None,
     save: bool = False,
     save_dir="out/plots",
-) -> plt.Figure:
+) -> Figure:
     """
     Make a faceted scatter plot to assess correlation between estimation and measurement.
     """

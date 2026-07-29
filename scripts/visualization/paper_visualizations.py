@@ -1,16 +1,21 @@
 import json
 import os
 import re
+from datetime import datetime, timezone
 from itertools import product
 from pathlib import Path
+from typing import Any
 
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import plotly.graph_objects as go
 import seaborn as sns
+from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
+from plotly.subplots import make_subplots
 
 rc_params = {
     "font.size": 14,
@@ -211,7 +216,7 @@ def plot_energy_components(
     title: str | None = None,
     save: bool = False,
     save_dir: str = "out/plots",
-) -> plt.Figure:
+) -> Figure:
     """
     Stacked bar chart of RAPL/Wattmeter (workflow + baseline) and Plugin (CPU + memory)
     per pipeline, one panel per machine. Pipelines in `separate_pipelines` get their own
@@ -373,7 +378,7 @@ def plot_energy_components(
     if save:
         os.makedirs(save_dir, exist_ok=True)
         fig.savefig(
-            os.path.join(save_dir, f"energy_components.pdf"),
+            os.path.join(save_dir, "energy_components.pdf"),
             dpi=300,
             bbox_inches="tight",
         )
@@ -400,7 +405,7 @@ def plot_energy_components_proportional(
     title: str | None = None,
     save: bool = False,
     save_dir: str = "out/plots",
-) -> plt.Figure:
+) -> Figure:
     """
     Like plot_energy_components, but CPU idle is scaled by
     mean(cpu_usage_concurrent) / total_logical_cores and memory idle is scaled
@@ -460,7 +465,7 @@ def plot_linear_ichnos_cpu_comparison(
     title: str | None = None,
     save: bool = False,
     save_dir: str = "out/plots",
-) -> plt.Figure:
+) -> Figure:
     """
     One panel per machine (single row), each with its own y-axis scale (Ramses'
     rnaseq otherwise dwarfs every Firefly bar on a shared axis). Both models are
@@ -608,7 +613,7 @@ def plot_idle_attribution_explainer(
     fit_method: str = "linear",
     save: bool = False,
     save_dir: str = "out/plots",
-) -> plt.Figure:
+) -> Figure:
     """
     One row per machine, one column per pipeline. Each panel compares, for three
     model/idle-attribution combinations, a paired "Est." (model) vs. "RAPL"
@@ -729,17 +734,17 @@ def plot_idle_attribution_explainer(
                 & (model_acc["machine"] == machine)
             ]["Plugin_CPU[Wh]"].mean()
 
-            rows_data[(machine, pipeline)] = dict(
-                dynamic_Wh=dynamic_Wh,
-                idle_full_ichnos=idle_full_ichnos,
-                idle_alloc=idle_alloc_Wh,
-                idle_usage=idle_usage_Wh,
-                tdp_dynamic_Wh=tdp_dynamic_Wh,
-                rapl_workflow=rapl_workflow,
-                rapl_idle_full=rapl_idle,
-                rapl_idle_alloc=rapl_idle * alloc_scale,
-                rapl_idle_usage=rapl_idle * usage_scale,
-            )
+            rows_data[(machine, pipeline)] = {
+                "dynamic_Wh": dynamic_Wh,
+                "idle_full_ichnos": idle_full_ichnos,
+                "idle_alloc": idle_alloc_Wh,
+                "idle_usage": idle_usage_Wh,
+                "tdp_dynamic_Wh": tdp_dynamic_Wh,
+                "rapl_workflow": rapl_workflow,
+                "rapl_idle_full": rapl_idle,
+                "rapl_idle_alloc": rapl_idle * alloc_scale,
+                "rapl_idle_usage": rapl_idle * usage_scale,
+            }
 
     n_cols = max(len(p) for p in pipelines_by_machine.values())
     fig, axes = plt.subplots(
@@ -970,7 +975,7 @@ def plot_dynamic_only_comparison(
     fit_method: str = "linear",
     save: bool = False,
     save_dir: str = "out/plots",
-) -> plt.Figure:
+) -> Figure:
     """
     One row per machine, one column per pipeline. For Ichnos and the
     nf-co2footprint hybrid (Ichnos slope/intercept + allocated-core idle),
@@ -1300,7 +1305,7 @@ def plot_parallel_energy(
     machine: str = "ramses",
     save: bool = False,
     save_dir: str = "out/plots",
-) -> plt.Figure:
+) -> Figure:
     """
     Stacked bar chart of energy vs. number of parallel instances (taxprofiler on one machine).
     """
@@ -1379,7 +1384,7 @@ def plot_model_comparison(
     title: str | None = None,
     save: bool = False,
     save_dir: str = "out/plots",
-) -> plt.Figure:
+) -> Figure:
     """
     2-row × n_machines grid. Top row: plugin total error vs. RAPL (pkg + memory) total;
     bottom row: plugin total error vs. Wattmeter total. Each cell shows boxes + dots.
@@ -1547,7 +1552,7 @@ def plot_dram_power_curve(
     ts_dir: Path | None = None,
     save: bool = False,
     save_dir: str = "out/plots",
-) -> plt.Figure:
+) -> Figure:
     """
     Turbostat DRAM power (RAMWatt) vs. CPU load, averaged across the 3
     CPUStress calibration runs for one machine — supports the claim that DRAM
@@ -1599,7 +1604,7 @@ def plot_power_model_curves(
     title: str | None | bool = None,
     save: bool = False,
     save_dir: str = "out/plots",
-) -> plt.Figure:
+) -> Figure:
     """
     Line plots of CPU power model curves overlaid on turbostress measurements,
     one panel per machine. Includes a proportional-idle-adjusted turbostress spline.
@@ -1747,7 +1752,7 @@ def plot_power_model_curves(
     if save:
         os.makedirs(save_dir, exist_ok=True)
         fig.savefig(
-            os.path.join(save_dir, f"cpu_power_model_curves.pdf"),
+            os.path.join(save_dir, "cpu_power_model_curves.pdf"),
             dpi=300,
             bbox_inches="tight",
         )
@@ -1764,7 +1769,7 @@ def plot_resource_requirements(
     title: str | None = None,
     save: bool = False,
     save_dir: str = "out/plots",
-) -> plt.Figure:
+) -> Figure:
     """
     Three-panel summary of resource requirements per pipeline and machine.
 
@@ -1910,7 +1915,7 @@ def plot_resource_radar(
     pipeline_order: list[str] = PIPELINE_ORDER,
     save: bool = False,
     save_dir: str = "out/plots",
-) -> plt.Figure:
+) -> Figure:
     """
     Radar / spider plot of resource profiles per pipeline and machine.
 
@@ -2015,7 +2020,7 @@ def plot_resource_profile(
     pipeline_order: list[str] = PIPELINE_ORDER,
     save: bool = False,
     save_dir: str = "out/plots",
-) -> plt.Figure:
+) -> Figure:
     """
     Grouped bar chart showing the relative balance of CPU-time, memory-time,
     and I/O within each pipeline.
@@ -2164,7 +2169,7 @@ def plot_parallelism_timeline(
     shared_legend: bool = False,
     save: bool = False,
     save_dir: str = "out/plots",
-) -> plt.Figure:
+) -> Figure:
     """
     Concurrent resource usage over normalised pipeline time.
 
@@ -2293,7 +2298,7 @@ def plot_concurrent_cpu_power(
     title: str | None = None,
     save: bool = False,
     save_dir: str = "out/plots",
-) -> plt.Figure:
+) -> Figure:
     """
     Concurrent CPU power draw over normalised pipeline time.
 
@@ -2423,7 +2428,7 @@ def plot_cpus_and_power_timeline(
     annotate_mean: bool = False,
     save: bool = False,
     save_dir: str = "out/plots",
-) -> plt.Figure:
+) -> Figure:
     """
     One figure per machine, one column per pipeline. Left axis always shows
     concurrent CPUs. Right axis (optional, show_power) shows estimated CPU
@@ -2604,7 +2609,7 @@ def plot_task_cpu_distribution(
     pipeline_order: list[str] = PIPELINE_ORDER,
     save: bool = False,
     save_dir: str = "out/plots",
-) -> plt.Figure:
+) -> Figure:
     """
     Runtime-weighted density of per-task CPU core usage per pipeline and machine.
 
@@ -2688,7 +2693,7 @@ def plot_parallel_run_cpu_timeline(
     runs: list[str] = ["standard", "parallel-2", "parallel-3"],
     save: bool = False,
     save_dir: str = "out/plots",
-) -> plt.Figure:
+) -> Figure:
     """
     Two-panel shared-x plot: concurrent CPU utilisation (%cpu/100, top) and
     concurrent allocated memory [GB] (bottom) over normalised time for
@@ -2788,7 +2793,7 @@ def plot_parallel_estimation_errors(
     title: str | None = None,
     save: bool = False,
     save_dir: str = "out/plots",
-) -> plt.Figure:
+) -> Figure:
     """
     Two-panel figure showing how plugin estimation error improves with parallelism.
     Left:  Plugin CPU [Wh] vs. RAPL total (workflow + baseline).
@@ -2911,7 +2916,7 @@ def plot_parallel_combined(
     save: bool = False,
     save_dir: str = "out/plots",
     save_name: str = "parallel_combined",
-) -> plt.Figure:
+) -> Figure:
     """
     Side-by-side figure:
       (a) Plugin estimation error vs. concurrent instances
@@ -3136,7 +3141,7 @@ def plot_parallel_energy_scaling(
     title: str | None = None,
     save: bool = False,
     save_dir: str = "out/plots",
-) -> plt.Figure:
+) -> Figure:
     """
     Plugin CPU estimate vs. total RAPL energy across concurrent run counts.
     Both series as absolute Wh: replicate dots + connected means.
@@ -3243,7 +3248,7 @@ def plot_parallel_memory_scaling(
     title: str | None = None,
     save: bool = False,
     save_dir: str = "out/plots",
-) -> plt.Figure:
+) -> Figure:
     """
     Plugin memory energy across concurrent run counts with expected linear
     scaling as a dashed reference line (N × single-instance mean).
@@ -3330,7 +3335,7 @@ def plot_parallel_cpu_vs_rapl(
     title: str | None = None,
     save: bool = False,
     save_dir: str = "out/plots",
-) -> plt.Figure:
+) -> Figure:
     """
     Signed error (%) of Plugin CPU energy estimate vs. total RAPL package energy,
     for concurrent parallel runs of taxprofiler on Ramses.
@@ -3419,7 +3424,7 @@ def plot_parallel_percentage_errors(
     pipeline_markers: dict[str, str] = PIPELINE_MARKERS,
     save: bool = False,
     save_dir: str = "out/plots",
-) -> plt.Figure:
+) -> Figure:
     """
     Percentage-error dot plot, faceted by estimation method.
 
@@ -3561,7 +3566,7 @@ def plot_overall_percentage_errors(
     pipelines: list[str] = ["detaxizer", "taxprofiler", "rnaseq"],
     save: bool = False,
     save_dir: str = "out/plots",
-) -> plt.Figure:
+) -> Figure:
     """
     Percentage-error box/dot plot per pipeline, faceted by method (columns)
     and machine (rows). All machines present in error_df are shown.
@@ -3664,16 +3669,6 @@ Usage:
     uv run python -m scripts.visualize.html_report_plot \\
         co2footprint_data_A.json co2footprint_data_B.json [output.png]
 """
-
-import json
-import os
-import sys
-from datetime import datetime, timezone
-from typing import Any
-
-import plotly.graph_objects as go
-from plotly.subplots import make_subplots
-
 
 def _parse_iso(s: str, shift: str = "+00:00") -> datetime:
     return datetime.fromisoformat(s.replace("Z", shift)).astimezone(timezone.utc)
