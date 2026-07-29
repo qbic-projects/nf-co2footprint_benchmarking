@@ -24,53 +24,23 @@ general:
   repetitions: 3
   rapl_cmd: "perf stat -e power/energy-pkg/,power_core/energy-core/" # ./measure_PkgWatt.sh
 
-# For RAMSES 10th July:
 runs:
+  - run_name: "standard"
+    repetitions: 1
+
+  - run_name: "without-plugin"
+    use_plugin: False
+
+  - run_name: "parallel-2"
+    parallel_runs: 2
+
+  - run_name: "parallel-3"
+    parallel_runs: 3
+
   - run_name: "heavy"
     pipeline_runs: [{"name": "rnaseq", "revision": "3.23.0"}]
-    repetitions: 1
+    repetitions: 3
 
 #  - run_name: "optimized"
 #    pipeline_runs: [{"name": "rnaseq", "revision": "3.23.0"}]
 #    repetitions: 1
-
-
-### --------- OLD
-
-#  - run_name: "standard"
-#    repetitions: 1
-
-#  - run_name: "parallel-4"
-#    pipeline_runs: [{"name": "taxprofiler", "revision": "1.2.6"}]
-#    parallel_runs: 4
-
-#  - run_name: "without-plugin"
-#    use_plugin: False
-
-#  - run_name: "heavy"
-#    pipeline_runs: [{"name": "rnaseq", "revision": "3.23.0"}]
-#    repetitions: 3
-
-#  - run_name: "parallel-2"
-#    parallel_runs: 2
-
-#  - run_name: "parallel-3"
-#    parallel_runs: 3
-
-#  - run_name: "10GB-memory"
-#    config_additions: "process.memory = '10G'"
-
-#  - run_name: "100GB-memory"
-#    config_additions: "process.memory = '100G'"
-
-#  - run_name: "16-32"
-#    cores: 16
-#    threads: 32
-
-#  - run_name: "32-32"
-#    cores: 32
-#    threads: 32
-
-#  - run_name: "32-64"
-#    cores: 32
-#    threads: 64
