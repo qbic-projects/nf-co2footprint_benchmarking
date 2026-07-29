@@ -349,7 +349,7 @@ def plot_combined_report(data_left, data_right, output_path=None):
         zeroline=False,
         showline=False,
         showgrid=True,
-        ticklabelstandoff=10,
+        ticklabelstandoff=0,
     )
 
     # ---- Top-left legend (native Plotly legend) ----
@@ -404,7 +404,7 @@ def plot_combined_report(data_left, data_right, output_path=None):
             fig.write_html(output_path)
             print(f"HTML saved to {output_path}")
         else:
-            fig.write_image(output_path, scale=2)
+            fig.write_image(output_path, scale=3, validate=True)
             print(f"Figure saved to {output_path}")
 
     return fig
