@@ -127,7 +127,7 @@ async def run_benchmark(
     use_plugin: bool = True,
     config_path: str = join(os.path.abspath("."), "assets", "nextflow.config"),
     turbostat_path: str = join(
-        os.path.abspath("."), "scripts", "measure", "measure_PkgWatt.sh"
+        os.path.abspath("."), "scripts", "measurements", "measure_PkgWatt.sh"
     ),
     rapl_measurements: bool = True,
     nextflow_path: str = "nextflow",
@@ -374,7 +374,7 @@ async def main(experiments_path: str, start_time_str: str, auto_login: bool):
                                 machine_pipeline_runner=machine_pipeline_runner,
                                 config_path=join(base_dir, "assets", "nextflow.config"),
                                 turbostat_path=join(
-                                    base_dir, "scripts", "measure", "measure_PkgWatt.sh"
+                                    base_dir, "scripts", "measurements", "measure_PkgWatt.sh"
                                 ),
                                 **run_options,
                             )
