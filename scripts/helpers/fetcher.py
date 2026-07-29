@@ -17,7 +17,12 @@ from scripts.helpers.helper import get_bechmark_config, determine_ssh_pass
 from scripts.measurements.measure import Runner
 
 
-def fetch_timestamped(root_dir:str, remote_root:str, target_prefix:str, timestamped_file_prefix:str|None):
+def fetch_timestamped(
+    root_dir: str,
+    remote_root: str,
+    target_prefix: str,
+    timestamped_file_prefix: str | None,
+):
     """
     Fetch timestamped data from remote machines.
 
@@ -29,26 +34,34 @@ def fetch_timestamped(root_dir:str, remote_root:str, target_prefix:str, timestam
     """
     if not timestamped_file_prefix:
         timestamped_file_prefix = "execution_trace_"
-    
+
     benchmark_config = get_bechmark_config()
-    
+
     recorder = Recorder(device_name="", device_address="", testing=True)
 
     ssh_pass = determine_ssh_pass(benchmark_config["password"])
 
-    runner = Runner(recorder, benchmark_config["user"], benchmark_config["address"], ssh_pass)
+    runner = Runner(
+        recorder, benchmark_config["user"], benchmark_config["address"], ssh_pass
+    )
 
     for root, directories, files in tqdm(os.walk(root_dir)):
         for file in files:
             if file.startswith(timestamped_file_prefix):
-                timestamp = ".".join(file.removeprefix(timestamped_file_prefix).split(".")[:-1])
+                timestamp = ".".join(
+                    file.removeprefix(timestamped_file_prefix).split(".")[:-1]
+                )
                 try:
-                    timestamp = "_".join(timestamp.split("_")[:-1])   # Uncomment to match params.json (does not adhere to set timestamp, but roughly correlates)
-                    runner.fetch_remote_files(root, f"{remote_root}**/{target_prefix}*{timestamp}*")
+                    timestamp = "_".join(
+                        timestamp.split("_")[:-1]
+                    )  # Uncomment to match params.json (does not adhere to set timestamp, but roughly correlates)
+                    runner.fetch_remote_files(
+                        root, f"{remote_root}**/{target_prefix}*{timestamp}*"
+                    )
                 except Exception as ignore:
                     pass
 
-    
+
 # --- CLI --------------------------------------------------------------------
 argparser = argparse.ArgumentParser("Benchmarking summarizer")
 argparser.add_argument("-ld", "--local_dir")
@@ -59,4 +72,6 @@ argparser.add_argument("-lp", "--local_prefix")
 if __name__ == "__main__":
     args = argparser.parse_args()
 
-    fetch_timestamped(args.local_dir, args.remote_dir, args.target_prefix, args.local_prefix)
+    fetch_timestamped(
+        args.local_dir, args.remote_dir, args.target_prefix, args.local_prefix
+    )

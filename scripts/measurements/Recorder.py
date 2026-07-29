@@ -15,7 +15,12 @@ class Recorder:
     A class to record the energy consumption with a Voltcraft SEM600.
     """
 
-    def __init__(self, device_name: str, device_address: Optional[str] = None, testing: bool|None = None):
+    def __init__(
+        self,
+        device_name: str,
+        device_address: Optional[str] = None,
+        testing: bool | None = None,
+    ):
         self.currently_recording = []
 
         self.device_name = device_name
@@ -35,9 +40,13 @@ class Recorder:
             device_address: address of the device
         """
         if self.testing:
-            logger.log("Just testing other stuff, not connecting to Wattmeter.", level="DEBUG", verbosity=0)
+            logger.log(
+                "Just testing other stuff, not connecting to Wattmeter.",
+                level="DEBUG",
+                verbosity=0,
+            )
             return self.meter
-        
+
         device_name = device_name if device_name else self.device_name
         device_address = device_address if device_address else self.device_address
 
@@ -59,7 +68,11 @@ class Recorder:
 
         if device_address:
             # Step 2: Connect using VoltcraftSEM6000
-            logger.log(f"Connecting to device {device_name} ({device_address})...", level="DEBUG", verbosity=0)
+            logger.log(
+                f"Connecting to device {device_name} ({device_address})...",
+                level="DEBUG",
+                verbosity=0,
+            )
             self.meter = VoltcraftSEM6000(address=device_address)
             await self.meter.connect()
             logger.log("Connected!", level="DEBUG", verbosity=0)
@@ -76,7 +89,7 @@ class Recorder:
             logger.log("Switched ON.", level="DEBUG", verbosity=0)
 
         return self.meter
-    
+
     def start(self, record_name: str):
         logger.log(f"Starting recording of {record_name}.", level="DEBUG", verbosity=0)
         self.currently_recording.append(record_name)
@@ -112,7 +125,7 @@ class Recorder:
             ValueError if duration format is invalid.
         """
         meter = meter if meter else self.meter
-        if not meter:        
+        if not meter:
             if self.testing:
                 logger.log("Just testing, no measuring.", level="DEBUG", verbosity=0)
                 return ""
@@ -131,7 +144,6 @@ class Recorder:
             minutes=int(parts["minutes"] or 0),
             seconds=int(parts["seconds"] or 0),
         )
-
 
         # Enure directory is existent
         os.makedirs(os.path.dirname(export_path), exist_ok=True)

@@ -157,21 +157,41 @@ def test_summarize_co2session(tmp_path):
         "metaData": {"level": "session"},
         "values": {
             "status": {"raw": {"value": "COMPLETED", "type": "String"}},
-            "duration": {"raw": {"value": 5000, "type": "Number", "unit": "ms", "scale": ""}},
-            "realtime": {"raw": {"value": 6000, "type": "Number", "unit": "ms", "scale": ""}},
-            "energy": {"raw": {"value": 10.0, "type": "Number", "unit": "Wh", "scale": ""}},
+            "duration": {
+                "raw": {"value": 5000, "type": "Number", "unit": "ms", "scale": ""}
+            },
+            "realtime": {
+                "raw": {"value": 6000, "type": "Number", "unit": "ms", "scale": ""}
+            },
+            "energy": {
+                "raw": {"value": 10.0, "type": "Number", "unit": "Wh", "scale": ""}
+            },
             "co2e": {"raw": {"value": 2.5, "type": "Number", "unit": "g", "scale": ""}},
             "ci": {"raw": {"value": 300.0, "type": "Number"}},
             "powerdrawCPU": {"raw": {"value": 4.0, "type": "Number"}},
             "cpuUsage": {"raw": {"value": 150.0, "type": "Number"}},
             "cpus": {"raw": {"value": 8, "type": "Number"}},
-            "memory": {"raw": {"value": 8 * 10**9, "type": "Number", "unit": "B", "scale": ""}},
-            "peak_rss": {"raw": {"value": 2 * 10**9, "type": "Number", "unit": "B", "scale": ""}},
-            "peak_vmem": {"raw": {"value": 10 * 10**9, "type": "Number", "unit": "B", "scale": ""}},
-            "read_bytes": {"raw": {"value": 3 * 10**9, "type": "Number", "unit": "B", "scale": ""}},
-            "write_bytes": {"raw": {"value": 4 * 10**9, "type": "Number", "unit": "B", "scale": ""}},
-            "rawEnergyProcessor": {"raw": {"value": 6.0, "type": "Number", "unit": "Wh", "scale": ""}},
-            "rawEnergyMemory": {"raw": {"value": 4.0, "type": "Number", "unit": "Wh", "scale": ""}},
+            "memory": {
+                "raw": {"value": 8 * 10**9, "type": "Number", "unit": "B", "scale": ""}
+            },
+            "peak_rss": {
+                "raw": {"value": 2 * 10**9, "type": "Number", "unit": "B", "scale": ""}
+            },
+            "peak_vmem": {
+                "raw": {"value": 10 * 10**9, "type": "Number", "unit": "B", "scale": ""}
+            },
+            "read_bytes": {
+                "raw": {"value": 3 * 10**9, "type": "Number", "unit": "B", "scale": ""}
+            },
+            "write_bytes": {
+                "raw": {"value": 4 * 10**9, "type": "Number", "unit": "B", "scale": ""}
+            },
+            "rawEnergyProcessor": {
+                "raw": {"value": 6.0, "type": "Number", "unit": "Wh", "scale": ""}
+            },
+            "rawEnergyMemory": {
+                "raw": {"value": 4.0, "type": "Number", "unit": "Wh", "scale": ""}
+            },
         },
         "children": [],
     }

@@ -31,10 +31,12 @@ async def scan_for_devices(search_name: str, device_address: Optional[str] = Non
 
     return device_address, device_name
 
+
 async def list_all_devices():
     devices = await BleakScanner.discover()
     for d in devices:
         logger.log(str(d))
+
 
 async def connect_to_device(
     device_address: Optional[str] = None, device_name: Optional[str] = None
@@ -142,12 +144,13 @@ async def record_measurements(
     return export_path
 
 
-async def test_connection(ssh_pass:list[str], user:str, address:str):
-    command = ssh_pass + [ "ssh", f"{user}@{address}",'echo', 'Hello there!']
+async def test_connection(ssh_pass: list[str], user: str, address: str):
+    command = ssh_pass + ["ssh", f"{user}@{address}", "echo", "Hello there!"]
     process = await asyncio.create_subprocess_exec(
-            *command, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+        *command, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
     )
     return process
+
 
 def modify_threads(config: str, threads: int):
     """
@@ -158,25 +161,28 @@ def modify_threads(config: str, threads: int):
     else:
         return config
 
-def modify_plugin_usage(config: str, use_plugin: bool= True):
+
+def modify_plugin_usage(config: str, use_plugin: bool = True):
     """
     Remove co2plugin from config, if it should not be used.
     """
     if not use_plugin:
-       lines = config.splitlines()
-       lines = [line for line in lines if "nf-co2footprint@" not in line]
-       return "\n".join(lines)
+        lines = config.splitlines()
+        lines = [line for line in lines if "nf-co2footprint@" not in line]
+        return "\n".join(lines)
     else:
         return config
 
+
 class Runner:
-    def __init__(self, recorder: Recorder, user: str, address: str, ssh_pass: list[str]) -> None:
+    def __init__(
+        self, recorder: Recorder, user: str, address: str, ssh_pass: list[str]
+    ) -> None:
         self.recorder = recorder
         self.user = user
         self.address = address
         self.ssh_pass = ssh_pass
         self.ssh_cmd = ssh_pass + ["ssh", f"{user}@{address}"]
-
 
     async def get_cpu_list(self, cores: int, threads: int) -> list[str]:
         """
@@ -186,11 +192,15 @@ class Runner:
             cores: Number of physical cores
             threads: Number of threads
         """
-        assert threads >= cores, f"The number of threads ({threads}) must be greater or equal to the number of cores ({cores})."
+        assert threads >= cores, (
+            f"The number of threads ({threads}) must be greater or equal to the number of cores ({cores})."
+        )
         remaining_threads = threads - cores
         cpu_list = []
         for cpu_id in range(cores):
-            sibling_path = f"/sys/devices/system/cpu/cpu{cpu_id}/topology/thread_siblings_list"
+            sibling_path = (
+                f"/sys/devices/system/cpu/cpu{cpu_id}/topology/thread_siblings_list"
+            )
             command = self.ssh_cmd + ["cat", sibling_path]
             process = await asyncio.create_subprocess_exec(
                 *command, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
@@ -198,11 +208,11 @@ class Runner:
             stdout, stderr = await process.communicate()
             if process.returncode != 0:
                 raise RuntimeError(
-                    f"Failed fetch thread siblings of `{sibling_path}`. (exit code {process.returncode})" +
-                    f"\nSTDOUT: {stdout.decode()}\nSTDERR:{stderr.decode()}"
+                    f"Failed fetch thread siblings of `{sibling_path}`. (exit code {process.returncode})"
+                    + f"\nSTDOUT: {stdout.decode()}\nSTDERR:{stderr.decode()}"
                 )
             siblings = stdout.decode().strip().split(",")
-            
+
             # Add first virtual core
             cpu_list += [siblings.pop(0)]
 
@@ -210,20 +220,31 @@ class Runner:
             if remaining_threads > 0:
                 while len(siblings) > remaining_threads:
                     siblings.pop()
-                cpu_list += siblings            
+                cpu_list += siblings
                 remaining_threads -= len(siblings)
-            
+
         if remaining_threads:
-            logger.log(f"Not enough virtual cores in requested {cores} physical cores. Remaining threads: {remaining_threads} ", level="WARNING")
+            logger.log(
+                f"Not enough virtual cores in requested {cores} physical cores. Remaining threads: {remaining_threads} ",
+                level="WARNING",
+            )
 
         return cpu_list
 
-    
-    async def execute_remote_command(self, command: str, input: str|None = None, prev_stdout: str = "", prev_stderr: str = "") -> tuple[str, str]:
+    async def execute_remote_command(
+        self,
+        command: str,
+        input: str | None = None,
+        prev_stdout: str = "",
+        prev_stderr: str = "",
+    ) -> tuple[str, str]:
         logger.log(f"Executing remote command: {command}", level="DEBUG", verbosity=0)
         exec_cmd = self.ssh_cmd + [command]
         process = await asyncio.create_subprocess_exec(
-            *exec_cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, stdin=asyncio.subprocess.PIPE
+            *exec_cmd,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+            stdin=asyncio.subprocess.PIPE,
         )
         if input:
             stdout, stderr = await process.communicate(input=input.encode())
@@ -231,44 +252,78 @@ class Runner:
             stdout, stderr = await process.communicate()
 
         if process.returncode != 0:
-            error = f"❌ Error while configuring environment with code {process.returncode}:" +\
-            "\nSTDOUT:\n" + stdout.decode() + "\nSTDERR:\n" + stderr.decode() + "\n"
+            error = (
+                f"❌ Error while configuring environment with code {process.returncode}:"
+                + "\nSTDOUT:\n"
+                + stdout.decode()
+                + "\nSTDERR:\n"
+                + stderr.decode()
+                + "\n"
+            )
             raise Exception(f"Command {command} finished with error.\n{error}")
-        
+
         return prev_stdout + stdout.decode(), prev_stderr + stderr.decode()
 
-
     async def configure_environment(
-            self, pipeline: dict, remote_run_dir: str, config: str|None, remote_nextflow_home: str,
-            config_name: str = "nextflow.config", clean_start: bool = True, pull_state: str = "pull", out_dir: str = "out", turbostat: str|None = None
-        ) -> tuple[str, str]:
+        self,
+        pipeline: dict,
+        remote_run_dir: str,
+        config: str | None,
+        remote_nextflow_home: str,
+        config_name: str = "nextflow.config",
+        clean_start: bool = True,
+        pull_state: str = "pull",
+        out_dir: str = "out",
+        turbostat: str | None = None,
+    ) -> tuple[str, str]:
         """
         Configure the remote run directory to suit the needs for the run.
         """
         # Commands
-        setup_cmd = f"mkdir -p {remote_run_dir}; cd {remote_run_dir}; export PATH=\"{remote_nextflow_home}:$PATH\"; "
-        clean_cmd = setup_cmd + "nextflow log -q | while IFS= read -r run_name; do " +\
-                        "nextflow clean -quiet -force -keep-logs $run_name; " +\
-                        "line=$(cat .nextflow/history | grep $run_name); " +\
-                        'history=$(sed "/$line/d" .nextflow/history); ' +\
-                        'echo $history >| .nextflow/history; ' +\
-                        'echo $line >> .nextflow/history.bak; ' +\
-                    "done"
-        pull_cmd = setup_cmd + f"nextflow pull {pipeline['repo']}/{pipeline['name']} -r {pipeline['revision']}"
-        inspect_cmd = setup_cmd + f"nextflow inspect -concretize -ignore-errors {pipeline['repo']}/{pipeline['name']} -r {pipeline['revision']} -format json"
+        setup_cmd = f'mkdir -p {remote_run_dir}; cd {remote_run_dir}; export PATH="{remote_nextflow_home}:$PATH"; '
+        clean_cmd = (
+            setup_cmd
+            + "nextflow log -q | while IFS= read -r run_name; do "
+            + "nextflow clean -quiet -force -keep-logs $run_name; "
+            + "line=$(cat .nextflow/history | grep $run_name); "
+            + 'history=$(sed "/$line/d" .nextflow/history); '
+            + "echo $history >| .nextflow/history; "
+            + "echo $line >> .nextflow/history.bak; "
+            + "done"
+        )
+        pull_cmd = (
+            setup_cmd
+            + f"nextflow pull {pipeline['repo']}/{pipeline['name']} -r {pipeline['revision']}"
+        )
+        inspect_cmd = (
+            setup_cmd
+            + f"nextflow inspect -concretize -ignore-errors {pipeline['repo']}/{pipeline['name']} -r {pipeline['revision']} -format json"
+        )
         drop_cmd = setup_cmd + f"nextflow drop {pipeline['repo']}/{pipeline['name']}"
-        config_cmd = setup_cmd + f"mkdir -p {remote_run_dir}/configs; cat > {remote_run_dir}/configs/{config_name}"
-        turbostat_cmd = setup_cmd + f"cat > {remote_run_dir}/measure_PkgWatt.sh; chmod +x {remote_run_dir}/measure_PkgWatt.sh"
+        config_cmd = (
+            setup_cmd
+            + f"mkdir -p {remote_run_dir}/configs; cat > {remote_run_dir}/configs/{config_name}"
+        )
+        turbostat_cmd = (
+            setup_cmd
+            + f"cat > {remote_run_dir}/measure_PkgWatt.sh; chmod +x {remote_run_dir}/measure_PkgWatt.sh"
+        )
         out_dir_cmd = setup_cmd + f"mkdir -p {out_dir}"
 
         # Collection of executed commands
         stdout, stderr = "", ""
         if clean_start:
-            stdout, stderr = await self.execute_remote_command(clean_cmd, prev_stdout=stdout, prev_stderr=stderr)
+            stdout, stderr = await self.execute_remote_command(
+                clean_cmd, prev_stdout=stdout, prev_stderr=stderr
+            )
         if "pull" in pull_state:
-            stdout, stderr = await self.execute_remote_command(pull_cmd, prev_stdout=stdout, prev_stderr=stderr)
+            stdout, stderr = await self.execute_remote_command(
+                pull_cmd, prev_stdout=stdout, prev_stderr=stderr
+            )
         if "inspect" in pull_state:
-            stdout, stderr = await self.execute_remote_command(inspect_cmd, prev_stdout=stdout, prev_stderr=stderr)
+            stdout, stderr = await self.execute_remote_command(
+                inspect_cmd, prev_stdout=stdout, prev_stderr=stderr
+            )
             json_string = ""
             try:
                 json_brackets = 0
@@ -281,37 +336,60 @@ class Runner:
                         json_brackets -= 1
                 inspection = json.loads(json_string)
             except Exception as e:
-                logger.log(f"❌ Error while parsing inspection output. JSON String:\n{json_string}\nSTDOUT:\n{stdout}\nSTDERR:\n{stderr}", level="ERROR", verbosity=2)
+                logger.log(
+                    f"❌ Error while parsing inspection output. JSON String:\n{json_string}\nSTDOUT:\n{stdout}\nSTDERR:\n{stderr}",
+                    level="ERROR",
+                    verbosity=2,
+                )
                 raise e
-            if ("processes" not in inspection):
-                logger.log(f"⚠️  No processes found in inspection output. Inspection:\n{inspection}\nSTDOUT:\n{stdout}\nSTDERR:\n{stderr}", level="WARNING", verbosity=2)
+            if "processes" not in inspection:
+                logger.log(
+                    f"⚠️  No processes found in inspection output. Inspection:\n{inspection}\nSTDOUT:\n{stdout}\nSTDERR:\n{stderr}",
+                    level="WARNING",
+                    verbosity=2,
+                )
                 inspection["processes"] = []
             for process in inspection.get("processes"):
                 container = process.get("container", None)
                 if container:
-                    apptainer_cmd = setup_cmd + f"apptainer pull -F \"docker://{container}\""
-                    stdout, stderr = await self.execute_remote_command(apptainer_cmd, prev_stdout=stdout, prev_stderr=stderr)
+                    apptainer_cmd = (
+                        setup_cmd + f'apptainer pull -F "docker://{container}"'
+                    )
+                    stdout, stderr = await self.execute_remote_command(
+                        apptainer_cmd, prev_stdout=stdout, prev_stderr=stderr
+                    )
                 else:
-                    logger.log(f"⚠️  No container found for process `{process.get('name', 'unknown')}`. STDOUT:\n{stdout}\nSTDERR:\n{stderr}", level="WARNING", verbosity=2)
+                    logger.log(
+                        f"⚠️  No container found for process `{process.get('name', 'unknown')}`. STDOUT:\n{stdout}\nSTDERR:\n{stderr}",
+                        level="WARNING",
+                        verbosity=2,
+                    )
         if "drop" in pull_state:
-            stdout, stderr = await self.execute_remote_command(drop_cmd, prev_stdout=stdout, prev_stderr=stderr)
+            stdout, stderr = await self.execute_remote_command(
+                drop_cmd, prev_stdout=stdout, prev_stderr=stderr
+            )
         if config is not None:
-            stdout, stderr = await self.execute_remote_command(config_cmd, input=config, prev_stdout=stdout, prev_stderr=stderr)
+            stdout, stderr = await self.execute_remote_command(
+                config_cmd, input=config, prev_stdout=stdout, prev_stderr=stderr
+            )
         if turbostat:
-            stdout, stderr = await self.execute_remote_command(turbostat_cmd, input=turbostat, prev_stdout=stdout, prev_stderr=stderr)
+            stdout, stderr = await self.execute_remote_command(
+                turbostat_cmd, input=turbostat, prev_stdout=stdout, prev_stderr=stderr
+            )
         if out_dir:
-            stdout, stderr = await self.execute_remote_command(out_dir_cmd, prev_stdout=stdout, prev_stderr=stderr)
+            stdout, stderr = await self.execute_remote_command(
+                out_dir_cmd, prev_stdout=stdout, prev_stderr=stderr
+            )
 
         return stdout, stderr
-
 
     async def measure_over_time(
         self,
         measurement_out_folder: str,
         duration: str = "1h",
         name: str = "idle",
-        cmd: str|None = None,
-        timestamp = None,
+        cmd: str | None = None,
+        timestamp=None,
         file_prefix: str | None = None,
     ):
         """
@@ -330,12 +408,17 @@ class Runner:
             timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         # Create a timestamped export path inside <measurement_out_folder>/<name>/
         export_prefix = file_prefix or name
-        export_path = os.path.join(measurement_out_folder, name, f"{export_prefix}_{timestamp}.tsv")
+        export_path = os.path.join(
+            measurement_out_folder, name, f"{export_prefix}_{timestamp}.tsv"
+        )
 
         # Run the recorder for the given duration and store the result
         measure_task = asyncio.create_task(
             self.recorder.record_measurements(
-                record_name=timestamp,duration=duration, interval=0.5, export_path=export_path
+                record_name=timestamp,
+                duration=duration,
+                interval=0.5,
+                export_path=export_path,
             )
         )
         if cmd:
@@ -343,15 +426,24 @@ class Runner:
                 command = self.ssh_cmd + ["; ".join([cmd, "exit"])]
                 self.recorder.start(timestamp)
                 process = await asyncio.create_subprocess_exec(
-                    *command, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+                    *command,
+                    stdout=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.PIPE,
                 )
                 stdout, stderr = await process.communicate()
 
                 # Stop recording as soon as the pipeline ends
                 self.recorder.stop(timestamp)
-                
+
                 if process.returncode != 0:
-                    logger.log(f"❌ Failed with code {process.returncode}:" + "\n\nSTDOUT:\n" + stdout.decode() + "\n\nSTDERR:\n" + stderr.decode(), level="ERROR")
+                    logger.log(
+                        f"❌ Failed with code {process.returncode}:"
+                        + "\n\nSTDOUT:\n"
+                        + stdout.decode()
+                        + "\n\nSTDERR:\n"
+                        + stderr.decode(),
+                        level="ERROR",
+                    )
 
                 # Wait until energy recording finishes and reset the flag
                 export_path = await measure_task
@@ -363,23 +455,23 @@ class Runner:
 
         return export_path
 
-
     # Prepare execution
     async def execute_pipeline_run(
-            self,
-            pipeline: dict[str, str],
-            remote_run_dir: str,
-            remote_nextflow_home: str,
-            export_dir: str,
-            config: str = "",
-            turbostat: str|None = None,
-            clean_start: bool = True,
-            pull_state: str = "pull",
-            cores: int = 0,
-            threads : int = 0,
-            rapl_cmd: str|None = "perf stat -e power/energy-pkg/,power/energy-cores/,power/energy-ram/",
-            timestamp: str = datetime.now().strftime("%Y-%m-%d_%H-%M-%S"),
-        ):
+        self,
+        pipeline: dict[str, str],
+        remote_run_dir: str,
+        remote_nextflow_home: str,
+        export_dir: str,
+        config: str = "",
+        turbostat: str | None = None,
+        clean_start: bool = True,
+        pull_state: str = "pull",
+        cores: int = 0,
+        threads: int = 0,
+        rapl_cmd: str
+        | None = "perf stat -e power/energy-pkg/,power/energy-cores/,power/energy-ram/",
+        timestamp: str = datetime.now().strftime("%Y-%m-%d_%H-%M-%S"),
+    ):
         """
         Launch a pipeline on a remote server and record power/energy usage until it finishes.
 
@@ -397,7 +489,9 @@ class Runner:
             timestamp: A timestamp for files.
         """
         # Add universal timestamp to config
-        modified_config = f"params.trace_report_suffix = '{timestamp}'" + "\n\n" + config
+        modified_config = (
+            f"params.trace_report_suffix = '{timestamp}'" + "\n\n" + config
+        )
 
         # Define file names
         record_name = f"{pipeline['name']}_{timestamp}"
@@ -410,26 +504,47 @@ class Runner:
             threads_list = await self.get_cpu_list(cores, threads)
             pipeline_cmd = f"taskset -c {','.join(threads_list)} " + pipeline_cmd
         if rapl_cmd:
-            pipeline_cmd = f"{rapl_cmd} -o out/rapl_energy_{timestamp}.txt " + pipeline_cmd
+            pipeline_cmd = (
+                f"{rapl_cmd} -o out/rapl_energy_{timestamp}.txt " + pipeline_cmd
+            )
             if "measure_PkgWatt" not in rapl_cmd:
                 turbostat = None
 
         # Define the pipeline command
-        command = "; ".join([
-            f"cd {remote_run_dir}",
-            f'export PATH="{remote_nextflow_home}:$PATH"',
-            pipeline_cmd,
-            "exit"
-        ])
+        command = "; ".join(
+            [
+                f"cd {remote_run_dir}",
+                f'export PATH="{remote_nextflow_home}:$PATH"',
+                pipeline_cmd,
+                "exit",
+            ]
+        )
 
-        logger.log(f"Configuring environment for pipeline `{pipeline['name']}` on remote server...", level="DEBUG", verbosity=0)
-        await self.configure_environment(pipeline, remote_run_dir, modified_config, remote_nextflow_home, config_name, clean_start, pull_state, "out", turbostat)
-        
+        logger.log(
+            f"Configuring environment for pipeline `{pipeline['name']}` on remote server...",
+            level="DEBUG",
+            verbosity=0,
+        )
+        await self.configure_environment(
+            pipeline,
+            remote_run_dir,
+            modified_config,
+            remote_nextflow_home,
+            config_name,
+            clean_start,
+            pull_state,
+            "out",
+            turbostat,
+        )
+
         logger.log(f"\nExecuting {pipeline_cmd} on remote.")
         # Start recording energy in the background for up to 48 hours
         measure_task = asyncio.create_task(
             self.recorder.record_measurements(
-                record_name=record_name, duration="48h", interval=0.5, export_path=export_path
+                record_name=record_name,
+                duration="48h",
+                interval=0.5,
+                export_path=export_path,
             )
         )
         try:
@@ -446,9 +561,8 @@ class Runner:
         finally:
             # Ensure the measurement task is cancelled if an error occurs
             measure_task.cancel()
-        
-        return exported_path
 
+        return exported_path
 
     async def measure_pipeline(
         self,
@@ -457,12 +571,13 @@ class Runner:
         remote_nextflow_home: str,
         local_target_dir: str,
         config: str = "",
-        turbostat: str|None = None,
+        turbostat: str | None = None,
         clean_start: bool = True,
         pull_state: str = "pull",
         cores: int = 0,
-        threads : int = 0,
-        rapl_cmd: str|None = "perf stat -e power/energy-pkg/,power/energy-cores/,power/energy-ram/",
+        threads: int = 0,
+        rapl_cmd: str
+        | None = "perf stat -e power/energy-pkg/,power/energy-cores/,power/energy-ram/",
         retries: int = 1,
         timestamps: list[str] = [datetime.now().strftime("%Y-%m-%d_%H-%M-%S")],
     ):
@@ -507,28 +622,52 @@ class Runner:
                     file_globs.append(f"rapl_energy_{timestamp}*")
                 futures.append(
                     self.execute_pipeline_run(
-                        pipeline, remote_run_dir, remote_nextflow_home, export_dir, config, turbostat, clean_start, pull_state, cores, threads, rapl_cmd, timestamp
+                        pipeline,
+                        remote_run_dir,
+                        remote_nextflow_home,
+                        export_dir,
+                        config,
+                        turbostat,
+                        clean_start,
+                        pull_state,
+                        cores,
+                        threads,
+                        rapl_cmd,
+                        timestamp,
                     )
                 )
-            
+
             # Parallel execution of pipelines
             await asyncio.gather(*futures)
-    
+
         except Exception as e:
             # Retry if pipeline fails
             if retries > 0:
-                logger.log(f"Pipeline run failed with exception `{str(e)}`, retrying in 10 min.", level="ERROR")
+                logger.log(
+                    f"Pipeline run failed with exception `{str(e)}`, retrying in 10 min.",
+                    level="ERROR",
+                )
                 await asyncio.sleep(10 * 60)
                 return self.measure_pipeline(
-                    pipeline, remote_run_dir, remote_nextflow_home, local_target_dir, config, turbostat, clean_start, pull_state,
-                    cores, threads, rapl_cmd, retries -1, timestamps
+                    pipeline,
+                    remote_run_dir,
+                    remote_nextflow_home,
+                    local_target_dir,
+                    config,
+                    turbostat,
+                    clean_start,
+                    pull_state,
+                    cores,
+                    threads,
+                    rapl_cmd,
+                    retries - 1,
+                    timestamps,
                 )
             else:
                 raise e
 
-        fetch_glob = f"{remote_run_dir}/out/" + "{"+ ",".join(file_globs) + "}"
+        fetch_glob = f"{remote_run_dir}/out/" + "{" + ",".join(file_globs) + "}"
         return export_dir, fetch_glob
-
 
     def fetch_remote_files(
         self,
@@ -552,30 +691,33 @@ class Runner:
         os.makedirs(target_dir, exist_ok=True)
 
         process = subprocess.Popen(
-            self.ssh_pass + ["rsync", "-q", "-au", f"{self.user}@{self.address}:{fetch_glob}", target_dir]
+            self.ssh_pass
+            + [
+                "rsync",
+                "-q",
+                "-au",
+                f"{self.user}@{self.address}:{fetch_glob}",
+                target_dir,
+            ]
         )
         process.wait()
 
         if process.returncode != 0:
             raise RuntimeError(
-                f"rsync failed for glob '{fetch_glob}' "
-                f"(exit code {process.returncode})"
+                f"rsync failed for glob '{fetch_glob}' (exit code {process.returncode})"
             )
 
         # No explicit return → returns None on success
 
-
-    def clean_remote_files(self, delete_glob:str):
+    def clean_remote_files(self, delete_glob: str):
         """
         Clean remote directories to avoid the duplication of files.
-        
+
         Args:
             delete_glob: Glob expression to search for remote files,
                 e.g. "/home-link/<user>/measurements/*trace_file*".
         """
-        process = subprocess.Popen(
-            self.ssh_cmd + ["rm", "-rf", delete_glob]
-        )
+        process = subprocess.Popen(self.ssh_cmd + ["rm", "-rf", delete_glob])
         process.wait()
 
         if process.returncode != 0:

@@ -96,7 +96,13 @@ def format_scaled(value: float, unit: str) -> str:
     return str(value)
 
 
-def session_value(value: Any, unit: str = "", readable: str | None = None, value_type: str = "Number", description: str | None = None) -> dict[str, Any]:
+def session_value(
+    value: Any,
+    unit: str = "",
+    readable: str | None = None,
+    value_type: str = "Number",
+    description: str | None = None,
+) -> dict[str, Any]:
     """
     Build a session entry that mirrors the raw/readable structure used in the
     original YAML provenance.
@@ -151,11 +157,13 @@ def create_function_from_string(expr_str: str, params: list[str]):
     Returns:
         A callable function that takes the parameters and evaluates the expression.
     """
-    param_str = ', '.join(params)
+    param_str = ", ".join(params)
     return eval(f"lambda {param_str}: {expr_str}")
 
 
-def fit_cpu_power_model(ts_dir: str, machine: str, degree: int = 1, proportional_idle: bool = False) -> str:
+def fit_cpu_power_model(
+    ts_dir: str, machine: str, degree: int = 1, proportional_idle: bool = False
+) -> str:
     """
     Fit a polynomial CPU power model from turbostress CSV files.
 
@@ -187,15 +195,22 @@ def fit_cpu_power_model(ts_dir: str, machine: str, degree: int = 1, proportional
                 # Use CPUStress for loads 0–90; replace 100% with the maximize row
                 # (matches ichnos FitPowerModels behaviour: stress --maximize gives a
                 # more aggressive 100%-load reading than CPUStress alone)
-                if row["test"] == "CPUStress" and load < 100:
-                    load_watts.setdefault(load, []).append(float(row["PkgWatt"]))
-                elif row["test"] == "maximize" and load == 100:
+                if (
+                    row["test"] == "CPUStress"
+                    and load < 100
+                    or row["test"] == "maximize"
+                    and load == 100
+                ):
                     load_watts.setdefault(load, []).append(float(row["PkgWatt"]))
 
     if threads is None:
-        raise ValueError(f"No CPUStress rows found in turbostress files for machine '{machine}'")
+        raise ValueError(
+            f"No CPUStress rows found in turbostress files for machine '{machine}'"
+        )
     if proportional_idle and 0 not in load_watts:
-        raise ValueError(f"proportional_idle requires a load=0 reading, none found for machine '{machine}'")
+        raise ValueError(
+            f"proportional_idle requires a load=0 reading, none found for machine '{machine}'"
+        )
 
     loads = sorted(load_watts)
     x = np.array([l / 100.0 for l in loads])
@@ -218,7 +233,13 @@ def fit_cpu_power_model(ts_dir: str, machine: str, degree: int = 1, proportional
     return "{coreUsage -> " + " + ".join(terms) + "}"
 
 
-def modify_session(provenance_path: str, out_dir: str, cpu_power_model: str, powerdraw_memory: float, tdp: float):
+def modify_session(
+    provenance_path: str,
+    out_dir: str,
+    cpu_power_model: str,
+    powerdraw_memory: float,
+    tdp: float | None,
+):
     """
     Rebuild the session values in the post-run JSON provenance file.
 
@@ -238,7 +259,9 @@ def modify_session(provenance_path: str, out_dir: str, cpu_power_model: str, pow
     - ``session`` is written using a raw/readable structure so it can later be
       summarized in the same way as the original YAML provenance.
     """
-    new_provenance_path = os.path.join(out_dir, ".".join(os.path.basename(provenance_path).split(".")[:-1] + ["json"]))
+    new_provenance_path = os.path.join(
+        out_dir, ".".join(os.path.basename(provenance_path).split(".")[:-1] + ["json"])
+    )
     with open(new_provenance_path, "r") as file:
         new_prov: dict[str, Any] = json.load(file)
         new_prov["session"] = dict()
@@ -246,7 +269,9 @@ def modify_session(provenance_path: str, out_dir: str, cpu_power_model: str, pow
     # doesn't know. Treat any unknown Groovy/Java type as an empty string.
     yaml.SafeLoader.add_multi_constructor(
         "tag:yaml.org,2002:",
-        lambda loader, tag_suffix, node: loader.construct_scalar(node) if isinstance(node, yaml.ScalarNode) else None,
+        lambda loader, tag_suffix, node: (
+            loader.construct_scalar(node) if isinstance(node, yaml.ScalarNode) else None
+        ),
     )
     with open(provenance_path, "r") as file:
         prov_dict: dict[str, Any] = yaml.safe_load(file)
@@ -268,27 +293,40 @@ def modify_session(provenance_path: str, out_dir: str, cpu_power_model: str, pow
         # such as "{coreUsage -> coreUsage * 10.0}". Here we strip the wrapper
         # and evaluate only the expression part in Python with `coreUsage`
         # available as a variable.
-        cpu_power_model = cpu_power_model.removeprefix("{").split("->")[-1].removesuffix("}")
+        cpu_power_model = (
+            cpu_power_model.removeprefix("{").split("->")[-1].removesuffix("}")
+        )
         power_model_res = eval(cpu_power_model, dict(coreUsage=core_usage))
         new_prov["session"]["raw_energy_processor"] = runtime_h * cpus * power_model_res
     elif tdp is not None:
         power_model_res = tdp * core_usage
         new_prov["session"]["raw_energy_processor"] = runtime_h * cpus * power_model_res
     else:
-        raise ValueError("modify_session requires either a cpu_power_model or a tdp value")
+        raise ValueError(
+            "modify_session requires either a cpu_power_model or a tdp value"
+        )
 
     if powerdraw_memory is not None:
         # The session memory value in the YAML is stored in bytes. Convert it to
         # decimal GB before applying a memory power draw in W/GB and scaling by
         # runtime in hours to obtain Wh.
         memory = values["memory"]["raw"]["value"]
-        new_prov["session"]["raw_energy_memory"] = memory / (1000**3) * powerdraw_memory * runtime_h
+        new_prov["session"]["raw_energy_memory"] = (
+            memory / (1000**3) * powerdraw_memory * runtime_h
+        )
     else:
         memory = values["memory"]["raw"]["value"]
-        new_prov["session"]["raw_energy_memory"] = values["rawEnergyMemory"]["raw"]["value"]
+        new_prov["session"]["raw_energy_memory"] = values["rawEnergyMemory"]["raw"][
+            "value"
+        ]
 
-    new_prov["session"]["energy_consumption"] = new_prov["session"]["raw_energy_processor"] + new_prov["session"]["raw_energy_memory"]
-    new_prov["session"]["CO2e"] = new_prov["session"]["energy_consumption"] * carbon_intensity / 1000
+    new_prov["session"]["energy_consumption"] = (
+        new_prov["session"]["raw_energy_processor"]
+        + new_prov["session"]["raw_energy_memory"]
+    )
+    new_prov["session"]["CO2e"] = (
+        new_prov["session"]["energy_consumption"] * carbon_intensity / 1000
+    )
 
     # Replace the temporary numeric fields with a richer block that contains the
     # fields expected by later session summarization logic.
@@ -298,20 +336,82 @@ def modify_session(provenance_path: str, out_dir: str, cpu_power_model: str, pow
     session_co2e = new_prov["session"]["CO2e"]
 
     new_prov["session"] = {
-        "status": session_value(values["status"]["raw"]["value"], readable=values["status"]["readable"], value_type=values["status"]["raw"].get("type", "str")),
-        "duration": session_value(values["duration"]["raw"]["value"], unit=values["duration"]["raw"].get("unit", "ms"), readable=values["duration"]["readable"], value_type=values["duration"]["raw"].get("type", "Duration")),
-        "realtime": session_value(values["realtime"]["raw"]["value"], unit=values["realtime"]["raw"].get("unit", "ms"), readable=values["realtime"]["readable"], value_type=values["realtime"]["raw"].get("type", "Duration")),
-        "cpuUsage": session_value(cpu_usage_pct, unit="", readable=values["cpuUsage"]["readable"], value_type=values["cpuUsage"]["raw"].get("type", "Percentage")),
-        "cpus": session_value(cpus, unit="", readable=values["cpus"]["readable"], value_type=values["cpus"]["raw"].get("type", "Number")),
-        "memory": session_value(memory, unit="B", readable=format_scaled(float(memory), "B"), value_type=values["memory"]["raw"].get("type", "Bytes")),
-        "peak_rss": session_value(values["peak_rss"]["raw"]["value"], unit=values["peak_rss"]["raw"].get("unit", "B"), readable=values["peak_rss"]["readable"], value_type=values["peak_rss"]["raw"].get("type", "Bytes")),
-        "peak_vmem": session_value(values["peak_vmem"]["raw"]["value"], unit=values["peak_vmem"]["raw"].get("unit", "B"), readable=values["peak_vmem"]["readable"], value_type=values["peak_vmem"]["raw"].get("type", "Bytes")),
-        "read_bytes": session_value(values["read_bytes"]["raw"]["value"], unit=values["read_bytes"]["raw"].get("unit", "B"), readable=values["read_bytes"]["readable"], value_type=values["read_bytes"]["raw"].get("type", "Bytes")),
-        "write_bytes": session_value(values["write_bytes"]["raw"]["value"], unit=values["write_bytes"]["raw"].get("unit", "B"), readable=values["write_bytes"]["readable"], value_type=values["write_bytes"]["raw"].get("type", "Bytes")),
-        "ci": session_value(carbon_intensity, unit="gCO₂e/kWh", readable=values["ci"]["readable"], value_type=values["ci"]["raw"].get("type", "Number")),
-        "powerdrawCPU": session_value(power_model_res, unit="W", readable=format_scaled(float(power_model_res), "W")),
-        "rawEnergyProcessor": session_value(session_energy_cpu, unit="Wh", value_type="Number"),
-        "rawEnergyMemory": session_value(session_energy_memory, unit="Wh", value_type="Number"),
+        "status": session_value(
+            values["status"]["raw"]["value"],
+            readable=values["status"]["readable"],
+            value_type=values["status"]["raw"].get("type", "str"),
+        ),
+        "duration": session_value(
+            values["duration"]["raw"]["value"],
+            unit=values["duration"]["raw"].get("unit", "ms"),
+            readable=values["duration"]["readable"],
+            value_type=values["duration"]["raw"].get("type", "Duration"),
+        ),
+        "realtime": session_value(
+            values["realtime"]["raw"]["value"],
+            unit=values["realtime"]["raw"].get("unit", "ms"),
+            readable=values["realtime"]["readable"],
+            value_type=values["realtime"]["raw"].get("type", "Duration"),
+        ),
+        "cpuUsage": session_value(
+            cpu_usage_pct,
+            unit="",
+            readable=values["cpuUsage"]["readable"],
+            value_type=values["cpuUsage"]["raw"].get("type", "Percentage"),
+        ),
+        "cpus": session_value(
+            cpus,
+            unit="",
+            readable=values["cpus"]["readable"],
+            value_type=values["cpus"]["raw"].get("type", "Number"),
+        ),
+        "memory": session_value(
+            memory,
+            unit="B",
+            readable=format_scaled(float(memory), "B"),
+            value_type=values["memory"]["raw"].get("type", "Bytes"),
+        ),
+        "peak_rss": session_value(
+            values["peak_rss"]["raw"]["value"],
+            unit=values["peak_rss"]["raw"].get("unit", "B"),
+            readable=values["peak_rss"]["readable"],
+            value_type=values["peak_rss"]["raw"].get("type", "Bytes"),
+        ),
+        "peak_vmem": session_value(
+            values["peak_vmem"]["raw"]["value"],
+            unit=values["peak_vmem"]["raw"].get("unit", "B"),
+            readable=values["peak_vmem"]["readable"],
+            value_type=values["peak_vmem"]["raw"].get("type", "Bytes"),
+        ),
+        "read_bytes": session_value(
+            values["read_bytes"]["raw"]["value"],
+            unit=values["read_bytes"]["raw"].get("unit", "B"),
+            readable=values["read_bytes"]["readable"],
+            value_type=values["read_bytes"]["raw"].get("type", "Bytes"),
+        ),
+        "write_bytes": session_value(
+            values["write_bytes"]["raw"]["value"],
+            unit=values["write_bytes"]["raw"].get("unit", "B"),
+            readable=values["write_bytes"]["readable"],
+            value_type=values["write_bytes"]["raw"].get("type", "Bytes"),
+        ),
+        "ci": session_value(
+            carbon_intensity,
+            unit="gCO₂e/kWh",
+            readable=values["ci"]["readable"],
+            value_type=values["ci"]["raw"].get("type", "Number"),
+        ),
+        "powerdrawCPU": session_value(
+            power_model_res,
+            unit="W",
+            readable=format_scaled(float(power_model_res), "W"),
+        ),
+        "rawEnergyProcessor": session_value(
+            session_energy_cpu, unit="Wh", value_type="Number"
+        ),
+        "rawEnergyMemory": session_value(
+            session_energy_memory, unit="Wh", value_type="Number"
+        ),
         "energy": session_value(session_energy_total, unit="Wh", value_type="Number"),
         "co2e": session_value(session_co2e, unit="g", value_type="Number"),
     }
@@ -321,8 +421,13 @@ def modify_session(provenance_path: str, out_dir: str, cpu_power_model: str, pow
 
 
 def main(
-        in_dir: str, out_path: str = "post_run", target_prefix: str = r"execution_trace_", delimiter: str = ",",
-        cpu_power_model: str = "", powerdraw_memory: float = 0.3725, tdp: float | None = None
+    in_dir: str,
+    out_path: str = "post_run",
+    target_prefix: str = r"execution_trace_",
+    delimiter: str = ",",
+    cpu_power_model: str = "",
+    powerdraw_memory: float = 0.3725,
+    tdp: float | None = None,
 ):
     """
     Run the nf-co2footprint post-run command for all matching trace files below
@@ -365,7 +470,12 @@ def main(
             other_options += "\nignoreCpuModel = true"
             other_options += f"\npowerdrawCpuDefault = {tdp}"
 
-        config = default_config.format(plugin_id=PLUGIN_ID, outdir=out_dir, timestamp=timestamp, other_options=other_options)
+        config = default_config.format(
+            plugin_id=PLUGIN_ID,
+            outdir=out_dir,
+            timestamp=timestamp,
+            other_options=other_options,
+        )
 
         config_path = os.path.join(out_dir, f"post_run_{timestamp}.config")
 
@@ -374,51 +484,114 @@ def main(
 
         print(f"Running post-run processing for {in_path} with config {config_path}...")
         post_run_process = Popen(
-            ["nextflow", "plugin", "nf-co2footprint:postRun", "--tracePath", in_path, "--config", config_path, "--delimiter", delimiter],
-            cwd=out_dir
+            [
+                "nextflow",
+                "plugin",
+                "nf-co2footprint:postRun",
+                "--tracePath",
+                in_path,
+                "--config",
+                config_path,
+                "--delimiter",
+                delimiter,
+            ],
+            cwd=out_dir,
         )
         stdout, stderr = post_run_process.communicate()
 
         # After postRun has written the JSON provenance file, patch its
         # simplified session block using values from the original YAML.
         if post_run_process.returncode != 0:
-            raise RuntimeError(f"postRun failed for {in_path} (exit {post_run_process.returncode})")
+            raise RuntimeError(
+                f"postRun failed for {in_path} (exit {post_run_process.returncode})"
+            )
         elif cpu_power_model or powerdraw_memory:
-            modify_session(".".join(in_path.replace("execution_trace_", "co2footprint_data_").split(".")[:-1] + ["yaml"]), out_dir, cpu_power_model, powerdraw_memory, tdp)
+            modify_session(
+                ".".join(
+                    in_path.replace("execution_trace_", "co2footprint_data_").split(
+                        "."
+                    )[:-1]
+                    + ["yaml"]
+                ),
+                out_dir,
+                cpu_power_model,
+                powerdraw_memory,
+                tdp,
+            )
 
-        #logger.log(f"Post-run processing completed for {in_path}. Output written to {out_dir}.", level="INFO", verbosity=1)
-        #logger.log(f"Post-run stdout: {stdout}", level="DEBUG", verbosity=0)
-        #logger.log(f"Post-run stderr: {stderr}", level="DEBUG", verbosity=0)
+        # logger.log(f"Post-run processing completed for {in_path}. Output written to {out_dir}.", level="INFO", verbosity=1)
+        # logger.log(f"Post-run stdout: {stdout}", level="DEBUG", verbosity=0)
+        # logger.log(f"Post-run stderr: {stderr}", level="DEBUG", verbosity=0)
+
 
 # CLI
-argparser = argparse.ArgumentParser("Benchmarking summarizer", usage='uv run python scripts/calculate/post_run.py -i out/measurements/firefly/4.1/standard/pipelines/demo -o post_run -c out/measurements/firefly/machine_config.json')
+argparser = argparse.ArgumentParser(
+    "Benchmarking summarizer",
+    usage="uv run python scripts/calculate/post_run.py -i out/measurements/firefly/4.1/standard/pipelines/demo -o post_run -c out/measurements/firefly/machine_config.json",
+)
 argparser.add_argument("-i", "--in_dir")
 argparser.add_argument("-o", "--out_path")
 argparser.add_argument("-p", "--target_prefix", default=r"execution_trace_")
 argparser.add_argument("-d", "--delimiter", default=",")
-argparser.add_argument("-c", "--config", help="Path to machine_config.json (provides tdp_per_core and cpu_power_model defaults)")
-argparser.add_argument("-f", "--fitted", action="store_true", help="Use a fitted cpu_power_model_* from --config instead of TDP")
-argparser.add_argument("--model-key", dest="model_key", default="cpu_power_model_linear",
-                       help="Key in machine_config.json to use when --fitted is set (default: cpu_power_model_linear)")
-argparser.add_argument("-cpu", "--cpu_power_model", help="Groovy-style CPU power model closure, e.g. '{coreUsage -> coreUsage * 10.0}'")
-argparser.add_argument("-ts", "--ts_dir", help="Directory containing ts-{machine}-{1,2,3}.csv turbostress files")
-argparser.add_argument("-m", "--machine", help="Machine name for turbostress files (e.g. 'ramses')")
+argparser.add_argument(
+    "-c",
+    "--config",
+    help="Path to machine_config.json (provides tdp_per_core and cpu_power_model defaults)",
+)
+argparser.add_argument(
+    "-f",
+    "--fitted",
+    action="store_true",
+    help="Use a fitted cpu_power_model_* from --config instead of TDP",
+)
+argparser.add_argument(
+    "--model-key",
+    dest="model_key",
+    default="cpu_power_model_linear",
+    help="Key in machine_config.json to use when --fitted is set (default: cpu_power_model_linear)",
+)
+argparser.add_argument(
+    "-cpu",
+    "--cpu_power_model",
+    help="Groovy-style CPU power model closure, e.g. '{coreUsage -> coreUsage * 10.0}'",
+)
+argparser.add_argument(
+    "-ts",
+    "--ts_dir",
+    help="Directory containing ts-{machine}-{1,2,3}.csv turbostress files",
+)
+argparser.add_argument(
+    "-m", "--machine", help="Machine name for turbostress files (e.g. 'ramses')"
+)
 argparser.add_argument("-mem", "--powerdraw_memory", type=float, default=None)
 argparser.add_argument("-tdp", "--tdp", type=float, default=None)
-argparser.add_argument("--degree", type=int, default=1, help="Polynomial degree for turbostress fit (default: 1 = linear)")
-argparser.add_argument("--fit-cpu-model", metavar="PATH", dest="fit_cpu_model",
-                       help=(
-                           "Fit cpu_power_model from --ts_dir/--machine and update the machine_config.json at PATH. "
-                           "Requires --ts_dir and --machine. All other fields in the config are preserved. "
-                           "Expected machine_config.json structure: "
-                           '{"tdp_per_core": <W>, "logical_cores": <n>, "memory_gb": <GB>, "cpu_power_model": "<Groovy closure>"}'
-                       ))
+argparser.add_argument(
+    "--degree",
+    type=int,
+    default=1,
+    help="Polynomial degree for turbostress fit (default: 1 = linear)",
+)
+argparser.add_argument(
+    "--fit-cpu-model",
+    metavar="PATH",
+    dest="fit_cpu_model",
+    help=(
+        "Fit cpu_power_model from --ts_dir/--machine and update the machine_config.json at PATH. "
+        "Requires --ts_dir and --machine. All other fields in the config are preserved. "
+        "Expected machine_config.json structure: "
+        '{"tdp_per_core": <W>, "logical_cores": <n>, "memory_gb": <GB>, "cpu_power_model": "<Groovy closure>"}'
+    ),
+)
 
 if __name__ == "__main__":
     args = argparser.parse_args()
 
     if args.fit_cpu_model:
-        missing = [f for f, v in [("--ts_dir", args.ts_dir), ("--machine", args.machine)] if v is None]
+        missing = [
+            f
+            for f, v in [("--ts_dir", args.ts_dir), ("--machine", args.machine)]
+            if v is None
+        ]
         if missing:
             raise ValueError(f"--fit-cpu-model requires: {', '.join(missing)}")
         config_out = {}
@@ -427,7 +600,9 @@ if __name__ == "__main__":
                 config_out = json.load(f)
         config_out.pop("cpu_power_model", None)  # remove old key if present
 
-        linear_model = fit_cpu_power_model(args.ts_dir, args.machine, degree=1, proportional_idle=True)
+        linear_model = fit_cpu_power_model(
+            args.ts_dir, args.machine, degree=1, proportional_idle=True
+        )
         print(f"Fitted linear model (proportional idle):    {linear_model}")
         config_out["cpu_power_model_linear"] = linear_model
 
@@ -447,7 +622,11 @@ if __name__ == "__main__":
             machine_config = json.load(f)
 
     tdp = args.tdp if args.tdp is not None else machine_config.get("tdp_per_core")
-    powerdraw_memory = args.powerdraw_memory if args.powerdraw_memory is not None else machine_config.get("powerdraw_memory", 0.3725)
+    powerdraw_memory = (
+        args.powerdraw_memory
+        if args.powerdraw_memory is not None
+        else machine_config.get("powerdraw_memory", 0.3725)
+    )
 
     cpu_power_model = args.cpu_power_model
     if not cpu_power_model and args.fitted:
@@ -455,9 +634,19 @@ if __name__ == "__main__":
         cpu_power_model = machine_config.get(model_key, "")
         if not cpu_power_model:
             raise ValueError(f"--fitted specified but no '{model_key}' found in config")
-        print(f"Using fitted CPU power model '{model_key}' from config: {cpu_power_model}")
+        print(
+            f"Using fitted CPU power model '{model_key}' from config: {cpu_power_model}"
+        )
     if args.ts_dir and args.machine:
         cpu_power_model = fit_cpu_power_model(args.ts_dir, args.machine, args.degree)
         print(f"Fitted CPU power model: {cpu_power_model}")
 
-    main(args.in_dir, args.out_path, args.target_prefix, args.delimiter, cpu_power_model, powerdraw_memory, tdp)
+    main(
+        args.in_dir,
+        args.out_path,
+        args.target_prefix,
+        args.delimiter,
+        cpu_power_model,
+        powerdraw_memory,
+        tdp,
+    )
