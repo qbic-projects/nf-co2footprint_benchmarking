@@ -153,7 +153,7 @@ def load_model_comparison_data(
 
     Returns a long DataFrame with one row per (machine, run, pipeline, replicate, model)
     and columns including Plugin[Wh], Plugin_CPU[Wh], RAPL[Wh], Wattmeter[Wh],
-    error_vs_rapl[%], error_vs_wattmeter[%].
+    error_vs_wattmeter[%].
     """
     if exclude_pipelines is None:
         exclude_pipelines = ["demo"]
@@ -168,9 +168,6 @@ def load_model_comparison_data(
     rapl_ref = rapl[JOIN + ["total_energy_consumption[Wh]"]].rename(
         columns={"total_energy_consumption[Wh]": "RAPL[Wh]"}
     ).copy()
-    if "total_energy_consumption memory[Wh]" in rapl.columns:
-        rapl_ref["RAPL_memory[Wh]"] = rapl["total_energy_consumption memory[Wh]"].values
-        rapl_ref["RAPL_combined[Wh]"] = rapl_ref["RAPL[Wh]"] + rapl_ref["RAPL_memory[Wh]"]
     if "energy_consumption[Wh]" in rapl.columns:
         rapl_ref["RAPL_workflow[Wh]"] = rapl["energy_consumption[Wh]"].values
     wm_ref = wm[JOIN + ["total_energy_consumption[Wh]", "energy_consumption[Wh]"]].rename(
@@ -224,12 +221,8 @@ def load_model_comparison_data(
         acc["runtime[h]"] = acc["runtime[s]"] / 3600
 
     e = acc["Plugin[Wh]"]
-    acc["error_vs_rapl[%]"]          = 100 * (e - acc["RAPL[Wh]"])               / acc["RAPL[Wh]"]
     acc["error_vs_wattmeter[%]"]     = 100 * (e - acc["Wattmeter[Wh]"])          / acc["Wattmeter[Wh]"]
     acc["error_vs_wm_workflow[%]"]   = 100 * (e - acc["Wattmeter_workflow[Wh]"])  / acc["Wattmeter_workflow[Wh]"]
-    acc["error_vs_wm_total[%]"]      = 100 * (e - acc["Wattmeter[Wh]"])          / acc["Wattmeter[Wh]"]
-    if "RAPL_combined[Wh]" in acc.columns:
-        acc["error_vs_rapl_combined[%]"] = 100 * (e - acc["RAPL_combined[Wh]"]) / acc["RAPL_combined[Wh]"]
 
     if "Plugin_CPU[Wh]" in acc.columns:
         cpu = acc["Plugin_CPU[Wh]"]
@@ -316,43 +309,6 @@ def trial_level_errors(
                     "signed_error": signed_error,
                     "abs_error":    abs(signed_error),
                 })
-
-    return pd.DataFrame(rows)
-
-
-def compute_accuracy_metrics(error_df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Aggregate trial-level errors into per (method, pipeline, run, machine) metrics.
-
-    Adds one MPE/MAPE/std_PE column triplet per distinct value found in
-    ``error_df["reference"]`` (e.g. "Wattmeter (workflow)" -> "MPE_Wattmeter (workflow)[%]").
-
-    Returns a DataFrame with columns::
-
-        method, pipeline, run, num_parallel, machine, n_trials,
-        MPE_<reference>[%], MAPE_<reference>[%], std_PE_<reference>[%]  (per reference)
-    """
-    references = error_df["reference"].unique()
-    rows = []
-    for (method, pipeline, run, num_parallel, machine), grp in error_df.groupby(
-        ["method", "pipeline", "run", "num_parallel", "machine"]
-    ):
-        row = {
-            "method":       method,
-            "pipeline":     pipeline,
-            "run":          run,
-            "num_parallel": num_parallel,
-            "machine":      machine,
-            "n_trials":     grp["replicate"].nunique(),
-        }
-        for ref in references:
-            errs = grp[grp["reference"] == ref]["signed_error"].values
-            if len(errs) == 0:
-                continue
-            row[f"MPE_{ref}[%]"]    = float(np.mean(errs)) * 100
-            row[f"MAPE_{ref}[%]"]   = float(np.mean(np.abs(errs))) * 100
-            row[f"std_PE_{ref}[%]"] = float(np.std(errs, ddof=1)) * 100 if len(errs) > 1 else 0.0
-        rows.append(row)
 
     return pd.DataFrame(rows)
 

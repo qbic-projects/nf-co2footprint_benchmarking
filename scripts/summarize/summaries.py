@@ -1078,7 +1078,6 @@ def summarize_run_summary_tables(
         for session_label, dir_name in (
             ("session_post_run", "post_run"),
             ("session_post_run_linear_fit", "post_run_linear_fit"),
-            ("session_post_run_quadratic_fit", "post_run_quadratic_fit"),
         ):
             pr_path = join(pipeline_path, dir_name)
             if os.path.isdir(pr_path):
@@ -1097,7 +1096,6 @@ def summarize_run_summary_tables(
         for post_run_label, dir_name in (
             ("plugin_post_run", "post_run"),
             ("plugin_post_run_linear_fit", "post_run_linear_fit"),
-            ("plugin_post_run_quadratic_fit", "post_run_quadratic_fit"),
         ):
             pr_path = join(pipeline_path, dir_name)
             if os.path.isdir(pr_path):
