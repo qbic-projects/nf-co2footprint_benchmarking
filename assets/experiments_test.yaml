@@ -30,13 +30,16 @@ general:
   parallel_runs: 1
 
 runs:
-  - run_name: "rnaseq"
-    pipeline_runs: [{"name": "rnaseq", "test_set": "test", "revision": "3.23.0"}]
-
 #  - run_name: "demo"
 
-#  - run_name: "parallel-test"
-#    parallel_runs: 3
+#  - run_name: "rnaseq"
+#    pipeline_runs: [{"name": "rnaseq", "test_set": "test", "revision": "3.23.0"}]
+
+  - run_name: "parallel-test"
+    parallel_runs: 3
+    config_additions: "\nprocess.memory = '1G'"
+    cores: 1
+    threads: 1
   
 #  - run_name: "pipeline-test"
 #    pipeline_runs: [{"name": "detaxizer", "revision": "1.3.0"}, {"name": "taxprofiler", "revision": "1.2.6"}, {"name": "rnaseq", "revision": "3.23.0"}]

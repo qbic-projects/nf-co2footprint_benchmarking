@@ -24,11 +24,31 @@ general:
   repetitions: 3
   rapl_cmd: "perf stat -e power/energy-pkg/,power_core/energy-core/" # ./measure_PkgWatt.sh
 
-# For RAMSES 10th July:
 runs:
-  - run_name: "heavy"
-    pipeline_runs: [{"name": "rnaseq", "revision": "3.23.0"}]
-    repetitions: 1
+  - run_name: "parallel-2"
+    pipeline_runs: [{"name": "taxprofiler", "revision": "1.2.6"}]
+    parallel_runs: 2
+    config_additions: "\nprocess.memory = '62.5G'"
+    cores: 16
+    threads: 32
+
+  - run_name: "parallel-3"
+    pipeline_runs: [{"name": "taxprofiler", "revision": "1.2.6"}]
+    parallel_runs: 3
+    config_additions: "\nprocess.memory = '41.6G'"
+    cores: 10
+    threads: 20
+
+  - run_name: "parallel-4"
+    pipeline_runs: [{"name": "taxprofiler", "revision": "1.2.6"}]
+    parallel_runs: 4
+    config_additions: "\nprocess.memory = '31.25G'"
+    cores: 8
+    threads: 16
+
+#  - run_name: "heavy"
+#    pipeline_runs: [{"name": "rnaseq", "revision": "3.23.0"}]
+#    repetitions: 1
 
 #  - run_name: "optimized"
 #    pipeline_runs: [{"name": "rnaseq", "revision": "3.23.0"}]
