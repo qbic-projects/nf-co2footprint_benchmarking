@@ -283,7 +283,7 @@ async def main(experiments_path: str, start_time_str: str, auto_login: bool):
 
 
                             # Copy background
-                            background_dir_run = join(run_dir, "background", experiment_options["background_name"])
+                            background_dir_run = join(run_dir, "background")
                             if background_files:
                                 os.makedirs(background_dir_run, exist_ok=True)
                                 for background_file in background_files:
@@ -308,7 +308,7 @@ async def main(experiments_path: str, start_time_str: str, auto_login: bool):
 
                         case "summary":
                             assert run_dir, "Parameter `run_dir` needs to be given when summary is started without prior pipeline run."
-                            summary_dir, summary_dataframes = summarize_run_summary_tables(run_dir, experiment_options["server_name"], experiment_options["background_name"])
+                            summary_dir, summary_dataframes = summarize_run_summary_tables(run_dir, experiment_options["server_name"])
                             
                             metadata_recorder.record(step, True, {"summary_dir": summary_dir})
                             logger.log("Summarized pipeline.", step=True)

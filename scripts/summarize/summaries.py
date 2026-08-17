@@ -203,10 +203,9 @@ def parse_rapl_timestamp(path: str) -> datetime:
 
 
 # --- Background / baseline helpers ------------------------------------------
-def determine_baseline(background_dir: str, baseline_name: str, summary_method: Callable, selection_method: Callable, suffix:str="") -> float:
-    dir_path = join(background_dir, baseline_name)
-    assert os.path.isdir(dir_path), f"No directory with background measurements found at {dir_path}"
-    files = [join(dir_path, f) for f in os.listdir(dir_path) if selection_method(f)]
+def determine_baseline(background_dir: str, summary_method: Callable, selection_method: Callable, suffix:str="") -> float:
+    assert os.path.isdir(background_dir), f"No directory with background measurements found at {background_dir}"
+    files = [join(background_dir, f) for f in os.listdir(background_dir) if selection_method(f)]
 
     if files:
         # summarize each baseline (background) run and append to background_runs_df
@@ -991,19 +990,16 @@ def _is_parallel_run(run_name: str) -> bool:
 def summarize_run_summary_tables(
         run_path: str,
         machine: str,
-        background_name: str|None = None,
         ichnos_models: list[str] = ["ichnos_baseline", "ichnos_linear", "ichnos_minmax"],
         ignored_pipelines: list[str] = [],
     ) -> tuple[str, dict[str, pd.DataFrame]]:
     """
     Build all summary tables for a benchmarking run.
-    
+
     :param run_path: Path to the benchmarking run.
     :type run_path: str
     :param machine: Machine name of the run.
     :type machine: str
-    :param background_name: Name of the background run (default: None).
-    :type background_name: str | None
     :param ichnos_models: Which models of Ichnos should be determined (default: ["ichnos_baseline", "ichnos_linear", "ichnos_minmax"]).
     :type ichnos_models: list[str]
     :param ignored_pipelines: Pipelines that are to be ignored during summary (default: ["idle", "login"]).
@@ -1015,25 +1011,20 @@ def summarize_run_summary_tables(
 
     # --- 1. Determine baseline power for this machine -----------------
     background_path = join(run_path, "background")
-    if background_name is None:
-        background_name = os.listdir(background_path)[0]
 
     background_W = determine_baseline(
         background_path,
-        background_name,
         summarize_wattmeter,
         is_background_wattmeter_file,
     )
     background_rapl_W = determine_baseline(
         background_path,
-        background_name,
         summarize_rapl,
         is_background_rapl_file,
     )
 
     background_rapl_cores_W = determine_baseline(
         background_path,
-        background_name,
         summarize_rapl,
         is_background_rapl_file,
         "_cores"
@@ -1041,7 +1032,6 @@ def summarize_run_summary_tables(
 
     background_rapl_ram_W = determine_baseline(
         background_path,
-        background_name,
         summarize_rapl,
         is_background_rapl_file,
         "_memory"
@@ -1238,19 +1228,16 @@ def summarize_run_summary_tables(
 def summarize_folder(
     dir_path: str,
     machine: str,
-    background_name: str|None = None,
     ichnos_models: list[str] = ["ichnos_baseline", "ichnos_linear", "ichnos_minmax"],
     ignored_pipelines: list[str] = []
     ) -> List[tuple[str, dict[str, pd.DataFrame]]]:
     """
     Summarize the energy measurements from several benchmarking runs.
-    
+
     :param dir_path: Path to the benchmarking runs.
     :type dir_path: str
     :param machine: Machine name of the run.
     :type machine: str
-    :param background_name: Name of the background run (default: None).
-    :type background_name: str | None
     :param ichnos_models: Which models of Ichnos should be determined (default: ["ichnos_baseline", "ichnos_linear", "ichnos_minmax"]).
     :type ichnos_models: list[str]
     :param ignored_pipelines: Pipelines that are to be ignored during summary (default: ["idle", "login"]).
@@ -1262,7 +1249,7 @@ def summarize_folder(
     for root, folders, files in os.walk(dir_path):
         if os.path.isdir(join(root, "background")) and os.path.isdir(join(root, "pipelines")):
             logger.log(f"Summarizing {root}...")
-            result = summarize_run_summary_tables(root, machine, background_name, ichnos_models, ignored_pipelines)
+            result = summarize_run_summary_tables(root, machine, ichnos_models, ignored_pipelines)
             results.append(result)
     return results
 
@@ -1299,7 +1286,6 @@ argparser = argparse.ArgumentParser("Benchmarking summarizer")
 argparser.add_argument("-d", "--dir")
 argparser.add_argument("-p", "--path")
 argparser.add_argument("-m", "--machine")
-argparser.add_argument("-bg", "--background", default=None)
 argparser.add_argument("-ic", "--ichnos", nargs="+", default=["ichnos_baseline", "ichnos_linear", "ichnos_minmax"])
 argparser.add_argument("-i", "--ignored", nargs="+", default=[])
 argparser.add_argument("-v", "--version_summary", action=argparse.BooleanOptionalAction)
@@ -1309,9 +1295,9 @@ if __name__ == "__main__":
     assert args.dir or args.path, "One path, either to a experiment directory or run directory must be given."
 
     if args.path:
-        results = summarize_run_summary_tables(args.path, args.machine, args.background, args.ichnos, args.ignored)
+        results = summarize_run_summary_tables(args.path, args.machine, args.ichnos, args.ignored)
     elif args.dir:
         if args.version_summary:
             result = summarize_version(args.dir, args.ignored)
         else:
-            results = summarize_folder(args.dir, args.machine, args.background, args.ichnos, args.ignored)
+            results = summarize_folder(args.dir, args.machine, args.ichnos, args.ignored)

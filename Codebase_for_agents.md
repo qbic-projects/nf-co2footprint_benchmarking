@@ -50,7 +50,7 @@ pipeline runs on remote workstations, combining **wall-plug wattmeter**, **RAPL
 │   │   │   ├── machine_config.json
 │   │   │   └── <version>/ (e.g. "4.1")
 │   │   │       ├── <run>/ (e.g. "standard", "parallel-3")
-│   │   │       │   ├── background/<bg_name>/
+│   │   │       │   ├── background/
 │   │   │       │   ├── pipelines/<pipeline>/
 │   │   │       │   └── summaries/
 │   │   │       │       ├── summary_wattmeter_runs.tsv
@@ -118,7 +118,7 @@ machine → version → run → pipeline → measurement files
 
 | Function | Purpose |
 |----------|---------|
-| `summarize_run_summary_tables(run_path, machine, background, ichnos_models, ignored)` | Processes one run directory → all summary TSVs |
+| `summarize_run_summary_tables(run_path, machine, ichnos_models, ignored)` | Processes one run directory → all summary TSVs |
 | `summarize_folder(dir_path, machine, ...)` | Walks a version directory, calls above for every subdir with `background/` + `pipelines/` |
 | `summarize_version(version_path)` | Concatenates all summar* TSVs into `version_summary.tsv` |
 
@@ -135,10 +135,10 @@ machine → version → run → pipeline → measurement files
 **CLI**:
 ```bash
 # Single run
-uv run python -m scripts.summarize.summaries -p <run_path> -m <machine> -bg rapl
+uv run python -m scripts.summarize.summaries -p <run_path> -m <machine>
 
 # All runs in a version directory
-uv run python -m scripts.summarize.summaries -d <version_path> -m <machine> -bg rapl
+uv run python -m scripts.summarize.summaries -d <version_path> -m <machine>
 
 # Version-level summary (combine all run summaries)
 uv run python -m scripts.summarize.summaries -d <version_path> -v
@@ -283,8 +283,8 @@ plot_percentage_errors(errors).show()
 
 ```bash
 # Generate summaries
-uv run python -m scripts.summarize.summaries -p out/.../standard -m ramses -bg rapl
-uv run python -m scripts.summarize.summaries -d out/.../4.1 -m ramses -bg rapl
+uv run python -m scripts.summarize.summaries -p out/.../standard -m ramses
+uv run python -m scripts.summarize.summaries -d out/.../4.1 -m ramses
 
 # Version-level summary
 uv run python -m scripts.summarize.summaries -d out/.../4.1 -v

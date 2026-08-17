@@ -12,7 +12,7 @@ remote_run_dir: "/home/{user}/measurements"
 
 # Background measurements settings
 measure_background: False
-background_name: "rapl"
+background_name: "idle"
 background_cmd: "perf stat -e power/energy-pkg/,power_core/energy-core/ -o <background_file>.txt sleep 10m"
 
 # Experiments:

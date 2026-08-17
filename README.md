@@ -93,11 +93,10 @@ out/
 └── measurements/
     └── <machine>/
         ├── machine_config.json
-        ├── rapl/                          # machine-level background measurements
+        ├── idle/                          # machine-level background measurements
         └── <version>/
             └── <run_name>/
                 ├── background/
-                │   └── <background_name>/
                 ├── pipelines/
                 │   └── <pipeline_name>/
                 └── summaries/
@@ -105,7 +104,7 @@ out/
 
 ## Generated Raw Files
 
-### Background files (`background/<background_name>/`)
+### Background files (`background/`)
 
 - `wattmeter_<timestamp>.tsv` — SEM6000 wall-plug readings during idle recording
 - `rapl_<timestamp>.txt` — RAPL / `perf stat` output during idle recording; contains
