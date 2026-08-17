@@ -210,8 +210,8 @@ def determine_baseline(background_dir: str, summary_method: Callable, selection_
     if files:
         # summarize each baseline (background) run and append to background_runs_df
         avg_powers = np.array([summary_method(file).get(f"avg_power{suffix}[W]") for file in files]).flatten() # type: ignore
-        np.nan_to_num(avg_powers)
-        
+        avg_powers = np.nan_to_num(avg_powers)
+
         # average background power used as baseline
         return avg_powers.mean()
     else:
@@ -427,6 +427,25 @@ def summarize_co2trace(path: str, run_name: str, machine: str, pipeline: str | N
     return pd.DataFrame(summary)
 
 
+_ISO8601_DURATION_RE = re.compile(
+    r"^P(?:(?P<days>\d+(?:\.\d+)?)D)?"
+    r"(?:T(?:(?P<hours>\d+(?:\.\d+)?)H)?(?:(?P<minutes>\d+(?:\.\d+)?)M)?(?:(?P<seconds>\d+(?:\.\d+)?)S)?)?$"
+)
+
+
+def _parse_iso8601_duration(value: str) -> pd.Timedelta:
+    """
+    Parse an ISO 8601 duration string (e.g. "PT796H", "PT10M10.242S") into a
+    Timedelta. pd.Timedelta's own ISO 8601 parser rejects 3+ digit component
+    values (e.g. "PT100H" fails while "PT99H" works), which real session
+    durations summed across many concurrent tasks routinely exceed.
+    """
+    match = _ISO8601_DURATION_RE.match(value)
+    assert match, f"Invalid ISO 8601 duration format: {value}"
+    parts = {k: float(v) for k, v in match.groupdict().items() if v is not None}
+    return pd.Timedelta(**parts)
+
+
 def _normalize_ro_crate_session(info: dict) -> dict:
     """
     Adapt the RO-Crate-style live-session JSON (no top-level ``values``/``session``
@@ -462,7 +481,7 @@ def _normalize_ro_crate_session(info: dict) -> dict:
         unit = entry.get("unitText", "")
         schema_type = entry.get("@type")
         if schema_type == "schema:Duration":
-            value = pd.Timedelta(value).total_seconds() * 1000
+            value = _parse_iso8601_duration(value).total_seconds() * 1000
             unit = "ms"
         elif schema_type == "schema:DateTime":
             value = pd.to_datetime(value).value / 1e6
@@ -712,6 +731,8 @@ def summarize_perf(path: str, run_name: str = "", machine: str = "", pipeline: s
     with open(path, "r") as perf_file:
         while not (energy_line and runtime_line):
             line = perf_file.readline()
+            if not line:
+                break
             if "power/energy-pkg/" in line:
                 energy_line = line
             if "power/energy-ram/" in line:
@@ -721,6 +742,7 @@ def summarize_perf(path: str, run_name: str = "", machine: str = "", pipeline: s
             elif "seconds time elapsed" in line:
                 runtime_line = line
 
+    assert energy_line and runtime_line, f"Truncated or malformed perf/RAPL output in {path}"
     runtime = float(runtime_line.replace("seconds time elapsed", "").strip())
     energy_str = energy_line.strip().split(" ")[0].replace(",", "")
     energy_consumption = to_float(energy_str)
@@ -987,6 +1009,20 @@ def _is_parallel_run(run_name: str) -> bool:
     return "parallel" in run_name.lower()
 
 
+# (label, subdir relative to the pipeline dir (None = the pipeline dir itself), filename predicate)
+FILE_PATTERNS: list[tuple[str, str | None, Callable[[str], bool]]] = [
+    ("wattmeter", None, lambda x: x.endswith(".tsv")),
+    ("execution_trace", None, lambda x: x.startswith("execution_trace")),
+    ("plugin", None, lambda x: x.startswith("co2footprint_trace")),
+    ("session", None, lambda x: x.startswith("co2footprint_data") and (x.endswith(".json") or x.endswith(".yaml"))),
+    ("session_post_run", "post_run", lambda x: x.startswith("co2footprint_data") and x.endswith(".json")),
+    ("session_post_run_linear_fit", "post_run_linear_fit", lambda x: x.startswith("co2footprint_data") and x.endswith(".json")),
+    ("rapl", None, lambda x: x.startswith("rapl_")),
+    ("plugin_post_run", "post_run", lambda x: x.startswith("co2footprint_trace")),
+    ("plugin_post_run_linear_fit", "post_run_linear_fit", lambda x: x.startswith("co2footprint_trace")),
+]
+
+
 def summarize_run_summary_tables(
         run_path: str,
         machine: str,
@@ -1046,56 +1082,17 @@ def summarize_run_summary_tables(
     for pipeline in tqdm(pipelines):
         pipeline_path = join(pipelines_path, pipeline)
 
-        # Determine paths & check consistent length
+        # Determine paths & check consistent length. Labels starting with "plugin"/
+        # "session" fall into the "plugin"/"session" dispatch case below regardless
+        # of suffix, so post-run re-estimation output (same file formats as the live
+        # originals, just nested under post_run(_linear_fit)/) reuses the same summarizers.
         measurement_paths = {}
-
-        wattmeter_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.endswith(".tsv"), lambda x: join(pipeline_path, x))
-        measurement_paths = add_filled(measurement_paths, "wattmeter", wattmeter_paths)
-        
-        execution_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.startswith("execution_trace"), lambda x: join(pipeline_path, x))
-        measurement_paths = add_filled(measurement_paths, "execution_trace", execution_paths)
-
-        co2footprint_trace_paths = select_from_list( os.listdir(pipeline_path), lambda x: x.startswith("co2footprint_trace"), lambda x: join(pipeline_path, x))
-        measurement_paths = add_filled(measurement_paths, "plugin", co2footprint_trace_paths)
-
-        live_session_paths = select_from_list(
-            os.listdir(pipeline_path),
-            lambda x: x.startswith("co2footprint_data") and (x.endswith(".json") or x.endswith(".yaml") ),
-            lambda x: join(pipeline_path, x),
-        )
-        measurement_paths = add_filled(measurement_paths, "session", live_session_paths)
-
-        for session_label, dir_name in (
-            ("session_post_run", "post_run"),
-            ("session_post_run_linear_fit", "post_run_linear_fit"),
-        ):
-            pr_path = join(pipeline_path, dir_name)
-            if os.path.isdir(pr_path):
-                pr_session_paths = select_from_list(
-                    os.listdir(pr_path),
-                    lambda x: x.startswith("co2footprint_data") and x.endswith(".json"),
-                    lambda x: join(pr_path, x),
-                )
-                measurement_paths = add_filled(measurement_paths, session_label, pr_session_paths)
-
-        rapl_paths = select_from_list(os.listdir(pipeline_path), lambda x: x.startswith("rapl_"), lambda x: join(pipeline_path, x))
-        measurement_paths = add_filled(measurement_paths, "rapl", rapl_paths)
-
-        # Post-run trace files — same format as live plugin, summarized with summarize_co2trace.
-        # Labels start with "plugin_" so they fall into the existing "plugin" match case.
-        for post_run_label, dir_name in (
-            ("plugin_post_run", "post_run"),
-            ("plugin_post_run_linear_fit", "post_run_linear_fit"),
-        ):
-            pr_path = join(pipeline_path, dir_name)
-            if os.path.isdir(pr_path):
-                pr_trace_paths = select_from_list(
-                    os.listdir(pr_path),
-                    lambda x: x.startswith("co2footprint_trace"),
-                    lambda x: join(pr_path, x),
-                )
-                if pr_trace_paths:
-                    measurement_paths = add_filled(measurement_paths, post_run_label, pr_trace_paths)
+        for label, subdir, is_match in FILE_PATTERNS:
+            search_dir = pipeline_path if subdir is None else join(pipeline_path, subdir)
+            if not os.path.isdir(search_dir):
+                continue
+            paths = select_from_list(os.listdir(search_dir), is_match, lambda x, d=search_dir: join(d, x))
+            measurement_paths = add_filled(measurement_paths, label, paths)
 
         # Use all given ichnos models
         for ichnos_model in ichnos_models:
@@ -1104,7 +1101,7 @@ def summarize_run_summary_tables(
                 continue
 
             # Find all Ichnos summary files inside this model folder
-            ichnos_paths = select_from_list(os.listdir(model_path), lambda x: x.startswith("ichnos_") and x.endswith("-summary.txt") and not x.endswith("-detailed-summary.txt"), lambda x: join(model_path, x))            
+            ichnos_paths = select_from_list(os.listdir(model_path), lambda x: x.startswith("ichnos_") and x.endswith("-summary.txt") and not x.endswith("-detailed-summary.txt"), lambda x: join(model_path, x))
             measurement_paths = add_filled(measurement_paths, ichnos_model, ichnos_paths)
 
         is_parallel = _is_parallel_run(run_name)
@@ -1120,6 +1117,19 @@ def summarize_run_summary_tables(
         else:
             check_num_runs(measurement_paths)
 
+        # Single-file summarizers, keyed by label prefix (label.split("_")[0]) so that
+        # e.g. "session_post_run_linear_fit" reuses the plain "session" summarizer.
+        summarize_by_prefix: dict[str, Callable[[str], pd.DataFrame]] = {
+            "wattmeter": lambda p: summarize_wattmeter(p, run_name, machine, background_W),
+            "plugin":    lambda p: summarize_co2trace(p, run_name, machine, pipeline=pipeline),
+            "session":   lambda p: summarize_co2session(p, run_name, machine, pipeline=pipeline),
+            "ichnos":    lambda p: summarize_ichnos(p, run_name, machine=machine, pipeline=pipeline),
+            "rapl":      lambda p: summarize_rapl(
+                p, run_name, machine=machine, pipeline=pipeline,
+                background_W=background_rapl_W, background_cores_W=background_rapl_cores_W, background_ram_W=background_rapl_ram_W
+            ),
+        }
+
         # Collect lines for final tables
         for label, paths in measurement_paths.items():
             if label not in summary_dfs:
@@ -1132,89 +1142,34 @@ def summarize_run_summary_tables(
                 batches = [[p] for p in paths]
                 how = "mean"  # unused — each batch has exactly 1 file
 
-            match label.split("_")[0]:
-                case "wattmeter":
-                    for batch in batches:
-                        batch_dfs = [
-                            summarize_wattmeter(p, run_name, machine, background_W)
-                            for p in batch
-                        ]
-                        summary_dfs[label] = pd.concat(
-                            [summary_dfs[label], _aggregate_batch_rows(batch_dfs, how)],
-                            ignore_index=True,
-                        )
+            prefix = label.split("_")[0]
+            if prefix == "execution":
+                for batch in batches:
+                    batch_dfs = [summarize_execution_trace(p, run_name, machine, pipeline) for p in batch]
+                    agg = _aggregate_batch_rows(batch_dfs, how)
+                    if len(batch) > 1:
+                        # Recompute concurrent metrics on the combined task set so the
+                        # sweep-line runs across all parallel instances together rather
+                        # than summing per-instance time-weighted means.
+                        raw = pd.concat([pd.read_csv(p) for p in batch], ignore_index=True)
+                        raw[r"%cpu"] /= 100
+                        tsv = time_specific_usage(raw, [r"%cpu", "cpus", "memory", "peak_rss"])
+                        T = tsv["dt"].sum()
+                        agg["cpus_concurrent"]            = (tsv["cpus_in_use"]     * tsv["dt"]).sum() / T
+                        agg["cpu_usage_concurrent[CPUs]"] = (tsv[r"%cpu_in_use"]    * tsv["dt"]).sum() / T
+                        agg["memory_concurrent[GB]"]      = (tsv["memory_in_use"]   * tsv["dt"]).sum() / T / 1e9
+                        agg["peak_rss_concurrent[GB]"]    = (tsv["peak_rss_in_use"] * tsv["dt"]).sum() / T / 1e9
+                    summary_dfs[label] = pd.concat([summary_dfs[label], agg], ignore_index=True)
+                continue
 
-                case "execution":
-                    for batch in batches:
-                        batch_dfs = [
-                            summarize_execution_trace(p, run_name, machine, pipeline)
-                            for p in batch
-                        ]
-                        agg = _aggregate_batch_rows(batch_dfs, how)
-                        if len(batch) > 1:
-                            # Recompute concurrent metrics on the combined task set so the
-                            # sweep-line runs across all parallel instances together rather
-                            # than summing per-instance time-weighted means.
-                            raw = pd.concat([pd.read_csv(p) for p in batch], ignore_index=True)
-                            raw[r"%cpu"] /= 100
-                            tsv = time_specific_usage(raw, [r"%cpu", "cpus", "memory", "peak_rss"])
-                            T = tsv["dt"].sum()
-                            agg["cpus_concurrent"]            = (tsv["cpus_in_use"]     * tsv["dt"]).sum() / T
-                            agg["cpu_usage_concurrent[CPUs]"] = (tsv[r"%cpu_in_use"]    * tsv["dt"]).sum() / T
-                            agg["memory_concurrent[GB]"]      = (tsv["memory_in_use"]   * tsv["dt"]).sum() / T / 1e9
-                            agg["peak_rss_concurrent[GB]"]    = (tsv["peak_rss_in_use"] * tsv["dt"]).sum() / T / 1e9
-                        summary_dfs[label] = pd.concat(
-                            [summary_dfs[label], agg],
-                            ignore_index=True,
-                        )
+            summarize_fn = summarize_by_prefix[prefix]
+            for batch in batches:
+                batch_dfs = [summarize_fn(p) for p in batch]
+                summary_dfs[label] = pd.concat(
+                    [summary_dfs[label], _aggregate_batch_rows(batch_dfs, how)],
+                    ignore_index=True,
+                )
 
-                case "plugin":
-                    for batch in batches:
-                        batch_dfs = [
-                            summarize_co2trace(p, run_name, machine, pipeline=pipeline)
-                            for p in batch
-                        ]
-                        summary_dfs[label] = pd.concat(
-                            [summary_dfs[label], _aggregate_batch_rows(batch_dfs, how)],
-                            ignore_index=True,
-                        )
-
-                case "session":
-                    for batch in batches:
-                        batch_dfs = [
-                            summarize_co2session(p, run_name, machine, pipeline=pipeline)
-                            for p in batch
-                        ]
-                        summary_dfs[label] = pd.concat(
-                            [summary_dfs[label], _aggregate_batch_rows(batch_dfs, how)],
-                            ignore_index=True,
-                        )
-
-                case "ichnos":
-                    for batch in batches:
-                        batch_dfs = [
-                            summarize_ichnos(p, run_name, machine=machine, pipeline=pipeline)
-                            for p in batch
-                        ]
-                        summary_dfs[label] = pd.concat(
-                            [summary_dfs[label], _aggregate_batch_rows(batch_dfs, how)],
-                            ignore_index=True,
-                        )
-
-                case "rapl":
-                    for batch in batches:
-                        batch_dfs = [
-                            summarize_rapl(
-                                p, run_name, machine=machine, pipeline=pipeline,
-                                background_W=background_rapl_W, background_cores_W=background_rapl_cores_W, background_ram_W=background_rapl_ram_W
-                            )
-                            for p in batch
-                        ]
-                        summary_dfs[label] = pd.concat(
-                            [summary_dfs[label], _aggregate_batch_rows(batch_dfs, how)],
-                            ignore_index=True,
-                        )
-        
 
     # --- 3. Finalize combined summary table -------------------------------
     summary_dir = join(run_path, "summaries")

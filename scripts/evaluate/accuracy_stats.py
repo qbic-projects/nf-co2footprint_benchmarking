@@ -165,17 +165,24 @@ def load_model_comparison_data(
     rapl = _load_summaries(version, machines, runs, SUMMARY_FILES["RAPL"], exclude_pipelines)
     wm   = _load_summaries(version, machines, runs, SUMMARY_FILES["Wattmeter"], exclude_pipelines)
 
-    rapl_ref = rapl[JOIN + ["total_energy_consumption[Wh]"]].rename(
-        columns={"total_energy_consumption[Wh]": "RAPL[Wh]"}
-    ).copy()
-    if "energy_consumption[Wh]" in rapl.columns:
-        rapl_ref["RAPL_workflow[Wh]"] = rapl["energy_consumption[Wh]"].values
-    wm_ref = wm[JOIN + ["total_energy_consumption[Wh]", "energy_consumption[Wh]"]].rename(
-        columns={
-            "total_energy_consumption[Wh]": "Wattmeter[Wh]",
-            "energy_consumption[Wh]":       "Wattmeter_workflow[Wh]",
-        }
-    )
+    if rapl.empty:
+        rapl_ref = pd.DataFrame(columns=JOIN + ["RAPL[Wh]", "RAPL_workflow[Wh]"])
+    else:
+        rapl_ref = rapl[JOIN + ["total_energy_consumption[Wh]"]].rename(
+            columns={"total_energy_consumption[Wh]": "RAPL[Wh]"}
+        ).copy()
+        if "energy_consumption[Wh]" in rapl.columns:
+            rapl_ref["RAPL_workflow[Wh]"] = rapl["energy_consumption[Wh]"].values
+
+    if wm.empty:
+        wm_ref = pd.DataFrame(columns=JOIN + ["Wattmeter[Wh]", "Wattmeter_workflow[Wh]"])
+    else:
+        wm_ref = wm[JOIN + ["total_energy_consumption[Wh]", "energy_consumption[Wh]"]].rename(
+            columns={
+                "total_energy_consumption[Wh]": "Wattmeter[Wh]",
+                "energy_consumption[Wh]":       "Wattmeter_workflow[Wh]",
+            }
+        )
 
     ICHNOS_FILES = {
         "Ichnos (baseline)": "summary_ichnos_baseline_runs.tsv",

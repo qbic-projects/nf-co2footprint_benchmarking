@@ -33,7 +33,7 @@ def read_env(env_path:str='.env') -> dict[str, str]:
     Determines the environement, depending on whether a file is found at `.env`.
     """
     if (os.path.isfile(env_path)):
-        with open(".env", "r") as env_file:
+        with open(env_path, "r") as env_file:
             env = {}
             for line in env_file.readlines():
                 split = line.split("=")
@@ -51,8 +51,8 @@ def format_dict(mapping, replacements: dict):
         for key, value in mapping.items():
             mapping[key] = format_dict(value, replacements)
     elif isinstance(mapping, list):
-        for item in mapping:
-            item = format_dict(item, replacements)
+        for i, item in enumerate(mapping):
+            mapping[i] = format_dict(item, replacements)
     elif isinstance(mapping, str):
         mapping = mapping.format(**replacements)
     return mapping

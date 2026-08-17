@@ -119,6 +119,20 @@ def session_value(value: Any, unit: str = "", readable: str | None = None, value
     return {"raw": raw, "readable": readable}
 
 
+def passthrough_session_value(values: dict, key: str, unit_default: str, type_default: str) -> dict[str, Any]:
+    """
+    Carry a raw/readable session field through unchanged from the original YAML provenance.
+    """
+    entry = values[key]
+    raw = entry["raw"]
+    return session_value(
+        raw["value"],
+        unit=raw.get("unit", unit_default),
+        readable=entry["readable"],
+        value_type=raw.get("type", type_default),
+    )
+
+
 def find_files(in_dir: str, target_glob: str) -> list[str]:
     """
     Find files in the input directory that match the target glob pattern.
@@ -299,15 +313,15 @@ def modify_session(provenance_path: str, out_dir: str, cpu_power_model: str, pow
 
     new_prov["session"] = {
         "status": session_value(values["status"]["raw"]["value"], readable=values["status"]["readable"], value_type=values["status"]["raw"].get("type", "str")),
-        "duration": session_value(values["duration"]["raw"]["value"], unit=values["duration"]["raw"].get("unit", "ms"), readable=values["duration"]["readable"], value_type=values["duration"]["raw"].get("type", "Duration")),
-        "realtime": session_value(values["realtime"]["raw"]["value"], unit=values["realtime"]["raw"].get("unit", "ms"), readable=values["realtime"]["readable"], value_type=values["realtime"]["raw"].get("type", "Duration")),
-        "cpuUsage": session_value(cpu_usage_pct, unit="", readable=values["cpuUsage"]["readable"], value_type=values["cpuUsage"]["raw"].get("type", "Percentage")),
-        "cpus": session_value(cpus, unit="", readable=values["cpus"]["readable"], value_type=values["cpus"]["raw"].get("type", "Number")),
+        "duration": passthrough_session_value(values, "duration", "ms", "Duration"),
+        "realtime": passthrough_session_value(values, "realtime", "ms", "Duration"),
+        "cpuUsage": passthrough_session_value(values, "cpuUsage", "", "Percentage"),
+        "cpus": passthrough_session_value(values, "cpus", "", "Number"),
         "memory": session_value(memory, unit="B", readable=format_scaled(float(memory), "B"), value_type=values["memory"]["raw"].get("type", "Bytes")),
-        "peak_rss": session_value(values["peak_rss"]["raw"]["value"], unit=values["peak_rss"]["raw"].get("unit", "B"), readable=values["peak_rss"]["readable"], value_type=values["peak_rss"]["raw"].get("type", "Bytes")),
-        "peak_vmem": session_value(values["peak_vmem"]["raw"]["value"], unit=values["peak_vmem"]["raw"].get("unit", "B"), readable=values["peak_vmem"]["readable"], value_type=values["peak_vmem"]["raw"].get("type", "Bytes")),
-        "read_bytes": session_value(values["read_bytes"]["raw"]["value"], unit=values["read_bytes"]["raw"].get("unit", "B"), readable=values["read_bytes"]["readable"], value_type=values["read_bytes"]["raw"].get("type", "Bytes")),
-        "write_bytes": session_value(values["write_bytes"]["raw"]["value"], unit=values["write_bytes"]["raw"].get("unit", "B"), readable=values["write_bytes"]["readable"], value_type=values["write_bytes"]["raw"].get("type", "Bytes")),
+        "peak_rss": passthrough_session_value(values, "peak_rss", "B", "Bytes"),
+        "peak_vmem": passthrough_session_value(values, "peak_vmem", "B", "Bytes"),
+        "read_bytes": passthrough_session_value(values, "read_bytes", "B", "Bytes"),
+        "write_bytes": passthrough_session_value(values, "write_bytes", "B", "Bytes"),
         "ci": session_value(carbon_intensity, unit="gCO₂e/kWh", readable=values["ci"]["readable"], value_type=values["ci"]["raw"].get("type", "Number")),
         "powerdrawCPU": session_value(power_model_res, unit="W", readable=format_scaled(float(power_model_res), "W")),
         "rawEnergyProcessor": session_value(session_energy_cpu, unit="Wh", value_type="Number"),

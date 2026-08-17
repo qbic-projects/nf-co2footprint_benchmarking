@@ -403,4 +403,3 @@ See [scripts/evaluate/accuracy_stats.py](scripts/evaluate/accuracy_stats.py) for
 - [`paper_visualizations.ipynb`](paper_visualizations.ipynb) — publication figures: energy components, model comparison, resource requirements, parallelism
 - [`paper_tables.ipynb`](paper_tables.ipynb) — publication tables: main metrics, model comparison, plugin overhead, parallel runs
 - [`plots_plugin_accuracy.ipynb`](plots_plugin_accuracy.ipynb) — plugin accuracy analysis: error distributions, model comparisons, resource profiles
-- [`benchmark.ipynb`](benchmark.ipynb) — exploratory analysis

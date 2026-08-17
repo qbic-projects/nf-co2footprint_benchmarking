@@ -458,7 +458,9 @@ def plot_summary_box_arrows(
             if len(comp_vals) == 0 or len(meas_vals) == 0:
                 continue
 
-            relative_diffs = [(y-x) / y for x, y in zip(comp_vals, meas_vals) if x != 0]
+            # (estimate - reference) / reference, matching the MPE convention used
+            # elsewhere (+ = overestimation relative to the reference method).
+            relative_diffs = [(x-y) / y for x, y in zip(comp_vals, meas_vals) if y != 0]
 
             percent_diff = np.mean(relative_diffs) * 100
             label = f"{percent_diff:+.0f}\\%"  

@@ -519,7 +519,7 @@ class Runner:
             if retries > 0:
                 logger.log(f"Pipeline run failed with exception `{str(e)}`, retrying in 10 min.", level="ERROR")
                 await asyncio.sleep(10 * 60)
-                return self.measure_pipeline(
+                return await self.measure_pipeline(
                     pipeline, remote_run_dir, remote_nextflow_home, local_target_dir, config, turbostat, clean_start, pull_state,
                     cores, threads, rapl_cmd, retries -1, timestamps
                 )
