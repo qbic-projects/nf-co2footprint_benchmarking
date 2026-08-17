@@ -426,19 +426,16 @@ if __name__ == "__main__":
             with open(args.fit_cpu_model) as f:
                 config_out = json.load(f)
         config_out.pop("cpu_power_model", None)  # remove old key if present
+        config_out.pop("cpu_power_model_quadratic", None)  # no longer supported
 
-        linear_model = fit_cpu_power_model(args.ts_dir, args.machine, degree=1, proportional_idle=True)
-        print(f"Fitted linear model (proportional idle):    {linear_model}")
+        linear_model = fit_cpu_power_model(args.ts_dir, args.machine, degree=1, proportional_idle=False)
+        print(f"Fitted linear model (raw, no proportional-idle redistribution): {linear_model}")
         config_out["cpu_power_model_linear"] = linear_model
-
-        quadratic_model = fit_cpu_power_model(args.ts_dir, args.machine, degree=2)
-        print(f"Fitted quadratic model: {quadratic_model}")
-        config_out["cpu_power_model_quadratic"] = quadratic_model
 
         with open(args.fit_cpu_model, "w") as f:
             json.dump(config_out, f, indent=4)
             f.write("\n")
-        print(f"All cpu_power_model_* keys updated in {args.fit_cpu_model}")
+        print(f"cpu_power_model_linear updated in {args.fit_cpu_model}")
         raise SystemExit(0)
 
     machine_config = {}

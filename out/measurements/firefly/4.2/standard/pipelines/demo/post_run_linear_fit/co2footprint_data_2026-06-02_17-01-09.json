@@ -5,6 +5,24 @@
     },
     "@id": "urn:co2footprint:Unknown workflow",
     "@type": "bioschemas:ComputationalWorkflow",
+    "workflowLevel": {
+        "@type": "schema:PropertyValue",
+        "value": "workflow"
+    },
+    "task_id": {
+        "@type": "schema:PropertyValue",
+        "value": "-1",
+        "additionalProperty": {
+            "readable": "-1"
+        }
+    },
+    "name": {
+        "@type": "schema:PropertyValue",
+        "value": "Unknown workflow",
+        "additionalProperty": {
+            "readable": "Unknown workflow"
+        }
+    },
     "status": {
         "@type": "schema:PropertyValue",
         "value": "COMPLETED",
@@ -24,7 +42,7 @@
         "value": "2026-06-02T15:01:35.505Z",
         "unitText": "ms",
         "additionalProperty": {
-            "readable": "2026-06-02 15:01:35.505"
+            "readable": "2026-06-02 17:01:35.505"
         },
         "description": "Unix time"
     },
@@ -33,7 +51,7 @@
         "value": "2026-06-02T15:01:35.534Z",
         "unitText": "ms",
         "additionalProperty": {
-            "readable": "2026-06-02 15:01:35.534"
+            "readable": "2026-06-02 17:01:35.534"
         },
         "description": "Unix time"
     },
@@ -42,7 +60,7 @@
         "value": "2026-06-02T15:01:54.358Z",
         "unitText": "ms",
         "additionalProperty": {
-            "readable": "2026-06-02 15:01:54.358"
+            "readable": "2026-06-02 17:01:54.358"
         },
         "description": "Unix time"
     },
@@ -64,7 +82,7 @@
     },
     "%cpu": {
         "@type": "schema:QuantitativeValue",
-        "value": 128.6312343366755,
+        "value": 128.631233614391,
         "unitText": "%",
         "additionalProperty": {
             "readable": "128.63 %"
@@ -120,10 +138,10 @@
     },
     "cpus": {
         "@type": "schema:QuantitativeValue",
-        "value": 1.9919932034748504,
+        "value": 1.99199319778,
         "unitText": "",
         "additionalProperty": {
-            "readable": "1.9919932034748504018998347513650651492096"
+            "readable": "1.99199319778"
         }
     },
     "memory": {
@@ -143,18 +161,18 @@
     },
     "energy_consumption": {
         "@type": "schema:QuantitativeValue",
-        "value": 0.15456237354532687,
+        "value": 0.15930914760785966,
         "unitText": "Wh",
         "additionalProperty": {
-            "readable": "154.56 mWh"
+            "readable": "159.31 mWh"
         }
     },
     "CO2e": {
         "@type": "schema:QuantitativeValue",
-        "value": 0.05158828341822375,
+        "value": 0.05317261419707532,
         "unitText": "g",
         "additionalProperty": {
-            "readable": "51.59 mg"
+            "readable": "53.17 mg"
         }
     },
     "carbon_intensity": {
@@ -165,6 +183,14 @@
             "readable": "333.77 gCO\u2082e/kWh"
         }
     },
+    "pue": {
+        "@type": "schema:QuantitativeValue",
+        "value": 1.0,
+        "unitText": "",
+        "additionalProperty": {
+            "readable": "1"
+        }
+    },
     "powerdraw_cpu": {
         "@type": "schema:QuantitativeValue",
         "value": 12.32,
@@ -173,12 +199,27 @@
             "readable": "12.32 W"
         }
     },
+    "powerdraw_memory": {
+        "@type": "schema:QuantitativeValue",
+        "value": 0.3725,
+        "unitText": "W",
+        "additionalProperty": {
+            "readable": "372.5 mW"
+        }
+    },
+    "cpu_power_model": {
+        "@type": "schema:PropertyValue",
+        "value": "_nf_config_6591966681cfae51$_run_closure2$_closure7@217dc48e",
+        "additionalProperty": {
+            "readable": "_nf_config_6591966681cfae51$_run_closure2$_closure7@217dc48e"
+        }
+    },
     "raw_energy_processor": {
         "@type": "schema:QuantitativeValue",
-        "value": 0.13574650647237946,
+        "value": 0.14049328053491225,
         "unitText": "Wh",
         "additionalProperty": {
-            "readable": "135.75 mWh"
+            "readable": "140.49 mWh"
         }
     },
     "raw_energy_memory": {
@@ -193,7 +234,25 @@
         {
             "@id": "urn:co2footprint:NFCORE_DEMO:DEMO:SEQTK_TRIM",
             "@type": "schema:SoftwareApplication",
+            "workflowLevel": {
+                "@type": "schema:PropertyValue",
+                "value": "process"
+            },
+            "task_id": {
+                "@type": "schema:PropertyValue",
+                "value": "-1",
+                "additionalProperty": {
+                    "readable": "-1"
+                }
+            },
             "process": {
+                "@type": "schema:PropertyValue",
+                "value": "NFCORE_DEMO:DEMO:SEQTK_TRIM",
+                "additionalProperty": {
+                    "readable": "NFCORE_DEMO:DEMO:SEQTK_TRIM"
+                }
+            },
+            "name": {
                 "@type": "schema:PropertyValue",
                 "value": "NFCORE_DEMO:DEMO:SEQTK_TRIM",
                 "additionalProperty": {
@@ -219,7 +278,7 @@
                 "value": "2026-06-02T15:01:35.527Z",
                 "unitText": "ms",
                 "additionalProperty": {
-                    "readable": "2026-06-02 15:01:35.527"
+                    "readable": "2026-06-02 17:01:35.527"
                 },
                 "description": "Unix time"
             },
@@ -228,7 +287,7 @@
                 "value": "2026-06-02T15:01:35.541Z",
                 "unitText": "ms",
                 "additionalProperty": {
-                    "readable": "2026-06-02 15:01:35.541"
+                    "readable": "2026-06-02 17:01:35.541"
                 },
                 "description": "Unix time"
             },
@@ -237,7 +296,7 @@
                 "value": "2026-06-02T15:01:40.328Z",
                 "unitText": "ms",
                 "additionalProperty": {
-                    "readable": "2026-06-02 15:01:40.328"
+                    "readable": "2026-06-02 17:01:40.328"
                 },
                 "description": "Unix time"
             },
@@ -251,15 +310,15 @@
             },
             "realtime": {
                 "@type": "schema:Duration",
-                "value": "PT11.999S",
+                "value": "PT12S",
                 "unitText": "ms",
                 "additionalProperty": {
-                    "readable": "11s 1000ms"
+                    "readable": "12s"
                 }
             },
             "%cpu": {
                 "@type": "schema:QuantitativeValue",
-                "value": 97.52500000225,
+                "value": 97.525000000025,
                 "unitText": "%",
                 "additionalProperty": {
                     "readable": "97.53 %"
@@ -338,18 +397,18 @@
             },
             "energy_consumption": {
                 "@type": "schema:QuantitativeValue",
-                "value": 0.03800519774873849,
+                "value": 0.039958859858325646,
                 "unitText": "Wh",
                 "additionalProperty": {
-                    "readable": "38.01 mWh"
+                    "readable": "39.96 mWh"
                 }
             },
             "CO2e": {
                 "@type": "schema:QuantitativeValue",
-                "value": 0.012684994852596446,
+                "value": 0.01333706865491335,
                 "unitText": "g",
                 "additionalProperty": {
-                    "readable": "12.68 mg"
+                    "readable": "13.34 mg"
                 }
             },
             "carbon_intensity": {
@@ -360,6 +419,14 @@
                     "readable": "333.77 gCO\u2082e/kWh"
                 }
             },
+            "pue": {
+                "@type": "schema:QuantitativeValue",
+                "value": 1.0,
+                "unitText": "",
+                "additionalProperty": {
+                    "readable": "1"
+                }
+            },
             "powerdraw_cpu": {
                 "@type": "schema:QuantitativeValue",
                 "value": 12.32,
@@ -368,12 +435,27 @@
                     "readable": "12.32 W"
                 }
             },
+            "powerdraw_memory": {
+                "@type": "schema:QuantitativeValue",
+                "value": 0.3725,
+                "unitText": "W",
+                "additionalProperty": {
+                    "readable": "372.5 mW"
+                }
+            },
+            "cpu_power_model": {
+                "@type": "schema:PropertyValue",
+                "value": "_nf_config_6591966681cfae51$_run_closure2$_closure7@217dc48e",
+                "additionalProperty": {
+                    "readable": "_nf_config_6591966681cfae51$_run_closure2$_closure7@217dc48e"
+                }
+            },
             "raw_energy_processor": {
                 "@type": "schema:QuantitativeValue",
-                "value": 0.032672280076201,
+                "value": 0.034625942185788156,
                 "unitText": "Wh",
                 "additionalProperty": {
-                    "readable": "32.67 mWh"
+                    "readable": "34.63 mWh"
                 }
             },
             "raw_energy_memory": {
@@ -388,6 +470,10 @@
                 {
                     "@id": "urn:co2footprint:4",
                     "@type": "schema:Action",
+                    "workflowLevel": {
+                        "@type": "schema:PropertyValue",
+                        "value": "task"
+                    },
                     "task_id": {
                         "@type": "schema:PropertyValue",
                         "value": "4",
@@ -442,7 +528,7 @@
                         "value": "2026-06-02T15:01:35.527Z",
                         "unitText": "ms",
                         "additionalProperty": {
-                            "readable": "2026-06-02 15:01:35.527"
+                            "readable": "2026-06-02 17:01:35.527"
                         },
                         "description": "Unix time"
                     },
@@ -451,7 +537,7 @@
                         "value": "2026-06-02T15:01:35.541Z",
                         "unitText": "ms",
                         "additionalProperty": {
-                            "readable": "2026-06-02 15:01:35.541"
+                            "readable": "2026-06-02 17:01:35.541"
                         },
                         "description": "Unix time"
                     },
@@ -460,7 +546,7 @@
                         "value": "2026-06-02T15:01:38.782Z",
                         "unitText": "ms",
                         "additionalProperty": {
-                            "readable": "2026-06-02 15:01:38.782"
+                            "readable": "2026-06-02 17:01:38.782"
                         },
                         "description": "Unix time"
                     },
@@ -474,10 +560,10 @@
                     },
                     "realtime": {
                         "@type": "schema:Duration",
-                        "value": "PT2.999S",
+                        "value": "PT3S",
                         "unitText": "ms",
                         "additionalProperty": {
-                            "readable": "2s 1000ms"
+                            "readable": "3s"
                         }
                     },
                     "%cpu": {
@@ -561,18 +647,18 @@
                     },
                     "energy_consumption": {
                         "@type": "schema:QuantitativeValue",
-                        "value": 0.009518957848208337,
+                        "value": 0.010005586032909877,
                         "unitText": "Wh",
                         "additionalProperty": {
-                            "readable": "9.52 mWh"
+                            "readable": "10.01 mWh"
                         }
                     },
                     "CO2e": {
                         "@type": "schema:QuantitativeValue",
-                        "value": 0.0031771425609964966,
+                        "value": 0.0033395644502043293,
                         "unitText": "g",
                         "additionalProperty": {
-                            "readable": "3.18 mg"
+                            "readable": "3.34 mg"
                         }
                     },
                     "carbon_intensity": {
@@ -583,6 +669,14 @@
                             "readable": "333.77 gCO\u2082e/kWh"
                         }
                     },
+                    "pue": {
+                        "@type": "schema:QuantitativeValue",
+                        "value": 1.0,
+                        "unitText": "",
+                        "additionalProperty": {
+                            "readable": "1"
+                        }
+                    },
                     "powerdraw_cpu": {
                         "@type": "schema:QuantitativeValue",
                         "value": 12.32,
@@ -591,12 +685,27 @@
                             "readable": "12.32 W"
                         }
                     },
+                    "powerdraw_memory": {
+                        "@type": "schema:QuantitativeValue",
+                        "value": 0.3725,
+                        "unitText": "W",
+                        "additionalProperty": {
+                            "readable": "372.5 mW"
+                        }
+                    },
+                    "cpu_power_model": {
+                        "@type": "schema:PropertyValue",
+                        "value": "_nf_config_6591966681cfae51$_run_closure2$_closure7@217dc48e",
+                        "additionalProperty": {
+                            "readable": "_nf_config_6591966681cfae51$_run_closure2$_closure7@217dc48e"
+                        }
+                    },
                     "raw_energy_processor": {
                         "@type": "schema:QuantitativeValue",
-                        "value": 0.008185728470070848,
+                        "value": 0.008672356654772386,
                         "unitText": "Wh",
                         "additionalProperty": {
-                            "readable": "8.19 mWh"
+                            "readable": "8.67 mWh"
                         }
                     },
                     "raw_energy_memory": {
@@ -611,6 +720,10 @@
                 {
                     "@id": "urn:co2footprint:5",
                     "@type": "schema:Action",
+                    "workflowLevel": {
+                        "@type": "schema:PropertyValue",
+                        "value": "task"
+                    },
                     "task_id": {
                         "@type": "schema:PropertyValue",
                         "value": "5",
@@ -665,7 +778,7 @@
                         "value": "2026-06-02T15:01:35.552Z",
                         "unitText": "ms",
                         "additionalProperty": {
-                            "readable": "2026-06-02 15:01:35.552"
+                            "readable": "2026-06-02 17:01:35.552"
                         },
                         "description": "Unix time"
                     },
@@ -674,7 +787,7 @@
                         "value": "2026-06-02T15:01:35.635Z",
                         "unitText": "ms",
                         "additionalProperty": {
-                            "readable": "2026-06-02 15:01:35.635"
+                            "readable": "2026-06-02 17:01:35.635"
                         },
                         "description": "Unix time"
                     },
@@ -683,7 +796,7 @@
                         "value": "2026-06-02T15:01:39.313Z",
                         "unitText": "ms",
                         "additionalProperty": {
-                            "readable": "2026-06-02 15:01:39.313"
+                            "readable": "2026-06-02 17:01:39.313"
                         },
                         "description": "Unix time"
                     },
@@ -697,10 +810,10 @@
                     },
                     "realtime": {
                         "@type": "schema:Duration",
-                        "value": "PT3.999S",
+                        "value": "PT4S",
                         "unitText": "ms",
                         "additionalProperty": {
-                            "readable": "3s 1000ms"
+                            "readable": "4s"
                         }
                     },
                     "%cpu": {
@@ -784,18 +897,18 @@
                     },
                     "energy_consumption": {
                         "@type": "schema:QuantitativeValue",
-                        "value": 0.012597764462644576,
+                        "value": 0.013256134478283098,
                         "unitText": "Wh",
                         "additionalProperty": {
-                            "readable": "12.6 mWh"
+                            "readable": "13.26 mWh"
                         }
                     },
                     "CO2e": {
                         "@type": "schema:QuantitativeValue",
-                        "value": 0.00420475584469688,
+                        "value": 0.0044245000048165496,
                         "unitText": "g",
                         "additionalProperty": {
-                            "readable": "4.2 mg"
+                            "readable": "4.42 mg"
                         }
                     },
                     "carbon_intensity": {
@@ -806,6 +919,14 @@
                             "readable": "333.77 gCO\u2082e/kWh"
                         }
                     },
+                    "pue": {
+                        "@type": "schema:QuantitativeValue",
+                        "value": 1.0,
+                        "unitText": "",
+                        "additionalProperty": {
+                            "readable": "1"
+                        }
+                    },
                     "powerdraw_cpu": {
                         "@type": "schema:QuantitativeValue",
                         "value": 12.32,
@@ -814,12 +935,27 @@
                             "readable": "12.32 W"
                         }
                     },
+                    "powerdraw_memory": {
+                        "@type": "schema:QuantitativeValue",
+                        "value": 0.3725,
+                        "unitText": "W",
+                        "additionalProperty": {
+                            "readable": "372.5 mW"
+                        }
+                    },
+                    "cpu_power_model": {
+                        "@type": "schema:PropertyValue",
+                        "value": "_nf_config_6591966681cfae51$_run_closure2$_closure7@217dc48e",
+                        "additionalProperty": {
+                            "readable": "_nf_config_6591966681cfae51$_run_closure2$_closure7@217dc48e"
+                        }
+                    },
                     "raw_energy_processor": {
                         "@type": "schema:QuantitativeValue",
-                        "value": 0.010820125238465414,
+                        "value": 0.011478495254103936,
                         "unitText": "Wh",
                         "additionalProperty": {
-                            "readable": "10.82 mWh"
+                            "readable": "11.48 mWh"
                         }
                     },
                     "raw_energy_memory": {
@@ -834,6 +970,10 @@
                 {
                     "@id": "urn:co2footprint:1",
                     "@type": "schema:Action",
+                    "workflowLevel": {
+                        "@type": "schema:PropertyValue",
+                        "value": "task"
+                    },
                     "task_id": {
                         "@type": "schema:PropertyValue",
                         "value": "1",
@@ -888,7 +1028,7 @@
                         "value": "2026-06-02T15:01:35.735Z",
                         "unitText": "ms",
                         "additionalProperty": {
-                            "readable": "2026-06-02 15:01:35.735"
+                            "readable": "2026-06-02 17:01:35.735"
                         },
                         "description": "Unix time"
                     },
@@ -897,7 +1037,7 @@
                         "value": "2026-06-02T15:01:35.833Z",
                         "unitText": "ms",
                         "additionalProperty": {
-                            "readable": "2026-06-02 15:01:35.833"
+                            "readable": "2026-06-02 17:01:35.833"
                         },
                         "description": "Unix time"
                     },
@@ -906,7 +1046,7 @@
                         "value": "2026-06-02T15:01:40.328Z",
                         "unitText": "ms",
                         "additionalProperty": {
-                            "readable": "2026-06-02 15:01:40.328"
+                            "readable": "2026-06-02 17:01:40.328"
                         },
                         "description": "Unix time"
                     },
@@ -923,7 +1063,7 @@
                         "value": "PT5S",
                         "unitText": "ms",
                         "additionalProperty": {
-                            "readable": "5s 0ms"
+                            "readable": "5s"
                         }
                     },
                     "%cpu": {
@@ -1007,18 +1147,18 @@
                     },
                     "energy_consumption": {
                         "@type": "schema:QuantitativeValue",
-                        "value": 0.01588847543788558,
+                        "value": 0.01669713934713267,
                         "unitText": "Wh",
                         "additionalProperty": {
-                            "readable": "15.89 mWh"
+                            "readable": "16.7 mWh"
                         }
                     },
                     "CO2e": {
                         "@type": "schema:QuantitativeValue",
-                        "value": 0.00530309644690307,
+                        "value": 0.005573004199892471,
                         "unitText": "g",
                         "additionalProperty": {
-                            "readable": "5.3 mg"
+                            "readable": "5.57 mg"
                         }
                     },
                     "carbon_intensity": {
@@ -1029,6 +1169,14 @@
                             "readable": "333.77 gCO\u2082e/kWh"
                         }
                     },
+                    "pue": {
+                        "@type": "schema:QuantitativeValue",
+                        "value": 1.0,
+                        "unitText": "",
+                        "additionalProperty": {
+                            "readable": "1"
+                        }
+                    },
                     "powerdraw_cpu": {
                         "@type": "schema:QuantitativeValue",
                         "value": 12.32,
@@ -1037,12 +1185,27 @@
                             "readable": "12.32 W"
                         }
                     },
+                    "powerdraw_memory": {
+                        "@type": "schema:QuantitativeValue",
+                        "value": 0.3725,
+                        "unitText": "W",
+                        "additionalProperty": {
+                            "readable": "372.5 mW"
+                        }
+                    },
+                    "cpu_power_model": {
+                        "@type": "schema:PropertyValue",
+                        "value": "_nf_config_6591966681cfae51$_run_closure2$_closure7@217dc48e",
+                        "additionalProperty": {
+                            "readable": "_nf_config_6591966681cfae51$_run_closure2$_closure7@217dc48e"
+                        }
+                    },
                     "raw_energy_processor": {
                         "@type": "schema:QuantitativeValue",
-                        "value": 0.013666426367664743,
+                        "value": 0.014475090276911833,
                         "unitText": "Wh",
                         "additionalProperty": {
-                            "readable": "13.67 mWh"
+                            "readable": "14.48 mWh"
                         }
                     },
                     "raw_energy_memory": {
@@ -1059,7 +1222,25 @@
         {
             "@id": "urn:co2footprint:NFCORE_DEMO:DEMO:FASTQC",
             "@type": "schema:SoftwareApplication",
+            "workflowLevel": {
+                "@type": "schema:PropertyValue",
+                "value": "process"
+            },
+            "task_id": {
+                "@type": "schema:PropertyValue",
+                "value": "-1",
+                "additionalProperty": {
+                    "readable": "-1"
+                }
+            },
             "process": {
+                "@type": "schema:PropertyValue",
+                "value": "NFCORE_DEMO:DEMO:FASTQC",
+                "additionalProperty": {
+                    "readable": "NFCORE_DEMO:DEMO:FASTQC"
+                }
+            },
+            "name": {
                 "@type": "schema:PropertyValue",
                 "value": "NFCORE_DEMO:DEMO:FASTQC",
                 "additionalProperty": {
@@ -1085,7 +1266,7 @@
                 "value": "2026-06-02T15:01:35.505Z",
                 "unitText": "ms",
                 "additionalProperty": {
-                    "readable": "2026-06-02 15:01:35.505"
+                    "readable": "2026-06-02 17:01:35.505"
                 },
                 "description": "Unix time"
             },
@@ -1094,7 +1275,7 @@
                 "value": "2026-06-02T15:01:35.534Z",
                 "unitText": "ms",
                 "additionalProperty": {
-                    "readable": "2026-06-02 15:01:35.534"
+                    "readable": "2026-06-02 17:01:35.534"
                 },
                 "description": "Unix time"
             },
@@ -1103,7 +1284,7 @@
                 "value": "2026-06-02T15:01:41.697Z",
                 "unitText": "ms",
                 "additionalProperty": {
-                    "readable": "2026-06-02 15:01:41.697"
+                    "readable": "2026-06-02 17:01:41.697"
                 },
                 "description": "Unix time"
             },
@@ -1120,12 +1301,12 @@
                 "value": "PT18S",
                 "unitText": "ms",
                 "additionalProperty": {
-                    "readable": "18s 0ms"
+                    "readable": "18s"
                 }
             },
             "%cpu": {
                 "@type": "schema:QuantitativeValue",
-                "value": 203.13333333333333,
+                "value": 203.1333333333,
                 "unitText": "%",
                 "additionalProperty": {
                     "readable": "203.13 %"
@@ -1181,10 +1362,10 @@
             },
             "cpus": {
                 "@type": "schema:QuantitativeValue",
-                "value": 2.66666666666667,
+                "value": 2.6666666667,
                 "unitText": "",
                 "additionalProperty": {
-                    "readable": "2.66666666666667"
+                    "readable": "2.6666666667"
                 }
             },
             "memory": {
@@ -1204,18 +1385,18 @@
             },
             "energy_consumption": {
                 "@type": "schema:QuantitativeValue",
-                "value": 0.09399755113875098,
+                "value": 0.09581441645842162,
                 "unitText": "Wh",
                 "additionalProperty": {
-                    "readable": "94 mWh"
+                    "readable": "95.81 mWh"
                 }
             },
             "CO2e": {
                 "@type": "schema:QuantitativeValue",
-                "value": 0.03137356264358092,
+                "value": 0.031979977781327384,
                 "unitText": "g",
                 "additionalProperty": {
-                    "readable": "31.37 mg"
+                    "readable": "31.98 mg"
                 }
             },
             "carbon_intensity": {
@@ -1226,6 +1407,14 @@
                     "readable": "333.77 gCO\u2082e/kWh"
                 }
             },
+            "pue": {
+                "@type": "schema:QuantitativeValue",
+                "value": 1.0,
+                "unitText": "",
+                "additionalProperty": {
+                    "readable": "1"
+                }
+            },
             "powerdraw_cpu": {
                 "@type": "schema:QuantitativeValue",
                 "value": 12.32,
@@ -1234,12 +1423,27 @@
                     "readable": "12.32 W"
                 }
             },
+            "powerdraw_memory": {
+                "@type": "schema:QuantitativeValue",
+                "value": 0.3725,
+                "unitText": "W",
+                "additionalProperty": {
+                    "readable": "372.5 mW"
+                }
+            },
+            "cpu_power_model": {
+                "@type": "schema:PropertyValue",
+                "value": "_nf_config_6591966681cfae51$_run_closure2$_closure7@217dc48e",
+                "additionalProperty": {
+                    "readable": "_nf_config_6591966681cfae51$_run_closure2$_closure7@217dc48e"
+                }
+            },
             "raw_energy_processor": {
                 "@type": "schema:QuantitativeValue",
-                "value": 0.08599817438996345,
+                "value": 0.0878150397096341,
                 "unitText": "Wh",
                 "additionalProperty": {
-                    "readable": "86 mWh"
+                    "readable": "87.82 mWh"
                 }
             },
             "raw_energy_memory": {
@@ -1254,6 +1458,10 @@
                 {
                     "@id": "urn:co2footprint:3",
                     "@type": "schema:Action",
+                    "workflowLevel": {
+                        "@type": "schema:PropertyValue",
+                        "value": "task"
+                    },
                     "task_id": {
                         "@type": "schema:PropertyValue",
                         "value": "3",
@@ -1308,7 +1516,7 @@
                         "value": "2026-06-02T15:01:35.540Z",
                         "unitText": "ms",
                         "additionalProperty": {
-                            "readable": "2026-06-02 15:01:35.540"
+                            "readable": "2026-06-02 17:01:35.540"
                         },
                         "description": "Unix time"
                     },
@@ -1317,7 +1525,7 @@
                         "value": "2026-06-02T15:01:35.633Z",
                         "unitText": "ms",
                         "additionalProperty": {
-                            "readable": "2026-06-02 15:01:35.633"
+                            "readable": "2026-06-02 17:01:35.633"
                         },
                         "description": "Unix time"
                     },
@@ -1326,7 +1534,7 @@
                         "value": "2026-06-02T15:01:41.547Z",
                         "unitText": "ms",
                         "additionalProperty": {
-                            "readable": "2026-06-02 15:01:41.547"
+                            "readable": "2026-06-02 17:01:41.547"
                         },
                         "description": "Unix time"
                     },
@@ -1343,7 +1551,7 @@
                         "value": "PT6S",
                         "unitText": "ms",
                         "additionalProperty": {
-                            "readable": "6s 0ms"
+                            "readable": "6s"
                         }
                     },
                     "%cpu": {
@@ -1427,18 +1635,18 @@
                     },
                     "energy_consumption": {
                         "@type": "schema:QuantitativeValue",
-                        "value": 0.03226696972827271,
+                        "value": 0.03321639344726119,
                         "unitText": "Wh",
                         "additionalProperty": {
-                            "readable": "32.27 mWh"
+                            "readable": "33.22 mWh"
                         }
                     },
                     "CO2e": {
                         "@type": "schema:QuantitativeValue",
-                        "value": 0.010769746486205585,
+                        "value": 0.011086635640892368,
                         "unitText": "g",
                         "additionalProperty": {
-                            "readable": "10.77 mg"
+                            "readable": "11.09 mg"
                         }
                     },
                     "carbon_intensity": {
@@ -1449,6 +1657,14 @@
                             "readable": "333.77 gCO\u2082e/kWh"
                         }
                     },
+                    "pue": {
+                        "@type": "schema:QuantitativeValue",
+                        "value": 1.0,
+                        "unitText": "",
+                        "additionalProperty": {
+                            "readable": "1"
+                        }
+                    },
                     "powerdraw_cpu": {
                         "@type": "schema:QuantitativeValue",
                         "value": 12.32,
@@ -1457,12 +1673,27 @@
                             "readable": "12.32 W"
                         }
                     },
+                    "powerdraw_memory": {
+                        "@type": "schema:QuantitativeValue",
+                        "value": 0.3725,
+                        "unitText": "W",
+                        "additionalProperty": {
+                            "readable": "372.5 mW"
+                        }
+                    },
+                    "cpu_power_model": {
+                        "@type": "schema:PropertyValue",
+                        "value": "_nf_config_6591966681cfae51$_run_closure2$_closure7@217dc48e",
+                        "additionalProperty": {
+                            "readable": "_nf_config_6591966681cfae51$_run_closure2$_closure7@217dc48e"
+                        }
+                    },
                     "raw_energy_processor": {
                         "@type": "schema:QuantitativeValue",
-                        "value": 0.029600510812010206,
+                        "value": 0.03054993453099868,
                         "unitText": "Wh",
                         "additionalProperty": {
-                            "readable": "29.6 mWh"
+                            "readable": "30.55 mWh"
                         }
                     },
                     "raw_energy_memory": {
@@ -1477,6 +1708,10 @@
                 {
                     "@id": "urn:co2footprint:6",
                     "@type": "schema:Action",
+                    "workflowLevel": {
+                        "@type": "schema:PropertyValue",
+                        "value": "task"
+                    },
                     "task_id": {
                         "@type": "schema:PropertyValue",
                         "value": "6",
@@ -1531,7 +1766,7 @@
                         "value": "2026-06-02T15:01:35.505Z",
                         "unitText": "ms",
                         "additionalProperty": {
-                            "readable": "2026-06-02 15:01:35.505"
+                            "readable": "2026-06-02 17:01:35.505"
                         },
                         "description": "Unix time"
                     },
@@ -1540,7 +1775,7 @@
                         "value": "2026-06-02T15:01:35.534Z",
                         "unitText": "ms",
                         "additionalProperty": {
-                            "readable": "2026-06-02 15:01:35.534"
+                            "readable": "2026-06-02 17:01:35.534"
                         },
                         "description": "Unix time"
                     },
@@ -1549,7 +1784,7 @@
                         "value": "2026-06-02T15:01:41.589Z",
                         "unitText": "ms",
                         "additionalProperty": {
-                            "readable": "2026-06-02 15:01:41.589"
+                            "readable": "2026-06-02 17:01:41.589"
                         },
                         "description": "Unix time"
                     },
@@ -1566,7 +1801,7 @@
                         "value": "PT6S",
                         "unitText": "ms",
                         "additionalProperty": {
-                            "readable": "6s 0ms"
+                            "readable": "6s"
                         }
                     },
                     "%cpu": {
@@ -1650,15 +1885,15 @@
                     },
                     "energy_consumption": {
                         "@type": "schema:QuantitativeValue",
-                        "value": 0.028644248130818284,
+                        "value": 0.028645198039170615,
                         "unitText": "Wh",
                         "additionalProperty": {
-                            "readable": "28.64 mWh"
+                            "readable": "28.65 mWh"
                         }
                     },
                     "CO2e": {
                         "@type": "schema:QuantitativeValue",
-                        "value": 0.009560590698623219,
+                        "value": 0.009560907749533977,
                         "unitText": "g",
                         "additionalProperty": {
                             "readable": "9.56 mg"
@@ -1672,6 +1907,14 @@
                             "readable": "333.77 gCO\u2082e/kWh"
                         }
                     },
+                    "pue": {
+                        "@type": "schema:QuantitativeValue",
+                        "value": 1.0,
+                        "unitText": "",
+                        "additionalProperty": {
+                            "readable": "1"
+                        }
+                    },
                     "powerdraw_cpu": {
                         "@type": "schema:QuantitativeValue",
                         "value": 12.32,
@@ -1680,9 +1923,24 @@
                             "readable": "12.32 W"
                         }
                     },
+                    "powerdraw_memory": {
+                        "@type": "schema:QuantitativeValue",
+                        "value": 0.3725,
+                        "unitText": "W",
+                        "additionalProperty": {
+                            "readable": "372.5 mW"
+                        }
+                    },
+                    "cpu_power_model": {
+                        "@type": "schema:PropertyValue",
+                        "value": "_nf_config_6591966681cfae51$_run_closure2$_closure7@217dc48e",
+                        "additionalProperty": {
+                            "readable": "_nf_config_6591966681cfae51$_run_closure2$_closure7@217dc48e"
+                        }
+                    },
                     "raw_energy_processor": {
                         "@type": "schema:QuantitativeValue",
-                        "value": 0.025977789214555774,
+                        "value": 0.025978739122908105,
                         "unitText": "Wh",
                         "additionalProperty": {
                             "readable": "25.98 mWh"
@@ -1700,6 +1958,10 @@
                 {
                     "@id": "urn:co2footprint:2",
                     "@type": "schema:Action",
+                    "workflowLevel": {
+                        "@type": "schema:PropertyValue",
+                        "value": "task"
+                    },
                     "task_id": {
                         "@type": "schema:PropertyValue",
                         "value": "2",
@@ -1754,7 +2016,7 @@
                         "value": "2026-06-02T15:01:35.689Z",
                         "unitText": "ms",
                         "additionalProperty": {
-                            "readable": "2026-06-02 15:01:35.689"
+                            "readable": "2026-06-02 17:01:35.689"
                         },
                         "description": "Unix time"
                     },
@@ -1763,7 +2025,7 @@
                         "value": "2026-06-02T15:01:35.734Z",
                         "unitText": "ms",
                         "additionalProperty": {
-                            "readable": "2026-06-02 15:01:35.734"
+                            "readable": "2026-06-02 17:01:35.734"
                         },
                         "description": "Unix time"
                     },
@@ -1772,7 +2034,7 @@
                         "value": "2026-06-02T15:01:41.697Z",
                         "unitText": "ms",
                         "additionalProperty": {
-                            "readable": "2026-06-02 15:01:41.697"
+                            "readable": "2026-06-02 17:01:41.697"
                         },
                         "description": "Unix time"
                     },
@@ -1789,7 +2051,7 @@
                         "value": "PT6S",
                         "unitText": "ms",
                         "additionalProperty": {
-                            "readable": "6s 0ms"
+                            "readable": "6s"
                         }
                     },
                     "%cpu": {
@@ -1873,18 +2135,18 @@
                     },
                     "energy_consumption": {
                         "@type": "schema:QuantitativeValue",
-                        "value": 0.033086333279659985,
+                        "value": 0.03395282497198982,
                         "unitText": "Wh",
                         "additionalProperty": {
-                            "readable": "33.09 mWh"
+                            "readable": "33.95 mWh"
                         }
                     },
                     "CO2e": {
                         "@type": "schema:QuantitativeValue",
-                        "value": 0.011043225458752113,
+                        "value": 0.011332434390901041,
                         "unitText": "g",
                         "additionalProperty": {
-                            "readable": "11.04 mg"
+                            "readable": "11.33 mg"
                         }
                     },
                     "carbon_intensity": {
@@ -1895,6 +2157,14 @@
                             "readable": "333.77 gCO\u2082e/kWh"
                         }
                     },
+                    "pue": {
+                        "@type": "schema:QuantitativeValue",
+                        "value": 1.0,
+                        "unitText": "",
+                        "additionalProperty": {
+                            "readable": "1"
+                        }
+                    },
                     "powerdraw_cpu": {
                         "@type": "schema:QuantitativeValue",
                         "value": 12.32,
@@ -1903,12 +2173,27 @@
                             "readable": "12.32 W"
                         }
                     },
+                    "powerdraw_memory": {
+                        "@type": "schema:QuantitativeValue",
+                        "value": 0.3725,
+                        "unitText": "W",
+                        "additionalProperty": {
+                            "readable": "372.5 mW"
+                        }
+                    },
+                    "cpu_power_model": {
+                        "@type": "schema:PropertyValue",
+                        "value": "_nf_config_6591966681cfae51$_run_closure2$_closure7@217dc48e",
+                        "additionalProperty": {
+                            "readable": "_nf_config_6591966681cfae51$_run_closure2$_closure7@217dc48e"
+                        }
+                    },
                     "raw_energy_processor": {
                         "@type": "schema:QuantitativeValue",
-                        "value": 0.030419874363397475,
+                        "value": 0.03128636605572731,
                         "unitText": "Wh",
                         "additionalProperty": {
-                            "readable": "30.42 mWh"
+                            "readable": "31.29 mWh"
                         }
                     },
                     "raw_energy_memory": {
@@ -1925,6 +2210,10 @@
         {
             "@id": "urn:co2footprint:NFCORE_DEMO:DEMO:MULTIQC",
             "@type": "schema:SoftwareApplication",
+            "workflowLevel": {
+                "@type": "schema:PropertyValue",
+                "value": "process"
+            },
             "task_id": {
                 "@type": "schema:PropertyValue",
                 "value": "7",
@@ -1979,7 +2268,7 @@
                 "value": "2026-06-02T15:01:41.791Z",
                 "unitText": "ms",
                 "additionalProperty": {
-                    "readable": "2026-06-02 15:01:41.791"
+                    "readable": "2026-06-02 17:01:41.791"
                 },
                 "description": "Unix time"
             },
@@ -1988,7 +2277,7 @@
                 "value": "2026-06-02T15:01:41.797Z",
                 "unitText": "ms",
                 "additionalProperty": {
-                    "readable": "2026-06-02 15:01:41.797"
+                    "readable": "2026-06-02 17:01:41.797"
                 },
                 "description": "Unix time"
             },
@@ -1997,7 +2286,7 @@
                 "value": "2026-06-02T15:01:54.358Z",
                 "unitText": "ms",
                 "additionalProperty": {
-                    "readable": "2026-06-02 15:01:54.358"
+                    "readable": "2026-06-02 17:01:54.358"
                 },
                 "description": "Unix time"
             },
@@ -2098,18 +2387,18 @@
             },
             "energy_consumption": {
                 "@type": "schema:QuantitativeValue",
-                "value": 0.0225596246578374,
+                "value": 0.0235358712911124,
                 "unitText": "Wh",
                 "additionalProperty": {
-                    "readable": "22.56 mWh"
+                    "readable": "23.54 mWh"
                 }
             },
             "CO2e": {
                 "@type": "schema:QuantitativeValue",
-                "value": 0.007529725922046389,
+                "value": 0.007855567760834585,
                 "unitText": "g",
                 "additionalProperty": {
-                    "readable": "7.53 mg"
+                    "readable": "7.86 mg"
                 }
             },
             "carbon_intensity": {
@@ -2120,6 +2409,14 @@
                     "readable": "333.77 gCO\u2082e/kWh"
                 }
             },
+            "pue": {
+                "@type": "schema:QuantitativeValue",
+                "value": 1.0,
+                "unitText": "",
+                "additionalProperty": {
+                    "readable": "1"
+                }
+            },
             "powerdraw_cpu": {
                 "@type": "schema:QuantitativeValue",
                 "value": 12.32,
@@ -2128,12 +2425,27 @@
                     "readable": "12.32 W"
                 }
             },
+            "powerdraw_memory": {
+                "@type": "schema:QuantitativeValue",
+                "value": 0.3725,
+                "unitText": "W",
+                "additionalProperty": {
+                    "readable": "372.5 mW"
+                }
+            },
+            "cpu_power_model": {
+                "@type": "schema:PropertyValue",
+                "value": "_nf_config_6591966681cfae51$_run_closure2$_closure7@217dc48e",
+                "additionalProperty": {
+                    "readable": "_nf_config_6591966681cfae51$_run_closure2$_closure7@217dc48e"
+                }
+            },
             "raw_energy_processor": {
                 "@type": "schema:QuantitativeValue",
-                "value": 0.017076052006215,
+                "value": 0.01805229863949,
                 "unitText": "Wh",
                 "additionalProperty": {
-                    "readable": "17.08 mWh"
+                    "readable": "18.05 mWh"
                 }
             },
             "raw_energy_memory": {
@@ -2148,6 +2460,10 @@
                 {
                     "@id": "urn:co2footprint:7",
                     "@type": "schema:Action",
+                    "workflowLevel": {
+                        "@type": "schema:PropertyValue",
+                        "value": "task"
+                    },
                     "task_id": {
                         "@type": "schema:PropertyValue",
                         "value": "7",
@@ -2202,7 +2518,7 @@
                         "value": "2026-06-02T15:01:41.791Z",
                         "unitText": "ms",
                         "additionalProperty": {
-                            "readable": "2026-06-02 15:01:41.791"
+                            "readable": "2026-06-02 17:01:41.791"
                         },
                         "description": "Unix time"
                     },
@@ -2211,7 +2527,7 @@
                         "value": "2026-06-02T15:01:41.797Z",
                         "unitText": "ms",
                         "additionalProperty": {
-                            "readable": "2026-06-02 15:01:41.797"
+                            "readable": "2026-06-02 17:01:41.797"
                         },
                         "description": "Unix time"
                     },
@@ -2220,7 +2536,7 @@
                         "value": "2026-06-02T15:01:54.358Z",
                         "unitText": "ms",
                         "additionalProperty": {
-                            "readable": "2026-06-02 15:01:54.358"
+                            "readable": "2026-06-02 17:01:54.358"
                         },
                         "description": "Unix time"
                     },
@@ -2321,18 +2637,18 @@
                     },
                     "energy_consumption": {
                         "@type": "schema:QuantitativeValue",
-                        "value": 0.0225596246578374,
+                        "value": 0.0235358712911124,
                         "unitText": "Wh",
                         "additionalProperty": {
-                            "readable": "22.56 mWh"
+                            "readable": "23.54 mWh"
                         }
                     },
                     "CO2e": {
                         "@type": "schema:QuantitativeValue",
-                        "value": 0.007529725922046389,
+                        "value": 0.007855567760834585,
                         "unitText": "g",
                         "additionalProperty": {
-                            "readable": "7.53 mg"
+                            "readable": "7.86 mg"
                         }
                     },
                     "carbon_intensity": {
@@ -2343,6 +2659,14 @@
                             "readable": "333.77 gCO\u2082e/kWh"
                         }
                     },
+                    "pue": {
+                        "@type": "schema:QuantitativeValue",
+                        "value": 1.0,
+                        "unitText": "",
+                        "additionalProperty": {
+                            "readable": "1"
+                        }
+                    },
                     "powerdraw_cpu": {
                         "@type": "schema:QuantitativeValue",
                         "value": 12.32,
@@ -2351,12 +2675,27 @@
                             "readable": "12.32 W"
                         }
                     },
+                    "powerdraw_memory": {
+                        "@type": "schema:QuantitativeValue",
+                        "value": 0.3725,
+                        "unitText": "W",
+                        "additionalProperty": {
+                            "readable": "372.5 mW"
+                        }
+                    },
+                    "cpu_power_model": {
+                        "@type": "schema:PropertyValue",
+                        "value": "_nf_config_6591966681cfae51$_run_closure2$_closure7@217dc48e",
+                        "additionalProperty": {
+                            "readable": "_nf_config_6591966681cfae51$_run_closure2$_closure7@217dc48e"
+                        }
+                    },
                     "raw_energy_processor": {
                         "@type": "schema:QuantitativeValue",
-                        "value": 0.017076052006215,
+                        "value": 0.01805229863949,
                         "unitText": "Wh",
                         "additionalProperty": {
-                            "readable": "17.08 mWh"
+                            "readable": "18.05 mWh"
                         }
                     },
                     "raw_energy_memory": {
@@ -2473,21 +2812,21 @@
         },
         "powerdrawCPU": {
             "raw": {
-                "value": 3.8224036717296253,
+                "value": 4.22460732320228,
                 "type": "Number",
                 "unit": "W",
                 "scale": ""
             },
-            "readable": "3.82 W"
+            "readable": "4.22 W"
         },
         "rawEnergyProcessor": {
             "raw": {
-                "value": 0.48061629633771064,
+                "value": 0.531188042795044,
                 "type": "Number",
                 "unit": "Wh",
                 "scale": ""
             },
-            "readable": "480.62 mWh"
+            "readable": "531.19 mWh"
         },
         "rawEnergyMemory": {
             "raw": {
@@ -2500,21 +2839,21 @@
         },
         "energy": {
             "raw": {
-                "value": 0.6021522691832331,
+                "value": 0.6527240156405665,
                 "type": "Number",
                 "unit": "Wh",
                 "scale": ""
             },
-            "readable": "602.15 mWh"
+            "readable": "652.72 mWh"
         },
         "co2e": {
             "raw": {
-                "value": 0.2009803628852877,
+                "value": 0.21785969470035188,
                 "type": "Number",
                 "unit": "g",
                 "scale": ""
             },
-            "readable": "200.98 mg"
+            "readable": "217.86 mg"
         }
     }
 }
