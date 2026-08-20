@@ -76,7 +76,7 @@ SESSION_COLOR = METHOD_COLOR["Plugin session"]
 MODEL_COLOR = {
     "TDP": METHOD_COLOR["Plugin (post-run TDP)"],
     "Linear fit (realistic K)": IO_COLOR,
-    "Ichnos (baseline)": "#6C329F",  # unused: never read for an active plot's color
+    "Ichnos (baseline)": "#6C329F",  # used for the Ichnos+ bar in plot_model_comparison_bars
     "Ichnos (min-max)": "#22C4B5",  # unused: never read for an active plot's color
     "Ichnos (linear)": _BLUE,  # plotted as "Linear fit" in plot_power_model_curves
 }
@@ -102,19 +102,15 @@ MACHINE_PALETTE = {
     "Firefly": METHOD_COLOR["Plugin (post-run TDP)"],
 }
 
-# Idle-attribution-convention bar charts (plot_idle_attribution_explainer):
-# dynamic/workflow segment colors, and the per-convention idle color keyed
-# by attribution method. Deliberately NOT tied to METHOD_COLOR/PLUGIN_COLOR/
-# IO_COLOR (unlike everywhere else in this file) -- kept at
-# their original pre-Okabe-Ito values because this specific plot's colors
-# were preferred as-is.
-DYNAMIC_COLOR = "#2A78D6"
-WORKFLOW_COLOR = "#0A7520"
+# Idle-attribution-convention dot plot (plot_idle_attribution_explainer):
+# per-convention dot color keyed by attribution method. Deliberately NOT tied
+# to METHOD_COLOR/PLUGIN_COLOR/IO_COLOR (unlike everywhere else in this file)
+# -- kept at their original pre-Okabe-Ito values because this specific plot's
+# colors were preferred as-is.
 IDLE_ATTRIBUTION_COLORS = {"ichnos": "#CA2356", "alloc": "#EB6834", "usage": "#D268B2"}
 
 # ── Shared figure constants ───────────────────────────────────────────────────
 FIGURE_DPI = 300
-BAR_WIDTH = 0.35
 PANEL_LABEL_FONTSIZE = 13
 PANEL_LABEL_WEIGHT = "bold"
 
@@ -122,12 +118,45 @@ PANEL_LABEL_WEIGHT = "bold"
 # ── Shared save / panel-label helpers ─────────────────────────────────────────
 
 
+def _scale_pdf_to_width(path: str, max_width_mm: float) -> None:
+    """Uniformly scale a saved PDF's page (text, lines, everything alike) down
+    so its width is at most max_width_mm, preserving aspect ratio and the
+    original layout exactly. No-op if already within the limit.
+    """
+    from pypdf import PdfReader, PdfWriter
+
+    reader = PdfReader(path)
+    page = reader.pages[0]
+    width_pt = float(page.mediabox.width)
+    max_width_pt = max_width_mm * 72 / 25.4
+    if width_pt <= max_width_pt:
+        return
+    page.scale_by(max_width_pt / width_pt)
+    writer = PdfWriter()
+    writer.add_page(page)
+    with open(path, "wb") as f:
+        writer.write(f)
+
+
 def _save_fig(
-    fig: plt.Figure, filename: str, save_dir: str, dpi: int = FIGURE_DPI
+    fig: plt.Figure,
+    filename: str,
+    save_dir: str,
+    dpi: int = FIGURE_DPI,
+    max_width_mm: float | None = None,
 ) -> None:
-    """Create save_dir if needed and write fig to {save_dir}/{filename}.pdf."""
+    """Create save_dir if needed and write fig to {save_dir}/{filename}.pdf.
+
+    max_width_mm: if given, uniformly scale the saved page down to this width
+    (see _scale_pdf_to_width) -- only use on figures already verified to stay
+    legible (>=7pt text) at that width, since this scales everything, fonts
+    included.
+    """
     os.makedirs(save_dir, exist_ok=True)
-    fig.savefig(os.path.join(save_dir, f"{filename}.pdf"), dpi=dpi, bbox_inches="tight")
+    path = os.path.join(save_dir, f"{filename}.pdf")
+    fig.savefig(path, dpi=dpi, bbox_inches="tight")
+    if max_width_mm is not None:
+        _scale_pdf_to_width(path, max_width_mm)
 
 
 def _panel_label(
@@ -191,8 +220,6 @@ def _draw_stacked_bars(ax, df, x_col, x_vals, bar_groups):
                     facecolor=color,
                     alpha=alpha,
                     hatch=hatch,
-                    edgecolor="white",
-                    linewidth=0.4,
                     bottom=running_bottom,
                     label=label if (j == 0 and first) else "_nolegend_",
                 )
@@ -337,14 +364,14 @@ def plot_energy_components(
         pipes = [p for p in pipelines if p in mdf["pipeline"].astype(str).values]
         x = _draw_stacked_bars(ax, mdf, "pipeline", pipes, _bar_groups(mdf))
         ax.set_xticks(x)
-        xticklabels = [f"nf-core/{p}" for p in pipes] if proportional else pipes
-        ax.set_xticklabels(xticklabels)
-        ax.set_ylabel("Energy [Wh]", fontsize=12)
-        ax.tick_params(axis="y")
+        xticklabels = pipes
+        ax.set_xticklabels(xticklabels, fontsize=17)
+        ax.set_ylabel("Energy [Wh]", fontsize=17)
+        ax.tick_params(axis="y", labelsize=17)
         label = machine.capitalize()
         if any(p in separate_pipelines for p in pipes):
             label += f" ({', '.join(pipes)})"
-        ax.set_title(label, fontsize=14)
+        ax.set_title(label, fontsize=18)
 
     # Legend inside the last (rightmost) subplot
     _H = lambda lbl: mpatches.Patch(facecolor="none", edgecolor="none", label=lbl)
@@ -353,46 +380,70 @@ def plot_energy_components(
         return mpatches.Patch(
             facecolor=fc,
             alpha=alpha,
-            edgecolor="white",
-            linewidth=0.4,
             hatch=hatch,
             label=lbl,
         )
 
-    handles = [_H("RAPL")]
+    rapl_handles = [_H("RAPL")]
     if has_rapl_mem:
-        handles += [
+        rapl_handles += [
             _patch(METHOD_COLOR["RAPL"], a(1.00), "  pkg"),
             _patch(METHOD_COLOR["RAPL"], a(1.00), "  ram", hatch="////"),
             _patch(METHOD_COLOR["RAPL"], a(0.30), idle_pkg_label),
             _patch(METHOD_COLOR["RAPL"], a(0.30), idle_ram_label, hatch="////"),
         ]
     else:
-        handles += [
+        rapl_handles += [
             _patch(METHOD_COLOR["RAPL"], a(1.00), "  workflow"),
             _patch(METHOD_COLOR["RAPL"], a(0.30), "  idle baseline"),
         ]
-    handles += [
+    wattmeter_handles = [
         _H("Wattmeter"),
         _patch(METHOD_COLOR["Wattmeter"], a(1.00), "  workflow"),
         _patch(METHOD_COLOR["Wattmeter"], a(0.30), idle_label),
+    ]
+    plugin_handles = [
         _H(plugin_label),
         _patch(PLUGIN_COLOR, a(0.85), "  CPU"),
         _patch(PLUGIN_COLOR, a(0.85), "  memory", hatch="////"),
     ]
+    session_handles = []
     if has_session:
-        handles += [
+        session_handles = [
             _H("Plugin session"),
             _patch(SESSION_COLOR, a(0.85), "  CPU"),
             _patch(SESSION_COLOR, a(0.85), "  memory", hatch="////"),
         ]
+
+    # Three-column legend: RAPL, Wattmeter, nf-co2footprint(+session) each in
+    # their own column, side by side -- padded with blank spacers so every
+    # column has the same row count (matplotlib fills ncol column-major, so
+    # uneven columns would spill into each other).
+    columns = [rapl_handles, wattmeter_handles, plugin_handles + session_handles]
+    max_rows = max(len(col) for col in columns)
+    for col in columns:
+        col.extend(_H("") for _ in range(max_rows - len(col)))
+    handles = [h for col in columns for h in col]
+
     bold_labels = {"RAPL", "Wattmeter", plugin_label, "Plugin session"}
-    leg = axes[0].legend(
+    fig.tight_layout()
+    # subplots_adjust (not tight_layout's rect, which doesn't reflow axes to
+    # fill it here) sets how much room the axes leave at top; the legend's
+    # anchor sits a fixed gap above that so it clears the panel titles, outside
+    # the axes entirely so it can never overlap the bars.
+    axes_top = 0.8
+    fig.subplots_adjust(top=axes_top)
+    leg = fig.legend(
         handles=handles,
         title="Method / component",
-        loc="upper left",
-        handlelength=1.5,
-        fontsize=10,
+        loc="lower center",
+        bbox_to_anchor=(0.5, axes_top + 0.05),
+        handlelength=1.0,
+        fontsize=16,
+        title_fontsize=17,
+        ncol=3,
+        columnspacing=0.7,
+        frameon=False,
     )
     for text in leg.get_texts():
         if text.get_text() in bold_labels:
@@ -400,10 +451,9 @@ def plot_energy_components(
 
     if title is not None:
         fig.suptitle(title)
-    fig.tight_layout()
 
     if save:
-        _save_fig(fig, "energy_components", save_dir)
+        _save_fig(fig, "energy_components", save_dir, max_width_mm=170)
 
     return fig
 
@@ -493,31 +543,32 @@ def plot_idle_attribution_explainer(
     save_dir: str = "out/figures",
 ) -> plt.Figure:
     """
-    One row per machine, one column per pipeline. Each panel compares, for four
-    model/idle-attribution combinations, a paired "Est." (model) vs. "RAPL"
-    (true) stacked bar: dynamic/workflow energy at the bottom, idle on top.
+    Dot plot: one row per (machine, pipeline), one colored dot per
+    idle-attribution convention, x = that convention's model estimate vs. its
+    own matched RAPL reference, signed error [%]. A thin line spans each row's
+    min-to-max dot to show the convention-to-convention spread at a glance.
 
     `fit_method` selects which Ichnos+ calibration fit supplies the shared
-    slope/intercept for the first three groups: "linear" (unconstrained
-    regression through all calibration points) or "minmax" (straight line
-    through just the idle and full-load calibration points).
+    slope/intercept: "linear" (unconstrained regression through all
+    calibration points) or "minmax" (straight line through just the idle and
+    full-load calibration points).
+
+    Three conventions per row (the "Ichnos+" and "nf-co2footprint, full
+    active-time" conventions are numerically identical -- same dynamic/idle
+    terms, differing only in which tool's naming convention is applied -- so
+    only one is shown; the point that they coincide is instead made in text):
 
     - Ichnos+ (full active-time): Ichnos+'s own raw (non-idle-adjusted) fit
-      for the dynamic term; idle = intercept x full wall-clock run
-      duration, matching Ichnos+'s exclusive-machine-ownership convention.
-    - nf-co2footprint (full active-time): identical dynamic/idle terms to
-      the Ichnos+ group above, just relabeled — shown side by side to make
-      the point explicit that if the plugin attributed idle the same way
-      Ichnos+ does (full idle over the full run duration, rather than
-      scaled by allocated/measured concurrency), it would reproduce
-      Ichnos+'s numbers exactly.
+      for the dynamic term; idle = intercept x full wall-clock run duration,
+      matching Ichnos+'s exclusive-machine-ownership convention.
     - nf-co2footprint (allocated cores): the same Ichnos+ fit for the
       dynamic term, but idle = intercept x mean *allocated* concurrent cores
       / machine cores — the plugin's actual idle-attribution convention.
-    - TDP (measured usage): the plugin's own TDP model (tdp_per_core x
-      measured cores, no fitted intercept — so no idle is added on the
-      estimate side at all); compared against RAPL-pkg-prop, i.e. RAPL idle
-      scaled by mean *measured* concurrent cores / machine cores.
+    - nf-co2footprint (TDP, measured usage): the plugin's own TDP model
+      (tdp_per_core x measured cores, no fitted intercept — so no idle is
+      added on the estimate side at all); compared against RAPL-pkg-prop,
+      i.e. RAPL idle scaled by mean *measured* concurrent cores / machine
+      cores.
     """
     if base_dir is None:
         base_dir = Path("out") / "measurements"
@@ -630,224 +681,325 @@ def plot_idle_attribution_explainer(
                 "rapl_idle_usage": rapl_idle * usage_scale,
             }
 
-    n_cols = max(len(p) for p in pipelines_by_machine.values())
-    fig, axes = plt.subplots(
-        len(machines),
-        n_cols,
-        figsize=(7.0 * n_cols, 5.5 * len(machines)),
-        squeeze=False,
-    )
-
-    IDLE_COLORS = IDLE_ATTRIBUTION_COLORS
-    groups = [
+    # Conventions to show as dots per row -- "nf-co2footprint (full
+    # active-time)" is deliberately omitted: it is numerically identical to
+    # "Ichnos+" (same dynamic/idle terms, just a different tool's naming
+    # convention applied to them), so plotting both would draw two
+    # overlapping dots; that equivalence is instead stated in the docstring
+    # and caption.
+    conventions = [
         (
-            f"Ichnos+ ({fit_label})\n(full active-time)",
+            f"Ichnos+ ({fit_label}, full active-time)",
             "dynamic_Wh",
             "idle_full_ichnos",
             "rapl_idle_full",
             "ichnos",
         ),
         (
-            f"nf-co2footprint ({fit_label})\n(full active-time)",
-            "dynamic_Wh",
-            "idle_full_ichnos",
-            "rapl_idle_full",
-            "ichnos",
-        ),
-        (
-            f"nf-co2footprint ({fit_label})\n(allocated cores)",
+            f"nf-co2footprint ({fit_label}, allocated cores)",
             "dynamic_Wh",
             "idle_alloc",
             "rapl_idle_alloc",
             "alloc",
         ),
         (
-            "nf-co2footprint (TDP)\n(measured usage)",
+            "nf-co2footprint (TDP, measured usage)",
             "tdp_dynamic_Wh",
             None,
             "rapl_idle_usage",
             "usage",
         ),
     ]
-    bar_w = BAR_WIDTH
 
-    for mi, machine in enumerate(machines):
-        pipes = pipelines_by_machine[machine]
-        for ci in range(n_cols):
-            ax = axes[mi][ci]
-            if ci >= len(pipes):
-                ax.axis("off")
-                continue
-            pipeline = pipes[ci]
-            row = rows_data[(machine, pipeline)]
+    row_keys = [(m, p) for m in machines for p in pipelines_by_machine[m]]
+    row_labels = [f"{m.capitalize()}/{p}" for m, p in row_keys]
 
-            xticks, xlabels = [], []
-            for gi, (label, dynamic_col, idle_col, rapl_idle_col, key) in enumerate(
-                groups
-            ):
-                color = IDLE_COLORS[key]
-                base = gi * 2.4
-                x_est, x_rapl = base, base + bar_w * 1.9
+    fig, ax = plt.subplots(figsize=(6.8, 0.55 * len(row_keys) + 1.3))
 
-                dyn = row[dynamic_col]
-                idle = row[idle_col] if idle_col is not None else 0.0
-                # TDP has no fitted intercept, so any idle actually present in the
-                # measured power is folded into this single estimate and cannot be
-                # separated out — same blue as the dynamic segment, hatched to flag
-                # that it is not a clean dynamic-only value (avoids reusing the gray
-                # used for "+ Idle (model)", which would be misleading here).
-                dyn_hatch = "xx" if idle_col is None else None
-                ax.bar(
-                    x_est,
-                    dyn,
-                    color=DYNAMIC_COLOR,
-                    width=bar_w,
-                    hatch=dyn_hatch,
-                    label="Dynamic (model)"
-                    if (mi == 0 and ci == 0 and gi == 0)
-                    else "_nolegend_",
-                )
-                if idle_col is not None:
-                    ax.bar(
-                        x_est, idle, bottom=dyn, color=color, width=bar_w, alpha=0.85
-                    )
-                ax.annotate(
-                    f"{dyn + idle:.0f}",
-                    xy=(x_est, dyn + idle),
-                    xytext=(0, 3),
-                    textcoords="offset points",
-                    ha="center",
-                    fontsize=8.5,
-                    fontweight="bold",
-                )
+    for yi, key in enumerate(row_keys):
+        row = rows_data[key]
+        errs = []
+        for _, dynamic_col, idle_col, rapl_idle_col, ckey in conventions:
+            dyn = row[dynamic_col]
+            # TDP has no fitted intercept, so any idle actually present in the
+            # measured power is folded into this single estimate and cannot be
+            # separated out.
+            idle = row[idle_col] if idle_col is not None else 0.0
+            est_total = dyn + idle
+            rapl_total = row["rapl_workflow"] + row[rapl_idle_col]
+            err_pct = 100 * (est_total - rapl_total) / rapl_total
+            errs.append(err_pct)
+            ax.scatter(
+                [err_pct],
+                [yi],
+                color=IDLE_ATTRIBUTION_COLORS[ckey],
+                s=60,
+                zorder=3,
+                edgecolor="white",
+                linewidth=0.6,
+            )
+        ax.plot([min(errs), max(errs)], [yi, yi], color="0.75", linewidth=1, zorder=1)
 
-                rwf = row["rapl_workflow"]
-                ridle = row[rapl_idle_col]
-                ax.bar(
-                    x_rapl,
-                    rwf,
-                    color=WORKFLOW_COLOR,
-                    width=bar_w,
-                    alpha=0.5,
-                    label="RAPL workflow (true)"
-                    if (mi == 0 and ci == 0 and gi == 0)
-                    else "_nolegend_",
-                )
-                ax.bar(
-                    x_rapl,
-                    ridle,
-                    bottom=rwf,
-                    color=color,
-                    width=bar_w,
-                    alpha=0.35,
-                    hatch="//",
-                    label="RAPL idle, scaled (true)"
-                    if (mi == 0 and ci == 0 and gi == 0)
-                    else "_nolegend_",
-                )
-                ax.annotate(
-                    f"{rwf + ridle:.0f}",
-                    xy=(x_rapl, rwf + ridle),
-                    xytext=(0, 3),
-                    textcoords="offset points",
-                    ha="center",
-                    fontsize=8.5,
-                    fontweight="bold",
-                )
+    # Separator between machine groups.
+    n_firefly = len(pipelines_by_machine.get("firefly", []))
+    if 0 < n_firefly < len(row_keys):
+        ax.axhline(n_firefly - 0.5, color="0.85", linewidth=1, zorder=0)
 
-                # Error of the model estimate relative to its own true RAPL reference.
-                err_pct = 100 * ((dyn + idle) - (rwf + ridle)) / (rwf + ridle)
-                top = max(dyn + idle, rwf + ridle)
-                ax.annotate(
-                    f"{err_pct:+.0f}%",
-                    xy=((x_est + x_rapl) / 2, top),
-                    xytext=(0, 16),
-                    textcoords="offset points",
-                    ha="center",
-                    fontsize=9,
-                    fontweight="bold",
-                    color=color,
-                    bbox={
-                        "boxstyle": "round,pad=0.15",
-                        "facecolor": "white",
-                        "edgecolor": color,
-                        "linewidth": 0.8,
-                    },
-                )
+    ax.axvline(0, color="gray", linestyle="--", linewidth=0.8, zorder=0)
+    ax.set_yticks(range(len(row_keys)))
+    ax.set_yticklabels(row_labels)
+    ax.invert_yaxis()
+    ax.set_xlabel("Signed error vs. RAPL (matched reference) [%]", fontsize=12)
 
-                xticks += [x_est, x_rapl]
-                xlabels += ["Est.", "RAPL"]
-                ax.annotate(
-                    label,
-                    xy=((x_est + x_rapl) / 2, 0),
-                    xytext=(0, -46),
-                    textcoords="offset points",
-                    ha="center",
-                    fontsize=8.5,
-                )
-
-            ax.set_xticks(xticks)
-            ax.set_xticklabels(xlabels, fontsize=10)
-            ax.tick_params(axis="x", pad=12)
-            ax.set_title(f"nf-core/{pipeline}", fontsize=14)
-            if ci == 0:
-                ax.set_ylabel("CPU energy [Wh]", fontsize=12)
-            ax.set_ylim(top=ax.get_ylim()[1] * 1.22)
-            ax.margins(x=0.08)
-
-        # Same y-scale across all pipeline panels within this machine's row.
-        row_axes = [axes[mi][ci] for ci in range(len(pipelines_by_machine[machine]))]
-        row_top = max(ax.get_ylim()[1] for ax in row_axes)
-        for ax in row_axes:
-            ax.set_ylim(top=row_top)
-
-        row_label = (
-            "(a)" if mi == 0 else "(b)" if mi == 1 else f"({chr(ord('a') + mi)})"
+    legend_handles = [
+        Line2D(
+            [0],
+            [0],
+            marker="o",
+            linestyle="none",
+            markersize=8,
+            markerfacecolor=IDLE_ATTRIBUTION_COLORS[ckey],
+            markeredgecolor="white",
+            label=conv_label,
         )
-        _panel_label(row_axes[0], row_label)
-
-    # Column-major legend fill: ordering here as [col0 top-to-bottom, col1 top-to-bottom]
-    # puts each "+ Idle" swatch directly beside the base color it stacks onto.
-    handles = [
-        mpatches.Patch(
-            color=DYNAMIC_COLOR,
-            label="Dynamic energy (model estimate from fitted power curve)",
-        ),
-        mpatches.Patch(
-            color="0.4",
-            alpha=0.85,
-            label="+ Idle energy (model estimate, added on top)",
-        ),
-        mpatches.Patch(
-            color=WORKFLOW_COLOR,
-            alpha=0.5,
-            label="RAPL workflow energy (measured, non-idle)",
-        ),
-        mpatches.Patch(
-            color="0.4",
-            alpha=0.35,
-            hatch="//",
-            label="+ Idle energy (RAPL-measured, scaled to comparison)",
-        ),
-        mpatches.Patch(
-            facecolor="white",
-            edgecolor="0.3",
-            label="Δ% = error of Est. total relative to its own RAPL total",
-        ),
+        for conv_label, _, _, _, ckey in conventions
     ]
     fig.legend(
-        handles=handles,
-        loc="upper right",
-        bbox_to_anchor=(0.98, 0.90),
+        handles=legend_handles,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 1.06),
         ncol=1,
+        frameon=False,
         fontsize=10,
-        borderaxespad=1.0,
     )
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0, 1, 0.82))
 
     if save:
         suffix = "" if fit_method == "linear" else f"_{fit_method}"
-        _save_fig(fig, f"idle_attribution_explainer{suffix}", save_dir)
+        _save_fig(
+            fig, f"idle_attribution_explainer{suffix}", save_dir, max_width_mm=170
+        )
+
+    return fig
+
+
+def _compute_single_run_model_data(
+    machine: str,
+    pipeline: str,
+    model_acc: pd.DataFrame,
+    runs: list[str],
+    version: str,
+    base_dir: Path,
+    ts_dir: Path,
+    fit_method: str,
+) -> dict:
+    """
+    RAPL/TDP/linear-fit/Ichnos+ CPU energy for one (machine, pipeline),
+    averaged across the given runs' replicates. Same turbostress power-curve
+    fit and idle-attribution conventions as plot_idle_attribution_explainer,
+    but for a single (machine, pipeline) rather than a full grid.
+    """
+    ichnos_model_name = {"linear": "Ichnos (linear)", "minmax": "Ichnos (min-max)"}[
+        fit_method
+    ]
+
+    threads = MACHINE_CORES[machine]
+    _, ts_avg = _load_ts_points(machine, threads, ts_dir)
+    xs = ts_avg["n_cores"].values.astype(float)
+    ys = ts_avg["total_power_mean"].values.astype(float)
+    if fit_method == "minmax":
+        min_watts = float(ys[xs == 0][0]) if 0 in xs else float(ys.min())
+        max_watts = float(ys[xs == threads][0]) if threads in xs else float(ys.max())
+        a_per_core, b_raw = (max_watts - min_watts) / threads, min_watts
+    else:
+        a_raw, b_raw = np.polyfit(xs / threads, ys, 1)
+        a_per_core = a_raw / threads
+
+    trace_frames, rapl_frames = [], []
+    for run_name in runs:
+        pt = (
+            base_dir
+            / machine
+            / version
+            / run_name
+            / "summaries"
+            / "summary_execution_trace_runs.tsv"
+        )
+        pr = (
+            base_dir
+            / machine
+            / version
+            / run_name
+            / "summaries"
+            / "summary_rapl_runs.tsv"
+        )
+        if pt.exists():
+            trace_frames.append(pd.read_csv(pt, sep="\t"))
+        if pr.exists():
+            rapl_frames.append(pd.read_csv(pr, sep="\t"))
+    trace = pd.concat(trace_frames, ignore_index=True)
+    trace = trace[trace["pipeline"] == pipeline]
+    rapl = pd.concat(rapl_frames, ignore_index=True)
+    rapl = rapl[rapl["pipeline"] == pipeline]
+
+    cpu_usage_time = trace["cpu_usage_time[CPUh]"].mean()
+    cpu_time = trace["cpu_time[CPUh]"].mean()
+    cpus_concurrent = trace["cpus_concurrent"].mean()
+
+    rapl_workflow = rapl["energy_consumption[Wh]"].mean()
+    rapl_total = rapl["total_energy_consumption[Wh]"].mean()
+    rapl_idle_full = rapl_total - rapl_workflow
+    rapl_idle_alloc = rapl_idle_full * (cpus_concurrent / threads)
+
+    linear_dynamic_Wh = a_per_core * cpu_usage_time
+    linear_idle_alloc_Wh = (b_raw / threads) * cpu_time
+
+    macc = model_acc.copy()
+    macc["pipeline"] = macc["pipeline"].astype(str)
+    macc["machine"] = macc["machine"].astype(str)
+
+    tdp_total_Wh = macc[
+        (macc["model"] == "TDP")
+        & (macc["pipeline"] == pipeline)
+        & (macc["machine"] == machine)
+    ]["Plugin_CPU[Wh]"].mean()
+
+    # Ichnos+'s own reported total for this (machine, pipeline); its idle
+    # term is back-derived as the residual against our shared dynamic term,
+    # since Ichnos+ doesn't expose dynamic/idle separately -- by
+    # construction, dynamic_Wh + idle_full_Wh reproduces ichnos_actual_Wh
+    # exactly.
+    ichnos_actual_Wh = macc[
+        (macc["model"] == ichnos_model_name)
+        & (macc["pipeline"] == pipeline)
+        & (macc["machine"] == machine)
+    ]["Plugin_CPU[Wh]"].mean()
+    linear_idle_full_Wh = ichnos_actual_Wh - linear_dynamic_Wh
+
+    return {
+        "rapl_workflow": rapl_workflow,
+        "rapl_idle_full": rapl_idle_full,
+        "rapl_idle_alloc": rapl_idle_alloc,
+        "tdp_total_Wh": tdp_total_Wh,
+        "linear_dynamic_Wh": linear_dynamic_Wh,
+        "linear_idle_alloc_Wh": linear_idle_alloc_Wh,
+        "linear_idle_full_Wh": linear_idle_full_Wh,
+    }
+
+
+def plot_model_comparison_bars(
+    model_acc: pd.DataFrame,
+    runs: list[str],
+    version: str = "4.1",
+    machine: str = "ramses",
+    pipeline: str = "rnaseq",
+    base_dir: Path | None = None,
+    ts_dir: Path | None = None,
+    fit_method: str = "linear",
+    save: bool = False,
+    save_dir: str = "out/figures",
+) -> plt.Figure:
+    """
+    Two-panel bar comparison of CPU energy for one (machine, pipeline), each
+    bar split into its dynamic (opaque) and idle (transparent) component
+    where separable:
+
+    (a) vs. RAPL-pkg-prop (idle scaled by mean allocated cores / machine
+        cores): RAPL reference, the plugin's default TDP model (no separable
+        idle term -- hatched to flag this), and the plugin's linear-fit
+        model under its actual idle-attribution convention (allocated
+        cores).
+    (b) vs. RAPL-pkg-total (full, unscaled idle): RAPL reference, the same
+        plugin linear-fit model but under Ichnos+'s full-active-time idle
+        convention, and Ichnos+'s own linear-fit tool output -- the latter
+        two are numerically identical by construction (shared slope/
+        intercept fit; idle back-derived to match Ichnos+'s reported total),
+        shown side by side to make that equivalence explicit.
+    """
+    if base_dir is None:
+        base_dir = Path("out") / "measurements"
+    if ts_dir is None:
+        ts_dir = Path("dependencies") / "ichnos" / "data" / "ts"
+
+    row = _compute_single_run_model_data(
+        machine, pipeline, model_acc, runs, version, base_dir, ts_dir, fit_method
+    )
+    ichnos_color = MODEL_COLOR["Ichnos (baseline)"]
+
+    fig, axes = plt.subplots(1, 2, figsize=(5.6, 3.8), sharey=True)
+    bar_w = 0.6
+    x = np.arange(3)
+
+    def _stacked(ax, xi, dynamic, idle, color):
+        ax.bar(xi, dynamic, width=bar_w, color=color, alpha=1.0)
+        ax.bar(xi, idle, width=bar_w, bottom=dynamic, color=color, alpha=0.3)
+        ax.annotate(
+            f"{dynamic + idle:.0f}",
+            xy=(xi, dynamic + idle),
+            xytext=(0, 3),
+            textcoords="offset points",
+            ha="center",
+            fontsize=9,
+        )
+
+    def _not_separable(ax, xi, val, color):
+        ax.bar(xi, val, width=bar_w, color=color, alpha=0.85, hatch="xx")
+        ax.annotate(
+            f"{val:.0f}",
+            xy=(xi, val),
+            xytext=(0, 3),
+            textcoords="offset points",
+            ha="center",
+            fontsize=9,
+        )
+
+    ax = axes[0]
+    _stacked(ax, x[0], row["rapl_workflow"], row["rapl_idle_alloc"], _BLUE)
+    _not_separable(ax, x[1], row["tdp_total_Wh"], PLUGIN_COLOR)
+    _stacked(ax, x[2], row["linear_dynamic_Wh"], row["linear_idle_alloc_Wh"], IO_COLOR)
+    ax.set_xticks(x)
+    ax.set_xticklabels(["RAPL", "TDP", "Linear fit\n(alloc. idle)"], fontsize=10)
+    ax.set_title("vs. RAPL-pkg-prop", fontsize=12)
+    ax.margins(y=0.12)
+
+    ax = axes[1]
+    _stacked(ax, x[0], row["rapl_workflow"], row["rapl_idle_full"], _BLUE)
+    _stacked(ax, x[1], row["linear_dynamic_Wh"], row["linear_idle_full_Wh"], IO_COLOR)
+    _stacked(
+        ax, x[2], row["linear_dynamic_Wh"], row["linear_idle_full_Wh"], ichnos_color
+    )
+    ax.set_xticks(x)
+    ax.set_xticklabels(["RAPL", "Linear fit\n(full idle)", "Ichnos+"], fontsize=10)
+    ax.set_title("vs. RAPL-pkg-total", fontsize=12)
+    ax.margins(y=0.12)
+
+    axes[0].set_ylabel("CPU energy [Wh]", fontsize=11)
+    _panel_label(axes[0], "(a)", dy=1.18, fontsize=11)
+    _panel_label(axes[1], "(b)", dy=1.18, fontsize=11)
+
+    legend_handles = [
+        mpatches.Patch(facecolor="0.4", alpha=1.0, label="Dynamic / workflow"),
+        mpatches.Patch(facecolor="0.4", alpha=0.3, label="+ Idle"),
+        mpatches.Patch(
+            facecolor="0.4", alpha=0.85, hatch="xx", label="Not separable (TDP)"
+        ),
+    ]
+    fig.tight_layout()
+    axes_top = 0.62
+    fig.subplots_adjust(top=axes_top)
+    fig.legend(
+        handles=legend_handles,
+        loc="lower center",
+        bbox_to_anchor=(0.5, axes_top + 0.12),
+        ncol=3,
+        frameon=False,
+        fontsize=9,
+    )
+
+    if save:
+        _save_fig(
+            fig, f"model_comparison_{machine}_{pipeline}", save_dir, max_width_mm=170
+        )
 
     return fig
 
@@ -1054,10 +1206,13 @@ def plot_power_model_curves(
         ax.set_ylabel("CPU power [W]")
         ax.set_title(machine.capitalize())
         ax.set_xlim(0, 100)
-        if ax == axes[0]:
-            ax.legend(title="Model / data")
+        ax.tick_params(axis="both", labelsize=17)
 
         if parallel_cpus and machine in parallel_cpus:
+            # Frozen once before the loop -- querying get_ylim() fresh inside
+            # each iteration let it creep upward as prior annotations were
+            # added, staggering "1x"/"2x"/"3x" at different heights.
+            annotate_y = ax.get_ylim()[1] * 0.88
             for n_inst, mean_cpus in parallel_cpus[machine].items():
                 mean_pct = mean_cpus / threads * 100
                 ax.axvline(
@@ -1065,19 +1220,39 @@ def plot_power_model_curves(
                 )
                 ax.annotate(
                     f"{n_inst}×",
-                    xy=(mean_pct, ax.get_ylim()[1] * 0.95),
-                    fontsize=10,
+                    xy=(mean_pct, annotate_y),
+                    fontsize=17,
                     fontweight="bold",
                     ha="center",
                     color="0.3",
                 )
 
+    fig.tight_layout()
+    # subplots_adjust (not tight_layout's rect, which doesn't reflow axes to
+    # fill it here) sets how much room the axes+title leave at top; the
+    # legend sits above that with its own small gap -- anchoring it exactly
+    # at axes_top would put it right on top of the panel titles, which float
+    # just above the axes on their own.
+    axes_top = 0.75
+    fig.subplots_adjust(top=axes_top)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(
+        handles,
+        labels,
+        title="Model / data",
+        loc="lower center",
+        bbox_to_anchor=(0.5, axes_top + 0.12),
+        ncol=2,
+        frameon=False,
+        fontsize=17,
+        title_fontsize=18,
+    )
+
     if title is not None:
         fig.suptitle(title)
-    fig.tight_layout()
 
     if save:
-        _save_fig(fig, "cpu_power_model_curves", save_dir)
+        _save_fig(fig, "cpu_power_model_curves", save_dir, max_width_mm=170)
 
     return fig
 
@@ -1207,7 +1382,7 @@ def plot_resource_requirements(
         ax.set_xlabel("")
         ax.set_ylabel(ylabel)
         ax.set_xticks(range(len(pipelines)))
-        ax.set_xticklabels([f"nf-core/{p}" for p in pipelines], rotation=20, ha="right")
+        ax.set_xticklabels(pipelines, rotation=20, ha="right")
         if log_scale:
             ax.set_yscale("log")
         if ax is not axes[0]:
@@ -1215,6 +1390,8 @@ def plot_resource_requirements(
         else:
             ax.legend(
                 title="Machine · type",
+                fontsize=15,
+                title_fontsize=16,
             )
 
     if title is not None:
@@ -1222,7 +1399,7 @@ def plot_resource_requirements(
     fig.tight_layout()
 
     if save:
-        _save_fig(fig, "resource_requirements", save_dir)
+        _save_fig(fig, "resource_requirements", save_dir, max_width_mm=170)
 
     return fig
 
@@ -1372,32 +1549,43 @@ def plot_parallelism_timeline(
                         "alpha": 0.75,
                     },
                 )
-        ax.set_xlabel("Normalised time")
-        ax.set_ylabel(ylabel or f"Concurrent {col}")
-        ax.set_title(f"nf-core/{pipeline}")
+        ax.set_xlabel("Normalised time", fontsize=18)
+        ax.set_ylabel(ylabel or f"Concurrent {col}", fontsize=18)
+        ax.set_title(pipeline, fontsize=19)
+        ax.tick_params(axis="both", labelsize=17)
         if not shared_legend:
             # Mean labels are stacked in the upper-right corner; keep the legend
             # out of their way.
-            ax.legend(title="Machine", loc="upper left" if annotate_means else "best")
+            ax.legend(
+                title="Machine",
+                loc="upper left" if annotate_means else "best",
+                fontsize=17,
+                title_fontsize=18,
+            )
 
     stat_desc = (
         "mean ± range across replicates" if show_range else "mean across replicates"
     )
-    fig.suptitle(f"Concurrent {col} over pipeline runtime ({stat_desc})")
+    fig.suptitle(
+        f"Concurrent {col} over pipeline runtime ({stat_desc})", fontsize=20, y=1.08
+    )
     if shared_legend:
         handles, labels = axes[0].get_legend_handles_labels()
         fig.legend(
             handles,
             labels,
             title="Machine",
-            loc="center left",
-            bbox_to_anchor=(1.0, 0.5),
+            loc="upper center",
+            bbox_to_anchor=(0.5, 0.0),
+            ncol=len(machines),
+            fontsize=17,
+            title_fontsize=18,
         )
-        fig.tight_layout(rect=(0, 0, 0.92, 1))
+        fig.tight_layout(rect=(0, 0.08, 1, 1))
     else:
         fig.tight_layout()
     if save:
-        _save_fig(fig, f"parallelism_timeline_{col}", save_dir)
+        _save_fig(fig, f"parallelism_timeline_{col}", save_dir, max_width_mm=170)
     return fig
 
 
@@ -1548,7 +1736,7 @@ def plot_cpus_and_power_timeline(
                     f"{overall_mean:.1f}",
                     xy=(1.01, overall_mean),
                     xycoords=("axes fraction", "data"),
-                    fontsize=9,
+                    fontsize=16,
                     color=color,
                     fontweight="bold",
                     va="center",
@@ -1571,39 +1759,51 @@ def plot_cpus_and_power_timeline(
 
             ax_cpu.set_axisbelow(True)
 
-            ax_cpu.set_title(f"nf-core/{pipeline}")
+            ax_cpu.set_title(pipeline, fontsize=19)
+            ax_cpu.tick_params(axis="both", labelsize=17)
             if col == 0:
                 ax_cpu.set_ylabel(
-                    "Concurrent CPUs" if show_power else "Concurrent CPU usage [cores]"
+                    "Concurrent CPUs" if show_power else "Concurrent CPU usage [cores]",
+                    fontsize=18,
                 )
             else:
                 ax_cpu.tick_params(axis="y", left=False, labelleft=False)
             if show_power:
+                ax_pow.tick_params(axis="both", labelsize=17)
                 if col == n_cols - 1:
-                    ax_pow.set_ylabel("Estimated power [W]")
+                    ax_pow.set_ylabel("Estimated power [W]", fontsize=18)
                 else:
                     ax_pow.tick_params(axis="y", right=False, labelright=False)
             if row == n_rows - 1:
-                ax_cpu.set_xlabel("Normalised time")
+                ax_cpu.set_xlabel("Normalised time", fontsize=18)
 
             if row == 0 and col == 0 and show_power:
                 lines_cpu, labels_cpu = ax_cpu.get_legend_handles_labels()
                 lines_pow, labels_pow = ax_pow.get_legend_handles_labels()
-                ax_cpu.legend(
-                    lines_cpu + lines_pow,
-                    labels_cpu + labels_pow,
-                    loc="upper right",
-                    fontsize=10,
-                )
+                shared_handles = lines_cpu + lines_pow
+                shared_labels = labels_cpu + labels_pow
 
         row_label = (
             label if (n_rows == 1 and label is not None) else f"({chr(ord('a') + row)})"
         )
-        _panel_label(axes[row][0], row_label, dy=1.08)
+        _panel_label(axes[row][0], row_label, dy=1.08, fontsize=17)
 
     if title is not None:
-        fig.suptitle(title)
-    fig.tight_layout()
+        fig.suptitle(title, fontsize=20)
+    if show_power:
+        # Shared legend below the whole figure, not inset in the first panel --
+        # an inset legend there collides with that panel's own data lines.
+        fig.legend(
+            shared_handles,
+            shared_labels,
+            loc="upper center",
+            bbox_to_anchor=(0.5, 0.02),
+            ncol=len(shared_labels),
+            fontsize=17,
+        )
+        fig.tight_layout(rect=(0, 0.05, 1, 1))
+    else:
+        fig.tight_layout()
 
     if save:
         suffix = "_".join(machines)
@@ -1612,7 +1812,7 @@ def plot_cpus_and_power_timeline(
             if show_power
             else f"cpu_usage_timeline_{suffix}"
         )
-        _save_fig(fig, fname, save_dir)
+        _save_fig(fig, fname, save_dir, max_width_mm=170)
     return fig
 
 
@@ -1672,7 +1872,7 @@ def plot_task_cpu_distribution(
             ax.plot(
                 x_grid,
                 mean_density,
-                label=f"nf-core/{pipeline}",
+                label=pipeline,
                 color=color,
                 linewidth=1.8,
             )
@@ -1693,7 +1893,7 @@ def plot_task_cpu_distribution(
     fig.tight_layout()
 
     if save:
-        _save_fig(fig, "task_cpu_distribution", save_dir)
+        _save_fig(fig, "task_cpu_distribution", save_dir, max_width_mm=170)
     return fig
 
 
@@ -1836,13 +2036,11 @@ def plot_parallel_run_cpu_timeline(
     ax_mem.set_ylabel("Concurrent allocated\nmemory [GB]")
     ax_rss.set_ylabel("Concurrent peak\nRSS [GB]")
     ax_rss.set_xlabel("Normalised time")
-    fig.suptitle(
-        f"nf-core/{pipeline} on {machine.capitalize()} — concurrent resource usage"
-    )
+    fig.suptitle(f"{pipeline} on {machine.capitalize()} — concurrent resource usage")
     fig.tight_layout()
 
     if save:
-        _save_fig(fig, f"parallel_cpu_timeline_{machine}", save_dir)
+        _save_fig(fig, f"parallel_cpu_timeline_{machine}", save_dir, max_width_mm=170)
     return fig
 
 
@@ -1991,12 +2189,12 @@ def plot_parallel_combined(
     ax_err.axhline(0, color="gray", linestyle="--", linewidth=0.8)
     ax_err.set_xticks(range(len(x_vals)))
     ax_err.set_xticklabels([str(v) for v in x_vals])
-    ax_err.set_xlabel(f"Concurrent nf-core/{pipeline} instances")
+    ax_err.set_xlabel(f"Concurrent {pipeline} instances")
     ax_err.set_ylabel("Signed error [%]")
     ax_err.legend(loc="lower right")
 
     if save:
-        _save_fig(fig, save_name, save_dir)
+        _save_fig(fig, save_name, save_dir, max_width_mm=170)
     return fig
 
 
@@ -2130,7 +2328,7 @@ def plot_parallel_model_comparison(
             f"{y1 - y0:.1f} pp",
             transform=trans,
             color=color,
-            fontsize=9,
+            fontsize=11,
             fontweight="bold",
             va="center",
             ha="left",
@@ -2140,12 +2338,12 @@ def plot_parallel_model_comparison(
     ax_err.axhline(0, color="gray", linestyle="--", linewidth=0.8)
     ax_err.set_xticks(range(len(x_vals)))
     ax_err.set_xticklabels([str(v) for v in x_vals])
-    ax_err.set_xlabel(f"Concurrent nf-core/{pipeline} instances")
+    ax_err.set_xlabel(f"Concurrent {pipeline} instances")
     ax_err.set_ylabel("Signed error [%]")
     ax_err.legend(loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=n, frameon=False)
 
     if save:
-        _save_fig(fig, save_name, save_dir)
+        _save_fig(fig, save_name, save_dir, max_width_mm=170)
     return fig
 
 
@@ -2202,7 +2400,7 @@ def plot_calibration_comparison(
         ax.axvline(0, color="gray", linestyle="--", linewidth=0.8, zorder=0)
         ax.set_yticks(list(ys))
         ax.set_yticklabels(
-            [f"{r['Machine']}/nf-core/{r['Pipeline']}" for _, r in rows.iterrows()]
+            [f"{r['Machine']}/{r['Pipeline']}" for _, r in rows.iterrows()]
         )
         ax.invert_yaxis()
         ax.set_xlabel("Signed error vs. proportional-idle reference [%]", fontsize=12)
@@ -2245,5 +2443,5 @@ def plot_calibration_comparison(
     fig.tight_layout()
 
     if save:
-        _save_fig(fig, save_name, save_dir)
+        _save_fig(fig, save_name, save_dir, max_width_mm=170)
     return fig
