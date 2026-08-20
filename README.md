@@ -55,8 +55,6 @@ which upstream data snapshots those runs pulled, for reproducibility:
 
 ## Benchmarking Workflow
 
-The full pipeline runs in four stages, each producing input for the next.
-
 ### 1. Run a benchmarking experiment
 
 `scripts/benchmark.py` connects to a remote workstation over SSH, records
