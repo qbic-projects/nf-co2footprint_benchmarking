@@ -58,7 +58,9 @@ def test_passthrough_session_value_carries_original_fields():
             "readable": "8",
         }
     }
-    entry = passthrough_session_value(values, "cpus", unit_default="", type_default="Number")
+    entry = passthrough_session_value(
+        values, "cpus", unit_default="", type_default="Number"
+    )
     assert entry["raw"]["value"] == 8
     assert entry["readable"] == "8"
 
@@ -67,7 +69,9 @@ def test_passthrough_session_value_falls_back_to_defaults_when_missing():
     # No "unit"/"type" keys in the original raw entry -> use the given defaults,
     # matching the field_map defaults used throughout summarize_co2session.
     values = {"duration": {"raw": {"value": 5000}, "readable": "5s"}}
-    entry = passthrough_session_value(values, "duration", unit_default="ms", type_default="Duration")
+    entry = passthrough_session_value(
+        values, "duration", unit_default="ms", type_default="Duration"
+    )
     assert entry["raw"]["unit"] == "ms"
     assert entry["raw"]["type"] == "Duration"
 

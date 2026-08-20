@@ -12,7 +12,7 @@ Usage:
 import json
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import plotly.graph_objects as go
@@ -20,7 +20,7 @@ from plotly.subplots import make_subplots
 
 
 def _parse_iso(s: str, shift: str = "+00:00") -> datetime:
-    return datetime.fromisoformat(s.replace("Z", shift)).astimezone(timezone.utc)
+    return datetime.fromisoformat(s.replace("Z", shift)).astimezone(UTC)
 
 
 def _find(entry: dict[str, Any], key: str) -> Any:

@@ -337,18 +337,35 @@ def test_summarize_perf_with_cores_and_ram(tmp_path):
     # (Regression check for a bug where avg_power[W] was silently the raw value.)
     assert pytest.approx(row["avg_total_power[W]"], rel=1e-9) == 2000.0
     assert pytest.approx(row["avg_power[W]"], rel=1e-9) == 1950.0
-    assert pytest.approx(row["total_energy_consumption[Wh]"], rel=1e-9) == 200_000 / 3600
-    assert pytest.approx(row["energy_consumption[Wh]"], rel=1e-9) == (200_000 - 50 * 100) / 3600
+    assert (
+        pytest.approx(row["total_energy_consumption[Wh]"], rel=1e-9) == 200_000 / 3600
+    )
+    assert (
+        pytest.approx(row["energy_consumption[Wh]"], rel=1e-9)
+        == (200_000 - 50 * 100) / 3600
+    )
 
     assert pytest.approx(row["avg_total_power_cores[W]"], rel=1e-9) == 1500.0
     assert pytest.approx(row["avg_power_cores[W]"], rel=1e-9) == 1475.0
-    assert pytest.approx(row["total_energy_consumption cores[Wh]"], rel=1e-9) == 150_000 / 3600
-    assert pytest.approx(row["energy_consumption cores[Wh]"], rel=1e-9) == (150_000 - 25 * 100) / 3600
+    assert (
+        pytest.approx(row["total_energy_consumption cores[Wh]"], rel=1e-9)
+        == 150_000 / 3600
+    )
+    assert (
+        pytest.approx(row["energy_consumption cores[Wh]"], rel=1e-9)
+        == (150_000 - 25 * 100) / 3600
+    )
 
     assert pytest.approx(row["avg_total_power_memory[W]"], rel=1e-9) == 300.0
     assert pytest.approx(row["avg_power_memory[W]"], rel=1e-9) == 295.0
-    assert pytest.approx(row["total_energy_consumption memory[Wh]"], rel=1e-9) == 30_000 / 3600
-    assert pytest.approx(row["energy_consumption memory[Wh]"], rel=1e-9) == (30_000 - 5 * 100) / 3600
+    assert (
+        pytest.approx(row["total_energy_consumption memory[Wh]"], rel=1e-9)
+        == 30_000 / 3600
+    )
+    assert (
+        pytest.approx(row["energy_consumption memory[Wh]"], rel=1e-9)
+        == (30_000 - 5 * 100) / 3600
+    )
 
 
 def test_summarize_perf_pkg_only(tmp_path):
@@ -361,7 +378,10 @@ def test_summarize_perf_pkg_only(tmp_path):
     )
 
     row = summarize_perf(
-        str(path), run_name="run1", machine="ramses", pipeline="taxprofiler",
+        str(path),
+        run_name="run1",
+        machine="ramses",
+        pipeline="taxprofiler",
         background_W=50.0,
     ).iloc[0]
 
@@ -382,7 +402,10 @@ def test_summarize_turbostat(tmp_path):
     path.write_text("PkgWatt\n50.0\n0.0\n60.0\n0.0\n")
 
     row = summarize_turbostat(
-        str(path), run_name="run1", machine="firefly", pipeline="taxprofiler",
+        str(path),
+        run_name="run1",
+        machine="firefly",
+        pipeline="taxprofiler",
         background_W=5.0,
     ).iloc[0]
 
@@ -396,7 +419,9 @@ def test_summarize_turbostat(tmp_path):
 
 
 def test_summarize_rapl_dispatches_by_first_line(tmp_path):
-    perf_path = make_perf_file(tmp_path, "rapl_energy_2025-09-29_12-00-00.txt", pkg_j=100.0, runtime_s=1.0)
+    perf_path = make_perf_file(
+        tmp_path, "rapl_energy_2025-09-29_12-00-00.txt", pkg_j=100.0, runtime_s=1.0
+    )
     turbostat_path = tmp_path / "rapl_2025-09-29_12-00-00.txt"
     turbostat_path.write_text("PkgWatt\n10.0\n0.0\n")
 
@@ -411,7 +436,10 @@ def test_summarize_rapl_dispatches_by_first_line(tmp_path):
     "value,expected",
     [
         ("PT99H", pd.Timedelta(hours=99)),
-        ("PT796H", pd.Timedelta(hours=796)),  # pd.Timedelta's own ISO parser rejects this
+        (
+            "PT796H",
+            pd.Timedelta(hours=796),
+        ),  # pd.Timedelta's own ISO parser rejects this
         ("PT0S", pd.Timedelta(0)),
         ("PT0.036S", pd.Timedelta(seconds=0.036)),
         ("PT10M10.242S", pd.Timedelta(minutes=10, seconds=10.242)),
