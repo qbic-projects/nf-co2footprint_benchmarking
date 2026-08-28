@@ -111,7 +111,7 @@ async def run_benchmark(
         config_path: str = join(os.path.abspath("."), "assets", "nextflow.config"),
         turbostat_path: str = join(os.path.abspath("."), "scripts", "measure", "measure_PkgWatt.sh"),
         rapl_measurements: bool = True,
-        nextflow_path: str = "nextflow",
+        extra_variables: dict[str, str] = {}‚
         config_additions: str = "",
         rapl_cmd: str = "perf stat -e power/energy-pkg/,power/energy-cores/,power/energy-ram/",
         retries: int = 1,
@@ -151,7 +151,7 @@ async def run_benchmark(
                 export_path, fetch_glob = await machine_pipeline_runner.measure_pipeline(
                     pipeline_run, remote_run_dir, remote_nextflow_home, run_out_dir,
                     config, turbostat, clean_start, pull_state,
-                    cores, threads, rapl_cmd if rapl_measurements else None, retries, timestamps
+                    cores, threads, rapl_cmd if rapl_measurements else None, retries, timestamps, extra_variables
                 )
                 export_paths.append(export_path)
                 machine_pipeline_runner.fetch_remote_files(join(run_out_dir, 'pipelines', pipeline_run["name"]), fetch_glob)

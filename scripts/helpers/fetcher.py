@@ -43,8 +43,8 @@ def fetch_timestamped(root_dir:str, remote_root:str, target_prefix:str, timestam
             if file.startswith(timestamped_file_prefix):
                 timestamp = ".".join(file.removeprefix(timestamped_file_prefix).split(".")[:-1])
                 try:
-                    timestamp = "_".join(timestamp.split("_")[:-1])   # Uncomment to match params.json (does not adhere to set timestamp, but roughly correlates)
-                    runner.fetch_remote_files(root, f"{remote_root}**/{target_prefix}*{timestamp}*")
+                    #timestamp = "_".join(timestamp.split("_")[:-1])   # Uncomment to match params.json (does not adhere to set timestamp, but roughly correlates)
+                    runner.fetch_remote_files(root, f"{remote_root}/**/{target_prefix}{"*" if target_prefix or timestamp else ""}{timestamp}*")
                 except Exception as ignore:
                     pass
 
@@ -53,8 +53,8 @@ def fetch_timestamped(root_dir:str, remote_root:str, target_prefix:str, timestam
 argparser = argparse.ArgumentParser("Benchmarking summarizer")
 argparser.add_argument("-ld", "--local_dir")
 argparser.add_argument("-rd", "--remote_dir")
-argparser.add_argument("-tp", "--target_prefix")
-argparser.add_argument("-lp", "--local_prefix")
+argparser.add_argument("-tp", "--target_prefix", default="")
+argparser.add_argument("-lp", "--local_prefix", default="wattmeter_")
 
 if __name__ == "__main__":
     args = argparser.parse_args()

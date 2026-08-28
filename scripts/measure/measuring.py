@@ -240,13 +240,14 @@ class Runner:
 
     async def configure_environment(
             self, pipeline: dict, remote_run_dir: str, config: str|None, remote_nextflow_home: str,
-            config_name: str = "nextflow.config", clean_start: bool = True, pull_state: str = "pull", out_dir: str = "out", turbostat: str|None = None
+            config_name: str = "nextflow.config", clean_start: bool = True, pull_state: str = "pull", out_dir: str = "out", turbostat: str|None = None,
+            extra_variables: dict[str, str] = {},
         ) -> tuple[str, str]:
         """
         Configure the remote run directory to suit the needs for the run.
         """
         # Commands
-        setup_cmd = f"mkdir -p {remote_run_dir}; cd {remote_run_dir}; export PATH=\"{remote_nextflow_home}:$PATH\"; "
+        setup_cmd = f"mkdir -p {remote_run_dir}; cd {remote_run_dir}; export PATH=\"{remote_nextflow_home}:$PATH\"; " + "".join([f"export {key}={value}; " for key, value in extra_variables.items()])
         clean_cmd = setup_cmd + "nextflow log -q | while IFS= read -r run_name; do " +\
                         "nextflow clean -quiet -force -keep-logs $run_name; " +\
                         "line=$(cat .nextflow/history | grep $run_name); " +\
@@ -301,6 +302,11 @@ class Runner:
             stdout, stderr = await self.execute_remote_command(turbostat_cmd, input=turbostat, prev_stdout=stdout, prev_stderr=stderr)
         if out_dir:
             stdout, stderr = await self.execute_remote_command(out_dir_cmd, prev_stdout=stdout, prev_stderr=stderr)
+
+        env, env_err = "", ""
+        env, env_err = await self.execute_remote_command("printenv", prev_stdout=env, prev_stderr=env_err)
+        logger.log(f"ENV: {env}", level="DEBUG", verbosity=0)
+        logger.log(f"ENV Errors: {env_err}", level="DEBUG", verbosity=0)
 
         return stdout, stderr
 
@@ -379,6 +385,7 @@ class Runner:
             threads : int = 0,
             rapl_cmd: str|None = "perf stat -e power/energy-pkg/,power/energy-cores/,power/energy-ram/",
             timestamp: str = datetime.now().strftime("%Y-%m-%d_%H-%M-%S"),
+            extra_variables: dict[str, str] = {},
         ):
         """
         Launch a pipeline on a remote server and record power/energy usage until it finishes.
@@ -395,6 +402,7 @@ class Runner:
             threads: Number of threads to be used.
             rapl_cmd: The command that is to be executed to do RAPL measurements.
             timestamp: A timestamp for files.
+            extra_variables: Extra environment variables.
         """
         # Add universal timestamp to config
         modified_config = f"params.trace_report_suffix = '{timestamp}'" + "\n\n" + config
@@ -423,7 +431,7 @@ class Runner:
         ])
 
         logger.log(f"Configuring environment for pipeline `{pipeline['name']}` on remote server...", level="DEBUG", verbosity=0)
-        await self.configure_environment(pipeline, remote_run_dir, modified_config, remote_nextflow_home, config_name, clean_start, pull_state, "out", turbostat)
+        await self.configure_environment(pipeline, remote_run_dir, modified_config, remote_nextflow_home, config_name, clean_start, pull_state, "out", turbostat, extra_variables)
         
         logger.log(f"\nExecuting {pipeline_cmd} on remote.")
         # Start recording energy in the background for up to 48 hours
@@ -465,6 +473,7 @@ class Runner:
         rapl_cmd: str|None = "perf stat -e power/energy-pkg/,power/energy-cores/,power/energy-ram/",
         retries: int = 1,
         timestamps: list[str] = [datetime.now().strftime("%Y-%m-%d_%H-%M-%S")],
+        extra_variables: dict[str, str] = {},
     ):
         """
         Launch pipline on a remote server and record power/energy usage until it finishes. Can launch multiple parallel instances of the same workflow.
@@ -482,6 +491,7 @@ class Runner:
             rapl_cmd: The command that is to be executed to do RAPL measurements.
             retries: Number of reties in case of failure.
             timestamp: Timestamps for files.
+            extra_variables: Extra environment variables.
 
         Returns:
             Path to the local storage folder and fetch globs for the files on remote.
@@ -507,7 +517,7 @@ class Runner:
                     file_globs.append(f"rapl_energy_{timestamp}*")
                 futures.append(
                     self.execute_pipeline_run(
-                        pipeline, remote_run_dir, remote_nextflow_home, export_dir, config, turbostat, clean_start, pull_state, cores, threads, rapl_cmd, timestamp
+                        pipeline, remote_run_dir, remote_nextflow_home, export_dir, config, turbostat, clean_start, pull_state, cores, threads, rapl_cmd, timestamp, extra_variables
                     )
                 )
             
@@ -519,7 +529,7 @@ class Runner:
             if retries > 0:
                 logger.log(f"Pipeline run failed with exception `{str(e)}`, retrying in 10 min.", level="ERROR")
                 await asyncio.sleep(10 * 60)
-                return self.measure_pipeline(
+                return await self.measure_pipeline(
                     pipeline, remote_run_dir, remote_nextflow_home, local_target_dir, config, turbostat, clean_start, pull_state,
                     cores, threads, rapl_cmd, retries -1, timestamps
                 )
@@ -527,6 +537,7 @@ class Runner:
                 raise e
 
         fetch_glob = f"{remote_run_dir}/out/" + "{"+ ",".join(file_globs) + "}"
+        print(f"FETCH GLOB: {fetch_glob}")
         return export_dir, fetch_glob
 
 
@@ -550,7 +561,6 @@ class Runner:
             RuntimeError: If the rsync copy fails.
         """
         os.makedirs(target_dir, exist_ok=True)
-
         process = subprocess.Popen(
             self.ssh_pass + ["rsync", "-q", "-au", f"{self.user}@{self.address}:{fetch_glob}", target_dir]
         )
