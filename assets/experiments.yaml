@@ -1,5 +1,5 @@
 # Experiments for benchmarking nf-co2footprint
-version: "4.4"
+version: "4.7"
 out_dir: "/Users/josuacarl/EnergyMeasurements/out"
 server_name: "ramses"
 
@@ -25,14 +25,8 @@ general:
   rapl_cmd: "perf stat -e power/energy-pkg/,power_core/energy-core/" # ./measure_PkgWatt.sh
 
 runs:
-  - run_name: "parallel-2"
-    pipeline_runs: [{"name": "taxprofiler", "revision": "1.2.6"}]
-    parallel_runs: 2
-    config_additions: "\nprocess.memory = '62.5G'"
-    cores: 16
-    threads: 32
-
   - run_name: "parallel-3"
+    repetitions: 2
     pipeline_runs: [{"name": "taxprofiler", "revision": "1.2.6"}]
     parallel_runs: 3
     config_additions: "\nprocess.memory = '41.6G'"
@@ -40,11 +34,19 @@ runs:
     threads: 20
 
   - run_name: "parallel-4"
+  repetitions: 1
     pipeline_runs: [{"name": "taxprofiler", "revision": "1.2.6"}]
     parallel_runs: 4
     config_additions: "\nprocess.memory = '31.25G'"
     cores: 8
     threads: 16
+
+#  - run_name: "parallel-2"
+#    pipeline_runs: [{"name": "taxprofiler", "revision": "1.2.6"}]
+#    parallel_runs: 2
+#    config_additions: "\nprocess.memory = '62.5G'"
+#    cores: 16
+#    threads: 32
 
 #  - run_name: "heavy"
 #    pipeline_runs: [{"name": "rnaseq", "revision": "3.23.0"}]
