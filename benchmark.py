@@ -111,7 +111,7 @@ async def run_benchmark(
         config_path: str = join(os.path.abspath("."), "assets", "nextflow.config"),
         turbostat_path: str = join(os.path.abspath("."), "scripts", "measure", "measure_PkgWatt.sh"),
         rapl_measurements: bool = True,
-        extra_variables: dict[str, str] = {}‚
+        extra_variables: dict[str, str] = {},
         config_additions: str = "",
         rapl_cmd: str = "perf stat -e power/energy-pkg/,power/energy-cores/,power/energy-ram/",
         retries: int = 1,

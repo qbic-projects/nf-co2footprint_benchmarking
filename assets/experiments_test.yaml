@@ -23,11 +23,11 @@ containerization: "singularity"
 general:
   pipeline_default: {"repo": "nf-core", "test_set": "test", "containerization": "apptainer"}
   pipeline_runs: [{"name": "demo", "revision": "1.1.0"}]
-  
   pull_state: "pull"
   repetitions: 1
   rapl_cmd: "perf stat -e power/energy-pkg/,power_core/energy-core/" # ./measure_PkgWatt.sh
   parallel_runs: 1
+  extra_variables: {"NXF_SYNTAX_PARSER": "v1"}
 
 runs:
 #  - run_name: "demo"
@@ -37,9 +37,10 @@ runs:
 
   - run_name: "parallel-test"
     parallel_runs: 3
-    config_additions: "\nprocess.memory = '1G'"
-    cores: 2
-    threads: 4
+    pipeline_runs: [{"name": "detaxizer", "revision": "1.3.0"}]
+    config_additions: "\nprocess.memory = '5G'"
+    cores: 8
+    threads: 16
   
 #  - run_name: "pipeline-test"
 #    pipeline_runs: [{"name": "detaxizer", "revision": "1.3.0"}, {"name": "taxprofiler", "revision": "1.2.6"}, {"name": "rnaseq", "revision": "3.23.0"}]

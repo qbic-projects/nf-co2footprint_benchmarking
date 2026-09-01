@@ -247,7 +247,7 @@ class Runner:
         Configure the remote run directory to suit the needs for the run.
         """
         # Commands
-        setup_cmd = f"mkdir -p {remote_run_dir}; cd {remote_run_dir}; export PATH=\"{remote_nextflow_home}:$PATH\"; " + "".join([f"export {key}={value}; " for key, value in extra_variables.items()])
+        setup_cmd = f"mkdir -p {remote_run_dir}; cd {remote_run_dir}; export PATH=\"{remote_nextflow_home}:$PATH\"; "
         clean_cmd = setup_cmd + "nextflow log -q | while IFS= read -r run_name; do " +\
                         "nextflow clean -quiet -force -keep-logs $run_name; " +\
                         "line=$(cat .nextflow/history | grep $run_name); " +\
@@ -423,9 +423,10 @@ class Runner:
                 turbostat = None
 
         # Define the pipeline command
+        exports = [f"export {key}={value}" for key, value in extra_variables.items()] + [f'export PATH="{remote_nextflow_home}:$PATH"']
         command = "; ".join([
             f"cd {remote_run_dir}",
-            f'export PATH="{remote_nextflow_home}:$PATH"',
+            *exports,
             pipeline_cmd,
             "exit"
         ])
