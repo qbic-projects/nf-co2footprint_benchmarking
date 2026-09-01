@@ -520,6 +520,11 @@ def _normalize_ro_crate_session(info: dict) -> dict:
         }
     return values
 
+def _read_csv(path:str) -> pd.DataFrame:
+    """
+    Read in dataframe with appropriate settings (na_values).
+    """
+    return pd.read_csv(path, na_values=["-"])
 
 def summarize_co2session(
     path: str, run_name: str, machine: str, pipeline: str | None = None
@@ -983,7 +988,6 @@ def summarize_rapl(
             background_ram_W,
         )
 
-
 def summarize_execution_trace(
     path: str, run_name: str = "", machine: str = "", pipeline: str = ""
 ) -> pd.DataFrame:
@@ -1004,7 +1008,7 @@ def summarize_execution_trace(
         os.path.basename(path).removeprefix("execution_trace_").removesuffix(".txt"),
         "%Y-%m-%d_%H-%M-%S",
     )
-    df = pd.read_csv(path)
+    df = _read_csv(path)
 
     summary = {
         "run": run_name,
@@ -1338,7 +1342,7 @@ def summarize_run_summary_tables(
                         # sweep-line runs across all parallel instances together rather
                         # than summing per-instance time-weighted means.
                         raw = pd.concat(
-                            [pd.read_csv(p) for p in batch], ignore_index=True
+                            [_read_csv(p) for p in batch], ignore_index=True
                         )
                         raw[r"%cpu"] /= 100
                         tsv = time_specific_usage(
