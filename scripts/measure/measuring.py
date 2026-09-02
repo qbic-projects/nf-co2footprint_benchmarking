@@ -523,16 +523,18 @@ class Runner:
                 )
             
             # Parallel execution of pipelines
-            await asyncio.gather(*futures)
+            await asyncio.gather(*futures, return_exceptions=True)
     
         except Exception as e:
             # Retry if pipeline fails
             if retries > 0:
-                logger.log(f"Pipeline run failed with exception `{str(e)}`, retrying in 10 min.", level="ERROR")
+                logger.log(f"Pipeline run failed with exception `{e}`, retrying in 10 min.", level="ERROR")
                 await asyncio.sleep(10 * 60)
+                timestamp = datetime.now()
+                timestamps = [(timestamp + timedelta(seconds=i)).strftime("%Y-%m-%d_%H-%M-%S") for i in range(len(timestamps))]
                 return await self.measure_pipeline(
                     pipeline, remote_run_dir, remote_nextflow_home, local_target_dir, config, turbostat, clean_start, pull_state,
-                    cores, threads, rapl_cmd, retries -1, timestamps
+                    cores, threads, rapl_cmd, retries - 1, timestamps
                 )
             else:
                 raise e
