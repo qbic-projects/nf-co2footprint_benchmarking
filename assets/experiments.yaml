@@ -1,5 +1,5 @@
 # Experiments for benchmarking nf-co2footprint
-version: "4.6"
+version: "4.7"
 out_dir: "/Users/josuacarl/EnergyMeasurements/out"
 server_name: "ramses"
 
@@ -25,27 +25,30 @@ general:
   rapl_cmd: "perf stat -e power/energy-pkg/,power_core/energy-core/" # ./measure_PkgWatt.sh
   extra_variables: {"NXF_SYNTAX_PARSER": "v1"}
 
-runs:
-  - run_name: "parallel-2"
-    pipeline_runs: [{"name": "taxprofiler", "revision": "1.2.6"}, {"name": "detaxizer", "revision": "1.3.0"}]
-    parallel_runs: 2
-    config_additions: "\nprocess.resourceLimits = [memory: '62.5G', cpus: 32]"
-    cores: 16
-    threads: 32
 
+runs:
   - run_name: "parallel-3"
-    pipeline_runs: [{"name": "taxprofiler", "revision": "1.2.6"}, {"name": "detaxizer", "revision": "1.3.0"}]
+    repetitions: 2
+    pipeline_runs: [{"name": "taxprofiler", "revision": "1.2.6"}]
     parallel_runs: 3
     config_additions: "\nprocess.resourceLimits = [memory: '41.6G', cpus: 32]"
     cores: 10
     threads: 20
 
   - run_name: "parallel-4"
-    pipeline_runs: [{"name": "taxprofiler", "revision": "1.2.6"}, {"name": "detaxizer", "revision": "1.3.0"}]
+    repetitions: 1
+    pipeline_runs: [{"name": "taxprofiler", "revision": "1.2.6"}]
     parallel_runs: 4
     config_additions: "\nprocess.resourceLimits = [memory: '31.25G', cpus: 16]"
     cores: 8
     threads: 16
+
+#  - run_name: "parallel-2"
+#    pipeline_runs: [{"name": "taxprofiler", "revision": "1.2.6"}]
+#    parallel_runs: 2
+#    config_additions: "\nprocess.memory = '62.5G'"
+#    cores: 16
+#    threads: 32
 
 #  - run_name: "heavy"
 #    pipeline_runs: [{"name": "rnaseq", "revision": "3.23.0"}]
