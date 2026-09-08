@@ -1,5 +1,5 @@
 # Experiments for benchmarking nf-co2footprint
-version: "4.7"
+version: "4.8"
 out_dir: "/Users/josuacarl/EnergyMeasurements/out"
 server_name: "ramses"
 
@@ -27,14 +27,6 @@ general:
 
 
 runs:
-  - run_name: "parallel-3"
-    repetitions: 2
-    pipeline_runs: [{"name": "taxprofiler", "revision": "1.2.6"}]
-    parallel_runs: 3
-    config_additions: "\nprocess.resourceLimits = [memory: '41.6G', cpus: 32]"
-    cores: 10
-    threads: 20
-
   - run_name: "parallel-4"
     repetitions: 1
     pipeline_runs: [{"name": "taxprofiler", "revision": "1.2.6"}]
@@ -42,6 +34,14 @@ runs:
     config_additions: "\nprocess.resourceLimits = [memory: '31.25G', cpus: 16]"
     cores: 8
     threads: 16
+
+#  - run_name: "parallel-3"
+#    repetitions: 2
+#    pipeline_runs: [{"name": "taxprofiler", "revision": "1.2.6"}]
+#    parallel_runs: 3
+#    config_additions: "\nprocess.resourceLimits = [memory: '41.6G', cpus: 32]"
+#    cores: 10
+#    threads: 20
 
 #  - run_name: "parallel-2"
 #    pipeline_runs: [{"name": "taxprofiler", "revision": "1.2.6"}]
