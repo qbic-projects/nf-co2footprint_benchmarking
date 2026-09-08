@@ -39,7 +39,7 @@ from scripts.measurement.measuring import (
     test_connection,
 )
 from scripts.measurement.Recorder import Recorder
-from scripts.summarization.summaries import summarize_run_summary_tables
+from scripts.summarization.summarize import summarize_run_summary_tables
 from scripts.visualization.visualize import plot_summary_box_arrows
 
 # ARGUMENTS

@@ -114,10 +114,10 @@ script that runs both across all machines/runs in one go.
 ### 4. Summary generation
 
 ```bash
-uv run python -m scripts.summarization.summaries -p out/measurements/ramses/4.1/standard -m ramses
+uv run python -m scripts.summarization.summarize -p out/measurements/ramses/4.1/standard -m ramses
 ```
 
-`scripts/summarization/summaries.py` walks every pipeline folder in a run,
+`scripts/summarization/summarize.py` walks every pipeline folder in a run,
 matches each raw file type to its summarizer (Wattmeter, RAPL, plugin,
 session, Ichnos+, execution trace — including the post-run variants), and
 writes one `summary_<label>_runs.tsv` per file type into `summaries/`, with
