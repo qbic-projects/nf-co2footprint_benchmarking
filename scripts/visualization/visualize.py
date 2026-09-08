@@ -21,7 +21,7 @@ from numpy.polynomial import Polynomial
 from scipy.ndimage import gaussian_filter1d
 
 from scripts.logging.logging import logger
-from scripts.summarization.summaries import scale_units
+from scripts.summarization.summarize import scale_units
 
 # Python evirons have problem on MacOS to catch LaTex path
 os.environ["PATH"] = os.environ["PATH"] + ":/Library/TeX/texbin"

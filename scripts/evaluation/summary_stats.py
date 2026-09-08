@@ -55,7 +55,7 @@ def build_summary_dataframe(
         #Trials
         Mean pairwise relative difference to Watt-Meter [%]
     """
-    # Read summaries produced by scripts/summarization/summaries.py
+    # Read summaries produced by scripts/summarization/summarize.py
     plugin_df = pd.read_csv(plugin_summary, sep="\t")
     measurement_df = pd.read_csv(measurement_summary, sep="\t")
     ichnos_df = pd.read_csv(ichnos_summary, sep="\t")

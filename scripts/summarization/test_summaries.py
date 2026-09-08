@@ -1,5 +1,5 @@
 """
-Automated tests for summaries.py
+Automated tests for summarize.py
 
 Run tests with:
     uv run python -m pytest scripts/summarization/test_summaries.py -q
@@ -11,7 +11,7 @@ import pandas as pd
 import pytest
 import yaml
 
-from scripts.summarization.summaries import (
+from scripts.summarization.summarize import (
     _parse_iso8601_duration,
     determine_baseline,
     get_wattmeter_pipeline_name,
