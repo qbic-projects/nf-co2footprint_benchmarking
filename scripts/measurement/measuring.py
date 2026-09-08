@@ -472,6 +472,7 @@ class Runner:
         rapl_cmd: str
         | None = "perf stat -e power/energy-pkg/,power/energy-cores/,power/energy-ram/",
         timestamp: str = datetime.now().strftime("%Y-%m-%d_%H-%M-%S"),
+        extra_variables: dict[str, str] | None = None,
     ):
         """
         Launch a pipeline on a remote server and record power/energy usage until it finishes.
@@ -488,7 +489,10 @@ class Runner:
             threads: Number of threads to be used.
             rapl_cmd: The command that is to be executed to do RAPL measurements.
             timestamp: A timestamp for files.
+            extra_variables: Extra environment variables.
         """
+        if extra_variables is None:
+            extra_variables = {}
         # Add universal timestamp to config
         modified_config = (
             f"params.trace_report_suffix = '{timestamp}'" + "\n\n" + config
@@ -512,10 +516,11 @@ class Runner:
                 turbostat = None
 
         # Define the pipeline command
+        exports = [f"export {key}={value}" for key, value in extra_variables.items()] + [f'export PATH="{remote_nextflow_home}:$PATH"']
         command = "; ".join(
             [
                 f"cd {remote_run_dir}",
-                f'export PATH="{remote_nextflow_home}:$PATH"',
+                *exports,
                 pipeline_cmd,
                 "exit",
             ]
@@ -581,6 +586,7 @@ class Runner:
         | None = "perf stat -e power/energy-pkg/,power/energy-cores/,power/energy-ram/",
         retries: int = 1,
         timestamps: list[str] | None = None,
+        extra_variables: dict[str, str] | None = None,
     ):
         """
         Launch pipline on a remote server and record power/energy usage until it finishes. Can launch multiple parallel instances of the same workflow.
@@ -598,6 +604,7 @@ class Runner:
             rapl_cmd: The command that is to be executed to do RAPL measurements.
             retries: Number of reties in case of failure.
             timestamp: Timestamps for files.
+            extra_variables: Extra environment variables.
 
         Returns:
             Path to the local storage folder and fetch globs for the files on remote.
@@ -607,6 +614,8 @@ class Runner:
         """
         if timestamps is None:
             timestamps = [datetime.now().strftime("%Y-%m-%d_%H-%M-%S")]
+        if extra_variables is None:
+            extra_variables = {}
         try:
             # Prepare a local file path for energy measurements
             export_dir = os.path.join(local_target_dir, "pipelines", pipeline["name"])
@@ -637,6 +646,7 @@ class Runner:
                         threads,
                         rapl_cmd,
                         timestamp,
+                        extra_variables,
                     )
                 )
 

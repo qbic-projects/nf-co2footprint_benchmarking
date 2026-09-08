@@ -132,7 +132,7 @@ async def run_benchmark(
         os.path.abspath("."), "scripts", "measurement", "measure_PkgWatt.sh"
     ),
     rapl_measurements: bool = True,
-    nextflow_path: str = "nextflow",
+    extra_variables: dict[str, str] | None = None,
     config_additions: str = "",
     rapl_cmd: str = "perf stat -e power/energy-pkg/,power/energy-cores/,power/energy-ram/",
     retries: int = 1,
@@ -143,6 +143,8 @@ async def run_benchmark(
     """
     if pipeline_default is None:
         pipeline_default = {}
+    if extra_variables is None:
+        extra_variables = {}
 
     # Supply config
     with open(config_path, "r") as config_file:
@@ -193,6 +195,7 @@ async def run_benchmark(
                     rapl_cmd if rapl_measurements else None,
                     retries,
                     timestamps,
+                    extra_variables,
                 )
                 export_paths.append(export_path)
                 machine_pipeline_runner.fetch_remote_files(
