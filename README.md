@@ -31,14 +31,30 @@ The following measurement versions are retained in
 
 | Machine | Version | Runs | Used for |
 |---|---|---|---|
-| Ramses | `4.1` | `standard`, `heavy`, `parallel-2`, `parallel-3`, `without-plugin` | Workflow accuracy, machine-specific calibration, and parallel-scaling analysis |
+| Ramses | `4.1` | `standard`, `heavy`, `without-plugin` | Workflow accuracy and machine-specific calibration |
+| Ramses | `4.6` | `parallel-2`, `parallel-3`, `parallel-4` | Parallel-scaling analysis |
 | Ramses | `4.3`, `4.4` | `heavy` (rnaseq) | Runs used for Application Case |
 | Firefly | `4.2` | `standard` | Workflow accuracy, machine-specific calibration |
 | Firefly | `4.3` | `standard` | Head-node overhead analysis |
 
 `standard` runs cover the `demo`, `detaxizer`, and `taxprofiler` pipelines;
 `heavy` runs the larger `rnaseq` pipeline; `parallel-N` runs N concurrent
-`taxprofiler` instances; `without-plugin` is a plugin-disabled baseline.
+`taxprofiler` instances; `without-plugin` is a plugin-disabled baseline. The
+parallel-scaling analysis uses `4.1`'s `standard` run as its single-instance
+(N=1) baseline alongside `4.6`'s `parallel-2`/`parallel-3`/`parallel-4` runs,
+since `4.6` has no `standard` run of its own.
+
+**Known gap in `4.6`:** one `parallel-4` replicate
+(`execution_trace_2026-09-03_01-03-12.txt`, in
+`out/measurements/ramses/4.6/parallel-4/pipelines/taxprofiler/`) has no
+matching `co2footprint_data_2026-09-03_01-03-12.{yaml,json}` — that run's
+live plugin provenance write never completed, so `summary_session_runs.tsv`
+for that run has one fewer row than the other summary files. Unrelated: a
+different `parallel-4` replicate had one task OOM-killed and automatically
+retried by Nextflow (`status=FAILED`, exit 137); the retry completed
+normally, but the failed attempt's wasted runtime/CPU/memory is excluded
+from `summary_execution_trace_runs.tsv` (see `summarize_execution_trace` /
+`load_raw_execution_traces`, which both drop `FAILED` rows).
 
 ### Provenance
 
