@@ -1944,6 +1944,7 @@ def plot_parallel_run_cpu_timeline(
         "standard": _BLUE,
         "parallel-2": _GREEN,
         "parallel-3": _ORANGE,
+        "parallel-4": _VERMILLION,
     }
 
     fig, (ax_cpu, ax_mem, ax_rss) = plt.subplots(3, 1, figsize=(7, 8), sharex=True)
@@ -2049,7 +2050,7 @@ def plot_parallel_combined(
     machine: str = "ramses",
     pipeline: str = "taxprofiler",
     runs: list[str] | None = None,
-    version: str = "4.1",
+    version: str | dict[str, str] = "4.1",
     idle_scale_col: str = "cpus_concurrent",
     save: bool = False,
     save_dir: str = "out/figures",
@@ -2064,9 +2065,14 @@ def plot_parallel_combined(
     the proportional reference: "cpus_concurrent" (allocated cores, the
     default) or "cpu_usage_concurrent[CPUs]" (measured usage, matching the
     plugin's own convention).
+
+    `version` is either a single version string applied to all `runs`, or a
+    per-run mapping (e.g. ``{"standard": "4.1", "parallel-2": "4.6"}``) for
+    when the runs being compared come from different measurement versions.
     """
     if runs is None:
         runs = ["standard", "parallel-2", "parallel-3"]
+    version_map = version if isinstance(version, dict) else {r: version for r in runs}
 
     fig, ax_err = plt.subplots(figsize=(8, 4))
     fig.subplots_adjust(right=0.72)
@@ -2086,7 +2092,7 @@ def plot_parallel_combined(
             "out",
             "measurements",
             machine,
-            version,
+            version_map[run],
             run,
             "summaries",
             "summary_execution_trace_runs.tsv",
@@ -2203,7 +2209,7 @@ def plot_parallel_model_comparison(
     machine: str = "ramses",
     pipeline: str = "taxprofiler",
     runs: list[str] | None = None,
-    version: str = "4.1",
+    version: str | dict[str, str] = "4.1",
     idle_scale_col: str = "cpus_concurrent",
     save: bool = False,
     save_dir: str = "out/figures",
@@ -2221,9 +2227,14 @@ def plot_parallel_model_comparison(
     Plugin_CPU[Wh], RAPL_workflow[Wh], RAPL_baseline[Wh], run, and
     num_parallel columns (e.g. par_rapl_df with Plugin_CPU[Wh] swapped for a
     different model's estimate).
+
+    `version` is either a single version string applied to all `runs`, or a
+    per-run mapping (e.g. ``{"standard": "4.1", "parallel-2": "4.6"}``) for
+    when the runs being compared come from different measurement versions.
     """
     if runs is None:
         runs = ["standard", "parallel-2", "parallel-3"]
+    version_map = version if isinstance(version, dict) else {r: version for r in runs}
 
     fig, ax_err = plt.subplots(figsize=(8, 4.5))
     fig.subplots_adjust(right=0.72, top=0.8)
@@ -2235,7 +2246,7 @@ def plot_parallel_model_comparison(
             "out",
             "measurements",
             machine,
-            version,
+            version_map[run],
             run,
             "summaries",
             "summary_execution_trace_runs.tsv",
@@ -2341,6 +2352,171 @@ def plot_parallel_model_comparison(
     ax_err.set_xlabel(f"Concurrent {pipeline} instances")
     ax_err.set_ylabel("Signed error [%]")
     ax_err.legend(loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=n, frameon=False)
+
+    if save:
+        _save_fig(fig, save_name, save_dir, max_width_mm=170)
+    return fig
+
+
+def plot_parallel_error_vs_usage(
+    series: list[tuple[pd.DataFrame, str, str, str]],
+    machine: str = "ramses",
+    pipeline: str = "taxprofiler",
+    runs: list[str] | None = None,
+    version: str | dict[str, str] = "4.1",
+    idle_scale_col: str = "cpus_concurrent",
+    save: bool = False,
+    save_dir: str = "out/figures",
+    save_name: str = "parallel_error_vs_usage",
+) -> plt.Figure:
+    """
+    Two-panel comparison of Plugin CPU estimation error: vs. concurrent
+    instance count N (left, categorical -- same style as
+    plot_parallel_model_comparison) and vs. the actually measured
+    concurrent CPU usage (right, continuous, one point per batch).
+
+    Under static equal-core-split scheduling (process.cpus = total_cores/N),
+    achieved utilization does not scale monotonically with N (thread
+    starvation on critical-path tasks can make it *fall* as N grows -- see
+    plot_parallel_run_cpu_timeline), so error-vs-N and error-vs-usage can
+    tell different stories. This makes both explicit side by side: error
+    tracks measured usage, not instance count.
+
+    `series` is a list of (energy_df, ref, label, color) tuples, same as
+    plot_parallel_model_comparison. `version` is either a single version
+    string applied to all `runs`, or a per-run mapping.
+    """
+    if runs is None:
+        runs = ["standard", "parallel-2", "parallel-3"]
+    version_map = version if isinstance(version, dict) else {r: version for r in runs}
+
+    total_cores = MACHINE_CORES[machine]
+    scale_map, usage_by_batch = {}, {}
+    for run in runs:
+        tsv = os.path.join(
+            "out",
+            "measurements",
+            machine,
+            version_map[run],
+            run,
+            "summaries",
+            "summary_execution_trace_runs.tsv",
+        )
+        if not os.path.exists(tsv):
+            continue
+        tdf = pd.read_csv(tsv, sep="\t")
+        tdf = tdf[tdf["pipeline"] == pipeline].copy()
+        if tdf.empty:
+            continue
+        scale_map[run] = tdf[idle_scale_col].mean() / total_cores
+        tdf["timestamp"] = pd.to_datetime(tdf["timestamp"])
+        tdf = tdf.sort_values("timestamp").reset_index(drop=True)
+        tdf["replicate"] = tdf.index + 1
+        usage_by_batch[run] = tdf.set_index("replicate")["cpu_usage_concurrent[CPUs]"]
+
+    fig, (ax_n, ax_usage) = plt.subplots(1, 2, figsize=(11, 4.5))
+
+    x_vals, x_map = None, None
+    rng = np.random.default_rng(42)
+    n = len(series)
+    offsets = np.linspace(-0.15, 0.15, n) if n > 1 else [0.0]
+
+    for i, (energy_df, ref, label, color) in enumerate(series):
+        df_e = energy_df[energy_df["run"].isin(runs)].copy()
+        if ref == "prop":
+            df_e["idle_scale"] = df_e["run"].map(scale_map)
+            df_e["RAPL_ref[Wh]"] = (
+                df_e["RAPL_workflow[Wh]"]
+                + df_e["RAPL_baseline[Wh]"] * df_e["idle_scale"]
+            )
+        else:
+            df_e["RAPL_ref[Wh]"] = df_e["RAPL_workflow[Wh]"] + df_e["RAPL_baseline[Wh]"]
+        df_e["err[%]"] = (
+            100 * (df_e["Plugin_CPU[Wh]"] - df_e["RAPL_ref[Wh]"]) / df_e["RAPL_ref[Wh]"]
+        )
+        df_e["usage"] = df_e.apply(
+            lambda r: usage_by_batch.get(r["run"], pd.Series()).get(r["replicate"]),
+            axis=1,
+        )
+        df_e = df_e.sort_values("num_parallel")
+
+        if x_vals is None:
+            x_vals = sorted(df_e["num_parallel"].unique())
+            x_map = {v: j for j, v in enumerate(x_vals)}
+
+        # --- left panel: error vs. N (categorical) ---
+        x_offset = offsets[i]
+        means = []
+        for np_val in x_vals:
+            sub = df_e[df_e["num_parallel"] == np_val]["err[%]"].dropna()
+            xi = x_map[np_val]
+            ax_n.scatter(
+                xi + rng.uniform(-0.08, 0.08, len(sub)),
+                sub,
+                color=color,
+                edgecolor="white",
+                linewidth=0.4,
+                s=30,
+                alpha=0.7,
+                zorder=3,
+            )
+            mean, std = sub.mean(), sub.std(ddof=1)
+            ax_n.errorbar(
+                xi + x_offset,
+                mean,
+                yerr=std,
+                fmt=".",
+                color=color,
+                capsize=4,
+                capthick=1.5,
+                markersize=9,
+                markeredgecolor="black",
+                markeredgewidth=0.5,
+                zorder=4,
+            )
+            means.append(mean)
+        ax_n.plot(
+            [x_map[v] + x_offset for v in x_vals],
+            means,
+            color=color,
+            linewidth=1.5,
+            label=label,
+            zorder=2,
+        )
+
+        # --- right panel: error vs. measured usage ---
+        # No fitted trend line here: replicates cluster into only ~5 distinct
+        # usage levels (one per run), so a continuous regression would imply
+        # more statistical support than 5 clustered conditions can provide.
+        usage_sub = df_e[["usage", "err[%]"]].dropna()
+        ax_usage.scatter(
+            usage_sub["usage"],
+            usage_sub["err[%]"],
+            color=color,
+            edgecolor="white",
+            linewidth=0.4,
+            s=30,
+            alpha=0.7,
+            zorder=3,
+        )
+
+    ax_n.axhline(0, color="gray", linestyle="--", linewidth=0.8)
+    ax_n.set_xticks(range(len(x_vals)))
+    ax_n.set_xticklabels([str(v) for v in x_vals])
+    ax_n.set_xlabel(f"Concurrent {pipeline} instances")
+    ax_n.set_ylabel("Signed error [%]")
+
+    ax_usage.axhline(0, color="gray", linestyle="--", linewidth=0.8)
+    ax_usage.set_xlabel("Measured concurrent CPU usage [cores]")
+
+    fig.legend(
+        *ax_n.get_legend_handles_labels(),
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.0),
+        ncol=n,
+        frameon=False,
+    )
+    fig.tight_layout(rect=(0, 0, 1, 0.92))
 
     if save:
         _save_fig(fig, save_name, save_dir, max_width_mm=170)

@@ -4,15 +4,16 @@ Re-run nf-co2footprint on stored execution traces and patch session values.
 This script is a helper for running the plugin's ``postRun`` command on
 existing Nextflow execution traces. The post-run command writes a new JSON
 provenance file. After that, this script optionally reconstructs a simplified
-``session`` block inside that JSON using values from the original YAML
-provenance file plus alternative CPU / memory power assumptions.
+``session`` block inside that JSON using values from the original provenance
+file plus alternative CPU / memory power assumptions.
 
 Important distinction:
-- original provenance beside the pipeline outputs: YAML
+- original provenance beside the pipeline outputs: ``.yaml`` (older plugin
+  versions) or RO-Crate-style ``.json`` (newer plugin versions)
 - new post-run provenance written by this script: JSON
 
 The patched ``session`` values in the JSON are therefore derived from the
-original YAML inputs, not copied from the post-run JSON itself.
+original provenance inputs, not copied from the post-run JSON itself.
 """
 
 import argparse
@@ -20,6 +21,7 @@ import csv
 import json
 import os
 import re
+import sys
 from os.path import join
 from subprocess import Popen
 from typing import Any
@@ -27,6 +29,17 @@ from typing import Any
 import numpy as np
 import yaml
 from tqdm.auto import tqdm
+
+# Ensure project root is on sys.path for package-relative imports
+# (when run as a script, sys.path[0] is the script's directory, not the project root)
+_scripts_root = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
+if _scripts_root not in sys.path:
+    sys.path.insert(0, _scripts_root)
+
+from scripts.summarization.summarize import (
+    LenientSafeLoader,
+    _normalize_ro_crate_session,
+)
 
 PLUGIN_ID = "nf-co2footprint@1.4.0"
 
@@ -265,18 +278,15 @@ def modify_session(
     with open(new_provenance_path, "r") as file:
         new_prov: dict[str, Any] = json.load(file)
         new_prov["session"] = {}
-    # Groovy serialises GString as a custom YAML tag that PyYAML's SafeLoader
-    # doesn't know. Treat any unknown Groovy/Java type as an empty string.
-    yaml.SafeLoader.add_multi_constructor(
-        "tag:yaml.org,2002:",
-        lambda loader, tag_suffix, node: (
-            loader.construct_scalar(node) if isinstance(node, yaml.ScalarNode) else None
-        ),
-    )
-    with open(provenance_path, "r") as file:
-        prov_dict: dict[str, Any] = yaml.safe_load(file)
 
-    values = prov_dict["values"]
+    # Original provenance is either the older per-task YAML (data under
+    # "values") or the newer RO-Crate-style JSON (data on the top-level
+    # object itself). LenientSafeLoader tolerates unknown Groovy/Java YAML
+    # tags (e.g. GString) and parses plain JSON just as well as YAML.
+    with open(provenance_path, "r") as file:
+        info: dict[str, Any] = yaml.load(file, Loader=LenientSafeLoader)
+
+    values = info["values"] if "values" in info else _normalize_ro_crate_session(info)
 
     # Session-level usage inputs come from the original YAML provenance.
     cpu_usage_pct = values["cpuUsage"]["raw"]["value"]
@@ -335,11 +345,18 @@ def modify_session(
     session_energy_total = new_prov["session"]["energy_consumption"]
     session_co2e = new_prov["session"]["CO2e"]
 
+    # A run that crashed before writing a final status leaves this field out
+    # of the original provenance entirely (see e.g. nf-co2footprint session
+    # records for aborted parallel runs); fall back to "UNKNOWN" rather than
+    # failing the whole batch over one bad replicate.
+    status_entry = values.get("status", {}).get(
+        "raw", {"value": "UNKNOWN", "type": "str"}
+    )
     new_prov["session"] = {
         "status": session_value(
-            values["status"]["raw"]["value"],
-            readable=values["status"]["readable"],
-            value_type=values["status"]["raw"].get("type", "str"),
+            status_entry["value"],
+            readable=values.get("status", {}).get("readable", status_entry["value"]),
+            value_type=status_entry.get("type", "str"),
         ),
         "duration": passthrough_session_value(values, "duration", "ms", "Duration"),
         "realtime": passthrough_session_value(values, "realtime", "ms", "Duration"),
@@ -460,19 +477,34 @@ def main(
         _stdout, _stderr = post_run_process.communicate()
 
         # After postRun has written the JSON provenance file, patch its
-        # simplified session block using values from the original YAML.
+        # simplified session block using values from the original provenance.
         if post_run_process.returncode != 0:
             raise RuntimeError(
                 f"postRun failed for {in_path} (exit {post_run_process.returncode})"
             )
         elif cpu_power_model or powerdraw_memory:
+            provenance_base = ".".join(
+                in_path.replace("execution_trace_", "co2footprint_data_").split(".")[
+                    :-1
+                ]
+            )
+            # Older runs write the original provenance as .yaml; newer plugin
+            # versions write it as RO-Crate-style .json.
+            for ext in ("yaml", "json"):
+                provenance_path = f"{provenance_base}.{ext}"
+                if os.path.exists(provenance_path):
+                    break
+            else:
+                # A trace with no matching original provenance means that
+                # run's live plugin write never completed; skip it rather
+                # than fail the whole batch over one bad replicate.
+                print(
+                    f"Skipping {in_path}: no original provenance file found at "
+                    f"{provenance_base}.(yaml|json)"
+                )
+                continue
             modify_session(
-                ".".join(
-                    in_path.replace("execution_trace_", "co2footprint_data_").split(
-                        "."
-                    )[:-1]
-                    + ["yaml"]
-                ),
+                provenance_path,
                 out_dir,
                 cpu_power_model,
                 powerdraw_memory,

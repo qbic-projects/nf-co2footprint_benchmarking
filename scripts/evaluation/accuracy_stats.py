@@ -411,7 +411,16 @@ def load_raw_execution_traces(
                     if f.startswith("execution_trace_") and f.endswith(".txt")
                 )
                 for rep, fname in enumerate(trace_files, start=1):
-                    df = pd.read_csv(os.path.join(pipe_path, fname))
+                    # na_values=["-"]: Nextflow writes "-" placeholders for a
+                    # FAILED task's resource columns, which would otherwise
+                    # force those columns to object dtype.
+                    df = pd.read_csv(
+                        os.path.join(pipe_path, fname), na_values=["-"]
+                    )
+                    # A FAILED task carries no real resource usage and is
+                    # superseded by its own retry elsewhere in the trace, so
+                    # it would only pollute concurrent-usage aggregations.
+                    df = df[df["status"] != "FAILED"]
                     df["machine"] = machine
                     df["run"] = run
                     df["pipeline"] = pipe

@@ -88,16 +88,22 @@ run_post_run_linear_only \
     "$RAMSES_CONFIG" \
     rnaseq
 
-echo "--- ramses / parallel-2 (linear fit only) ---"
-run_post_run_linear_only \
-    "$REPO_ROOT/out/measurements/ramses/4.1/parallel-2/pipelines" \
+echo "--- ramses / 4.6 / parallel-2 ---"
+run_post_run \
+    "$REPO_ROOT/out/measurements/ramses/4.6/parallel-2/pipelines" \
     "$RAMSES_CONFIG" \
-    demo taxprofiler
+    taxprofiler
 
-echo "--- ramses / parallel-3 (linear fit only) ---"
-run_post_run_linear_only \
-    "$REPO_ROOT/out/measurements/ramses/4.1/parallel-3/pipelines" \
+echo "--- ramses / 4.6 / parallel-3 ---"
+run_post_run \
+    "$REPO_ROOT/out/measurements/ramses/4.6/parallel-3/pipelines" \
     "$RAMSES_CONFIG" \
-    demo taxprofiler
+    taxprofiler
 
-echo "Done. Results written to post_run_linear_fit/ inside each pipeline directory."
+echo "--- ramses / 4.6 / parallel-4 ---"
+run_post_run \
+    "$REPO_ROOT/out/measurements/ramses/4.6/parallel-4/pipelines" \
+    "$RAMSES_CONFIG" \
+    taxprofiler
+
+echo "Done. Results written to post_run/ and post_run_linear_fit/ inside each pipeline directory."

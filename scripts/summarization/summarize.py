@@ -1009,6 +1009,10 @@ def summarize_execution_trace(
         "%Y-%m-%d_%H-%M-%S",
     )
     df = _read_csv(path)
+    # A FAILED task (killed/errored, then retried by Nextflow as a separate
+    # row) carries no real resource usage and would otherwise double-count
+    # its wasted runtime/cpu/memory-time into the sums below.
+    df = df[df["status"] != "FAILED"]
 
     summary = {
         "run": run_name,
