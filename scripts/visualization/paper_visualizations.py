@@ -1451,6 +1451,20 @@ def _exact_time_weighted_mean(task_df: pd.DataFrame, col: str) -> float:
     return float((events["v"] * events["dt"]).sum() / total_t)
 
 
+def _group_concurrent_replicates(run_df: pd.DataFrame) -> list[list[int]]:
+    """Group a run's replicates into concurrent batches by start-time proximity."""
+    rep_starts = run_df.groupby("replicate")["start"].min().sort_values()
+    groups, cur = [], [rep_starts.index[0]]
+    for rep, t in rep_starts.iloc[1:].items():
+        if t - rep_starts[cur[-1]] < 5 * 60 * 1000:
+            cur.append(rep)
+        else:
+            groups.append(cur)
+            cur = [rep]
+    groups.append(cur)
+    return groups
+
+
 def plot_parallelism_timeline(
     raw_df: pd.DataFrame,
     pipeline_order: list[str] = PIPELINE_ORDER,
@@ -1900,7 +1914,61 @@ def plot_task_cpu_distribution(
 # ── Parallel scaling plots ────────────────────────────────────────────────────
 
 
-def plot_parallel_run_cpu_timeline(
+_PARALLEL_RUN_PALETTE = {
+    "standard": _BLUE,
+    "parallel-2": _GREEN,
+    "parallel-3": _ORANGE,
+    "parallel-4": _VERMILLION,
+}
+
+
+def _parallel_run_profiles(
+    raw_df: pd.DataFrame,
+    machine: str,
+    pipeline: str,
+    runs: list[str],
+    cols: dict[str, str],
+) -> dict[str, dict]:
+    """
+    For each run, group replicates into concurrent batches (by start-time
+    proximity) and compute the mean/min/max concurrent-usage profile (over
+    normalised time) for each column in `cols` ({profile_name: raw_df_col}).
+
+    Returns {run: {"label": str, "color": str, profile_name: (mean, lo, hi)}}.
+    """
+    df = raw_df[
+        (raw_df["machine"] == machine)
+        & (raw_df["pipeline"] == pipeline)
+        & (raw_df["run"].isin(runs))
+    ].copy()
+
+    out = {}
+    for run in runs:
+        rdf = df[df["run"] == run]
+        if rdf.empty:
+            continue
+        groups = _group_concurrent_replicates(rdf)
+        n_instances = len(groups[0])
+
+        profiles = {name: [] for name in cols}
+        for group in groups:
+            tasks = rdf[rdf["replicate"].isin(group)]
+            for name, col in cols.items():
+                _, vals = _concurrent_profile(tasks, col=col)
+                profiles[name].append(vals)
+
+        out[run] = {
+            "label": f"{n_instances} instance{'s' if n_instances > 1 else ''}",
+            "color": _PARALLEL_RUN_PALETTE.get(run, "#999"),
+            **{
+                name: (np.mean(p, axis=0), np.min(p, axis=0), np.max(p, axis=0))
+                for name, p in profiles.items()
+            },
+        }
+    return out
+
+
+def plot_parallel_cpu_timeline(
     raw_df: pd.DataFrame,
     machine: str = "ramses",
     pipeline: str = "taxprofiler",
@@ -1909,139 +1977,92 @@ def plot_parallel_run_cpu_timeline(
     save_dir: str = "out/figures",
 ) -> plt.Figure:
     """
-    Three-panel shared-x plot: concurrent CPU cores (top — used vs. allocated,
-    solid vs. dashed), concurrent allocated memory [GB] (middle), and
-    concurrent peak RSS [GB] (bottom) over normalised time for 1 / 2 / 3
-    concurrent instances. Concurrent replicates are grouped by start-time
+    Two-panel shared-x plot: concurrent CPU usage (top, measured %cpu) and
+    concurrent allocated cores (bottom), over normalised time, one line per
+    concurrency level. Concurrent replicates are grouped by start-time
     proximity and tasks pooled so _concurrent_profile sums across all
-    simultaneous instances. Shaded band = min–max across groups.
+    simultaneous instances. Shaded band = min-max across groups.
     """
     if runs is None:
         runs = ["standard", "parallel-2", "parallel-3"]
 
-    df = raw_df[
-        (raw_df["machine"] == machine)
-        & (raw_df["pipeline"] == pipeline)
-        & (raw_df["run"].isin(runs))
-    ].copy()
+    df = raw_df.copy()
     df["cpu_cores"] = df["%cpu"] / 100
-    df["mem_gb"] = df["memory"] / 1e9
-    df["rss_gb"] = df["peak_rss"] / 1e9
+    profiles = _parallel_run_profiles(
+        df, machine, pipeline, runs, {"used": "cpu_cores", "alloc": "cpus"}
+    )
 
-    def _group_concurrent(run_df):
-        rep_starts = run_df.groupby("replicate")["start"].min().sort_values()
-        groups, cur = [], [rep_starts.index[0]]
-        for rep, t in rep_starts.iloc[1:].items():
-            if t - rep_starts[cur[-1]] < 5 * 60 * 1000:
-                cur.append(rep)
-            else:
-                groups.append(cur)
-                cur = [rep]
-        groups.append(cur)
-        return groups
-
-    run_palette = {
-        "standard": _BLUE,
-        "parallel-2": _GREEN,
-        "parallel-3": _ORANGE,
-        "parallel-4": _VERMILLION,
-    }
-
-    fig, (ax_cpu, ax_mem, ax_rss) = plt.subplots(3, 1, figsize=(7, 8), sharex=True)
+    fig, (ax_used, ax_alloc) = plt.subplots(
+        2, 1, figsize=(7, 6), sharex=True, constrained_layout=True
+    )
 
     for run in runs:
-        rdf = df[df["run"] == run]
-        if rdf.empty:
+        p = profiles.get(run)
+        if p is None:
             continue
-        color = run_palette.get(run, "#999")
-        groups = _group_concurrent(rdf)
-        n_instances = len(groups[0])
-        label = f"{n_instances} instance{'s' if n_instances > 1 else ''}"
+        norm_t = np.linspace(0, 1, len(p["used"][0]))
+        for ax, name in [(ax_used, "used"), (ax_alloc, "alloc")]:
+            mean, lo, hi = p[name]
+            ax.plot(norm_t, mean, color=p["color"], linewidth=2, label=p["label"])
+            ax.fill_between(norm_t, lo, hi, color=p["color"], alpha=0.12)
 
-        cpu_used_profiles, cpu_alloc_profiles, mem_profiles, rss_profiles = (
-            [],
-            [],
-            [],
-            [],
-        )
-        for group in groups:
-            tasks = rdf[rdf["replicate"].isin(group)]
-            _, cpus_used = _concurrent_profile(tasks, col="cpu_cores")
-            _, cpus_alloc = _concurrent_profile(tasks, col="cpus")
-            _, mems = _concurrent_profile(tasks, col="mem_gb")
-            _, rsss = _concurrent_profile(tasks, col="rss_gb")
-            cpu_used_profiles.append(cpus_used)
-            cpu_alloc_profiles.append(cpus_alloc)
-            mem_profiles.append(mems)
-            rss_profiles.append(rsss)
-
-        norm_t = np.linspace(0, 1, len(cpu_used_profiles[0]))
-
-        ax_cpu.plot(
-            norm_t,
-            np.mean(cpu_used_profiles, axis=0),
-            color=color,
-            linewidth=2,
-            linestyle="-",
-            label=label,
-        )
-        ax_cpu.fill_between(
-            norm_t,
-            np.min(cpu_used_profiles, axis=0),
-            np.max(cpu_used_profiles, axis=0),
-            color=color,
-            alpha=0.12,
-        )
-        ax_cpu.plot(
-            norm_t,
-            np.mean(cpu_alloc_profiles, axis=0),
-            color=color,
-            linewidth=1.5,
-            linestyle="--",
-        )
-        ax_cpu.fill_between(
-            norm_t,
-            np.min(cpu_alloc_profiles, axis=0),
-            np.max(cpu_alloc_profiles, axis=0),
-            color=color,
-            alpha=0.08,
-        )
-
-        for ax, profiles in [(ax_mem, mem_profiles), (ax_rss, rss_profiles)]:
-            ax.plot(
-                norm_t, np.mean(profiles, axis=0), color=color, linewidth=2, label=label
-            )
-            ax.fill_between(
-                norm_t,
-                np.min(profiles, axis=0),
-                np.max(profiles, axis=0),
-                color=color,
-                alpha=0.12,
-            )
-
-    ax_cpu.set_ylabel("Concurrent CPUs\n[cores]")
-    run_legend = ax_cpu.legend(title="Concurrent runs", loc="upper right")
-    ax_cpu.add_artist(run_legend)
-    style_handles = [
-        Line2D([0], [0], color="0.3", linewidth=2, linestyle="-", label="used (%cpu)"),
-        Line2D(
-            [0],
-            [0],
-            color="0.3",
-            linewidth=1.5,
-            linestyle="--",
-            label="allocated (cpus)",
-        ),
-    ]
-    ax_cpu.legend(handles=style_handles, title="Metric", loc="upper left", fontsize=9)
-    ax_mem.set_ylabel("Concurrent allocated\nmemory [GB]")
-    ax_rss.set_ylabel("Concurrent peak\nRSS [GB]")
-    ax_rss.set_xlabel("Normalised time")
-    fig.suptitle(f"{pipeline} on {machine.capitalize()} — concurrent resource usage")
-    fig.tight_layout()
+    ax_used.set_ylabel("Concurrent CPU usage\n[cores]")
+    ax_used.legend(title="Concurrent runs", loc="upper right")
+    ax_alloc.set_ylabel("Concurrent allocated\nCPUs [cores]")
+    ax_alloc.set_xlabel("Normalised time")
+    fig.suptitle(f"{pipeline} on {machine.capitalize()} — concurrent CPU usage")
 
     if save:
         _save_fig(fig, f"parallel_cpu_timeline_{machine}", save_dir, max_width_mm=170)
+    return fig
+
+
+def plot_parallel_memory_timeline(
+    raw_df: pd.DataFrame,
+    machine: str = "ramses",
+    pipeline: str = "taxprofiler",
+    runs: list[str] | None = None,
+    save: bool = False,
+    save_dir: str = "out/figures",
+) -> plt.Figure:
+    """
+    Two-panel shared-x plot: concurrent allocated memory [GB] (top) and
+    concurrent peak RSS [GB] (bottom), over normalised time, one line per
+    concurrency level. Same grouping/banding convention as
+    plot_parallel_cpu_timeline.
+    """
+    if runs is None:
+        runs = ["standard", "parallel-2", "parallel-3"]
+
+    df = raw_df.copy()
+    df["mem_gb"] = df["memory"] / 1e9
+    df["rss_gb"] = df["peak_rss"] / 1e9
+    profiles = _parallel_run_profiles(
+        df, machine, pipeline, runs, {"mem": "mem_gb", "rss": "rss_gb"}
+    )
+
+    fig, (ax_mem, ax_rss) = plt.subplots(
+        2, 1, figsize=(7, 6), sharex=True, constrained_layout=True
+    )
+
+    for run in runs:
+        p = profiles.get(run)
+        if p is None:
+            continue
+        norm_t = np.linspace(0, 1, len(p["mem"][0]))
+        for ax, name in [(ax_mem, "mem"), (ax_rss, "rss")]:
+            mean, lo, hi = p[name]
+            ax.plot(norm_t, mean, color=p["color"], linewidth=2, label=p["label"])
+            ax.fill_between(norm_t, lo, hi, color=p["color"], alpha=0.12)
+
+    ax_mem.set_ylabel("Concurrent allocated\nmemory [GB]")
+    ax_mem.legend(title="Concurrent runs", loc="upper right")
+    ax_rss.set_ylabel("Concurrent peak\nRSS [GB]")
+    ax_rss.set_xlabel("Normalised time")
+    fig.suptitle(f"{pipeline} on {machine.capitalize()} — concurrent memory usage")
+
+    if save:
+        _save_fig(fig, f"parallel_memory_timeline_{machine}", save_dir, max_width_mm=170)
     return fig
 
 
@@ -2236,11 +2257,11 @@ def plot_parallel_model_comparison(
         runs = ["standard", "parallel-2", "parallel-3"]
     version_map = version if isinstance(version, dict) else {r: version for r in runs}
 
-    fig, ax_err = plt.subplots(figsize=(8, 4.5))
-    fig.subplots_adjust(right=0.72, top=0.8)
+    fig, ax_err = plt.subplots(figsize=(8.5, 4.5))
+    fig.subplots_adjust(right=0.66, top=0.8, bottom=0.22)
 
     total_cores = MACHINE_CORES[machine]
-    scale_map = {}
+    scale_map, usage_map = {}, {}
     for run in runs:
         tsv = os.path.join(
             "out",
@@ -2258,6 +2279,10 @@ def plot_parallel_model_comparison(
         if tdf.empty:
             continue
         scale_map[run] = tdf[idle_scale_col].mean() / total_cores
+        if "num_parallel" in tdf.columns and not tdf["num_parallel"].empty:
+            usage_map[tdf["num_parallel"].iloc[0]] = tdf[
+                "cpu_usage_concurrent[CPUs]"
+            ].mean()
 
     x_vals, x_map = None, None
     rng = np.random.default_rng(42)
@@ -2324,7 +2349,9 @@ def plot_parallel_model_comparison(
         )
 
         y0, y1 = min(means), max(means)
-        x0, cap = 1.06 + i * 0.16, 0.02
+        # Lane spacing must clear cap + gap + the "XX.X pp" label's own
+        # width, or one series' label overlaps the next series' bracket.
+        x0, cap = 1.08 + i * 0.19, 0.02
         ax_err.plot(
             [x0, x0 + cap, x0 + cap, x0],
             [y1, y1, y0, y0],
@@ -2339,7 +2366,7 @@ def plot_parallel_model_comparison(
             f"{y1 - y0:.1f} pp",
             transform=trans,
             color=color,
-            fontsize=11,
+            fontsize=10,
             fontweight="bold",
             va="center",
             ha="left",
@@ -2348,175 +2375,23 @@ def plot_parallel_model_comparison(
 
     ax_err.axhline(0, color="gray", linestyle="--", linewidth=0.8)
     ax_err.set_xticks(range(len(x_vals)))
-    ax_err.set_xticklabels([str(v) for v in x_vals])
-    ax_err.set_xlabel(f"Concurrent {pipeline} instances")
+    # Label each tick with both N and the actually measured concurrent CPU
+    # usage -- under static equal-core-split scheduling the two aren't the
+    # same thing (usage doesn't scale monotonically with N; see the
+    # concurrent resource usage plot), so this makes that visible on the
+    # same axis instead of requiring a separate figure.
+    ax_err.set_xticklabels(
+        [
+            f"{v}\n({usage_map[v]:.1f} CPUs)" if v in usage_map else str(v)
+            for v in x_vals
+        ]
+    )
+    ax_err.set_xlabel(
+        f"Concurrent {pipeline} instances\n(mean measured concurrent CPU usage)",
+        labelpad=14,
+    )
     ax_err.set_ylabel("Signed error [%]")
     ax_err.legend(loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=n, frameon=False)
-
-    if save:
-        _save_fig(fig, save_name, save_dir, max_width_mm=170)
-    return fig
-
-
-def plot_parallel_error_vs_usage(
-    series: list[tuple[pd.DataFrame, str, str, str]],
-    machine: str = "ramses",
-    pipeline: str = "taxprofiler",
-    runs: list[str] | None = None,
-    version: str | dict[str, str] = "4.1",
-    idle_scale_col: str = "cpus_concurrent",
-    save: bool = False,
-    save_dir: str = "out/figures",
-    save_name: str = "parallel_error_vs_usage",
-) -> plt.Figure:
-    """
-    Two-panel comparison of Plugin CPU estimation error: vs. concurrent
-    instance count N (left, categorical -- same style as
-    plot_parallel_model_comparison) and vs. the actually measured
-    concurrent CPU usage (right, continuous, one point per batch).
-
-    Under static equal-core-split scheduling (process.cpus = total_cores/N),
-    achieved utilization does not scale monotonically with N (thread
-    starvation on critical-path tasks can make it *fall* as N grows -- see
-    plot_parallel_run_cpu_timeline), so error-vs-N and error-vs-usage can
-    tell different stories. This makes both explicit side by side: error
-    tracks measured usage, not instance count.
-
-    `series` is a list of (energy_df, ref, label, color) tuples, same as
-    plot_parallel_model_comparison. `version` is either a single version
-    string applied to all `runs`, or a per-run mapping.
-    """
-    if runs is None:
-        runs = ["standard", "parallel-2", "parallel-3"]
-    version_map = version if isinstance(version, dict) else {r: version for r in runs}
-
-    total_cores = MACHINE_CORES[machine]
-    scale_map, usage_by_batch = {}, {}
-    for run in runs:
-        tsv = os.path.join(
-            "out",
-            "measurements",
-            machine,
-            version_map[run],
-            run,
-            "summaries",
-            "summary_execution_trace_runs.tsv",
-        )
-        if not os.path.exists(tsv):
-            continue
-        tdf = pd.read_csv(tsv, sep="\t")
-        tdf = tdf[tdf["pipeline"] == pipeline].copy()
-        if tdf.empty:
-            continue
-        scale_map[run] = tdf[idle_scale_col].mean() / total_cores
-        tdf["timestamp"] = pd.to_datetime(tdf["timestamp"])
-        tdf = tdf.sort_values("timestamp").reset_index(drop=True)
-        tdf["replicate"] = tdf.index + 1
-        usage_by_batch[run] = tdf.set_index("replicate")["cpu_usage_concurrent[CPUs]"]
-
-    fig, (ax_n, ax_usage) = plt.subplots(1, 2, figsize=(11, 4.5))
-
-    x_vals, x_map = None, None
-    rng = np.random.default_rng(42)
-    n = len(series)
-    offsets = np.linspace(-0.15, 0.15, n) if n > 1 else [0.0]
-
-    for i, (energy_df, ref, label, color) in enumerate(series):
-        df_e = energy_df[energy_df["run"].isin(runs)].copy()
-        if ref == "prop":
-            df_e["idle_scale"] = df_e["run"].map(scale_map)
-            df_e["RAPL_ref[Wh]"] = (
-                df_e["RAPL_workflow[Wh]"]
-                + df_e["RAPL_baseline[Wh]"] * df_e["idle_scale"]
-            )
-        else:
-            df_e["RAPL_ref[Wh]"] = df_e["RAPL_workflow[Wh]"] + df_e["RAPL_baseline[Wh]"]
-        df_e["err[%]"] = (
-            100 * (df_e["Plugin_CPU[Wh]"] - df_e["RAPL_ref[Wh]"]) / df_e["RAPL_ref[Wh]"]
-        )
-        df_e["usage"] = df_e.apply(
-            lambda r: usage_by_batch.get(r["run"], pd.Series()).get(r["replicate"]),
-            axis=1,
-        )
-        df_e = df_e.sort_values("num_parallel")
-
-        if x_vals is None:
-            x_vals = sorted(df_e["num_parallel"].unique())
-            x_map = {v: j for j, v in enumerate(x_vals)}
-
-        # --- left panel: error vs. N (categorical) ---
-        x_offset = offsets[i]
-        means = []
-        for np_val in x_vals:
-            sub = df_e[df_e["num_parallel"] == np_val]["err[%]"].dropna()
-            xi = x_map[np_val]
-            ax_n.scatter(
-                xi + rng.uniform(-0.08, 0.08, len(sub)),
-                sub,
-                color=color,
-                edgecolor="white",
-                linewidth=0.4,
-                s=30,
-                alpha=0.7,
-                zorder=3,
-            )
-            mean, std = sub.mean(), sub.std(ddof=1)
-            ax_n.errorbar(
-                xi + x_offset,
-                mean,
-                yerr=std,
-                fmt=".",
-                color=color,
-                capsize=4,
-                capthick=1.5,
-                markersize=9,
-                markeredgecolor="black",
-                markeredgewidth=0.5,
-                zorder=4,
-            )
-            means.append(mean)
-        ax_n.plot(
-            [x_map[v] + x_offset for v in x_vals],
-            means,
-            color=color,
-            linewidth=1.5,
-            label=label,
-            zorder=2,
-        )
-
-        # --- right panel: error vs. measured usage ---
-        # No fitted trend line here: replicates cluster into only ~5 distinct
-        # usage levels (one per run), so a continuous regression would imply
-        # more statistical support than 5 clustered conditions can provide.
-        usage_sub = df_e[["usage", "err[%]"]].dropna()
-        ax_usage.scatter(
-            usage_sub["usage"],
-            usage_sub["err[%]"],
-            color=color,
-            edgecolor="white",
-            linewidth=0.4,
-            s=30,
-            alpha=0.7,
-            zorder=3,
-        )
-
-    ax_n.axhline(0, color="gray", linestyle="--", linewidth=0.8)
-    ax_n.set_xticks(range(len(x_vals)))
-    ax_n.set_xticklabels([str(v) for v in x_vals])
-    ax_n.set_xlabel(f"Concurrent {pipeline} instances")
-    ax_n.set_ylabel("Signed error [%]")
-
-    ax_usage.axhline(0, color="gray", linestyle="--", linewidth=0.8)
-    ax_usage.set_xlabel("Measured concurrent CPU usage [cores]")
-
-    fig.legend(
-        *ax_n.get_legend_handles_labels(),
-        loc="lower center",
-        bbox_to_anchor=(0.5, 1.0),
-        ncol=n,
-        frameon=False,
-    )
-    fig.tight_layout(rect=(0, 0, 1, 0.92))
 
     if save:
         _save_fig(fig, save_name, save_dir, max_width_mm=170)
