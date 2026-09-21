@@ -599,9 +599,9 @@ def plot_idle_attribution_explainer(
             max_watts = (
                 float(ys[xs == threads][0]) if threads in xs else float(ys.max())
             )
-            a_per_core, b_raw = (max_watts - min_watts) / threads, min_watts
+            a_per_core = (max_watts - min_watts) / threads
         else:
-            a_raw, b_raw = np.polyfit(xs / threads, ys, 1)
+            a_raw, _ = np.polyfit(xs / threads, ys, 1)
             a_per_core = a_raw / threads
 
         trace_frames, rapl_frames = [], []
@@ -647,8 +647,6 @@ def plot_idle_attribution_explainer(
 
         for pipeline in pipes:
             dynamic_Wh = a_per_core * trace_g.loc[pipeline, "cpu_usage_time"]
-            idle_alloc_Wh = (b_raw / threads) * trace_g.loc[pipeline, "cpu_time"]
-            idle_usage_Wh = (b_raw / threads) * trace_g.loc[pipeline, "cpu_usage_time"]
 
             rapl_total = rapl_g.loc[pipeline, "rapl_total"]
             rapl_workflow = rapl_g.loc[pipeline, "rapl_workflow"]
@@ -663,6 +661,18 @@ def plot_idle_attribution_explainer(
             ]["Plugin_CPU[Wh]"].mean()
             idle_full_ichnos = ichnos_actual - dynamic_Wh
 
+            # nf-co2footprint's own reported linear-fit total; idle is the
+            # residual against the shared dynamic term (same convention as
+            # idle_full_ichnos above), so this dot matches the plugin's
+            # actual accuracy-table figure rather than a from-scratch
+            # reconstruction.
+            linear_actual = model_acc[
+                (model_acc["model"] == "Linear fit")
+                & (model_acc["pipeline"] == pipeline)
+                & (model_acc["machine"] == machine)
+            ]["Plugin_CPU[Wh]"].mean()
+            idle_alloc_Wh = linear_actual - dynamic_Wh
+
             tdp_dynamic_Wh = model_acc[
                 (model_acc["model"] == "TDP")
                 & (model_acc["pipeline"] == pipeline)
@@ -673,7 +683,6 @@ def plot_idle_attribution_explainer(
                 "dynamic_Wh": dynamic_Wh,
                 "idle_full_ichnos": idle_full_ichnos,
                 "idle_alloc": idle_alloc_Wh,
-                "idle_usage": idle_usage_Wh,
                 "tdp_dynamic_Wh": tdp_dynamic_Wh,
                 "rapl_workflow": rapl_workflow,
                 "rapl_idle_full": rapl_idle,
@@ -810,9 +819,9 @@ def _compute_single_run_model_data(
     if fit_method == "minmax":
         min_watts = float(ys[xs == 0][0]) if 0 in xs else float(ys.min())
         max_watts = float(ys[xs == threads][0]) if threads in xs else float(ys.max())
-        a_per_core, b_raw = (max_watts - min_watts) / threads, min_watts
+        a_per_core = (max_watts - min_watts) / threads
     else:
-        a_raw, b_raw = np.polyfit(xs / threads, ys, 1)
+        a_raw, _ = np.polyfit(xs / threads, ys, 1)
         a_per_core = a_raw / threads
 
     trace_frames, rapl_frames = [], []
@@ -843,7 +852,6 @@ def _compute_single_run_model_data(
     rapl = rapl[rapl["pipeline"] == pipeline]
 
     cpu_usage_time = trace["cpu_usage_time[CPUh]"].mean()
-    cpu_time = trace["cpu_time[CPUh]"].mean()
     cpus_concurrent = trace["cpus_concurrent"].mean()
 
     rapl_workflow = rapl["energy_consumption[Wh]"].mean()
@@ -852,7 +860,6 @@ def _compute_single_run_model_data(
     rapl_idle_alloc = rapl_idle_full * (cpus_concurrent / threads)
 
     linear_dynamic_Wh = a_per_core * cpu_usage_time
-    linear_idle_alloc_Wh = (b_raw / threads) * cpu_time
 
     macc = model_acc.copy()
     macc["pipeline"] = macc["pipeline"].astype(str)
@@ -863,6 +870,19 @@ def _compute_single_run_model_data(
         & (macc["pipeline"] == pipeline)
         & (macc["machine"] == machine)
     ]["Plugin_CPU[Wh]"].mean()
+
+    # nf-co2footprint's own reported linear-fit total for this (machine,
+    # pipeline); its idle term is back-derived as the residual against our
+    # shared dynamic term, matching the same convention used for Ichnos+
+    # below -- by construction, dynamic_Wh + idle_alloc_Wh reproduces
+    # linear_actual_Wh exactly, so this bar's total matches the plugin's
+    # actual accuracy-table figure rather than a from-scratch reconstruction.
+    linear_actual_Wh = macc[
+        (macc["model"] == "Linear fit")
+        & (macc["pipeline"] == pipeline)
+        & (macc["machine"] == machine)
+    ]["Plugin_CPU[Wh]"].mean()
+    linear_idle_alloc_Wh = linear_actual_Wh - linear_dynamic_Wh
 
     # Ichnos+'s own reported total for this (machine, pipeline); its idle
     # term is back-derived as the residual against our shared dynamic term,
