@@ -101,7 +101,7 @@ async def measure_background(
 
         if outfile:
             machine_pipeline_runner.fetch_remote_files(
-                join(machine_out_dir, background_name), outfile
+                join(machine_out_dir, background_name), [outfile]
             )
             machine_pipeline_runner.clean_remote_files(outfile)
             background_files.append(join(machine_out_dir, background_name, outfile))
@@ -132,7 +132,7 @@ async def run_benchmark(
     extra_variables: dict[str, str] | None = None,
     config_additions: str = "",
     rapl_cmd: str = "perf stat -e power/energy-pkg/,power/energy-cores/,power/energy-ram/",
-    retries: int = 1,
+    retries: int = 0,
     force: bool = False,
 ) -> tuple[str, list[str]]:
     """
@@ -177,7 +177,7 @@ async def run_benchmark(
             try:
                 (
                     export_path,
-                    fetch_glob,
+                    fetch_globs,
                 ) = await machine_pipeline_runner.measure_pipeline(
                     pipeline_run,
                     remote_run_dir,
@@ -196,7 +196,7 @@ async def run_benchmark(
                 )
                 export_paths.append(export_path)
                 machine_pipeline_runner.fetch_remote_files(
-                    join(run_out_dir, "pipelines", pipeline_run["name"]), fetch_glob
+                    join(run_out_dir, "pipelines", pipeline_run["name"]), fetch_globs
                 )
             except Exception as e:
                 failed_repetitions += 1
@@ -240,7 +240,9 @@ async def main(experiments_path: str, start_time_str: str, password_login: bool)
                 or subprocess.check_output(["which", "sshpass"]).strip().decode()
             )
             ssh_pass_cmd = [ssh_pass_path, "-p", password]
+            ssh_key_path = None
         else:
+            ssh_key_path = get_env_var("BENCHMARKING_SSH_KEY_PATH", env) or input("SSH key_id:")
             password = None
             ssh_pass_cmd = []
 
@@ -297,7 +299,7 @@ async def main(experiments_path: str, start_time_str: str, password_login: bool)
         )
 
         machine_pipeline_runner = Measurement_Runner(
-            recorder, user, address, ssh_pass_cmd
+            recorder, user, address, password, ssh_key_path, ssh_pass_cmd
         )
 
         logger.log("Defined pipeline runner.", step=True)

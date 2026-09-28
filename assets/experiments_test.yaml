@@ -1,7 +1,7 @@
 # Experiments for benchmarking nf-co2footprint
 testing: True
 version: "4.x"
-out_dir: "/Users/josuacarl/EnergyMeasurements/out"
+out_dir: "/home/jcarl/Code/EnergyMeasurements/out"
 server_name: "ramses"
 
 # Bluetooth Watt-Meter (Voltcraft SEM6000)
@@ -28,18 +28,19 @@ general:
   repetitions: 1
   rapl_cmd: "perf stat -e power/energy-pkg/,power_core/energy-core/" # ./measure_PkgWatt.sh
   parallel_runs: 1
+  retries: 0
 
 runs:
-#  - run_name: "demo"
+  - run_name: "demo"
 
 #  - run_name: "rnaseq"
 #    pipeline_runs: [{"name": "rnaseq", "test_set": "test", "revision": "3.23.0"}]
 
-  - run_name: "parallel-test"
-    parallel_runs: 3
-    config_additions: "\nprocess.memory = '1G'"
-    cores: 1
-    threads: 1
+#  - run_name: "parallel-test"
+#    parallel_runs: 3
+#    config_additions: "\nprocess.memory = '1G'"
+#    cores: 1
+#    threads: 1
   
 #  - run_name: "pipeline-test"
 #    pipeline_runs: [{"name": "detaxizer", "revision": "1.3.0"}, {"name": "taxprofiler", "revision": "1.2.6"}, {"name": "rnaseq", "revision": "3.23.0"}]

@@ -7,7 +7,11 @@ import re
 import subprocess
 from datetime import datetime, timedelta
 
+from paramiko import SSHClient
+import paramiko
+from scp import SCPClient
 from bleak import BleakScanner
+from nbconvert import export
 from scripts.helpers.command import BashCommand
 from spb012ble.device import DeviceNotFound, Mode, VoltcraftSEM6000
 
@@ -62,7 +66,7 @@ async def record_measurements(
     meter: VoltcraftSEM6000,
     duration: str,
     interval: float = 0.5,
-    export_path: str = "../out/measurments.tsv",
+    export_path: str = "../out/measurements.tsv",
 ) -> str:
     """
     Record measurements from the meter for a specified duration.
@@ -75,6 +79,11 @@ async def record_measurements(
         String of export path.
     """
     # Parse duration string
+    logger.log(
+        f"Recording Wattmeter measurements at {export_path}",
+        level="DEBUG",
+        verbosity=0,
+    )
     pattern = re.compile(r"((?P<hours>\d+)h)?((?P<minutes>\d+)m)?((?P<seconds>\d+)s)?")
     match = pattern.fullmatch(duration)
     if not match:
@@ -178,11 +187,13 @@ def modify_plugin_usage(config: str, use_plugin: bool = True):
 
 class Runner:
     def __init__(
-        self, recorder: Recorder, user: str, address: str, ssh_pass: list[str]
+        self, recorder: Recorder, user: str, address: str, password: str|None, ssh_key_path: str|None, ssh_pass: list[str]
     ) -> None:
         self.recorder = recorder
         self.user = user
         self.address = address
+        self.password = password
+        self.ssh_key_path = ssh_key_path
         self.ssh_pass = ssh_pass
         self.ssh_cmd = ssh_pass + ["ssh", f"{user}@{address}"]
 
@@ -235,11 +246,13 @@ class Runner:
 
     async def execute_remote_command(
         self,
-        command: str,
+        command: str|BashCommand,
         input: str | None = None,
         prev_stdout: str = "",
         prev_stderr: str = "",
     ) -> tuple[str, str]:
+        if isinstance(command, BashCommand):
+            command = command.to_string()
         logger.log(f"Executing remote command: {command}", level="DEBUG", verbosity=0)
         exec_cmd = self.ssh_cmd + [command]
         process = await asyncio.create_subprocess_exec(
@@ -284,11 +297,10 @@ class Runner:
         # Commands
         setup_cmd = BashCommand(
             [
-                ["mkdir", "-p", "{remote_run_dir}"],
-                ["cd", "{remote_run_dir}"],
-                ["export", 'PATH="{remote_nextflow_home}:$PATH"']
-            ],
-            {"remote_run_dir": remote_run_dir, "remote_nextflow_home": remote_nextflow_home}
+                ["mkdir", "-p", remote_run_dir],
+                ["cd", remote_run_dir],
+                ["export", f'PATH="{remote_nextflow_home}:$PATH"']
+            ]
         )
 
         clean_cmd = setup_cmd.clone().add(
@@ -559,7 +571,7 @@ class Runner:
             turbostat,
         )
 
-        logger.log(f"\nExecuting {pipeline_cmd} on remote.")
+        logger.log(f"\nExecuting {pipeline_cmd.to_string()} on remote.")
         # Start recording energy in the background for up to 48 hours
         measure_task = asyncio.create_task(
             self.recorder.record_measurements(
@@ -642,7 +654,7 @@ class Runner:
             for timestamp in timestamps:
                 # Define glob requests that should fetch the correct result files
                 file_globs.append(f"pipeline_info/execution_trace_{timestamp}*")
-                file_globs.append(f"*{timestamp}.log")
+                file_globs.append(f"pipeline_info/log_{timestamp}.log")
                 if "id 'nf-co2footprint" in config:
                     file_globs.append(f"pipeline_info/co2footprint_trace_{timestamp}*")
                     file_globs.append(f"pipeline_info/co2footprint_data_{timestamp}*")
@@ -695,13 +707,13 @@ class Runner:
             else:
                 raise e
 
-        fetch_glob = f"{remote_run_dir}/out/" + "{" + ",".join(file_globs) + "}"
-        return export_dir, fetch_glob
+        fetch_globs = [f"{remote_run_dir}/out/{file_glob}" for file_glob in file_globs]
+        return export_dir, fetch_globs
 
     def fetch_remote_files(
         self,
         target_dir: str,
-        fetch_glob: str,
+        fetch_globs: list[str],
     ):
         """
         Copy nf-co2footprint trace files and Nextflow execution trace files
@@ -711,7 +723,7 @@ class Runner:
             target_dir: Local directory on your machine where the copied
                 files will be stored.
             pipeline: Dict with at least key 'name' to locate and name results locally.
-            fetch_glob: Glob expression to search for remote files,
+            fetch_globs: Glob expressions to search for remote files,
                 e.g. "/home-link/<user>/measurements/*trace_file*".
 
         Raises:
@@ -719,24 +731,17 @@ class Runner:
         """
         os.makedirs(target_dir, exist_ok=True)
 
-        process = subprocess.Popen(
-            self.ssh_pass
-            + [
-                "rsync",
-                "-q",
-                "-au",
-                f"{self.user}@{self.address}:{fetch_glob}",
-                target_dir,
-            ]
-        )
-        process.wait()
+        with SSHClient() as ssh:
+            ssh.load_system_host_keys()
+            ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+            ssh.connect(hostname=self.address, username=self.user, password=self.password, key_filename=self.ssh_key_path)
 
-        if process.returncode != 0:
-            raise RuntimeError(
-                f"rsync failed for glob '{fetch_glob}' (exit code {process.returncode})"
-            )
+            transport = ssh.get_transport()
+            assert transport is not None
+            with SCPClient(transport, sanitize=lambda x: x) as scp:
+                for fetch_glob in fetch_globs:
+                    scp.get(fetch_glob, target_dir)
 
-        # No explicit return → returns None on success
 
     def clean_remote_files(self, delete_glob: str):
         """
