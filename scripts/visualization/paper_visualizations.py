@@ -469,19 +469,15 @@ MACHINE_MEMORY_GB = {
 }
 
 
-def plot_energy_components_proportional(
-    acc: pd.DataFrame,
-    trace_df: pd.DataFrame,
-    pipeline_order: list[str] = PIPELINE_ORDER,
-    separate_pipelines: list[str] | None = None,
-    title: str | None = None,
-    save: bool = False,
-    save_dir: str = "out/figures",
-) -> plt.Figure:
+def _scale_energy_components_proportional(
+    acc: pd.DataFrame, trace_df: pd.DataFrame
+) -> pd.DataFrame:
     """
-    Like plot_energy_components, but CPU idle is scaled by
-    mean(cpus_concurrent) / total_logical_cores and memory idle is scaled
-    by mean(memory_concurrent) / total_memory per (machine, pipeline).
+    Scale CPU idle by mean(cpus_concurrent) / total_logical_cores and memory
+    idle by mean(memory_concurrent) / total_memory, per (machine, pipeline).
+    Drops Session_* columns (proportional attribution isn't defined for the
+    session-level view). Shared by plot_energy_components_proportional and
+    plot_paper_figure1's panel (a).
     """
     cpu_baseline_cols = [
         "RAPL_baseline[Wh]",
@@ -518,8 +514,24 @@ def plot_energy_components_proportional(
             scaled[col] = scaled[col] * scaled["mem_scale"]
 
     session_cols = [c for c in scaled.columns if c.startswith("Session")]
-    scaled = scaled.drop(columns=session_cols)
+    return scaled.drop(columns=session_cols)
 
+
+def plot_energy_components_proportional(
+    acc: pd.DataFrame,
+    trace_df: pd.DataFrame,
+    pipeline_order: list[str] = PIPELINE_ORDER,
+    separate_pipelines: list[str] | None = None,
+    title: str | None = None,
+    save: bool = False,
+    save_dir: str = "out/figures",
+) -> plt.Figure:
+    """
+    Like plot_energy_components, but CPU idle is scaled by
+    mean(cpus_concurrent) / total_logical_cores and memory idle is scaled
+    by mean(memory_concurrent) / total_memory per (machine, pipeline).
+    """
+    scaled = _scale_energy_components_proportional(acc, trace_df)
     return plot_energy_components(
         scaled,
         pipeline_order=pipeline_order,
@@ -2515,4 +2527,343 @@ def plot_calibration_comparison(
 
     if save:
         _save_fig(fig, save_name, save_dir, max_width_mm=170)
+
+    return fig
+
+
+# ── CPU usage vs. estimation error (all runs) ─────────────────────────────────
+
+
+def load_cpu_usage_vs_error_data(
+    specs: list[tuple[str, str, str, str]],
+    base_dir: Path | None = None,
+) -> pd.DataFrame:
+    """
+    Per-replicate TDP CPU-energy error vs. RAPL-pkg-prop, paired with that
+    replicate's measured concurrent CPU usage -- across an arbitrary set of
+    (machine, version, run) triples, each read with its own plugin summary
+    filename (most runs use "summary_plugin_post_run_runs.tsv"; Firefly 4.3
+    reports its default-model CPU energy directly in
+    "summary_plugin_runs.tsv" since its live session already separates
+    head-job energy, so no post-run recomputation step was needed for it).
+
+    `specs`: list of (machine, version, run, plugin_filename).
+
+    RAPL's idle baseline is scaled by mean *allocated* concurrent cores
+    (cpus_concurrent / MACHINE_CORES[machine]) -- the same convention as
+    rapl_prop[Wh] everywhere else in this codebase -- while the returned
+    "cpu_usage"/"cpu_utilization_pct" columns use each replicate's own
+    *measured* cpu_usage_concurrent[CPUs], the latter normalized by that
+    machine's logical core count so Ramses (64) and Firefly (12) are
+    comparable on the same 0-100% scale.
+    """
+    if base_dir is None:
+        base_dir = Path("out") / "measurements"
+
+    rows = []
+    for machine, version, run, plugin_filename in specs:
+        run_dir = base_dir / machine / version / run / "summaries"
+        rapl_p = run_dir / "summary_rapl_runs.tsv"
+        plugin_p = run_dir / plugin_filename
+        trace_p = run_dir / "summary_execution_trace_runs.tsv"
+        if not (rapl_p.exists() and plugin_p.exists() and trace_p.exists()):
+            continue
+
+        def _add_replicate(d):
+            d = d.copy()
+            d["timestamp"] = pd.to_datetime(d["timestamp"])
+            d = d.sort_values(["pipeline", "timestamp"]).reset_index(drop=True)
+            d["replicate"] = d.groupby("pipeline").cumcount() + 1
+            return d
+
+        rapl = _add_replicate(pd.read_csv(rapl_p, sep="\t"))
+        plugin = _add_replicate(pd.read_csv(plugin_p, sep="\t"))
+        trace = _add_replicate(pd.read_csv(trace_p, sep="\t"))
+        trace = trace[trace["pipeline"] != "demo"]
+
+        threads = MACHINE_CORES[machine]
+        alloc_scale = (
+            trace.groupby("pipeline")["cpus_concurrent"].mean() / threads
+        )
+
+        for pipeline in sorted(set(rapl["pipeline"]) & set(plugin["pipeline"])):
+            if pipeline == "demo" or pipeline not in alloc_scale.index:
+                continue
+            r = rapl[rapl["pipeline"] == pipeline]
+            p = plugin[plugin["pipeline"] == pipeline]
+            t = trace[trace["pipeline"] == pipeline]
+            m = r.merge(p, on="replicate", suffixes=("_rapl", "_plugin"))
+            m = m.merge(
+                t[["replicate", "cpu_usage_concurrent[CPUs]"]], on="replicate"
+            )
+            rapl_idle = m["total_energy_consumption[Wh]_rapl"] - m["energy_consumption[Wh]_rapl"]
+            rapl_prop = m["energy_consumption[Wh]_rapl"] + rapl_idle * alloc_scale[pipeline]
+            err_pct = 100 * (m["energy_consumption CPU[Wh]"] - rapl_prop) / rapl_prop
+
+            rows.append(
+                pd.DataFrame(
+                    {
+                        "machine": machine,
+                        "version": version,
+                        "run": run,
+                        "pipeline": pipeline,
+                        "cpu_usage": m["cpu_usage_concurrent[CPUs]"],
+                        "cpu_utilization_pct": 100
+                        * m["cpu_usage_concurrent[CPUs]"]
+                        / threads,
+                        "err_pct": err_pct,
+                    }
+                )
+            )
+
+    return pd.concat(rows, ignore_index=True) if rows else pd.DataFrame()
+
+
+def plot_cpu_usage_vs_error(
+    data: pd.DataFrame,
+    save: bool = False,
+    save_dir: str = "out/figures",
+    save_name: str = "cpu_usage_vs_error",
+) -> plt.Figure:
+    """
+    Scatter of measured concurrent CPU utilization (x, % of that machine's
+    logical cores -- puts Ramses and Firefly on the same 0-100% scale) vs.
+    TDP CPU-energy error against RAPL-pkg-prop (y), one point per replicate,
+    across every run passed in via `data` (see load_cpu_usage_vs_error_data).
+    Color = machine, marker = pipeline (PIPELINE_MARKERS), matching the
+    convention used elsewhere in this file.
+    """
+    fig, ax = plt.subplots(figsize=(7, 5))
+
+    for (machine, pipeline), sub in data.groupby(["machine", "pipeline"]):
+        ax.scatter(
+            sub["cpu_utilization_pct"],
+            sub["err_pct"],
+            color=MACHINE_PALETTE[machine.capitalize()],
+            marker=PIPELINE_MARKERS.get(pipeline, "o"),
+            s=55,
+            alpha=0.85,
+            edgecolor="white",
+            linewidth=0.5,
+            label=f"{machine.capitalize()} / {pipeline}",
+        )
+
+    ax.axhline(0, color="gray", linestyle="--", linewidth=0.8, zorder=0)
+    ax.set_xlabel("CPU utilization [%]", fontsize=12)
+    ax.set_ylabel("CPU err. vs. RAPL-pkg-prop [%]", fontsize=12)
+
+    machine_handles = [
+        Line2D(
+            [0], [0], marker="o", linestyle="none", markersize=8,
+            markerfacecolor=color, markeredgecolor="white", label=machine,
+        )
+        for machine, color in MACHINE_PALETTE.items()
+    ]
+    pipeline_handles = [
+        Line2D(
+            [0], [0], marker=marker, linestyle="none", markersize=8,
+            markerfacecolor="0.4", markeredgecolor="white", label=pipeline,
+        )
+        for pipeline, marker in PIPELINE_MARKERS.items()
+        if pipeline in data["pipeline"].unique()
+    ]
+    leg1 = ax.legend(
+        handles=machine_handles, title="Machine", loc="upper left",
+        bbox_to_anchor=(1.02, 1.0), frameon=False,
+    )
+    ax.add_artist(leg1)
+    ax.legend(
+        handles=pipeline_handles, title="Pipeline", loc="upper left",
+        bbox_to_anchor=(1.02, 0.55), frameon=False,
+    )
+    fig.tight_layout()
+
+    if save:
+        _save_fig(fig, save_name, save_dir, max_width_mm=170)
+    return fig
+
+
+# ── Combined estimation-accuracy overview (panels a + b) ──────────────────────
+
+
+def plot_estimation_accuracy_overview(
+    acc: pd.DataFrame,
+    trace_df: pd.DataFrame,
+    cpu_usage_vs_error_data: pd.DataFrame,
+    machine: str = "firefly",
+    pipeline_order: list[str] = PIPELINE_ORDER,
+    save: bool = False,
+    save_dir: str = "out/figures",
+    save_name: str = "estimation_accuracy_overview",
+) -> plt.Figure:
+    """
+    Two-panel overview figure for the estimation-accuracy section: (a)
+    proportional-idle energy components (RAPL / Wattmeter / nf-co2footprint,
+    CPU + memory) for a single machine -- same convention as
+    plot_energy_components_proportional, just one machine's panel instead of
+    the full multi-machine grid; (b) measured CPU utilization vs. TDP
+    CPU-energy error against RAPL-pkg-prop, across every run (see
+    load_cpu_usage_vs_error_data).
+
+    Font sizes here are intentionally large (matching plot_energy_components'
+    convention): _save_fig's max_width_mm=170 (the GigaScience double-column
+    width) uniformly shrinks the whole page, fonts included, and this
+    two-panel-plus-external-legends layout is wide enough pre-scaling that
+    default-sized text would end up under the ~7pt legibility floor at final
+    print size.
+    """
+    fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(13, 6.2))
+    ALPHA_SCALE = 0.95
+    a = lambda x: x * ALPHA_SCALE  # noqa: E731
+
+    # ── Panel (a): proportional energy components, single machine ──────────
+    scaled = _scale_energy_components_proportional(acc, trace_df)
+    mdf = scaled[scaled["machine"] == machine]
+    pipes = [p for p in pipeline_order if p in mdf["pipeline"].astype(str).values]
+
+    has_rapl_mem = (
+        "RAPL_memory_workflow[Wh]" in mdf.columns
+        and mdf["RAPL_memory_workflow[Wh]"].notna().any()
+    )
+    if has_rapl_mem:
+        rapl_segments = [
+            ("RAPL_CPU_workflow[Wh]", a(1.00), None),
+            ("RAPL_CPU_baseline[Wh]", a(0.30), None),
+            ("RAPL_memory_workflow[Wh]", a(1.00), "////"),
+            ("RAPL_memory_baseline[Wh]", a(0.30), "////"),
+        ]
+    else:
+        rapl_segments = [
+            ("RAPL_workflow[Wh]", a(1.00), None),
+            ("RAPL_baseline[Wh]", a(0.30), None),
+        ]
+    bar_groups = [
+        {"label": "RAPL", "color": METHOD_COLOR["RAPL"], "segments": rapl_segments},
+        {
+            "label": "Wattmeter",
+            "color": METHOD_COLOR["Wattmeter"],
+            "segments": [
+                ("Wattmeter_workflow[Wh]", a(1.00), None),
+                ("Wattmeter_baseline[Wh]", a(0.30), None),
+            ],
+        },
+        {
+            "label": "nf-co2footprint",
+            "color": PLUGIN_COLOR,
+            "segments": [
+                ("Plugin_CPU[Wh]", a(0.85), None),
+                ("Plugin_memory[Wh]", a(0.85), "////"),
+            ],
+        },
+    ]
+    x = _draw_stacked_bars(ax_a, mdf, "pipeline", pipes, bar_groups)
+    ax_a.set_xticks(x)
+    ax_a.set_xticklabels(pipes, fontsize=17)
+    ax_a.set_ylabel("Energy [Wh]", fontsize=18)
+    ax_a.tick_params(axis="y", labelsize=17)
+    ax_a.set_title(machine.capitalize(), fontsize=19)
+
+    def _patch(fc, alpha, lbl, hatch=None):
+        return mpatches.Patch(facecolor=fc, alpha=alpha, hatch=hatch, label=lbl)
+
+    _H = lambda lbl: mpatches.Patch(facecolor="none", edgecolor="none", label=lbl)  # noqa: E731
+
+    rapl_handles = [_H("RAPL")]
+    if has_rapl_mem:
+        rapl_handles += [
+            _patch(METHOD_COLOR["RAPL"], a(1.00), "  pkg"),
+            _patch(METHOD_COLOR["RAPL"], a(1.00), "  ram", hatch="////"),
+            _patch(METHOD_COLOR["RAPL"], a(0.30), "  idle (pkg_prop)"),
+            _patch(METHOD_COLOR["RAPL"], a(0.30), "  idle (ram_prop)", hatch="////"),
+        ]
+    else:
+        rapl_handles += [
+            _patch(METHOD_COLOR["RAPL"], a(1.00), "  workflow"),
+            _patch(METHOD_COLOR["RAPL"], a(0.30), "  idle baseline"),
+        ]
+    wattmeter_handles = [
+        _H("Wattmeter"),
+        _patch(METHOD_COLOR["Wattmeter"], a(1.00), "  workflow"),
+        _patch(METHOD_COLOR["Wattmeter"], a(0.30), "  idle (prop)"),
+    ]
+    plugin_handles = [
+        _H("nf-co2footprint"),
+        _patch(PLUGIN_COLOR, a(0.85), "  CPU"),
+        _patch(PLUGIN_COLOR, a(0.85), "  memory", hatch="////"),
+    ]
+    columns = [rapl_handles, wattmeter_handles, plugin_handles]
+    max_rows = max(len(col) for col in columns)
+    for col in columns:
+        col.extend(_H("") for _ in range(max_rows - len(col)))
+    handles = [h for col in columns for h in col]
+    bold_labels = {"RAPL", "Wattmeter", "nf-co2footprint"}
+    leg_a = ax_a.legend(
+        handles=handles,
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.16),
+        ncol=3,
+        columnspacing=0.8,
+        handlelength=1.2,
+        fontsize=16,
+        frameon=False,
+    )
+    for text in leg_a.get_texts():
+        if text.get_text() in bold_labels:
+            text.set_fontweight("bold")
+
+    # ── Panel (b): CPU utilization vs. error, all runs ──────────────────────
+    for (m, pipeline), sub in cpu_usage_vs_error_data.groupby(["machine", "pipeline"]):
+        ax_b.scatter(
+            sub["cpu_utilization_pct"],
+            sub["err_pct"],
+            color=MACHINE_PALETTE[m.capitalize()],
+            marker=PIPELINE_MARKERS.get(pipeline, "o"),
+            s=55,
+            alpha=0.85,
+            edgecolor="white",
+            linewidth=0.5,
+        )
+    ax_b.axhline(0, color="gray", linestyle="--", linewidth=0.8, zorder=0)
+    ax_b.set_xlabel("CPU utilization [%]", fontsize=18)
+    ax_b.set_ylabel("CPU err. vs. RAPL-pkg-prop [%]", fontsize=18)
+    ax_b.tick_params(axis="both", labelsize=17)
+
+    machine_handles = [
+        Line2D(
+            [0], [0], marker="o", linestyle="none", markersize=8,
+            markerfacecolor=color, markeredgecolor="white", label=mach,
+        )
+        for mach, color in MACHINE_PALETTE.items()
+    ]
+    pipeline_handles = [
+        Line2D(
+            [0], [0], marker=marker, linestyle="none", markersize=8,
+            markerfacecolor="0.4", markeredgecolor="white", label=pipeline,
+        )
+        for pipeline, marker in PIPELINE_MARKERS.items()
+        if pipeline in cpu_usage_vs_error_data["pipeline"].unique()
+    ]
+    leg_b1 = ax_b.legend(
+        handles=machine_handles, title="Machine", loc="upper left",
+        bbox_to_anchor=(1.02, 1.0), fontsize=16, title_fontsize=17, frameon=False,
+    )
+    ax_b.add_artist(leg_b1)
+    ax_b.legend(
+        handles=pipeline_handles, title="Pipeline", loc="upper left",
+        bbox_to_anchor=(1.02, 0.55), fontsize=16, title_fontsize=17, frameon=False,
+    )
+
+    _panel_label(ax_a, "(a)", fontsize=19, dy=1.05)
+    _panel_label(ax_b, "(b)", fontsize=19, dy=1.05)
+
+    # Not tight_layout(): it doesn't know about the externally bbox_to_anchor'd
+    # legends (panel (a)'s below its axes, panel (b)'s to the right of its axes),
+    # so it would size the axes as if those legends weren't there and let them
+    # collide with tick labels/titles. Explicit margins instead, reserving
+    # bottom space for (a)'s legend and right space for (b)'s two legends.
+    fig.subplots_adjust(left=0.07, right=0.78, bottom=0.34, top=0.9, wspace=0.45)
+
+    if save:
+        _save_fig(fig, save_name, save_dir, max_width_mm=170)
+
     return fig
