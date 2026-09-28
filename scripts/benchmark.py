@@ -31,7 +31,6 @@ from scripts.helpers.helper import (
     read_yaml,
 )
 from scripts.logging.logging import logger
-from scripts.logging.metadata import Metadata_Recorder
 from scripts.measurement.measuring import Runner as Measurement_Runner
 from scripts.measurement.measuring import (
     modify_plugin_usage,
@@ -51,8 +50,6 @@ parser.add_argument(
     action="store_true",
     help="Whether to use sshpass with a password for access to the server. If not set, another login method (pubkey) without password is assumed.",
 )
-
-metadata_recorder = Metadata_Recorder()
 
 
 # Helpers
@@ -269,9 +266,6 @@ async def main(experiments_path: str, start_time_str: str, password_login: bool)
             ),
         )
 
-        metadata_recorder.set_path(
-            join(experiment_options["out_dir"], f"metadata_{timestamp}.tsv")
-        )
         logger.set_path(join(experiment_options["out_dir"], "benchmarking.log"))
         logger.log("Defined environment.", step=True)
         logger.log(
@@ -326,7 +320,6 @@ async def main(experiments_path: str, start_time_str: str, password_login: bool)
                 testing=experiment_options.get("testing"),
             )
 
-        metadata_recorder.record(step, True, {"background_files": background_files})
         logger.log("Measured background.", step=True)
         logger.log(
             f"Background files: {background_files}",
@@ -390,11 +383,6 @@ async def main(experiments_path: str, start_time_str: str, password_login: bool)
                                 **run_options,
                             )
 
-                            metadata_recorder.record(
-                                step,
-                                True,
-                                {"run_dir": run_dir, "export_paths": export_paths},
-                            )
                             logger.log("Ran pipelines.", step=True)
                             logger.log(
                                 f"Pipeline runs: {run_options.get('pipeline_runs')}",
@@ -446,7 +434,6 @@ async def main(experiments_path: str, start_time_str: str, password_login: bool)
                             )
                             ichnos_runner.calculate_emissions(run_dir, verbose=False)
 
-                            metadata_recorder.record(step, True, {"run_dir": run_dir})
                             logger.log("Estimated with Ichnos+.", step=True)
                             logger.log(
                                 f"Ichnos+ estimations calculated for {run_dir}",
@@ -465,9 +452,6 @@ async def main(experiments_path: str, start_time_str: str, password_login: bool)
                                 )
                             )
 
-                            metadata_recorder.record(
-                                step, True, {"summary_dir": summary_dir}
-                            )
                             logger.log("Summarized pipeline.", step=True)
                             logger.log(
                                 f"Summary directory: {summary_dir}",
@@ -482,7 +466,6 @@ async def main(experiments_path: str, start_time_str: str, password_login: bool)
                             )
                             plot_summary_box_arrows(summary_dir)
 
-                            metadata_recorder.record(step, True)
                             logger.log("Added plot.", step=True)
 
             except Exception:
@@ -499,7 +482,7 @@ async def main(experiments_path: str, start_time_str: str, password_login: bool)
 
         logger.log("✅ Experiment finished.")
     except Exception as e:
-        metadata_recorder.record(step, False, {})
+        logger.log(str(e))
         raise e
 
 
