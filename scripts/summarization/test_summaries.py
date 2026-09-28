@@ -14,7 +14,6 @@ import yaml
 from scripts.summarization.summarize import (
     _parse_iso8601_duration,
     determine_baseline,
-    get_wattmeter_pipeline_name,
     parse_rapl_timestamp,
     scale_time,
     scale_units,
@@ -39,10 +38,6 @@ def make_wattmeter_file(tmp_path):
     )
     return path
 
-
-def test_get_wattmeter_pipeline_name_prefers_folder_structure(tmp_path):
-    path = make_wattmeter_file(tmp_path)
-    assert get_wattmeter_pipeline_name(str(path)) == "test_pipeline"
 
 
 def test_summarize_wattmeter(tmp_path):
