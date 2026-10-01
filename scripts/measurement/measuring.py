@@ -668,6 +668,7 @@ class Runner:
                 if "id 'nf-co2footprint" in config:
                     file_globs.append(f"pipeline_info/co2footprint_trace_{timestamp}*")
                     file_globs.append(f"pipeline_info/co2footprint_data_{timestamp}*")
+                    file_globs.append(f"pipeline_info/co2footprint_report_{timestamp}*")
                 if rapl_cmd:
                     file_globs.append(f"rapl_energy_{timestamp}*")
 
