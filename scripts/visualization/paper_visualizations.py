@@ -97,6 +97,21 @@ PIPELINE_MARKERS = {
 
 PIPELINE_ORDER = ["detaxizer", "taxprofiler", "rnaseq"]
 
+
+def _pipeline_label(name: str) -> str:
+    """Display label for a pipeline key, prefixed to make clear these are
+    nf-core pipelines (e.g. "detaxizer" -> "nf-core/detaxizer") -- used
+    wherever a pipeline name is rendered as visible text (tick labels,
+    legend entries, titles), never for data keys/grouping."""
+    return f"nf-core/{name}"
+
+
+def _pipeline_tick_label(name: str) -> str:
+    """Two-line version of _pipeline_label for axis tick labels specifically
+    (never legend text), so the "nf-core/" prefix doesn't force rotated or
+    overlapping ticks: "nf-core/detaxizer" -> "nf-core/\ndetaxizer"."""
+    return _pipeline_label(name).replace("nf-core/", "nf-core/\n")
+
 MACHINE_PALETTE = {
     "Ramses": METHOD_COLOR["RAPL"],
     "Firefly": METHOD_COLOR["Plugin (post-run TDP)"],
@@ -182,19 +197,27 @@ def _panel_label(
 # ── Stacked-bar helpers ───────────────────────────────────────────────────────
 
 
-def _draw_stacked_bars(ax, df, x_col, x_vals, bar_groups):
+def _draw_stacked_bars(ax, df, x_col, x_vals, bar_groups, orientation="vertical"):
     """Draw grouped stacked bars with scatter points for individual observations.
 
     bar_groups: list of dicts with keys:
         label:    str
         color:    str
-        segments: list of (col, alpha, hatch) stacked bottom-to-top
+        segments: list of (col, alpha, hatch) stacked bottom-to-top (or,
+                  for orientation="horizontal", left-to-right)
+
+    orientation="horizontal" puts x_vals' categories on the y-axis and stacks
+    bars left-to-right instead -- useful when category labels (e.g. long
+    "nf-core/<pipeline>" names) don't fit legibly as x-tick labels.
     """
     n_g = len(bar_groups)
     group_w = 0.72
     bar_w = group_w / n_g
     offsets = np.linspace(-group_w / 2 + bar_w / 2, group_w / 2 - bar_w / 2, n_g)
     x = np.arange(len(x_vals))
+    bar_fn = ax.bar if orientation == "vertical" else ax.barh
+    size_kwarg = "width" if orientation == "vertical" else "height"
+    stack_kwarg = "bottom" if orientation == "vertical" else "left"
 
     for i, group in enumerate(bar_groups):
         label = group["label"]
@@ -205,7 +228,7 @@ def _draw_stacked_bars(ax, df, x_col, x_vals, bar_groups):
             pdf = df[df[x_col].astype(str) == str(xval)]
             xpos = x[j] + offsets[i]
 
-            running_bottom = 0.0
+            running_stack = 0.0
             total_vals = None
             first = True
 
@@ -213,17 +236,16 @@ def _draw_stacked_bars(ax, df, x_col, x_vals, bar_groups):
                 if col not in pdf.columns or pdf[col].isna().all():
                     continue
                 seg_mean = pdf[col].mean()
-                ax.bar(
+                bar_fn(
                     xpos,
                     seg_mean,
-                    width=bar_w,
                     facecolor=color,
                     alpha=alpha,
                     hatch=hatch,
-                    bottom=running_bottom,
                     label=label if (j == 0 and first) else "_nolegend_",
+                    **{size_kwarg: bar_w, stack_kwarg: running_stack},
                 )
-                running_bottom += seg_mean
+                running_stack += seg_mean
                 first = False
                 total_vals = (
                     pdf[col].fillna(0)
@@ -232,9 +254,13 @@ def _draw_stacked_bars(ax, df, x_col, x_vals, bar_groups):
                 )
 
             if total_vals is not None:
+                scatter_xy = (
+                    ([xpos] * len(total_vals), total_vals)
+                    if orientation == "vertical"
+                    else (total_vals, [xpos] * len(total_vals))
+                )
                 ax.scatter(
-                    [xpos] * len(total_vals),
-                    total_vals,
+                    *scatter_xy,
                     color="0.15",
                     s=20,
                     alpha=0.7,
@@ -364,8 +390,7 @@ def plot_energy_components(
         pipes = [p for p in pipelines if p in mdf["pipeline"].astype(str).values]
         x = _draw_stacked_bars(ax, mdf, "pipeline", pipes, _bar_groups(mdf))
         ax.set_xticks(x)
-        xticklabels = pipes
-        ax.set_xticklabels(xticklabels, fontsize=17)
+        ax.set_xticklabels([_pipeline_tick_label(p) for p in pipes], fontsize=17)
         ax.set_ylabel("Energy [Wh]", fontsize=17)
         ax.tick_params(axis="y", labelsize=17)
         label = machine.capitalize()
@@ -733,7 +758,7 @@ def plot_idle_attribution_explainer(
     ]
 
     row_keys = [(m, p) for m in machines for p in pipelines_by_machine[m]]
-    row_labels = [f"{m.capitalize()}/{p}" for m, p in row_keys]
+    row_labels = [f"{m.capitalize()} / {_pipeline_label(p)}" for m, p in row_keys]
 
     fig, ax = plt.subplots(figsize=(6.8, 0.55 * len(row_keys) + 1.3))
 
@@ -958,31 +983,31 @@ def plot_model_comparison_bars(
     )
     ichnos_color = MODEL_COLOR["Ichnos (baseline)"]
 
-    fig, axes = plt.subplots(1, 2, figsize=(5.6, 3.8), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(13, 6.6), sharey=True)
     bar_w = 0.6
     x = np.arange(3)
 
     def _stacked(ax, xi, dynamic, idle, color):
-        ax.bar(xi, dynamic, width=bar_w, color=color, alpha=1.0)
-        ax.bar(xi, idle, width=bar_w, bottom=dynamic, color=color, alpha=0.3)
+        ax.bar(xi, dynamic, width=bar_w, color=color, alpha=0.95)
+        ax.bar(xi, idle, width=bar_w, bottom=dynamic, color=color, alpha=0.285)
         ax.annotate(
             f"{dynamic + idle:.0f}",
             xy=(xi, dynamic + idle),
-            xytext=(0, 3),
+            xytext=(0, 4),
             textcoords="offset points",
             ha="center",
-            fontsize=9,
+            fontsize=16,
         )
 
     def _not_separable(ax, xi, val, color):
-        ax.bar(xi, val, width=bar_w, color=color, alpha=0.85, hatch="xx")
+        ax.bar(xi, val, width=bar_w, color=color, alpha=0.85, hatch="xx", edgecolor="white", linewidth=0)
         ax.annotate(
             f"{val:.0f}",
             xy=(xi, val),
-            xytext=(0, 3),
+            xytext=(0, 4),
             textcoords="offset points",
             ha="center",
-            fontsize=9,
+            fontsize=16,
         )
 
     ax = axes[0]
@@ -990,8 +1015,8 @@ def plot_model_comparison_bars(
     _not_separable(ax, x[1], row["tdp_total_Wh"], PLUGIN_COLOR)
     _stacked(ax, x[2], row["linear_dynamic_Wh"], row["linear_idle_alloc_Wh"], IO_COLOR)
     ax.set_xticks(x)
-    ax.set_xticklabels(["RAPL", "TDP", "Linear fit\n(alloc. idle)"], fontsize=10)
-    ax.set_title("vs. RAPL-pkg-prop", fontsize=12)
+    ax.set_xticklabels(["RAPL", "TDP", "Linear fit\n(alloc. idle)"], fontsize=17)
+    ax.set_title("vs. RAPL-pkg-prop", fontsize=19)
     ax.margins(y=0.12)
 
     ax = axes[1]
@@ -1001,31 +1026,39 @@ def plot_model_comparison_bars(
         ax, x[2], row["linear_dynamic_Wh"], row["linear_idle_full_Wh"], ichnos_color
     )
     ax.set_xticks(x)
-    ax.set_xticklabels(["RAPL", "Linear fit\n(full idle)", "Ichnos+"], fontsize=10)
-    ax.set_title("vs. RAPL-pkg-total", fontsize=12)
+    ax.set_xticklabels(["RAPL", "Linear fit\n(full idle)", "Ichnos+"], fontsize=17)
+    ax.set_title("vs. RAPL-pkg-total", fontsize=19)
     ax.margins(y=0.12)
 
-    axes[0].set_ylabel("CPU energy [Wh]", fontsize=11)
-    _panel_label(axes[0], "(a)", dy=1.18, fontsize=11)
-    _panel_label(axes[1], "(b)", dy=1.18, fontsize=11)
+    axes[0].set_ylabel("CPU energy [Wh]", fontsize=18)
+    for ax in axes:
+        ax.tick_params(axis="y", labelsize=17)
+        ax.tick_params(axis="x", length=0)
+    _panel_label(axes[0], "(a)", fontsize=19, dy=1.05)
+    _panel_label(axes[1], "(b)", fontsize=19, dy=1.05)
 
     legend_handles = [
-        mpatches.Patch(facecolor="0.4", alpha=1.0, label="Dynamic / workflow"),
-        mpatches.Patch(facecolor="0.4", alpha=0.3, label="+ Idle"),
+        mpatches.Patch(facecolor="0.4", alpha=0.95, label="dynamic / workflow"),
+        mpatches.Patch(facecolor="0.4", alpha=0.285, label="idle"),
         mpatches.Patch(
-            facecolor="0.4", alpha=0.85, hatch="xx", label="Not separable (TDP)"
+            facecolor="0.4", alpha=0.85, hatch="xx", edgecolor="white",
+            linewidth=0, label="not separable (TDP)",
         ),
     ]
-    fig.tight_layout()
-    axes_top = 0.62
-    fig.subplots_adjust(top=axes_top)
+    # Not tight_layout(): it doesn't know about the figure-level legend hung
+    # below the axes. Explicit margins instead, matching
+    # plot_estimation_accuracy_overview's proportions.
+    fig.subplots_adjust(left=0.1, right=0.98, bottom=0.26, top=0.9, wspace=0.12)
     fig.legend(
         handles=legend_handles,
-        loc="lower center",
-        bbox_to_anchor=(0.5, axes_top + 0.12),
+        loc="upper center",
+        bbox_to_anchor=(0.5 * (axes[0].get_position().x0 + axes[1].get_position().x1), 0.11),
         ncol=3,
+        columnspacing=2.0,
+        handlelength=1.6,
+        handleheight=1.2,
         frameon=False,
-        fontsize=9,
+        fontsize=16,
     )
 
     if save:
@@ -1414,7 +1447,7 @@ def plot_resource_requirements(
         ax.set_xlabel("")
         ax.set_ylabel(ylabel)
         ax.set_xticks(range(len(pipelines)))
-        ax.set_xticklabels(pipelines, rotation=20, ha="right")
+        ax.set_xticklabels([_pipeline_label(p) for p in pipelines], rotation=20, ha="right")
         if log_scale:
             ax.set_yscale("log")
         if ax is not axes[0]:
@@ -1597,7 +1630,7 @@ def plot_parallelism_timeline(
                 )
         ax.set_xlabel("Normalised time", fontsize=18)
         ax.set_ylabel(ylabel or f"Concurrent {col}", fontsize=18)
-        ax.set_title(pipeline, fontsize=19)
+        ax.set_title(_pipeline_label(pipeline), fontsize=19)
         ax.tick_params(axis="both", labelsize=17)
         if not shared_legend:
             # Mean labels are stacked in the upper-right corner; keep the legend
@@ -1805,7 +1838,7 @@ def plot_cpus_and_power_timeline(
 
             ax_cpu.set_axisbelow(True)
 
-            ax_cpu.set_title(pipeline, fontsize=19)
+            ax_cpu.set_title(_pipeline_label(pipeline), fontsize=19)
             ax_cpu.tick_params(axis="both", labelsize=17)
             if col == 0:
                 ax_cpu.set_ylabel(
@@ -1918,7 +1951,7 @@ def plot_task_cpu_distribution(
             ax.plot(
                 x_grid,
                 mean_density,
-                label=pipeline,
+                label=_pipeline_label(pipeline),
                 color=color,
                 linewidth=1.8,
             )
@@ -2042,7 +2075,7 @@ def plot_parallel_cpu_timeline(
     ax_used.legend(title="Concurrent runs", loc="upper right")
     ax_alloc.set_ylabel("Concurrent allocated\nCPUs [cores]")
     ax_alloc.set_xlabel("Normalised time")
-    fig.suptitle(f"{pipeline} on {machine.capitalize()} — concurrent CPU usage")
+    fig.suptitle(f"{_pipeline_label(pipeline)} on {machine.capitalize()} — concurrent CPU usage")
 
     if save:
         _save_fig(fig, f"parallel_cpu_timeline_{machine}", save_dir, max_width_mm=170)
@@ -2091,7 +2124,7 @@ def plot_parallel_memory_timeline(
     ax_mem.legend(title="Concurrent runs", loc="upper right")
     ax_rss.set_ylabel("Concurrent peak\nRSS [GB]")
     ax_rss.set_xlabel("Normalised time")
-    fig.suptitle(f"{pipeline} on {machine.capitalize()} — concurrent memory usage")
+    fig.suptitle(f"{_pipeline_label(pipeline)} on {machine.capitalize()} — concurrent memory usage")
 
     if save:
         _save_fig(fig, f"parallel_memory_timeline_{machine}", save_dir, max_width_mm=170)
@@ -2433,97 +2466,155 @@ def plot_parallel_model_comparison(
 def plot_calibration_comparison(
     cpu_data: pd.DataFrame,
     mem_data: pd.DataFrame,
+    pipeline_order: list[str] = PIPELINE_ORDER,
     save: bool = False,
     save_dir: str = "out/figures",
     save_name: str = "calibration_comparison",
 ) -> plt.Figure:
     """
     Dumbbell plot: default vs. machine-specific calibrated error, one row per
-    machine/pipeline, for CPU (TDP vs. linear fit) and memory (default vs.
-    machine-specific constant) side by side.
+    machine/pipeline, for CPU (TDP vs. linear fit, against RAPL-pkg-prop) and
+    memory (default vs. machine-specific constant, against RAPL-ram-prop)
+    side by side.
 
     cpu_data / mem_data: DataFrames with columns "Machine", "Pipeline", and
     exactly two more numeric columns (default error [%], calibrated error
     [%], in that order) -- e.g. from build_calibration_table's numeric
     (unformatted) inputs.
+
+    Both panels share one set of rows (the union of both inputs, grouped
+    under a bold machine header row), so a machine/pipeline sits at the same
+    height in both panels and is labelled once; rows a panel has no data for
+    (e.g. memory on a machine without RAPL DRAM) are simply left empty.
+    Styling (font sizes, header+items legend, panel labels) matches
+    plot_estimation_accuracy_overview.
     """
+    keys = pd.concat([cpu_data[["Machine", "Pipeline"]], mem_data[["Machine", "Pipeline"]]])
+    keys["Machine"] = keys["Machine"].str.lower()
+    machines = list(dict.fromkeys(keys["Machine"]))
+    pipe_rank = {p: i for i, p in enumerate(pipeline_order)}
+
+    # y position per (machine, pipeline); header rows get their own slot.
+    row_y, tick_pos, tick_labels, header_ys = {}, [], [], []
+    y = 0
+    for m in machines:
+        header_ys.append(y)
+        tick_pos.append(y)
+        tick_labels.append(m.capitalize())
+        y += 1
+        pipes = sorted(
+            set(keys.loc[keys["Machine"] == m, "Pipeline"]),
+            key=lambda p: pipe_rank.get(p, len(pipe_rank)),
+        )
+        for pipe in pipes:
+            row_y[(m, pipe)] = y
+            tick_pos.append(y)
+            tick_labels.append(_pipeline_label(pipe))
+            y += 1
+
     fig, (ax_cpu, ax_mem) = plt.subplots(
-        1,
-        2,
-        figsize=(10, 0.6 * max(len(cpu_data), len(mem_data)) + 1.5),
-        sharex=False,
+        1, 2, figsize=(13, 0.62 * y + 3.2), sharey=True
     )
 
-    def _panel(ax, data, panel_title):
+    def _panel(ax, data, title, xlabel):
         default_col, calib_col = data.columns[2], data.columns[3]
-        rows = data.reset_index(drop=True)
-        ys = range(len(rows))
-        for y, row in rows.iterrows():
-            color = MACHINE_PALETTE.get(row["Machine"].capitalize(), "#999999")
+        for _, row in data.iterrows():
+            m = row["Machine"].lower()
+            yy = row_y[(m, row["Pipeline"])]
+            color = MACHINE_PALETTE.get(m.capitalize(), "#999999")
             d, c = row[default_col], row[calib_col]
-            ax.plot([d, c], [y, y], color=color, linewidth=1.5, zorder=1)
+            ax.plot([d, c], [yy, yy], color=color, linewidth=1.8, alpha=0.5, zorder=1)
             ax.scatter(
-                [d],
-                [y],
-                facecolors="white",
-                edgecolors=color,
-                linewidths=1.5,
-                s=50,
-                zorder=2,
+                [d], [yy], facecolors="white", edgecolors=color,
+                linewidths=1.8, s=130, zorder=2,
             )
             ax.scatter(
-                [c],
-                [y],
-                facecolors=color,
-                edgecolors=color,
-                linewidths=1.5,
-                s=50,
-                zorder=2,
+                [c], [yy], facecolors=color, edgecolors="white",
+                linewidths=0.8, s=150, zorder=3,
             )
+        # Mark rows this panel has no data for, so the gap reads as "not
+        # available" rather than a rendering glitch.
+        present = {(r["Machine"].lower(), r["Pipeline"]) for _, r in data.iterrows()}
+        for key, yy in row_y.items():
+            if key not in present:
+                ax.text(
+                    0.5, yy, "n/a", transform=ax.get_yaxis_transform(),
+                    ha="center", va="center", fontsize=15, color="0.55", style="italic",
+                )
+        # Line widths here are chosen so that, after _save_fig's scale-down to
+        # 170 mm (~0.54x), every stroke stays within GigaScience's 0.25-1 pt.
         ax.axvline(0, color="gray", linestyle="--", linewidth=0.8, zorder=0)
-        ax.set_yticks(list(ys))
-        ax.set_yticklabels(
-            [f"{r['Machine']}/{r['Pipeline']}" for _, r in rows.iterrows()]
-        )
-        ax.invert_yaxis()
-        ax.set_xlabel("Signed error vs. proportional-idle reference [%]", fontsize=12)
-        ax.set_title(panel_title, fontsize=14)
+        for hy in header_ys[1:]:
+            ax.axhline(hy - 0.5, color="0.85", linewidth=0.8, zorder=0)
+        ax.grid(axis="y", visible=False)
+        ax.set_xlabel(xlabel, fontsize=18)
+        ax.set_title(title, fontsize=19)
+        ax.tick_params(axis="both", labelsize=17)
+        ax.tick_params(axis="y", length=0)
+        # Breathing room so markers at the extremes aren't clipped by spines.
+        lo, hi = ax.get_xlim()
+        pad = 0.06 * (hi - lo)
+        ax.set_xlim(lo - pad, hi + pad)
 
-    _panel(ax_cpu, cpu_data, "CPU: TDP vs. linear fit (calibrated)")
-    _panel(ax_mem, mem_data, "Memory: default vs. machine-specific constant")
-    _panel_label(ax_cpu, "(a)", dy=1.18)
-    _panel_label(ax_mem, "(b)", dy=1.18)
+    _panel(ax_cpu, cpu_data, "CPU", "Error vs. RAPL-pkg-prop [%]")
+    _panel(ax_mem, mem_data, "Memory", "Error vs. RAPL-ram-prop [%]")
 
-    legend_handles = [
+    ax_cpu.set_yticks(tick_pos)
+    ax_cpu.set_yticklabels(tick_labels)
+    for text in ax_cpu.get_yticklabels():
+        if text.get_text() in {m.capitalize() for m in machines}:
+            text.set_fontweight("bold")
+    ax_cpu.set_ylim(y - 0.5, -0.6)
+
+    _panel_label(ax_cpu, "(a)", fontsize=19, dx=0, dy=1.02)
+    _panel_label(ax_mem, "(b)", fontsize=19, dx=0, dy=1.02)
+
+    # Header+items legend in the same style as plot_estimation_accuracy_overview:
+    # "Estimate" (header + 2) and "Machine" (header + 2) as two columns.
+    _H = lambda lbl: mpatches.Patch(facecolor="none", edgecolor="none", label=lbl)  # noqa: E731
+    estimate_handles = [
         Line2D(
-            [0],
-            [0],
-            marker="o",
-            markerfacecolor="white",
-            markeredgecolor="black",
-            linestyle="none",
-            markersize=8,
-            label="Default",
+            [0], [0], marker="o", linestyle="none", markersize=11,
+            markerfacecolor="white", markeredgecolor="0.3", markeredgewidth=1.8,
+            label="  default (TDP / default const.)",
         ),
         Line2D(
-            [0],
-            [0],
-            marker="o",
-            markerfacecolor="black",
-            markeredgecolor="black",
-            linestyle="none",
-            markersize=8,
-            label="Calibrated",
+            [0], [0], marker="o", linestyle="none", markersize=11,
+            markerfacecolor="0.3", markeredgecolor="white",
+            label="  calibrated (linear fit / machine const.)",
         ),
     ]
-    fig.legend(
-        handles=legend_handles,
+    machine_handles = [
+        Line2D(
+            [0], [0], marker="o", linestyle="none", markersize=11,
+            markerfacecolor=MACHINE_PALETTE[m.capitalize()], markeredgecolor="white",
+            label=f"  {m.capitalize()}",
+        )
+        for m in machines
+        if m.capitalize() in MACHINE_PALETTE
+    ]
+    headers = {"Estimate", "Machine"}
+
+    # Not tight_layout(): it doesn't know about the figure-level legend hung
+    # below the axes. Explicit margins instead, reserving bottom space for it.
+    fig_h = fig.get_figheight()
+    fig.subplots_adjust(
+        left=0.2, right=0.98, top=1 - 0.8 / fig_h, bottom=2.0 / fig_h, wspace=0.08
+    )
+    leg = fig.legend(
+        handles=[_H("Estimate"), *estimate_handles, _H("Machine"), *machine_handles],
         loc="upper center",
-        bbox_to_anchor=(0.5, 1.02),
+        bbox_to_anchor=(0.5 * (ax_cpu.get_position().x0 + ax_mem.get_position().x1), 1.15 / fig_h),
         ncol=2,
+        columnspacing=2.0,
+        handlelength=1.2,
+        fontsize=16,
         frameon=False,
     )
-    fig.tight_layout()
+    for text in leg.get_texts():
+        if text.get_text() in headers:
+            text.set_fontweight("bold")
+            text.set_fontsize(17)
 
     if save:
         _save_fig(fig, save_name, save_dir, max_width_mm=170)
@@ -2662,7 +2753,7 @@ def plot_cpu_usage_vs_error(
     pipeline_handles = [
         Line2D(
             [0], [0], marker=marker, linestyle="none", markersize=8,
-            markerfacecolor="0.4", markeredgecolor="white", label=pipeline,
+            markerfacecolor="0.4", markeredgecolor="white", label=_pipeline_label(pipeline),
         )
         for pipeline, marker in PIPELINE_MARKERS.items()
         if pipeline in data["pipeline"].unique()
@@ -2703,7 +2794,9 @@ def plot_estimation_accuracy_overview(
     plot_energy_components_proportional, just one machine's panel instead of
     the full multi-machine grid; (b) measured CPU utilization vs. TDP
     CPU-energy error against RAPL-pkg-prop, across every run (see
-    load_cpu_usage_vs_error_data).
+    load_cpu_usage_vs_error_data). Panel order matches the order these are
+    typically referenced in text (the single-machine breakdown first, the
+    utilization-vs-error trend second).
 
     Font sizes here are intentionally large (matching plot_energy_components'
     convention): _save_fig's max_width_mm=170 (the GigaScience double-column
@@ -2712,9 +2805,14 @@ def plot_estimation_accuracy_overview(
     default-sized text would end up under the ~7pt legibility floor at final
     print size.
     """
-    fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(13, 6.2))
+    fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(13, 8.5))
     ALPHA_SCALE = 0.95
     a = lambda x: x * ALPHA_SCALE  # noqa: E731
+
+    def _patch(fc, alpha, lbl, hatch=None):
+        return mpatches.Patch(facecolor=fc, alpha=alpha, hatch=hatch, label=lbl)
+
+    _H = lambda lbl: mpatches.Patch(facecolor="none", edgecolor="none", label=lbl)  # noqa: E731
 
     # ── Panel (a): proportional energy components, single machine ──────────
     scaled = _scale_energy_components_proportional(acc, trace_df)
@@ -2758,58 +2856,89 @@ def plot_estimation_accuracy_overview(
     ]
     x = _draw_stacked_bars(ax_a, mdf, "pipeline", pipes, bar_groups)
     ax_a.set_xticks(x)
-    ax_a.set_xticklabels(pipes, fontsize=17)
+    ax_a.set_xticklabels([_pipeline_tick_label(p) for p in pipes], fontsize=17)
     ax_a.set_ylabel("Energy [Wh]", fontsize=18)
     ax_a.tick_params(axis="y", labelsize=17)
     ax_a.set_title(machine.capitalize(), fontsize=19)
 
-    def _patch(fc, alpha, lbl, hatch=None):
-        return mpatches.Patch(facecolor=fc, alpha=alpha, hatch=hatch, label=lbl)
-
-    _H = lambda lbl: mpatches.Patch(facecolor="none", edgecolor="none", label=lbl)  # noqa: E731
-
-    rapl_handles = [_H("RAPL")]
+    # Dense grid, no blank filler cells: split RAPL into "pkg"/"ram" columns
+    # when both exist so every column has exactly one header + two items
+    # (active on top, idle/memory below) -- matches panel (b)'s legends,
+    # where each title+items block is sized to its own item count rather
+    # than padded to a common row count.
     if has_rapl_mem:
-        rapl_handles += [
-            _patch(METHOD_COLOR["RAPL"], a(1.00), "  pkg"),
-            _patch(METHOD_COLOR["RAPL"], a(1.00), "  ram", hatch="////"),
-            _patch(METHOD_COLOR["RAPL"], a(0.30), "  idle (pkg_prop)"),
-            _patch(METHOD_COLOR["RAPL"], a(0.30), "  idle (ram_prop)", hatch="////"),
+        columns = [
+            (
+                "RAPL pkg",
+                [
+                    _patch(METHOD_COLOR["RAPL"], a(1.00), "  active"),
+                    _patch(METHOD_COLOR["RAPL"], a(0.30), "  idle (pkg_prop)"),
+                ],
+            ),
+            (
+                "RAPL ram",
+                [
+                    _patch(METHOD_COLOR["RAPL"], a(1.00), "  active", hatch="////"),
+                    _patch(METHOD_COLOR["RAPL"], a(0.30), "  idle (ram_prop)", hatch="////"),
+                ],
+            ),
         ]
     else:
-        rapl_handles += [
-            _patch(METHOD_COLOR["RAPL"], a(1.00), "  workflow"),
-            _patch(METHOD_COLOR["RAPL"], a(0.30), "  idle baseline"),
+        columns = [
+            (
+                "RAPL",
+                [
+                    _patch(METHOD_COLOR["RAPL"], a(1.00), "  workflow"),
+                    _patch(METHOD_COLOR["RAPL"], a(0.30), "  idle baseline"),
+                ],
+            ),
         ]
-    wattmeter_handles = [
-        _H("Wattmeter"),
-        _patch(METHOD_COLOR["Wattmeter"], a(1.00), "  workflow"),
-        _patch(METHOD_COLOR["Wattmeter"], a(0.30), "  idle (prop)"),
+    columns += [
+        (
+            "Wattmeter",
+            [
+                _patch(METHOD_COLOR["Wattmeter"], a(1.00), "  workflow"),
+                _patch(METHOD_COLOR["Wattmeter"], a(0.30), "  idle (prop)"),
+            ],
+        ),
+        (
+            "nf-co2footprint",
+            [
+                _patch(PLUGIN_COLOR, a(0.85), "  CPU"),
+                _patch(PLUGIN_COLOR, a(0.85), "  memory", hatch="////"),
+            ],
+        ),
     ]
-    plugin_handles = [
-        _H("nf-co2footprint"),
-        _patch(PLUGIN_COLOR, a(0.85), "  CPU"),
-        _patch(PLUGIN_COLOR, a(0.85), "  memory", hatch="////"),
-    ]
-    columns = [rapl_handles, wattmeter_handles, plugin_handles]
-    max_rows = max(len(col) for col in columns)
-    for col in columns:
-        col.extend(_H("") for _ in range(max_rows - len(col)))
-    handles = [h for col in columns for h in col]
-    bold_labels = {"RAPL", "Wattmeter", "nf-co2footprint"}
+    # Two legend columns, each stacking two header+items groups on top of
+    # each other (RAPL pkg/ram in column 1, Wattmeter/nf-co2footprint in
+    # column 2) rather than one column per group -- still no blank filler
+    # cells, just narrower.
+    header_labels = {label for label, _ in columns}
+    left_col = [h for label, items in columns[:2] for h in [_H(label), *items]]
+    right_col = [h for label, items in columns[2:] for h in [_H(label), *items]]
+    handles = left_col + right_col
+    # Not tight_layout(): it doesn't know about the legends hung below the
+    # axes, so it would let them collide with tick labels. Explicit margins
+    # instead, reserving bottom space for the legends. Both panels' legends
+    # hang from the same figure-level y (LEGEND_TOP), centred under their own
+    # axes, so their tops line up.
+    LEGEND_TOP = 0.34
+    fig.subplots_adjust(left=0.08, right=0.98, bottom=0.44, top=0.92, wspace=0.3)
     leg_a = ax_a.legend(
         handles=handles,
         loc="upper center",
-        bbox_to_anchor=(0.5, -0.16),
-        ncol=3,
-        columnspacing=0.8,
+        bbox_to_anchor=(ax_a.get_position().x0 + ax_a.get_position().width / 2, LEGEND_TOP),
+        bbox_transform=fig.transFigure,
+        ncol=2,
+        columnspacing=1.4,
         handlelength=1.2,
         fontsize=16,
         frameon=False,
     )
     for text in leg_a.get_texts():
-        if text.get_text() in bold_labels:
+        if text.get_text() in header_labels:
             text.set_fontweight("bold")
+            text.set_fontsize(17)
 
     # ── Panel (b): CPU utilization vs. error, all runs ──────────────────────
     for (m, pipeline), sub in cpu_usage_vs_error_data.groupby(["machine", "pipeline"]):
@@ -2831,37 +2960,42 @@ def plot_estimation_accuracy_overview(
     machine_handles = [
         Line2D(
             [0], [0], marker="o", linestyle="none", markersize=8,
-            markerfacecolor=color, markeredgecolor="white", label=mach,
+            markerfacecolor=color, markeredgecolor="white", label=f"  {mach}",
         )
         for mach, color in MACHINE_PALETTE.items()
     ]
     pipeline_handles = [
         Line2D(
             [0], [0], marker=marker, linestyle="none", markersize=8,
-            markerfacecolor="0.4", markeredgecolor="white", label=pipeline,
+            markerfacecolor="0.4", markeredgecolor="white",
+            label=f"  {_pipeline_label(pipeline)}",
         )
         for pipeline, marker in PIPELINE_MARKERS.items()
         if pipeline in cpu_usage_vs_error_data["pipeline"].unique()
     ]
-    leg_b1 = ax_b.legend(
-        handles=machine_handles, title="Machine", loc="upper left",
-        bbox_to_anchor=(1.02, 1.0), fontsize=16, title_fontsize=17, frameon=False,
+    # One two-column legend in the same header+items style as panel (a):
+    # Pipeline (header + 3) fills the first column, Machine (header + 2) the
+    # second -- matplotlib fills column-major, so no blank filler cells.
+    b_headers = {"Pipeline", "Machine"}
+    leg_b = ax_b.legend(
+        handles=[_H("Pipeline"), *pipeline_handles, _H("Machine"), *machine_handles],
+        loc="upper center",
+        bbox_to_anchor=(ax_b.get_position().x0 + ax_b.get_position().width / 2, LEGEND_TOP),
+        bbox_transform=fig.transFigure,
+        ncol=2,
+        columnspacing=1.4,
+        handlelength=1.2,
+        fontsize=16,
+        frameon=False,
     )
-    ax_b.add_artist(leg_b1)
-    ax_b.legend(
-        handles=pipeline_handles, title="Pipeline", loc="upper left",
-        bbox_to_anchor=(1.02, 0.55), fontsize=16, title_fontsize=17, frameon=False,
-    )
+    for text in leg_b.get_texts():
+        if text.get_text() in b_headers:
+            text.set_fontweight("bold")
+            text.set_fontsize(17)
 
     _panel_label(ax_a, "(a)", fontsize=19, dy=1.05)
     _panel_label(ax_b, "(b)", fontsize=19, dy=1.05)
 
-    # Not tight_layout(): it doesn't know about the externally bbox_to_anchor'd
-    # legends (panel (a)'s below its axes, panel (b)'s to the right of its axes),
-    # so it would size the axes as if those legends weren't there and let them
-    # collide with tick labels/titles. Explicit margins instead, reserving
-    # bottom space for (a)'s legend and right space for (b)'s two legends.
-    fig.subplots_adjust(left=0.07, right=0.78, bottom=0.34, top=0.9, wspace=0.45)
 
     if save:
         _save_fig(fig, save_name, save_dir, max_width_mm=170)

@@ -48,9 +48,9 @@ parser = argparse.ArgumentParser("nf-co2footprint benchmark")
 parser.add_argument("--experiments")
 parser.add_argument("--start_time")
 parser.add_argument(
-    "--auto_login",
+    "--password_login",
     action="store_true",
-    help="Whether to automatically login to the server or use sshpass. If not set, the user will be prompted for the password.",
+    help="Whether to use sshpass with a password for access to the server. If not set, another login method (pubkey) without password is assumed.",
 )
 
 metadata_recorder = Metadata_Recorder()
@@ -233,7 +233,7 @@ def wait_until(start_time_str: str):
             time.sleep(difference.total_seconds())
 
 
-async def main(experiments_path: str, start_time_str: str, auto_login: bool):
+async def main(experiments_path: str, start_time_str: str, password_login: bool):
     step = "setup"
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     try:
@@ -243,7 +243,7 @@ async def main(experiments_path: str, start_time_str: str, auto_login: bool):
         env = read_env()
         address = get_env_var("BENCHMARKING_ADDRESS", env) or input("Address:")
         user = get_env_var("BENCHMARKING_USER", env) or input("Username:")
-        if not auto_login:
+        if password_login:
             password = get_env_var("BENCHMARKING_PASSWORD", env) or getpass.getpass()
             ssh_pass_path = (
                 get_env_var("BENCHMARKING_SSHPASS", env)
@@ -512,4 +512,4 @@ async def main(experiments_path: str, start_time_str: str, auto_login: bool):
 
 if __name__ == "__main__":
     args = parser.parse_args()
-    asyncio.run(main(args.experiments, args.start_time, args.auto_login))
+    asyncio.run(main(args.experiments, args.start_time, args.password_login))
