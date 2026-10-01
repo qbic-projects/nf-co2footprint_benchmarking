@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 
 from paramiko import SSHClient
 import paramiko
-from scp import SCPClient
+from scp import SCPClient, SCPException
 from bleak import BleakScanner
 from nbconvert import export
 from scripts.helpers.command import BashCommand
@@ -615,7 +615,7 @@ class Runner:
         retries: int = 1,
         timestamps: list[str] | None = None,
         extra_variables: dict[str, str] | None = None,
-    ):
+    ) -> tuple[str, list, list]:
         """
         Launch pipline on a remote server and record power/energy usage until it finishes. Can launch multiple parallel instances of the same workflow.
 
@@ -644,14 +644,18 @@ class Runner:
             timestamps = [datetime.now().strftime("%Y-%m-%d_%H-%M-%S")]
         if extra_variables is None:
             extra_variables = {}
-        try:
-            # Prepare a local file path for energy measurements
-            export_dir = os.path.join(local_target_dir, "pipelines", pipeline["name"])
-            os.makedirs(export_dir, exist_ok=True)
 
-            file_globs: list[str] = []
+        # Prepare a local file path for energy measurements
+        export_dir = os.path.join(local_target_dir, "pipelines", pipeline["name"])
+        os.makedirs(export_dir, exist_ok=True)
+
+        file_globs: list[str] = []
+        exceptions = []
+        try:
+            
             futures: list = []
             for timestamp in timestamps:
+
                 # Define glob requests that should fetch the correct result files
                 file_globs.append(f"pipeline_info/execution_trace_{timestamp}*")
                 file_globs.append(f"pipeline_info/log_{timestamp}.log")
@@ -660,6 +664,8 @@ class Runner:
                     file_globs.append(f"pipeline_info/co2footprint_data_{timestamp}*")
                 if rapl_cmd:
                     file_globs.append(f"rapl_energy_{timestamp}*")
+
+                # Execute pipeline
                 futures.append(
                     self.execute_pipeline_run(
                         pipeline,
@@ -681,14 +687,15 @@ class Runner:
             # Parallel execution of pipelines
             await asyncio.gather(*futures)
 
-        except Exception as e:
+        except Exception as exception:
+            exceptions.append(exception)
             # Retry if pipeline fails
             if retries > 0:
                 logger.log(
-                    f"Pipeline run failed with exception `{e!s}`, retrying in 10 min.",
+                    f"Pipeline run failed with exception `{exception!s}`, retrying in 1 min.",
                     level="ERROR",
                 )
-                await asyncio.sleep(10 * 60)
+                await asyncio.sleep(60)
                 return await self.measure_pipeline(
                     pipeline,
                     remote_run_dir,
@@ -704,11 +711,10 @@ class Runner:
                     retries - 1,
                     timestamps,
                 )
-            else:
-                raise e
-
+        
         fetch_globs = [f"{remote_run_dir}/out/{file_glob}" for file_glob in file_globs]
-        return export_dir, fetch_globs
+
+        return export_dir, fetch_globs, exceptions
 
     def fetch_remote_files(
         self,
@@ -739,8 +745,17 @@ class Runner:
             transport = ssh.get_transport()
             assert transport is not None
             with SCPClient(transport, sanitize=lambda x: x) as scp:
+                failed_globs = []
                 for fetch_glob in fetch_globs:
-                    scp.get(fetch_glob, target_dir)
+                    try:
+                        scp.get(fetch_glob, target_dir)
+                    except SCPException:
+                        failed_globs.append(fetch_glob)
+
+        logger.log(
+            f"Fetching failed for the following globs: {failed_globs}",
+            level="ERROR"
+        )
 
 
     def clean_remote_files(self, delete_glob: str):

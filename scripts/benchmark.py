@@ -168,6 +168,7 @@ async def run_benchmark(
 
         # Do run and fetch results
         failed_repetitions = 0
+        all_exceptions = []
         for i in tqdm(range(repetitions), "Recording runs"):
             timestamp = datetime.now()
             timestamps = [
@@ -178,6 +179,7 @@ async def run_benchmark(
                 (
                     export_path,
                     fetch_globs,
+                    exceptions
                 ) = await machine_pipeline_runner.measure_pipeline(
                     pipeline_run,
                     remote_run_dir,
@@ -198,13 +200,15 @@ async def run_benchmark(
                 machine_pipeline_runner.fetch_remote_files(
                     join(run_out_dir, "pipelines", pipeline_run["name"]), fetch_globs
                 )
+                all_exceptions += exceptions
             except Exception as e:
                 failed_repetitions += 1
                 logger.log(str(e), level="ERROR", verbosity=2)
                 continue
         if failed_repetitions > 0:
             logger.log(
-                f"There were {failed_repetitions} failed repetitions of {pipeline_run}"
+                f"There were {failed_repetitions} failed repetitions of {pipeline_run}.\n" +
+                f"The following errors were reported: {'\n'.join([str(e) for e in all_exceptions])}"
             )
 
     return run_out_dir, export_paths
