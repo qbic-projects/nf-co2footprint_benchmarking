@@ -13,6 +13,7 @@ import argparse
 import asyncio
 import getpass
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -137,6 +138,7 @@ async def run_benchmark(
     rapl_cmd: str = "perf stat -e power/energy-pkg/,power/energy-cores/,power/energy-ram/",
     retries: int = 1,
     force: bool = False,
+    experimental: bool = False,
 ) -> tuple[str, list[str]]:
     """
     Run a benchmarking experiment.
@@ -163,9 +165,13 @@ async def run_benchmark(
         pipeline_run = pipeline_default | pipeline_run
 
         pipeline_out = join(run_out_dir, "pipelines", pipeline_run["name"])
-        if os.path.exists(pipeline_out) and not force:
+        prev_repetitions = round( len([entry for entry in os.listdir(pipeline_out) if entry.endswith(".log")]) / parallel_runs )
+        if not force:
+            repetitions = repetitions - prev_repetitions
+        
+        if repetitions < 1:
             logger.log(
-                f"Pipeline run with path {pipeline_out} already exists. Skipping. Please move directory to rerun."
+                f"Pipeline run with path {pipeline_out} already has {prev_repetitions} repetitions of {parallel_runs} parallel runs. Skipping execution. Move directory to rerun."
             )
             continue
 
@@ -195,6 +201,7 @@ async def run_benchmark(
                     rapl_cmd if rapl_measurements else None,
                     retries,
                     timestamps,
+                    experimental,
                     extra_variables,
                 )
                 export_paths.append(export_path)
