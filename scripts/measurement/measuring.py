@@ -289,7 +289,7 @@ class Runner:
         clean_start: bool = True,
         pull_state: str = "pull",
         out_dir: str = "out",
-        turbostat: str | None = None,
+        turbostat: str | None = None
     ) -> tuple[str, str]:
         """
         Configure the remote run directory to suit the needs for the run.
@@ -493,6 +493,7 @@ class Runner:
         rapl_cmd: str
         | None = "perf stat -e power/energy-pkg/,power/energy-cores/,power/energy-ram/",
         timestamp: str = datetime.now().strftime("%Y-%m-%d_%H-%M-%S"),
+        experimental: bool = False,
         extra_variables: dict[str, str] | None = None,
     ):
         """
@@ -510,6 +511,7 @@ class Runner:
             threads: Number of threads to be used.
             rapl_cmd: The command that is to be executed to do RAPL measurements.
             timestamp: A timestamp for files.
+            experimental: Whether to use the experimental Nextflow version (nextflow_experimental) must be defined.
             extra_variables: Extra environment variables.
         """
         if extra_variables is None:
@@ -524,17 +526,19 @@ class Runner:
         export_path = os.path.join(export_dir, f"wattmeter_{timestamp}.tsv")
 
         # Define commands
+        nextflow_cmd = "nextflow_experimental" if experimental else "nextflow"
         pipeline_cmd = BashCommand(
             [
-                ["nextflow", "-log", "run", f"{pipeline['repo']}/{pipeline['name']}", "-r", "-profile", "-c", "--outdir", "out"]
+                [nextflow_cmd, "-log", "run", f"{pipeline['repo']}/{pipeline['name']}", "-r", "-profile", "-c", "--outdir", "out"]
             ],
             {
                 "-log": f"out/pipeline_info/log_{timestamp}.log",
                 "-r": pipeline['revision'],
-                "-profile": f"{pipeline['test_set']},{pipeline['containerization']}",
+                "-profile": ','.join( [pipeline['test_set'], pipeline['containerization']] ),
                 "-c": f"configs/{config_name}",
             }
         )
+
         if cores > 0:
             threads_list = await self.get_cpu_list(cores, threads)
             pipeline_cmd.commands[0] = ["taskset", "-c", ','.join(threads_list)] + pipeline_cmd.commands[0]
@@ -544,7 +548,7 @@ class Runner:
                 turbostat = None
 
         # Define the pipeline command
-        exports = [f"export {key}={value}" for key, value in extra_variables.items()] + [f'export PATH="{remote_nextflow_home}:$PATH"']
+        exports = [f"export {key}={value}" for key, value in extra_variables.items()] + [f'export PATH="{remote_nextflow_home}:$HOME/.local/bin:$PATH"']
         command = "; ".join(
             [
                 f"cd {remote_run_dir}",
@@ -614,6 +618,7 @@ class Runner:
         | None = "perf stat -e power/energy-pkg/,power/energy-cores/,power/energy-ram/",
         retries: int = 1,
         timestamps: list[str] | None = None,
+        experimental: bool = False,
         extra_variables: dict[str, str] | None = None,
     ) -> tuple[str, list, list]:
         """
@@ -632,6 +637,7 @@ class Runner:
             rapl_cmd: The command that is to be executed to do RAPL measurements.
             retries: Number of reties in case of failure.
             timestamp: Timestamps for files.
+            experimental: Whether to use the experimental Nextflow version (nextflow_experimental) must be defined.
             extra_variables: Extra environment variables.
 
         Returns:
@@ -680,6 +686,7 @@ class Runner:
                         threads,
                         rapl_cmd,
                         timestamp,
+                        experimental,
                         extra_variables,
                     )
                 )
@@ -710,6 +717,8 @@ class Runner:
                     rapl_cmd,
                     retries - 1,
                     timestamps,
+                    experimental,
+                    extra_variables
                 )
         
         fetch_globs = [f"{remote_run_dir}/out/{file_glob}" for file_glob in file_globs]
