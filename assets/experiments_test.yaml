@@ -29,9 +29,40 @@ general:
   rapl_cmd: "perf stat -e power/energy-pkg/,power_core/energy-core/" # ./measure_PkgWatt.sh
   parallel_runs: 1
   retries: 0
+  extra_variables: {"NXF_APPTAINER_CACHEDIR": "$HOME/.nextflow/apptainer_cache"}
 
 runs:
   - run_name: "demo"
+
+  - run_name: "taxprofiler"
+    pipeline_runs: [{"name": "taxprofiler", "test_set": "test_full", "revision": "2.0.1"}]
+    parallel_runs: 1
+    experimental: True
+
+  - run_name: "detaxizer"
+    pipeline_runs: [{"name": "detaxizer", "test_set": "test_full", "revision": "1.3.0"}]
+    parallel_runs: 1
+    experimental: True
+
+  - run_name: "parallel-2"
+    pipeline_runs: [{"name": "taxprofiler", "test_set": "test", "revision": "2.0.1"}, {"name": "detaxizer", "test_set": "test", "revision": "1.3.0"}, {"name": "rnaseq", "test_set": "test", "revision": "3.23.0"}]
+    parallel_runs: 2
+    experimental: True
+
+  - run_name: "parallel-3"
+    pipeline_runs: [{"name": "taxprofiler", "test_set": "test", "revision": "2.0.1"}, {"name": "detaxizer", "test_set": "test", "revision": "1.3.0"}, {"name": "rnaseq", "test_set": "test", "revision": "3.23.0"}]
+    parallel_runs: 3
+    experimental: True
+
+  - run_name: "parallel-2-full"
+    pipeline_runs: [{"name": "taxprofiler", "test_set": "test_full", "revision": "2.0.1"}]
+    parallel_runs: 2
+    experimental: True
+  
+  - run_name: "parallel-3-full"
+    pipeline_runs: [{"name": "taxprofiler", "test_set": "test_full", "revision": "2.0.1"}]
+    parallel_runs: 2
+    experimental: True
 
 #  - run_name: "rnaseq"
 #    pipeline_runs: [{"name": "rnaseq", "test_set": "test", "revision": "3.23.0"}]

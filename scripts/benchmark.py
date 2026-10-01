@@ -162,10 +162,13 @@ async def run_benchmark(
         pipeline_run = pipeline_default | pipeline_run
 
         pipeline_out = join(run_out_dir, "pipelines", pipeline_run["name"])
-        prev_repetitions = round( len([entry for entry in os.listdir(pipeline_out) if entry.endswith(".log")]) / parallel_runs )
+
+        # Determine previous repetitions and remaining runs
+        prev_repetitions = 0
+        if os.path.isdir(pipeline_out):
+            prev_repetitions = round( len([entry for entry in os.listdir(pipeline_out) if entry.endswith(".log")]) / parallel_runs )
         if not force:
             repetitions = repetitions - prev_repetitions
-        
         if repetitions < 1:
             logger.log(
                 f"Pipeline run with path {pipeline_out} already has {prev_repetitions} repetitions of {parallel_runs} parallel runs. Skipping execution. Move directory to rerun."

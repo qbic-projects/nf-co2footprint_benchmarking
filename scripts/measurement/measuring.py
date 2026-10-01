@@ -761,10 +761,11 @@ class Runner:
                     except SCPException:
                         failed_globs.append(fetch_glob)
 
-        logger.log(
-            f"Fetching failed for the following globs: {failed_globs}",
-            level="ERROR"
-        )
+        if failed_globs:
+            logger.log(
+                f"Fetching failed for the following globs: {failed_globs}",
+                level="ERROR"
+            )
 
 
     def clean_remote_files(self, delete_glob: str):
