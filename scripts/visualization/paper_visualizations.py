@@ -122,7 +122,7 @@ MACHINE_PALETTE = {
 # to METHOD_COLOR/PLUGIN_COLOR/IO_COLOR (unlike everywhere else in this file)
 # -- kept at their original pre-Okabe-Ito values because this specific plot's
 # colors were preferred as-is.
-IDLE_ATTRIBUTION_COLORS = {"ichnos": "#CA2356", "alloc": "#EB6834", "usage": "#D268B2"}
+IDLE_ATTRIBUTION_COLORS = {"ichnos": "#CA2356", "alloc": "#EB6834", "tdp": "#D268B2"}
 
 # ── Shared figure constants ───────────────────────────────────────────────────
 FIGURE_DPI = 300
@@ -319,8 +319,8 @@ def plot_energy_components(
             and mdf["RAPL_memory_workflow[Wh]"].notna().any()
         ):
             return [
-                ("RAPL_CPU_workflow[Wh]", a(1.00), None),
-                ("RAPL_CPU_baseline[Wh]", a(0.30), None),
+                ("RAPL_workflow[Wh]", a(1.00), None),
+                ("RAPL_baseline[Wh]", a(0.30), None),
                 ("RAPL_memory_workflow[Wh]", a(1.00), "////"),
                 ("RAPL_memory_baseline[Wh]", a(0.30), "////"),
             ]
@@ -506,7 +506,6 @@ def _scale_energy_components_proportional(
     """
     cpu_baseline_cols = [
         "RAPL_baseline[Wh]",
-        "RAPL_CPU_baseline[Wh]",
         "Wattmeter_baseline[Wh]",
     ]
     mem_baseline_cols = [
@@ -574,7 +573,6 @@ def plot_idle_attribution_explainer(
     version: dict,
     pipeline_order: list[str] = PIPELINE_ORDER,
     base_dir: Path | None = None,
-    ts_dir: Path | None = None,
     fit_method: str = "linear",
     save: bool = False,
     save_dir: str = "out/figures",
@@ -582,13 +580,14 @@ def plot_idle_attribution_explainer(
     """
     Dot plot: one row per (machine, pipeline), one colored dot per
     idle-attribution convention, x = that convention's model estimate vs. its
-    own matched RAPL reference, signed error [%]. A thin line spans each row's
+    own matched RAPL reference: the mean of the per-repeat percentage errors
+    (MPE), as everywhere else in the paper. A thin line spans each row's
     min-to-max dot to show the convention-to-convention spread at a glance.
 
-    `fit_method` selects which Ichnos+ calibration fit supplies the shared
-    slope/intercept: "linear" (unconstrained regression through all
-    calibration points) or "minmax" (straight line through just the idle and
-    full-load calibration points).
+    `fit_method` selects which Ichnos+ calibration fit is shown: "linear"
+    (unconstrained regression through all calibration points) or "minmax"
+    (straight line through just the idle and full-load calibration points).
+    The allocated-cores dot uses the linear-fit plugin model either way.
 
     Three conventions per row (the "Ichnos+" and "nf-co2footprint, full
     active-time" conventions are numerically identical -- same dynamic/idle
@@ -601,16 +600,14 @@ def plot_idle_attribution_explainer(
     - nf-co2footprint (allocated cores): the same Ichnos+ fit for the
       dynamic term, but idle = intercept x mean *allocated* concurrent cores
       / machine cores — the plugin's actual idle-attribution convention.
-    - nf-co2footprint (TDP, measured usage): the plugin's own TDP model
+    - nf-co2footprint (TDP, allocated cores): the plugin's own TDP model
       (tdp_per_core x measured cores, no fitted intercept — so no idle is
       added on the estimate side at all); compared against RAPL-pkg-prop,
-      i.e. RAPL idle scaled by mean *measured* concurrent cores / machine
-      cores.
+      i.e. RAPL idle scaled by mean *allocated* concurrent cores / machine
+      cores, the same reference as the allocated-cores dot and the tables.
     """
     if base_dir is None:
         base_dir = Path("out") / "measurements"
-    if ts_dir is None:
-        ts_dir = Path("dependencies") / "ichnos" / "data" / "ts"
     if fit_method not in ("linear", "minmax"):
         raise ValueError(f"fit_method must be 'linear' or 'minmax', got {fit_method!r}")
     ichnos_model_name = {"linear": "Ichnos (linear)", "minmax": "Ichnos (min-max)"}[
@@ -622,140 +619,73 @@ def plot_idle_attribution_explainer(
     model_acc["pipeline"] = model_acc["pipeline"].astype(str)
     model_acc["model"] = model_acc["model"].astype(str)
 
+    # Each convention: (legend label, color key, plugin/Ichnos+ model whose
+    # reported CPU energy is the estimate, trace column scaling RAPL's idle
+    # baseline for the matched reference -- None = full idle, i.e.
+    # RAPL-pkg-total). "nf-co2footprint (full active-time)" is deliberately
+    # omitted: it is numerically identical to "Ichnos+" (same dynamic/idle
+    # terms, just a different tool's naming convention), so plotting both
+    # would draw two overlapping dots; that equivalence is instead stated in
+    # the docstring and caption.
+    conventions = [
+        (f"Ichnos+ ({fit_label}, full active-time)", "ichnos", ichnos_model_name, None),
+        (
+            f"nf-co2footprint ({fit_label}, allocated cores)",
+            "alloc",
+            "Linear fit",
+            "cpus_concurrent",
+        ),
+        ("nf-co2footprint (TDP, allocated cores)", "tdp", "TDP", "cpus_concurrent"),
+    ]
+
     machines = sorted(runs.keys())
     pipelines_by_machine = {}
     rows_data = {}
 
     for machine in machines:
         threads = MACHINE_CORES[machine]
-        _, ts_avg = _load_ts_points(machine, threads, ts_dir)
-        xs = ts_avg["n_cores"].values.astype(float)
-        ys = ts_avg["total_power_mean"].values.astype(float)
-        if fit_method == "minmax":
-            min_watts = float(ys[xs == 0][0]) if 0 in xs else float(ys.min())
-            max_watts = (
-                float(ys[xs == threads][0]) if threads in xs else float(ys.max())
-            )
-            a_per_core = (max_watts - min_watts) / threads
-        else:
-            a_raw, _ = np.polyfit(xs / threads, ys, 1)
-            a_per_core = a_raw / threads
 
         trace_frames, rapl_frames = [], []
         for run_name in runs[machine]:
-            pt = (
-                base_dir
-                / machine
-                / version[machine]
-                / run_name
-                / "summaries"
-                / "summary_execution_trace_runs.tsv"
-            )
-            pr = (
-                base_dir
-                / machine
-                / version[machine]
-                / run_name
-                / "summaries"
-                / "summary_rapl_runs.tsv"
-            )
+            summaries = base_dir / machine / version[machine] / run_name / "summaries"
+            pt = summaries / "summary_execution_trace_runs.tsv"
+            pr = summaries / "summary_rapl_runs.tsv"
             if pt.exists():
                 trace_frames.append(pd.read_csv(pt, sep="\t"))
             if pr.exists():
-                rapl_frames.append(pd.read_csv(pr, sep="\t"))
+                rapl_frames.append(pd.read_csv(pr, sep="\t").assign(run=run_name))
         trace = pd.concat(trace_frames, ignore_index=True)
         trace = trace[trace["pipeline"] != "demo"]
         rapl = pd.concat(rapl_frames, ignore_index=True)
-        rapl = rapl[rapl["pipeline"] != "demo"]
-
-        trace_g = trace.groupby("pipeline", observed=True).agg(
-            cpu_usage_time=("cpu_usage_time[CPUh]", "mean"),
-            cpu_time=("cpu_time[CPUh]", "mean"),
-            cpus_concurrent=("cpus_concurrent", "mean"),
-            cpu_usage_concurrent=("cpu_usage_concurrent[CPUs]", "mean"),
-        )
-        rapl_g = rapl.groupby("pipeline", observed=True).agg(
-            rapl_workflow=("energy_consumption[Wh]", "mean"),
-            rapl_total=("total_energy_consumption[Wh]", "mean"),
+        rapl = rapl[rapl["pipeline"] != "demo"].copy()
+        # Replicate numbering as in load_model_comparison_data (timestamp
+        # order within run and pipeline), so each estimate is paired with
+        # the RAPL measurement of the same run.
+        rapl["timestamp"] = pd.to_datetime(rapl["timestamp"])
+        rapl = rapl.sort_values(["run", "pipeline", "timestamp"])
+        rapl["replicate"] = rapl.groupby(["run", "pipeline"]).cumcount() + 1
+        rapl["rapl_idle"] = (
+            rapl["total_energy_consumption[Wh]"] - rapl["energy_consumption[Wh]"]
         )
 
-        pipes = [p for p in pipeline_order if p in trace_g.index]
+        scales = trace.groupby("pipeline", observed=True)[["cpus_concurrent"]].mean()
+        scales /= threads
+
+        pipes = [p for p in pipeline_order if p in scales.index]
         pipelines_by_machine[machine] = pipes
 
-        for pipeline in pipes:
-            dynamic_Wh = a_per_core * trace_g.loc[pipeline, "cpu_usage_time"]
-
-            rapl_total = rapl_g.loc[pipeline, "rapl_total"]
-            rapl_workflow = rapl_g.loc[pipeline, "rapl_workflow"]
-            rapl_idle = rapl_total - rapl_workflow
-            alloc_scale = trace_g.loc[pipeline, "cpus_concurrent"] / threads
-            usage_scale = trace_g.loc[pipeline, "cpu_usage_concurrent"] / threads
-
-            ichnos_actual = model_acc[
-                (model_acc["model"] == ichnos_model_name)
-                & (model_acc["pipeline"] == pipeline)
-                & (model_acc["machine"] == machine)
-            ]["Plugin_CPU[Wh]"].mean()
-            idle_full_ichnos = ichnos_actual - dynamic_Wh
-
-            # nf-co2footprint's own reported linear-fit total; idle is the
-            # residual against the shared dynamic term (same convention as
-            # idle_full_ichnos above), so this dot matches the plugin's
-            # actual accuracy-table figure rather than a from-scratch
-            # reconstruction.
-            linear_actual = model_acc[
-                (model_acc["model"] == "Linear fit")
-                & (model_acc["pipeline"] == pipeline)
-                & (model_acc["machine"] == machine)
-            ]["Plugin_CPU[Wh]"].mean()
-            idle_alloc_Wh = linear_actual - dynamic_Wh
-
-            tdp_dynamic_Wh = model_acc[
-                (model_acc["model"] == "TDP")
-                & (model_acc["pipeline"] == pipeline)
-                & (model_acc["machine"] == machine)
-            ]["Plugin_CPU[Wh]"].mean()
-
-            rows_data[(machine, pipeline)] = {
-                "dynamic_Wh": dynamic_Wh,
-                "idle_full_ichnos": idle_full_ichnos,
-                "idle_alloc": idle_alloc_Wh,
-                "tdp_dynamic_Wh": tdp_dynamic_Wh,
-                "rapl_workflow": rapl_workflow,
-                "rapl_idle_full": rapl_idle,
-                "rapl_idle_alloc": rapl_idle * alloc_scale,
-                "rapl_idle_usage": rapl_idle * usage_scale,
-            }
-
-    # Conventions to show as dots per row -- "nf-co2footprint (full
-    # active-time)" is deliberately omitted: it is numerically identical to
-    # "Ichnos+" (same dynamic/idle terms, just a different tool's naming
-    # convention applied to them), so plotting both would draw two
-    # overlapping dots; that equivalence is instead stated in the docstring
-    # and caption.
-    conventions = [
-        (
-            f"Ichnos+ ({fit_label}, full active-time)",
-            "dynamic_Wh",
-            "idle_full_ichnos",
-            "rapl_idle_full",
-            "ichnos",
-        ),
-        (
-            f"nf-co2footprint ({fit_label}, allocated cores)",
-            "dynamic_Wh",
-            "idle_alloc",
-            "rapl_idle_alloc",
-            "alloc",
-        ),
-        (
-            "nf-co2footprint (TDP, measured usage)",
-            "tdp_dynamic_Wh",
-            None,
-            "rapl_idle_usage",
-            "usage",
-        ),
-    ]
+        # Per-repeat percentage error against the matched reference,
+        # averaged per pipeline (MPE), as everywhere else in the paper.
+        for _, ckey, model_name, scale_col in conventions:
+            est = model_acc[
+                (model_acc["model"] == model_name) & (model_acc["machine"] == machine)
+            ][["run", "pipeline", "replicate", "Plugin_CPU[Wh]"]]
+            m = est.merge(rapl, on=["run", "pipeline", "replicate"])
+            scale = 1.0 if scale_col is None else m["pipeline"].map(scales[scale_col])
+            ref = m["energy_consumption[Wh]"] + m["rapl_idle"] * scale
+            m["err_pct"] = 100 * (m["Plugin_CPU[Wh]"] - ref) / ref
+            for pipeline, mpe in m.groupby("pipeline")["err_pct"].mean().items():
+                rows_data.setdefault((machine, pipeline), {})[ckey] = mpe
 
     row_keys = [(m, p) for m in machines for p in pipelines_by_machine[m]]
     row_labels = [f"{m.capitalize()} / {_pipeline_label(p)}" for m, p in row_keys]
@@ -765,15 +695,8 @@ def plot_idle_attribution_explainer(
     for yi, key in enumerate(row_keys):
         row = rows_data[key]
         errs = []
-        for _, dynamic_col, idle_col, rapl_idle_col, ckey in conventions:
-            dyn = row[dynamic_col]
-            # TDP has no fitted intercept, so any idle actually present in the
-            # measured power is folded into this single estimate and cannot be
-            # separated out.
-            idle = row[idle_col] if idle_col is not None else 0.0
-            est_total = dyn + idle
-            rapl_total = row["rapl_workflow"] + row[rapl_idle_col]
-            err_pct = 100 * (est_total - rapl_total) / rapl_total
+        for _, ckey, _, _ in conventions:
+            err_pct = row[ckey]
             errs.append(err_pct)
             ax.scatter(
                 [err_pct],
@@ -808,7 +731,7 @@ def plot_idle_attribution_explainer(
             markeredgecolor="white",
             label=conv_label,
         )
-        for conv_label, _, _, _, ckey in conventions
+        for conv_label, ckey, _, _ in conventions
     ]
     fig.legend(
         handles=legend_handles,
@@ -2170,7 +2093,7 @@ def plot_parallel_combined(
     )
 
     # Proportional idle: use the same idle_scale_col as the tables
-    # (loaded from summary_execution_trace_runs.tsv, consistent with build_parallel_table)
+    # (loaded from summary_execution_trace_runs.tsv, consistent with paper_tables.ipynb)
     total_cores = MACHINE_CORES[machine]
     scale_map = {}
     for run in runs:
@@ -2628,6 +2551,7 @@ def plot_calibration_comparison(
 def load_cpu_usage_vs_error_data(
     specs: list[tuple[str, str, str, str]],
     base_dir: Path | None = None,
+    linear_filename: str | None = "summary_plugin_post_run_linear_fit_runs.tsv",
 ) -> pd.DataFrame:
     """
     Per-replicate TDP CPU-energy error vs. RAPL-pkg-prop, paired with that
@@ -2639,6 +2563,13 @@ def load_cpu_usage_vs_error_data(
     head-job energy, so no post-run recomputation step was needed for it).
 
     `specs`: list of (machine, version, run, plugin_filename).
+
+    The returned "model" column is "TDP" for rows read from each spec's
+    plugin_filename (the default TDP model). If `linear_filename` is given,
+    the same error is additionally computed from that file -- the plugin's
+    post-run recomputation with the linear-fit CPU power model -- and
+    returned as "Linear fit" rows; specs whose run has no such file simply
+    contribute no "Linear fit" rows.
 
     RAPL's idle baseline is scaled by mean *allocated* concurrent cores
     (cpus_concurrent / MACHINE_CORES[machine]) -- the same convention as
@@ -2659,6 +2590,9 @@ def load_cpu_usage_vs_error_data(
         trace_p = run_dir / "summary_execution_trace_runs.tsv"
         if not (rapl_p.exists() and plugin_p.exists() and trace_p.exists()):
             continue
+        model_paths = [("TDP", plugin_p)]
+        if linear_filename is not None and (run_dir / linear_filename).exists():
+            model_paths.append(("Linear fit", run_dir / linear_filename))
 
         def _add_replicate(d):
             d = d.copy()
@@ -2668,7 +2602,6 @@ def load_cpu_usage_vs_error_data(
             return d
 
         rapl = _add_replicate(pd.read_csv(rapl_p, sep="\t"))
-        plugin = _add_replicate(pd.read_csv(plugin_p, sep="\t"))
         trace = _add_replicate(pd.read_csv(trace_p, sep="\t"))
         trace = trace[trace["pipeline"] != "demo"]
 
@@ -2677,35 +2610,38 @@ def load_cpu_usage_vs_error_data(
             trace.groupby("pipeline")["cpus_concurrent"].mean() / threads
         )
 
-        for pipeline in sorted(set(rapl["pipeline"]) & set(plugin["pipeline"])):
-            if pipeline == "demo" or pipeline not in alloc_scale.index:
-                continue
-            r = rapl[rapl["pipeline"] == pipeline]
-            p = plugin[plugin["pipeline"] == pipeline]
-            t = trace[trace["pipeline"] == pipeline]
-            m = r.merge(p, on="replicate", suffixes=("_rapl", "_plugin"))
-            m = m.merge(
-                t[["replicate", "cpu_usage_concurrent[CPUs]"]], on="replicate"
-            )
-            rapl_idle = m["total_energy_consumption[Wh]_rapl"] - m["energy_consumption[Wh]_rapl"]
-            rapl_prop = m["energy_consumption[Wh]_rapl"] + rapl_idle * alloc_scale[pipeline]
-            err_pct = 100 * (m["energy_consumption CPU[Wh]"] - rapl_prop) / rapl_prop
-
-            rows.append(
-                pd.DataFrame(
-                    {
-                        "machine": machine,
-                        "version": version,
-                        "run": run,
-                        "pipeline": pipeline,
-                        "cpu_usage": m["cpu_usage_concurrent[CPUs]"],
-                        "cpu_utilization_pct": 100
-                        * m["cpu_usage_concurrent[CPUs]"]
-                        / threads,
-                        "err_pct": err_pct,
-                    }
+        for model, model_p in model_paths:
+            plugin = _add_replicate(pd.read_csv(model_p, sep="\t"))
+            for pipeline in sorted(set(rapl["pipeline"]) & set(plugin["pipeline"])):
+                if pipeline == "demo" or pipeline not in alloc_scale.index:
+                    continue
+                r = rapl[rapl["pipeline"] == pipeline]
+                p = plugin[plugin["pipeline"] == pipeline]
+                t = trace[trace["pipeline"] == pipeline]
+                m = r.merge(p, on="replicate", suffixes=("_rapl", "_plugin"))
+                m = m.merge(
+                    t[["replicate", "cpu_usage_concurrent[CPUs]"]], on="replicate"
                 )
-            )
+                rapl_idle = m["total_energy_consumption[Wh]_rapl"] - m["energy_consumption[Wh]_rapl"]
+                rapl_prop = m["energy_consumption[Wh]_rapl"] + rapl_idle * alloc_scale[pipeline]
+                err_pct = 100 * (m["energy_consumption CPU[Wh]"] - rapl_prop) / rapl_prop
+
+                rows.append(
+                    pd.DataFrame(
+                        {
+                            "model": model,
+                            "machine": machine,
+                            "version": version,
+                            "run": run,
+                            "pipeline": pipeline,
+                            "cpu_usage": m["cpu_usage_concurrent[CPUs]"],
+                            "cpu_utilization_pct": 100
+                            * m["cpu_usage_concurrent[CPUs]"]
+                            / threads,
+                            "err_pct": err_pct,
+                        }
+                    )
+                )
 
     return pd.concat(rows, ignore_index=True) if rows else pd.DataFrame()
 
@@ -2717,57 +2653,164 @@ def plot_cpu_usage_vs_error(
     save_name: str = "cpu_usage_vs_error",
 ) -> plt.Figure:
     """
-    Scatter of measured concurrent CPU utilization (x, % of that machine's
-    logical cores -- puts Ramses and Firefly on the same 0-100% scale) vs.
-    TDP CPU-energy error against RAPL-pkg-prop (y), one point per replicate,
-    across every run passed in via `data` (see load_cpu_usage_vs_error_data).
-    Color = machine, marker = pipeline (PIPELINE_MARKERS), matching the
-    convention used elsewhere in this file.
-    """
-    fig, ax = plt.subplots(figsize=(7, 5))
+    Measured concurrent CPU utilization (x, % of that machine's logical cores
+    -- puts Ramses and Firefly on the same 0-100% scale) vs. CPU-energy error
+    against RAPL-pkg-prop (y), for the plugin's default TDP model and its
+    linear-fit CPU power model (see load_cpu_usage_vs_error_data).
 
-    for (machine, pipeline), sub in data.groupby(["machine", "pipeline"]):
-        ax.scatter(
-            sub["cpu_utilization_pct"],
-            sub["err_pct"],
-            color=MACHINE_PALETTE[machine.capitalize()],
-            marker=PIPELINE_MARKERS.get(pipeline, "o"),
-            s=55,
-            alpha=0.85,
-            edgecolor="white",
-            linewidth=0.5,
-            label=f"{machine.capitalize()} / {pipeline}",
+    One vertical pair per (machine, version, run, pipeline), each the mean
+    over that run's replicates: hollow marker = TDP, filled marker = linear
+    fit (same hollow-default / filled-calibrated convention as
+    plot_calibration_comparison). The pair is vertical because a run's
+    utilization is the same under both models. Color = machine, marker =
+    pipeline (PIPELINE_MARKERS). Additionally:
+
+    - "N×" labels mark the parallel-N runs;
+    - the gray lines are least-squares fits through each model's run means
+      (dashed = TDP, solid = linear fit);
+    - the legend gives each model's MAPE: mean absolute per-repeat error per
+      run, averaged over runs (a run counts once regardless of its replicate
+      count).
+
+    Runs without a linear-fit recomputation get a TDP marker only. Styling
+    (font sizes, header+items legend) matches
+    plot_estimation_accuracy_overview.
+    """
+    keys = ["machine", "version", "run", "pipeline"]
+    means = (
+        data.groupby(keys + ["model"])
+        .agg(x=("cpu_utilization_pct", "mean"), y=("err_pct", "mean"))
+        .reset_index()
+    )
+    tdp = means[means["model"] == "TDP"]
+    lin = means[means["model"] == "Linear fit"].set_index(keys)["y"]
+
+    fig, ax = plt.subplots(figsize=(13, 6.6))
+
+    # Line widths / marker edges are chosen so that, after _save_fig's
+    # scale-down to 170 mm (~0.54x), every stroke stays within GigaScience's
+    # 0.25-1 pt.
+    # One least-squares trend line per model through its run means (dashed =
+    # TDP, solid = linear fit), labelled directly in the middle of the widest
+    # gap between runs so the label doesn't sit on top of a marker (TDP's
+    # above its line, the linear fit's below, so they stay apart).
+    lin_means = means[means["model"] == "Linear fit"]
+    for trend_data, linestyle, label, label_va in [
+        (tdp, "--", "TDP trend", "bottom"),
+        (lin_means, "-", "linear-fit trend", "top"),
+    ]:
+        if len(trend_data) < 2:
+            continue
+        slope, intercept = np.polyfit(trend_data["x"], trend_data["y"], 1)
+        trend_x = np.array([trend_data["x"].min() - 3, trend_data["x"].max() + 3])
+        ax.plot(
+            trend_x, intercept + slope * trend_x,
+            color="0.45", linewidth=1.2, linestyle=linestyle, zorder=0.5,
         )
+        xs = np.sort(trend_data["x"].to_numpy())
+        gap = int(np.argmax(np.diff(xs)))
+        label_x = xs[gap : gap + 2].mean()
+        ax.text(
+            label_x, intercept + slope * label_x, label,
+            rotation=np.degrees(np.arctan(slope)), rotation_mode="anchor",
+            transform_rotates_text=True, ha="center", va=label_va,
+            fontsize=15, color="0.35", style="italic",
+        )
+
+    for _, r in tdp.iterrows():
+        color = MACHINE_PALETTE[r["machine"].capitalize()]
+        marker = PIPELINE_MARKERS.get(r["pipeline"], "o")
+        y_lin = lin.get(tuple(r[k] for k in keys))
+        if y_lin is not None:
+            ax.plot(
+                [r["x"], r["x"]], [r["y"], y_lin],
+                color=color, linewidth=1.8, alpha=0.5, zorder=2,
+            )
+            ax.scatter(
+                [r["x"]], [y_lin], marker=marker, s=170, facecolors=color,
+                edgecolors="white", linewidths=0.8, zorder=4,
+            )
+        ax.scatter(
+            [r["x"]], [r["y"]], marker=marker, s=150, facecolors="white",
+            edgecolors=color, linewidths=1.8, zorder=3,
+        )
+        if r["run"].startswith("parallel-"):
+            top = r["y"] if y_lin is None else max(r["y"], y_lin)
+            ax.annotate(
+                f"{r['run'].split('-')[1]}×", xy=(r["x"], top), xytext=(0, 12),
+                textcoords="offset points", ha="center", va="bottom",
+                fontsize=15, color="0.25",
+            )
 
     ax.axhline(0, color="gray", linestyle="--", linewidth=0.8, zorder=0)
-    ax.set_xlabel("CPU utilization [%]", fontsize=12)
-    ax.set_ylabel("CPU err. vs. RAPL-pkg-prop [%]", fontsize=12)
+    ax.set_xlabel("CPU utilization [%]", fontsize=18)
+    ax.set_ylabel("CPU err. vs. RAPL-pkg-prop [%]", fontsize=18)
+    ax.tick_params(axis="both", labelsize=17)
 
-    machine_handles = [
-        Line2D(
-            [0], [0], marker="o", linestyle="none", markersize=8,
-            markerfacecolor=color, markeredgecolor="white", label=machine,
-        )
-        for machine, color in MACHINE_PALETTE.items()
+    _H = lambda lbl: mpatches.Patch(facecolor="none", edgecolor="none", label=lbl)  # noqa: E731
+
+    def _marker(**kwargs):
+        return Line2D([0], [0], linestyle="none", markersize=11, **kwargs)
+
+    # MAPE as defined in the paper: mean |PE| over a run's repeats, here
+    # averaged over runs (each run counts once regardless of repeat count).
+    mape = (
+        data.assign(abs_err=data["err_pct"].abs())
+        .groupby(keys + ["model"])["abs_err"]
+        .mean()
+        .groupby("model")
+        .mean()
+    )
+    mae_tdp = mape["TDP"]
+    model_handles = [
+        _marker(
+            marker="o", markerfacecolor="white", markeredgecolor="0.3",
+            markeredgewidth=1.8, label=f"  TDP (default), MAPE {mae_tdp:.0f}%",
+        ),
     ]
+    if len(lin):
+        model_handles.append(
+            _marker(
+                marker="o", markerfacecolor="0.3", markeredgecolor="white",
+                label=f"  linear fit, MAPE {mape['Linear fit']:.0f}%",
+            )
+        )
     pipeline_handles = [
-        Line2D(
-            [0], [0], marker=marker, linestyle="none", markersize=8,
-            markerfacecolor="0.4", markeredgecolor="white", label=_pipeline_label(pipeline),
+        _marker(
+            marker=marker, markerfacecolor="0.4", markeredgecolor="white",
+            label=f"  {_pipeline_label(pipeline)}",
         )
         for pipeline, marker in PIPELINE_MARKERS.items()
         if pipeline in data["pipeline"].unique()
     ]
-    leg1 = ax.legend(
-        handles=machine_handles, title="Machine", loc="upper left",
-        bbox_to_anchor=(1.02, 1.0), frameon=False,
+    machine_handles = [
+        _marker(
+            marker="o", markerfacecolor=color, markeredgecolor="white",
+            label=f"  {machine}",
+        )
+        for machine, color in MACHINE_PALETTE.items()
+    ]
+    headers = {"Model", "Pipeline", "Machine"}
+
+    # Not tight_layout(): it doesn't know about the figure-level legend to
+    # the right of the axes. Explicit margins instead, reserving space for it.
+    fig.subplots_adjust(left=0.09, right=0.62, bottom=0.14, top=0.95)
+    leg = fig.legend(
+        handles=[
+            _H("Model"), *model_handles,
+            _H("Pipeline"), *pipeline_handles,
+            _H("Machine"), *machine_handles,
+        ],
+        loc="center left",
+        bbox_to_anchor=(0.64, 0.545),
+        handlelength=1.2,
+        fontsize=16,
+        frameon=False,
     )
-    ax.add_artist(leg1)
-    ax.legend(
-        handles=pipeline_handles, title="Pipeline", loc="upper left",
-        bbox_to_anchor=(1.02, 0.55), frameon=False,
-    )
-    fig.tight_layout()
+    for text in leg.get_texts():
+        if text.get_text() in headers:
+            text.set_fontweight("bold")
+            text.set_fontsize(17)
 
     if save:
         _save_fig(fig, save_name, save_dir, max_width_mm=170)
@@ -2825,8 +2868,8 @@ def plot_estimation_accuracy_overview(
     )
     if has_rapl_mem:
         rapl_segments = [
-            ("RAPL_CPU_workflow[Wh]", a(1.00), None),
-            ("RAPL_CPU_baseline[Wh]", a(0.30), None),
+            ("RAPL_workflow[Wh]", a(1.00), None),
+            ("RAPL_baseline[Wh]", a(0.30), None),
             ("RAPL_memory_workflow[Wh]", a(1.00), "////"),
             ("RAPL_memory_baseline[Wh]", a(0.30), "////"),
         ]
@@ -2941,6 +2984,10 @@ def plot_estimation_accuracy_overview(
             text.set_fontsize(17)
 
     # ── Panel (b): CPU utilization vs. error, all runs ──────────────────────
+    # TDP rows only -- the linear-fit comparison lives in plot_cpu_usage_vs_error.
+    cpu_usage_vs_error_data = cpu_usage_vs_error_data[
+        cpu_usage_vs_error_data["model"] == "TDP"
+    ]
     for (m, pipeline), sub in cpu_usage_vs_error_data.groupby(["machine", "pipeline"]):
         ax_b.scatter(
             sub["cpu_utilization_pct"],
