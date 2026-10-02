@@ -42,7 +42,10 @@ The following measurement versions are retained in
 `taxprofiler` instances; `without-plugin` is a plugin-disabled baseline. The
 parallel-scaling analysis uses `4.1`'s `standard` run as its single-instance
 (N=1) baseline alongside `4.6`'s `parallel-2`/`parallel-3`/`parallel-4` runs,
-since `4.6` has no `standard` run of its own.
+since `4.6` has no `standard` run of its own. The all-runs accuracy table
+(`paper_tables.ipynb`, section 1.1) and the CPU-usage-vs-error figure
+(`paper_visualizations.ipynb`) combine all of the runs above except
+`without-plugin`.
 
 **Known gap in `4.6`:** one `parallel-4` replicate
 (`execution_trace_2026-09-03_01-03-12.txt`, in
