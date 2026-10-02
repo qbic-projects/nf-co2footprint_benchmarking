@@ -157,6 +157,7 @@ async def run_benchmark(
 
     export_paths = []
     run_out_dir = join(machine_out_dir, run_version, run_name)
+    scheduled_repetitions = repetitions
     for pipeline_run in pipeline_runs:
         # Incorporate defaults into run
         pipeline_run = pipeline_default | pipeline_run
@@ -164,16 +165,17 @@ async def run_benchmark(
         pipeline_out = join(run_out_dir, "pipelines", pipeline_run["name"])
 
         # Determine previous repetitions and remaining runs
-        prev_repetitions = 0
-        if os.path.isdir(pipeline_out):
-            prev_repetitions = round( len([entry for entry in os.listdir(pipeline_out) if entry.endswith(".log")]) / parallel_runs )
+        repetitions = scheduled_repetitions
         if not force:
-            repetitions = repetitions - prev_repetitions
-        if repetitions < 1:
-            logger.log(
-                f"Pipeline run with path {pipeline_out} already has {prev_repetitions} repetitions of {parallel_runs} parallel runs. Skipping execution. Move directory to rerun."
-            )
-            continue
+            prev_repetitions = 0
+            if os.path.isdir(pipeline_out):
+                prev_repetitions = round( len([entry for entry in os.listdir(pipeline_out) if entry.endswith(".log")]) / parallel_runs )
+                repetitions = repetitions - prev_repetitions
+            if repetitions < 1:
+                logger.log(
+                    f"Pipeline run with path {pipeline_out} already has {prev_repetitions}/{scheduled_repetitions} repetitions of {parallel_runs} parallel runs. Skipping execution. Move directory to rerun."
+                )
+                continue
 
         # Do run and fetch results
         failed_repetitions = 0
@@ -264,8 +266,9 @@ async def main(experiments_path: str, start_time_str: str, password_login: bool)
         wait_until(start_time_str)
 
         # Define experiment options
+        experiment_config = read_yaml(experiments_path)
         experiment_options = format_dict(
-            read_yaml(experiments_path),
+            experiment_config,
             {"address": address, "user": user, "password": password},
         )
         experiment_options = put_if_absent(
