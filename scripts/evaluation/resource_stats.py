@@ -147,15 +147,29 @@ def _ylabel(stat: str) -> str:
     return stat
 
 
+def _scale(stat: str, val: float) -> float:
+    """Convert a stat value into its plotted unit."""
+    if stat in ("memory", "rss"):
+        return val / GB
+    if stat == "%cpu":
+        return val / 100
+    return val
+
+
 def _steps(periods: list[dict[str, Any]], stat: str) -> tuple[list, list]:
     """Build x/y step-points for a stat, holding each value until its period ends."""
     x = [p["start"] for p in periods] + [periods[-1]["end"]]
     y = [p[stat] for p in periods] + [periods[-1][stat]]
-    if stat in ("memory", "rss"):
-        y = [v / GB for v in y]
-    elif stat == "%cpu":
-        y = [v / 100 for v in y]
-    return x, y
+    return x, [_scale(stat, v) for v in y]
+
+
+def _avg_max(periods: list[dict[str, Any]], stat: str) -> tuple[float, float]:
+    """Return the time-weighted average and the maximum of a stat."""
+    durations = [(p["end"] - p["start"]).total_seconds() for p in periods]
+    vals = [_scale(stat, p[stat]) for p in periods]
+    total = sum(durations)
+    avg = sum(v * d for v, d in zip(vals, durations)) / total if total else 0.0
+    return avg, max(vals)
 
 
 def plot_periods(
@@ -165,11 +179,19 @@ def plot_periods(
     fig, axes = plt.subplots(len(stats), 1, figsize=(12, 3 * len(stats)), sharex=True)
     if len(stats) == 1:
         axes = [axes]
+    # exclude idle gaps (all stats zero) from the time-weighted average
+    active = [p for p in periods if any(p[s] for s in stats)] or periods
     for ax, stat in zip(axes, stats):
         x, y = _steps(periods, stat)
-        ax.step(x, y, where="post", linewidth=1.0)
+        ax.step(x, y, where="post", linewidth=1.0, label=_ylabel(stat))
+        avg, mx = _avg_max(active, stat)
+        ax.axhline(avg, color="tab:green", linestyle="--", linewidth=1.0,
+                   label=f"avg {avg:.3g}")
+        ax.axhline(mx, color="tab:red", linestyle=":", linewidth=1.0,
+                   label=f"max {mx:.3g}")
         ax.set_ylabel(_ylabel(stat))
         ax.grid(True, which="both", alpha=0.3)
+        ax.legend(loc="upper right", fontsize="small")
     axes[-1].set_xlabel("time")
     fig.autofmt_xdate()
     fig.tight_layout()
