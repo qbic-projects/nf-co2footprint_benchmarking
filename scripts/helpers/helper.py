@@ -63,7 +63,10 @@ def format_dict(mapping, replacements: dict):
         for i, item in enumerate(mapping):
             mapping[i] = format_dict(item, replacements)
     elif isinstance(mapping, str):
-        mapping = mapping.format(**replacements)
+        try:
+            mapping = mapping.format(**replacements)
+        except KeyError:
+            pass
     return mapping
 
 
