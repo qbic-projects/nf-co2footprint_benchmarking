@@ -173,7 +173,7 @@ def _avg_max(periods: list[dict[str, Any]], stat: str) -> tuple[float, float]:
 
 
 def plot_periods(
-    periods: list[dict[str, Any]], stats: list[str], output_path: str
+    periods: list[dict[str, Any]], stats: list[str], output_path: str, title: str
 ) -> None:
     """Render a step-plot of the utilization periods and save to ``output_path``."""
     fig, axes = plt.subplots(len(stats), 1, figsize=(12, 3 * len(stats)), sharex=True)
@@ -192,6 +192,7 @@ def plot_periods(
         ax.set_ylabel(_ylabel(stat))
         ax.grid(True, which="both", alpha=0.3)
         ax.legend(loc="upper right", fontsize="small")
+    axes[0].set_title(title)
     axes[-1].set_xlabel("time")
     fig.autofmt_xdate()
     fig.tight_layout()
@@ -208,7 +209,8 @@ def main(
     files = load_files(run_dir, pattern)
     periods = compute_stats(files, stats)
     if figure and periods:
-        plot_periods(periods, stats, figure)
+        title = os.path.basename(os.path.normpath(run_dir))
+        plot_periods(periods, stats, figure, title)
     if pretty_print:
         payload = [_pretty(p, stats) for p in periods]
     else:
