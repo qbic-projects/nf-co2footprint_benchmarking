@@ -8,6 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
+from matplotlib.colors import to_rgba
 from matplotlib.lines import Line2D
 from matplotlib.transforms import blended_transform_factory
 
@@ -78,7 +79,7 @@ MODEL_COLOR = {
     "Linear fit (realistic K)": IO_COLOR,
     "Ichnos (baseline)": "#6C329F",  # used for the Ichnos+ bar in plot_model_comparison_bars
     "Ichnos (min-max)": "#22C4B5",  # unused: never read for an active plot's color
-    "Ichnos (linear)": _BLUE,  # plotted as "Linear fit" in plot_power_model_curves
+    "Ichnos (linear)": _BLUE,
 }
 
 PIPELINE_PALETTE = {
@@ -172,6 +173,13 @@ def _save_fig(
     fig.savefig(path, dpi=dpi, bbox_inches="tight")
     if max_width_mm is not None:
         _scale_pdf_to_width(path, max_width_mm)
+
+
+def _zero_line(ax, vertical=False):
+    """Zero-error reference line, the same in every error plot: dashed mid
+    gray, drawn behind the data (~0.7 pt after _save_fig's scale-down)."""
+    line = ax.axvline if vertical else ax.axhline
+    line(0, color="0.35", linewidth=1.3, linestyle="--", zorder=1)
 
 
 def _panel_label(
@@ -714,7 +722,7 @@ def plot_idle_attribution_explainer(
     if 0 < n_firefly < len(row_keys):
         ax.axhline(n_firefly - 0.5, color="0.85", linewidth=1, zorder=0)
 
-    ax.axvline(0, color="gray", linestyle="--", linewidth=0.8, zorder=0)
+    _zero_line(ax, vertical=True)
     ax.set_yticks(range(len(row_keys)))
     ax.set_yticklabels(row_labels)
     ax.invert_yaxis()
@@ -936,7 +944,7 @@ def plot_model_comparison_bars(
     ax = axes[0]
     _stacked(ax, x[0], row["rapl_workflow"], row["rapl_idle_alloc"], _BLUE)
     _not_separable(ax, x[1], row["tdp_total_Wh"], PLUGIN_COLOR)
-    _stacked(ax, x[2], row["linear_dynamic_Wh"], row["linear_idle_alloc_Wh"], IO_COLOR)
+    _stacked(ax, x[2], row["linear_dynamic_Wh"], row["linear_idle_alloc_Wh"], _ORANGE)
     ax.set_xticks(x)
     ax.set_xticklabels(["RAPL", "TDP", "Linear fit\n(alloc. idle)"], fontsize=17)
     ax.set_title("vs. RAPL-pkg-prop", fontsize=19)
@@ -944,7 +952,7 @@ def plot_model_comparison_bars(
 
     ax = axes[1]
     _stacked(ax, x[0], row["rapl_workflow"], row["rapl_idle_full"], _BLUE)
-    _stacked(ax, x[1], row["linear_dynamic_Wh"], row["linear_idle_full_Wh"], IO_COLOR)
+    _stacked(ax, x[1], row["linear_dynamic_Wh"], row["linear_idle_full_Wh"], _ORANGE)
     _stacked(
         ax, x[2], row["linear_dynamic_Wh"], row["linear_idle_full_Wh"], ichnos_color
     )
@@ -1039,9 +1047,10 @@ def plot_dram_power_curve(
     save_dir: str = "out/figures",
 ) -> plt.Figure:
     """
-    Turbostat DRAM power (RAMWatt) vs. CPU load, averaged across the 3
-    CPUStress calibration runs for one machine — supports the claim that DRAM
-    power draw is largely load-independent above light utilization.
+    Turbostat DRAM power (RAMWatt) vs. CPU utilization, averaged across the
+    3 CPUStress calibration runs for one machine — supports the claim that
+    DRAM power draw is largely load-independent above light utilization.
+    Half-width figure (85 mm) in the style of the other paper figures.
     """
     if ts_dir is None:
         ts_dir = Path("dependencies") / "ichnos" / "data" / "ts"
@@ -1056,192 +1065,191 @@ def plot_dram_power_curve(
     all_runs = pd.concat(frames, ignore_index=True)
     avg = all_runs.groupby("load")["RAMWatt"].agg(["mean", "std"]).reset_index()
 
-    fig, ax = plt.subplots(figsize=(5, 4))
+    # Half-width figure in the style of the other paper figures: 6.5-inch
+    # canvas scaled to GigaScience's 85 mm column width, 16-19 pt fonts,
+    # turbostress measurements in gray as in plot_power_model_curves.
+    fig, ax = plt.subplots(figsize=(6.5, 5.6))
     ax.errorbar(
-        avg["load"], avg["mean"], yerr=avg["std"], marker="o", capsize=3, color=_BLUE
+        avg["load"], avg["mean"], yerr=avg["std"], color="0.3", linewidth=1.6,
+        marker="o", markersize=7, markeredgecolor="white", markeredgewidth=0.8,
+        elinewidth=1.4, capsize=5, capthick=1.4,
     )
-    ax.set_xlabel("CPU load [%]")
-    ax.set_ylabel("DRAM power [W]")
+    ax.set_xlim(-3, 103)
     ax.set_ylim(bottom=0)
+    ax.set_xlabel("CPU utilization [%]", fontsize=18)
+    ax.set_ylabel("DRAM power [W]", fontsize=18)
+    ax.tick_params(axis="both", labelsize=17)
+    ax.set_title(machine.capitalize(), fontsize=19)
     fig.tight_layout()
 
     if save:
-        _save_fig(fig, f"{machine}_dram_power_curve", save_dir)
+        _save_fig(fig, f"{machine}_dram_power_curve", save_dir, max_width_mm=85)
 
     return fig
 
 
+def _draw_reservation_power_panel(ax, machine, base_dir, ts_dir):
+    """CPU power attributed to a workflow vs. CPU utilization u for the two
+    extreme reservations, from the turbostress curve P and the machine
+    config. Solid = whole machine reserved (upper bound), dashed = reserved
+    = used cores (lower bound; real tasks reserve more than they use); every
+    real run lies between, depending on its reserved share s. The linear
+    fit's range is shaded.
+
+    Measured (RAPL-pkg-prop): (P(u) - P(0)) + P(0) x s, i.e. the raw curve
+    for s = 1 and the proportional-idle spline for s = u. Plugin linear fit
+    (per-core slope a, intercept b): a x cores x u + b x cores x s, i.e.
+    Ichnos+'s line for s = 1 and a line through the origin for s = u. TDP
+    does not depend on s."""
+    from scipy.interpolate import CubicSpline
+
+    cfg = json.loads((base_dir / machine / "machine_config.json").read_text())
+    threads = cfg["logical_cores"]
+    linear_fn = _parse_model(cfg["cpu_power_model_linear"])
+    b, a = linear_fn(0.0), linear_fn(1.0) - linear_fn(0.0)
+    u = np.linspace(0, 1, 301)
+
+    _, ts_avg = _load_ts_points(machine, threads, ts_dir)
+    xs = ts_avg["n_cores"].values.astype(float) / threads
+    ys = ts_avg["total_power_mean"].values.astype(float)
+    idle_w = float(ys[xs == 0][0]) if 0 in xs else float(ys.min())
+    measured_used = np.clip(
+        CubicSpline(xs, ys - idle_w + idle_w * xs, extrapolate=True)(u), 0, None
+    )
+    linear_full = threads * (a * u + b)
+    linear_used = threads * (a + b) * u
+
+    gray = "0.3"
+    ax.fill_between(100 * u, linear_used, linear_full, color=_ORANGE, alpha=0.15,
+                    linewidth=0, zorder=1)
+    ax.plot(100 * xs, ys, color=gray, linewidth=1.6, marker="o", markersize=5, zorder=3)
+    ax.plot(100 * u, measured_used, color=gray, linewidth=1.6, linestyle="--", zorder=3)
+    ax.plot(100 * u, linear_full, color=_ORANGE, linewidth=1.8, zorder=3)
+    ax.plot(100 * u, linear_used, color=_ORANGE, linewidth=1.8, linestyle="--", zorder=3)
+    ax.plot(100 * u, cfg["tdp_per_core"] * threads * u, color=MODEL_COLOR["TDP"],
+            linewidth=1.8, zorder=3)
+
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, None)
+    ax.set_xlabel("CPU utilization [%]", fontsize=18)
+    ax.set_ylabel("CPU power attributed [W]", fontsize=18)
+    ax.tick_params(axis="both", labelsize=17)
+    ax.set_title(machine.capitalize(), fontsize=19)
+
+
 def plot_power_model_curves(
-    version: str = "4.1",
+    run_power: pd.DataFrame | None = None,
     base_dir: Path | None = None,
     ts_dir: Path | None = None,
-    parallel_cpus: dict | None = None,
-    title: str | None | bool = None,
     save: bool = False,
     save_dir: str = "out/figures",
 ) -> plt.Figure:
     """
-    Line plots of CPU power model curves (TDP, linear fit, optional realistic-K
-    variant) overlaid on turbostress measurements, one panel per machine.
-    Includes a proportional-idle-adjusted turbostress spline.
-    """
-    from scipy.interpolate import CubicSpline
+    How the plugin's CPU power models attribute power to a workflow, per
+    machine ((a) Firefly, (b) Ramses): CPU power attributed vs. CPU
+    utilization for the measurement (turbostress, RAPL-pkg-prop
+    convention), the machine-specific linear fit and the default TDP model,
+    each for the two extreme reservations: the whole machine reserved
+    (solid; upper bound, Ichnos+'s assumption) and reserved = used cores
+    (dashed; lower bound). Real runs lie between, depending on their
+    reserved share (see _draw_reservation_power_panel); TDP does not depend
+    on it.
 
+    Optional `run_power` (paper_tables.load_run_power, one or more machines)
+    adds real runs to their machine's panel at their CPU utilization: measured RAPL-pkg-prop
+    (gray dot) and the linear-fit estimate (orange dot) as average power
+    over the run, joined by a thin line and labelled with the pipeline.
+
+    Colors follow the other paper figures: TDP in the plugin's green, the
+    linear fit in orange, measurements in gray.
+    """
     if base_dir is None:
         base_dir = Path("out") / "measurements"
     if ts_dir is None:
         ts_dir = Path("dependencies") / "ichnos" / "data" / "ts"
 
-    machine_configs = {
-        m: base_dir / m / "machine_config.json" for m in ["firefly", "ramses"]
-    }
-    machines = [m for m, p in machine_configs.items() if p.exists()]
-
-    ichnos_nodes_path = Path("assets") / "node_config_ichnos.json"
-    ichnos_nodes = (
-        json.loads(ichnos_nodes_path.read_text()) if ichnos_nodes_path.exists() else {}
-    )
-
-    fig, axes = plt.subplots(
-        1, len(machines), figsize=(7 * len(machines), 4.5), sharey=False
-    )
-    if len(machines) == 1:
-        axes = [axes]
-
-    for ax, machine in zip(axes, machines):
-        cfg = json.loads(machine_configs[machine].read_text())
-        tdp = cfg["tdp_per_core"]
-        threads = cfg["logical_cores"]
-        n_cores = np.linspace(0, threads, 300)
-        core_frac = n_cores / threads
-
-        # TDP: model(1.0) x N_active (TDP has no intercept, so this is exact).
-        models = {
-            "TDP": lambda x, t=tdp, th=threads: t * x * th,
-        }
-        # Optional: fit calibrated against the active-core-count sweep (weighted toward
-        # the K values real tasks actually use), rather than all-64-cores-co-loaded duty cycle.
-        if "cpu_power_model_linear_realistic" in cfg:
-            realistic_fn = _parse_model(cfg["cpu_power_model_linear_realistic"])
-            models["Linear fit (realistic K)"] = lambda x, fn=realistic_fn, th=threads: (
-                fn(x) * th
+    fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(13, 6.2))
+    # Not tight_layout(): it doesn't know about the figure-level legend hung
+    # below the axes. Explicit margins instead, reserving space for it.
+    fig.subplots_adjust(left=0.08, right=0.98, bottom=0.31, top=0.91, wspace=0.3)
+    for ax, machine, label in [(ax_a, "firefly", "(a)"), (ax_b, "ramses", "(b)")]:
+        _draw_reservation_power_panel(ax, machine, base_dir, ts_dir)
+        _panel_label(ax, label, fontsize=19, dy=1.05)
+        if run_power is None:
+            continue
+        machine_runs = run_power[run_power["machine"] == machine]
+        for _, r in machine_runs.iterrows():
+            x = r["utilization_pct"]
+            ax.plot([x, x], [r["linear_w"], r["measured_w"]], color="0.5",
+                    linewidth=1.0, zorder=4)
+            ax.scatter([x], [r["measured_w"]], s=70, color="0.3",
+                       edgecolors="white", linewidths=0.8, zorder=5)
+            ax.scatter([x], [r["linear_w"]], s=70, color=_ORANGE,
+                       edgecolors="white", linewidths=0.8, zorder=5)
+        # Labels stacked, right-aligned, in the empty lower-right area (below
+        # the model lines), ordered like the runs' estimates so the leader
+        # lines to the estimate dots don't cross; keeps runs at similar
+        # utilization (e.g. 10% and 12%) unambiguous.
+        y_max = ax.get_ylim()[1]
+        ordered = machine_runs.sort_values("linear_w", ascending=False)
+        for i, (_, r) in enumerate(ordered.iterrows()):
+            ax.annotate(
+                _pipeline_label(r["pipeline"]),
+                xy=(r["utilization_pct"], r["linear_w"]),
+                xytext=(97, (0.25 - 0.09 * i) * y_max), textcoords="data",
+                ha="right", va="center", fontsize=14, color="0.25",
+                arrowprops=dict(arrowstyle="-", color="0.45", linewidth=0.9,
+                                shrinkA=2, shrinkB=5),
+                zorder=6,
             )
 
-        load_pct = core_frac * 100
-
-        ts_runs, ts_avg = _load_ts_points(machine, threads, ts_dir)
-        if not ts_runs.empty:
-            ax.scatter(
-                ts_runs["load"],
-                ts_runs["total_power"],
-                color="0.5",
-                s=20,
-                alpha=0.4,
-                zorder=2,
-                label="_nolegend_",
+    # Three side-by-side legend blocks (at most four rows) below the panels.
+    gray = "0.3"
+    blocks = [
+        (
+            "Reserved cores",
+            [
+                Line2D([0], [0], color=gray, linewidth=1.6, label="  whole machine"),
+                Line2D([0], [0], color=gray, linewidth=1.6, linestyle="--",
+                       label="  = used cores"),
+            ],
+        ),
+        (
+            "CPU power",
+            [
+                Line2D([0], [0], color=gray, linewidth=1.6, marker="o", markersize=5,
+                       label="  measured (turbostress)"),
+                Line2D([0], [0], color=_ORANGE, linewidth=1.8,
+                       label="  linear fit (calibrated)"),
+                Line2D([0], [0], color=MODEL_COLOR["TDP"], linewidth=1.8,
+                       label="  TDP (default)"),
+            ],
+        ),
+    ]
+    if run_power is not None:
+        blocks.append(
+            (
+                "Single runs",
+                [
+                    Line2D([0], [0], color="0.3", linestyle="none", marker="o",
+                           markersize=8, markeredgecolor="white",
+                           label="  measured (RAPL)"),
+                    Line2D([0], [0], color=_ORANGE, linestyle="none", marker="o",
+                           markersize=8, markeredgecolor="white",
+                           label="  linear fit"),
+                ],
             )
-            ax.plot(
-                ts_avg["load"],
-                ts_avg["total_power_mean"],
-                color="0.2",
-                linewidth=1.5,
-                linestyle=":",
-                marker="o",
-                markersize=5,
-                zorder=3,
-                label="Turbostress (avg)",
-            )
-
-            # Proportional-idle adjustment: idle power (at 0 active cores) is
-            # redistributed across the load range rather than counted in full
-            # at every load level, so the spline is fit to ys_prop, not the
-            # raw total_power_mean plotted just above.
-            xs = ts_avg["n_cores"].values.astype(float)
-            ys = ts_avg["total_power_mean"].values.astype(float)
-            idle_W = float(ys[xs == 0][0]) if 0 in xs else float(ys.min())
-            ys_prop = ys - idle_W + idle_W * (xs / threads)
-            spline_prop = CubicSpline(xs, ys_prop, extrapolate=True)
-            ax.plot(
-                load_pct,
-                np.clip(spline_prop(n_cores), 0, None),
-                color=_PINK,
-                linewidth=2,
-                label="Turbostress spline (prop. idle)",
-            )
-
-        for model_name, fn in models.items():
-            ax.plot(
-                load_pct,
-                fn(core_frac),
-                label=model_name,
-                color=MODEL_COLOR[model_name],
-                linewidth=2,
-            )
-
-        if machine in ichnos_nodes:
-            nc = ichnos_nodes[machine]
-            gov = nc["default"]
-            coeff, inter = gov["linear"]
-            ax.plot(
-                load_pct,
-                coeff * load_pct + inter,
-                label="Linear fit",
-                color=MODEL_COLOR["Ichnos (linear)"],
-                linewidth=2,
-            )
-
-        ax.set_xlabel("Machine utilization [%]")
-        ax.set_ylabel("CPU power [W]")
-        ax.set_title(machine.capitalize())
-        ax.set_xlim(0, 100)
-        ax.tick_params(axis="both", labelsize=17)
-
-        if parallel_cpus and machine in parallel_cpus:
-            # Frozen once before the loop -- querying get_ylim() fresh inside
-            # each iteration let it creep upward as prior annotations were
-            # added, staggering "1x"/"2x"/"3x" at different heights.
-            annotate_y = ax.get_ylim()[1] * 0.88
-            for n_inst, mean_cpus in parallel_cpus[machine].items():
-                mean_pct = mean_cpus / threads * 100
-                ax.axvline(
-                    mean_pct, color="gray", linestyle="--", linewidth=0.8, alpha=0.6
-                )
-                ax.annotate(
-                    f"{n_inst}×",
-                    xy=(mean_pct, annotate_y),
-                    fontsize=17,
-                    fontweight="bold",
-                    ha="center",
-                    color="0.3",
-                )
-
-    fig.tight_layout()
-    # subplots_adjust (not tight_layout's rect, which doesn't reflow axes to
-    # fill it here) sets how much room the axes+title leave at top; the
-    # legend sits above that with its own small gap -- anchoring it exactly
-    # at axes_top would put it right on top of the panel titles, which float
-    # just above the axes on their own.
-    axes_top = 0.75
-    fig.subplots_adjust(top=axes_top)
-    handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(
-        handles,
-        labels,
-        title="Model / data",
-        loc="lower center",
-        bbox_to_anchor=(0.5, axes_top + 0.12),
-        ncol=2,
-        frameon=False,
-        fontsize=17,
-        title_fontsize=18,
-    )
-
-    if title is not None:
-        fig.suptitle(title)
+        )
+    x_positions = [0.07, 0.33, 0.70] if run_power is not None else [0.14, 0.5]
+    for (header, handles), x in zip(blocks, x_positions):
+        leg = fig.legend(
+            handles=[_legend_header(header), *handles], loc="upper left",
+            bbox_to_anchor=(x, 0.19), handlelength=1.8, fontsize=16, frameon=False,
+        )
+        _bold_headers(leg, {header})
 
     if save:
         _save_fig(fig, "cpu_power_model_curves", save_dir, max_width_mm=170)
-
     return fig
 
 
@@ -2201,10 +2209,10 @@ def plot_parallel_combined(
             clip_on=False,
         )
 
-    ax_err.axhline(0, color="gray", linestyle="--", linewidth=0.8)
+    _zero_line(ax_err)
     ax_err.set_xticks(range(len(x_vals)))
     ax_err.set_xticklabels([str(v) for v in x_vals])
-    ax_err.set_xlabel(f"Concurrent {pipeline} instances")
+    ax_err.set_xlabel(f"Concurrent {_pipeline_label(pipeline)} instances")
     ax_err.set_ylabel("Signed error [%]")
     ax_err.legend(loc="lower right")
 
@@ -2228,7 +2236,9 @@ def plot_parallel_model_comparison(
     Plugin CPU estimation error vs. concurrent instances for several CPU
     power models at once, each compared against its own reference. Same
     style as plot_parallel_combined (scatter + errorbar + swing bracket),
-    generalized to N series instead of a fixed TDP-vs-total/prop pair.
+    generalized to N series instead of a fixed TDP-vs-total/prop pair, and
+    laid out like the other results figures (13-inch canvas, 16-19 pt fonts,
+    header-style legend below the axes).
 
     `series` is a list of (energy_df, ref, label, color) tuples, where `ref`
     is "prop" (compare Plugin_CPU[Wh] against proportional-idle RAPL) or
@@ -2245,8 +2255,10 @@ def plot_parallel_model_comparison(
         runs = ["standard", "parallel-2", "parallel-3"]
     version_map = version if isinstance(version, dict) else {r: version for r in runs}
 
-    fig, ax_err = plt.subplots(figsize=(8.5, 4.5))
-    fig.subplots_adjust(right=0.66, top=0.8, bottom=0.22)
+    # Style follows the other results figures: 13-inch canvas scaled to
+    # 170 mm on save, 16-19 pt fonts, header-style legend below the axes.
+    fig, ax_err = plt.subplots(figsize=(13, 7.0))
+    fig.subplots_adjust(left=0.09, right=0.72, top=0.95, bottom=0.38)
 
     total_cores = MACHINE_CORES[machine]
     scale_map, usage_map = {}, {}
@@ -2307,9 +2319,9 @@ def plot_parallel_model_comparison(
                 sub,
                 color=color,
                 edgecolor="white",
-                linewidth=0.4,
-                s=30,
-                alpha=0.7,
+                linewidth=0.6,
+                s=50,
+                alpha=0.6,
                 zorder=3,
             )
             mean, std = sub.mean(), sub.std(ddof=1)
@@ -2317,13 +2329,14 @@ def plot_parallel_model_comparison(
                 xi + x_offset,
                 mean,
                 yerr=std,
-                fmt=".",
+                fmt="o",
                 color=color,
-                capsize=4,
-                capthick=1.5,
-                markersize=9,
-                markeredgecolor="black",
-                markeredgewidth=0.5,
+                elinewidth=1.6,
+                capsize=6,
+                capthick=1.6,
+                markersize=10,
+                markeredgecolor="white",
+                markeredgewidth=1.0,
                 zorder=4,
             )
             means.append(mean)
@@ -2331,7 +2344,7 @@ def plot_parallel_model_comparison(
             [x_map[v] + x_offset for v in x_vals],
             means,
             color=color,
-            linewidth=1.5,
+            linewidth=1.8,
             label=label,
             zorder=2,
         )
@@ -2339,29 +2352,29 @@ def plot_parallel_model_comparison(
         y0, y1 = min(means), max(means)
         # Lane spacing must clear cap + gap + the "XX.X pp" label's own
         # width, or one series' label overlaps the next series' bracket.
-        x0, cap = 1.08 + i * 0.19, 0.02
+        x0, cap = 1.03 + i * 0.125, 0.015
         ax_err.plot(
             [x0, x0 + cap, x0 + cap, x0],
             [y1, y1, y0, y0],
             transform=trans,
             color=color,
-            linewidth=1.2,
+            linewidth=1.6,
             clip_on=False,
         )
         ax_err.text(
-            x0 + cap + 0.015,
+            x0 + cap + 0.01,
             (y0 + y1) / 2,
-            f"{y1 - y0:.1f} pp",
+            f"{y1 - y0:.0f} pp",
             transform=trans,
             color=color,
-            fontsize=10,
+            fontsize=15,
             fontweight="bold",
             va="center",
             ha="left",
             clip_on=False,
         )
 
-    ax_err.axhline(0, color="gray", linestyle="--", linewidth=0.8)
+    _zero_line(ax_err)
     ax_err.set_xticks(range(len(x_vals)))
     # Label each tick with both N and the actually measured concurrent CPU
     # usage -- under static equal-core-split scheduling the two aren't the
@@ -2370,16 +2383,38 @@ def plot_parallel_model_comparison(
     # same axis instead of requiring a separate figure.
     ax_err.set_xticklabels(
         [
-            f"{v}\n({usage_map[v]:.1f} CPUs)" if v in usage_map else str(v)
+            f"{v}×\n({usage_map[v]:.1f} CPUs)" if v in usage_map else f"{v}×"
             for v in x_vals
-        ]
+        ],
+        fontsize=16,
     )
     ax_err.set_xlabel(
-        f"Concurrent {pipeline} instances\n(mean measured concurrent CPU usage)",
-        labelpad=14,
+        f"Concurrent {_pipeline_label(pipeline)} instances "
+        "(mean concurrent CPU usage)",
+        fontsize=18,
+        labelpad=10,
     )
-    ax_err.set_ylabel("Signed error [%]")
-    ax_err.legend(loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=n, frameon=False)
+    ax_err.set_ylabel("CPU err. vs. reference [%]", fontsize=18)
+    ax_err.tick_params(axis="y", labelsize=17)
+    ax_err.tick_params(axis="x", length=0)
+
+    handles, labels = ax_err.get_legend_handles_labels()
+    header = "CPU estimate vs. reference"
+    leg = fig.legend(
+        handles=[_legend_header(header), *handles],
+        labels=[header, *(f"  {lbl}" for lbl in labels)],
+        loc="upper left",
+        bbox_to_anchor=(0.09, 0.2),
+        handlelength=1.8,
+        fontsize=16,
+        frameon=False,
+    )
+    _bold_headers(leg, {header})
+    fig.text(
+        0.6, 0.155,
+        "Brackets: range of the mean error\nacross 1 to " + f"{len(x_vals)} instances",
+        fontsize=15, color="0.3", va="top", ha="left",
+    )
 
     if save:
         _save_fig(fig, save_name, save_dir, max_width_mm=170)
@@ -2402,7 +2437,7 @@ def plot_calibration_comparison(
 
     cpu_data / mem_data: DataFrames with columns "Machine", "Pipeline", and
     exactly two more numeric columns (default error [%], calibrated error
-    [%], in that order) -- e.g. from build_calibration_table's numeric
+    [%], in that order) -- e.g. from build_calibration_plot_data's numeric
     (unformatted) inputs.
 
     Both panels share one set of rows (the union of both inputs, grouped
@@ -2466,7 +2501,7 @@ def plot_calibration_comparison(
                 )
         # Line widths here are chosen so that, after _save_fig's scale-down to
         # 170 mm (~0.54x), every stroke stays within GigaScience's 0.25-1 pt.
-        ax.axvline(0, color="gray", linestyle="--", linewidth=0.8, zorder=0)
+        _zero_line(ax, vertical=True)
         for hy in header_ys[1:]:
             ax.axhline(hy - 0.5, color="0.85", linewidth=0.8, zorder=0)
         ax.grid(axis="y", visible=False)
@@ -2646,6 +2681,298 @@ def load_cpu_usage_vs_error_data(
     return pd.concat(rows, ignore_index=True) if rows else pd.DataFrame()
 
 
+# ── Shared drawing helpers for the accuracy figures ───────────────────────────
+
+
+def _legend_header(label):
+    """Invisible legend entry used as a bold group header."""
+    return mpatches.Patch(facecolor="none", edgecolor="none", label=label)
+
+
+def _bold_headers(legend, headers):
+    for text in legend.get_texts():
+        if text.get_text() in headers:
+            text.set_fontweight("bold")
+            text.set_fontsize(17)
+
+
+def _legend_marker(**kwargs):
+    kwargs.setdefault("markersize", 11)
+    return Line2D([0], [0], linestyle="none", **kwargs)
+
+
+def _draw_energy_components_panel(ax, acc, trace_df, machine, pipeline_order):
+    """Proportional-idle energy components (RAPL / Wattmeter /
+    nf-co2footprint, CPU + memory) of one machine as grouped stacked bars.
+    Returns the legend handles (two columns of header + items groups) and
+    the header labels to embolden."""
+    ALPHA_SCALE = 0.95
+    a = lambda x: x * ALPHA_SCALE  # noqa: E731
+
+    def _patch(fc, alpha, lbl, hatch=None):
+        return mpatches.Patch(facecolor=fc, alpha=alpha, hatch=hatch, label=lbl)
+
+    scaled = _scale_energy_components_proportional(acc, trace_df)
+    mdf = scaled[scaled["machine"] == machine]
+    pipes = [p for p in pipeline_order if p in mdf["pipeline"].astype(str).values]
+
+    has_rapl_mem = (
+        "RAPL_memory_workflow[Wh]" in mdf.columns
+        and mdf["RAPL_memory_workflow[Wh]"].notna().any()
+    )
+    rapl_segments = [
+        ("RAPL_workflow[Wh]", a(1.00), None),
+        ("RAPL_baseline[Wh]", a(0.30), None),
+    ]
+    if has_rapl_mem:
+        rapl_segments += [
+            ("RAPL_memory_workflow[Wh]", a(1.00), "////"),
+            ("RAPL_memory_baseline[Wh]", a(0.30), "////"),
+        ]
+    bar_groups = [
+        {"label": "RAPL", "color": METHOD_COLOR["RAPL"], "segments": rapl_segments},
+        {
+            "label": "Wattmeter",
+            "color": METHOD_COLOR["Wattmeter"],
+            "segments": [
+                ("Wattmeter_workflow[Wh]", a(1.00), None),
+                ("Wattmeter_baseline[Wh]", a(0.30), None),
+            ],
+        },
+        {
+            "label": "nf-co2footprint",
+            "color": PLUGIN_COLOR,
+            "segments": [
+                ("Plugin_CPU[Wh]", a(0.85), None),
+                ("Plugin_memory[Wh]", a(0.85), "////"),
+            ],
+        },
+    ]
+    x = _draw_stacked_bars(ax, mdf, "pipeline", pipes, bar_groups)
+    ax.set_xticks(x)
+    ax.set_xticklabels([_pipeline_tick_label(p) for p in pipes], fontsize=17)
+    ax.set_ylabel("Energy [Wh]", fontsize=18)
+    ax.tick_params(axis="y", labelsize=17)
+
+    # Dense grid, no blank filler cells: split RAPL into "pkg"/"ram" columns
+    # when both exist so every column has exactly one header + two items
+    # (active on top, idle/memory below).
+    rapl = METHOD_COLOR["RAPL"]
+    if has_rapl_mem:
+        columns = [
+            (
+                "RAPL pkg",
+                [
+                    _patch(rapl, a(1.00), "  active"),
+                    _patch(rapl, a(0.30), "  idle (pkg_prop)"),
+                ],
+            ),
+            (
+                "RAPL ram",
+                [
+                    _patch(rapl, a(1.00), "  active", hatch="////"),
+                    _patch(rapl, a(0.30), "  idle (ram_prop)", hatch="////"),
+                ],
+            ),
+        ]
+    else:
+        columns = [
+            (
+                "RAPL",
+                [
+                    _patch(rapl, a(1.00), "  workflow"),
+                    _patch(rapl, a(0.30), "  idle baseline"),
+                ],
+            ),
+        ]
+    columns += [
+        (
+            "Wattmeter",
+            [
+                _patch(METHOD_COLOR["Wattmeter"], a(1.00), "  workflow"),
+                _patch(METHOD_COLOR["Wattmeter"], a(0.30), "  idle (prop)"),
+            ],
+        ),
+        (
+            "nf-co2footprint",
+            [
+                _patch(PLUGIN_COLOR, a(0.85), "  CPU"),
+                _patch(PLUGIN_COLOR, a(0.85), "  memory", hatch="////"),
+            ],
+        ),
+    ]
+    # Two legend columns, each stacking two header+items groups (RAPL pkg/ram
+    # in column 1, Wattmeter/nf-co2footprint in column 2).
+    handles = [
+        h
+        for label, items in columns[:2] + columns[2:]
+        for h in [_legend_header(label), *items]
+    ]
+    return handles, {label for label, _ in columns}
+
+
+def _draw_trend_line(
+    ax, x, y, label, linestyle="-", color="0.3", linewidth=1.5,
+    label_color="0.25", label_va="bottom",
+):
+    """Least-squares line through (x, y), extended 3 units past the data,
+    labelled directly (rotated along the line) in the middle of the widest
+    gap between x values so the label doesn't sit on top of a marker."""
+    slope, intercept = np.polyfit(x, y, 1)
+    trend_x = np.array([np.min(x) - 3, np.max(x) + 3])
+    ax.plot(
+        trend_x, intercept + slope * trend_x,
+        color=color, linewidth=linewidth, linestyle=linestyle, zorder=0.5,
+    )
+    xs = np.sort(np.asarray(x))
+    gap = int(np.argmax(np.diff(xs)))
+    label_x = xs[gap : gap + 2].mean()
+    ax.text(
+        label_x, intercept + slope * label_x, label,
+        rotation=np.degrees(np.arctan(slope)), rotation_mode="anchor",
+        transform_rotates_text=True, ha="center", va=label_va,
+        fontsize=15, color=label_color, style="italic",
+    )
+
+
+def _run_means(data, x_col):
+    """Mean x and error per (machine, version, run, pipeline, model)."""
+    return (
+        data.groupby(["machine", "version", "run", "pipeline", "model"])
+        .agg(x=(x_col, "mean"), y=("err_pct", "mean"))
+        .reset_index()
+    )
+
+
+def _draw_paired_errors(
+    ax,
+    means,
+    default,
+    calibrated,
+    trends=True,
+    emphasize_default=False,
+    label_parallel=True,
+):
+    """One vertical pair per run (`means` from _run_means), joined by a line
+    in the machine's color; marker = pipeline. With `label_parallel`, "N×"
+    labels mark parallel-N runs. By default: hollow marker = `default` model, filled = `calibrated`.
+    With `emphasize_default`, the default model is drawn prominently
+    (filled, larger, solid dark trend) and the calibrated one recessive
+    (hollow, lighter, smaller, light dashed trend). With `trends`, a
+    least-squares line per model through its run means, labelled directly
+    in the middle of the widest gap between runs (default above its line,
+    calibrated below, so the labels stay apart); a None label skips that
+    model's line.
+
+    Line widths / marker edges are chosen so that, after _save_fig's
+    scale-down to 170 mm (~0.54x), every stroke stays within GigaScience's
+    0.25-1 pt."""
+    keys = ["machine", "version", "run", "pipeline"]
+    base = means[means["model"] == default]
+    cal_means = means[means["model"] == calibrated]
+    cal = cal_means.set_index(keys)["y"]
+
+    if emphasize_default:
+        # (linestyle, line color, line width, label color) per model
+        trend_styles = [("-", "0.3", 1.5, "0.25"), ("--", "0.65", 1.1, "0.5")]
+    else:
+        trend_styles = [("--", "0.45", 1.2, "0.35"), ("-", "0.45", 1.2, "0.35")]
+    if trends:
+        for trend_data, (linestyle, line_color, lw, label_color), label, label_va in [
+            (base, trend_styles[0], trends[0], "bottom"),
+            (cal_means, trend_styles[1], trends[1], "top"),
+        ]:
+            if label is None or len(trend_data) < 2:
+                continue
+            _draw_trend_line(
+                ax, trend_data["x"], trend_data["y"], label, linestyle,
+                line_color, lw, label_color, label_va,
+            )
+
+    for _, r in base.iterrows():
+        color = MACHINE_PALETTE[r["machine"].capitalize()]
+        marker = PIPELINE_MARKERS.get(r["pipeline"], "o")
+        y_cal = cal.get(tuple(r[k] for k in keys))
+        prominent = dict(
+            marker=marker, s=170, facecolors=color, edgecolors="white",
+            linewidths=0.8, zorder=4,
+        )
+        if emphasize_default:
+            # Smaller markers than the standalone figure: the 4-panel
+            # layout has less room per panel and several runs sit close
+            # together (e.g. repeats at almost the same utilization).
+            default_style = dict(prominent, s=120)
+            calibrated_style = dict(
+                marker=marker, s=80, facecolors="white",
+                edgecolors=to_rgba(color, 0.6), linewidths=1.3, zorder=3,
+            )
+        else:
+            default_style = dict(
+                marker=marker, s=150, facecolors="white", edgecolors=color,
+                linewidths=1.8, zorder=3,
+            )
+            calibrated_style = prominent
+        if y_cal is not None:
+            ax.plot(
+                [r["x"], r["x"]], [r["y"], y_cal], color=color,
+                linewidth=1.5 if emphasize_default else 1.8,
+                alpha=0.35 if emphasize_default else 0.5, zorder=2,
+            )
+            ax.scatter([r["x"]], [y_cal], **calibrated_style)
+        ax.scatter([r["x"]], [r["y"]], **default_style)
+        if label_parallel and r["run"].startswith("parallel-"):
+            top = r["y"] if y_cal is None else max(r["y"], y_cal)
+            ax.annotate(
+                f"{r['run'].split('-')[1]}×", xy=(r["x"], top), xytext=(0, 12),
+                textcoords="offset points", ha="center", va="bottom",
+                fontsize=15, color="0.25",
+            )
+    _zero_line(ax)
+    ax.tick_params(axis="both", labelsize=17)
+
+
+def _pipeline_and_machine_handles(pipelines):
+    pipeline_handles = [
+        _legend_marker(
+            marker=marker, markerfacecolor="0.4", markeredgecolor="white",
+            label=f"  {_pipeline_label(pipeline)}",
+        )
+        for pipeline, marker in PIPELINE_MARKERS.items()
+        if pipeline in set(pipelines)
+    ]
+    machine_handles = [
+        _legend_marker(
+            marker="o", markerfacecolor=color, markeredgecolor="white",
+            label=f"  {machine}",
+        )
+        for machine, color in MACHINE_PALETTE.items()
+    ]
+    return pipeline_handles, machine_handles
+
+
+def _default_and_calibrated_handles(
+    default_label, calibrated_label, emphasize_default=False
+):
+    filled = dict(marker="o", markerfacecolor="0.3", markeredgecolor="white")
+    if emphasize_default:
+        hollow = dict(
+            marker="o", markerfacecolor="white", markeredgecolor=to_rgba("0.3", 0.6),
+            markeredgewidth=1.4, markersize=9,
+        )
+        return [
+            _legend_marker(**filled, label=f"  {default_label}"),
+            _legend_marker(**hollow, label=f"  {calibrated_label}"),
+        ]
+    hollow = dict(
+        marker="o", markerfacecolor="white", markeredgecolor="0.3",
+        markeredgewidth=1.8,
+    )
+    return [
+        _legend_marker(**hollow, label=f"  {default_label}"),
+        _legend_marker(**filled, label=f"  {calibrated_label}"),
+    ]
+
+
 def plot_cpu_usage_vs_error(
     data: pd.DataFrame,
     save: bool = False,
@@ -2677,80 +3004,16 @@ def plot_cpu_usage_vs_error(
     plot_estimation_accuracy_overview.
     """
     keys = ["machine", "version", "run", "pipeline"]
-    means = (
-        data.groupby(keys + ["model"])
-        .agg(x=("cpu_utilization_pct", "mean"), y=("err_pct", "mean"))
-        .reset_index()
-    )
-    tdp = means[means["model"] == "TDP"]
-    lin = means[means["model"] == "Linear fit"].set_index(keys)["y"]
-
     fig, ax = plt.subplots(figsize=(13, 6.6))
-
-    # Line widths / marker edges are chosen so that, after _save_fig's
-    # scale-down to 170 mm (~0.54x), every stroke stays within GigaScience's
-    # 0.25-1 pt.
-    # One least-squares trend line per model through its run means (dashed =
-    # TDP, solid = linear fit), labelled directly in the middle of the widest
-    # gap between runs so the label doesn't sit on top of a marker (TDP's
-    # above its line, the linear fit's below, so they stay apart).
-    lin_means = means[means["model"] == "Linear fit"]
-    for trend_data, linestyle, label, label_va in [
-        (tdp, "--", "TDP trend", "bottom"),
-        (lin_means, "-", "linear-fit trend", "top"),
-    ]:
-        if len(trend_data) < 2:
-            continue
-        slope, intercept = np.polyfit(trend_data["x"], trend_data["y"], 1)
-        trend_x = np.array([trend_data["x"].min() - 3, trend_data["x"].max() + 3])
-        ax.plot(
-            trend_x, intercept + slope * trend_x,
-            color="0.45", linewidth=1.2, linestyle=linestyle, zorder=0.5,
-        )
-        xs = np.sort(trend_data["x"].to_numpy())
-        gap = int(np.argmax(np.diff(xs)))
-        label_x = xs[gap : gap + 2].mean()
-        ax.text(
-            label_x, intercept + slope * label_x, label,
-            rotation=np.degrees(np.arctan(slope)), rotation_mode="anchor",
-            transform_rotates_text=True, ha="center", va=label_va,
-            fontsize=15, color="0.35", style="italic",
-        )
-
-    for _, r in tdp.iterrows():
-        color = MACHINE_PALETTE[r["machine"].capitalize()]
-        marker = PIPELINE_MARKERS.get(r["pipeline"], "o")
-        y_lin = lin.get(tuple(r[k] for k in keys))
-        if y_lin is not None:
-            ax.plot(
-                [r["x"], r["x"]], [r["y"], y_lin],
-                color=color, linewidth=1.8, alpha=0.5, zorder=2,
-            )
-            ax.scatter(
-                [r["x"]], [y_lin], marker=marker, s=170, facecolors=color,
-                edgecolors="white", linewidths=0.8, zorder=4,
-            )
-        ax.scatter(
-            [r["x"]], [r["y"]], marker=marker, s=150, facecolors="white",
-            edgecolors=color, linewidths=1.8, zorder=3,
-        )
-        if r["run"].startswith("parallel-"):
-            top = r["y"] if y_lin is None else max(r["y"], y_lin)
-            ax.annotate(
-                f"{r['run'].split('-')[1]}×", xy=(r["x"], top), xytext=(0, 12),
-                textcoords="offset points", ha="center", va="bottom",
-                fontsize=15, color="0.25",
-            )
-
-    ax.axhline(0, color="gray", linestyle="--", linewidth=0.8, zorder=0)
+    _draw_paired_errors(
+        ax,
+        _run_means(data, "cpu_utilization_pct"),
+        "TDP",
+        "Linear fit",
+        trends=("TDP trend", "linear-fit trend"),
+    )
     ax.set_xlabel("CPU utilization [%]", fontsize=18)
     ax.set_ylabel("CPU err. vs. RAPL-pkg-prop [%]", fontsize=18)
-    ax.tick_params(axis="both", labelsize=17)
-
-    _H = lambda lbl: mpatches.Patch(facecolor="none", edgecolor="none", label=lbl)  # noqa: E731
-
-    def _marker(**kwargs):
-        return Line2D([0], [0], linestyle="none", markersize=11, **kwargs)
 
     # MAPE as defined in the paper: mean |PE| over a run's repeats, here
     # averaged over runs (each run counts once regardless of repeat count).
@@ -2761,45 +3024,31 @@ def plot_cpu_usage_vs_error(
         .groupby("model")
         .mean()
     )
-    mae_tdp = mape["TDP"]
     model_handles = [
-        _marker(
+        _legend_marker(
             marker="o", markerfacecolor="white", markeredgecolor="0.3",
-            markeredgewidth=1.8, label=f"  TDP (default), MAPE {mae_tdp:.0f}%",
+            markeredgewidth=1.8, label=f"  TDP (default), MAPE {mape['TDP']:.0f}%",
         ),
     ]
-    if len(lin):
+    if "Linear fit" in mape:
         model_handles.append(
-            _marker(
+            _legend_marker(
                 marker="o", markerfacecolor="0.3", markeredgecolor="white",
                 label=f"  linear fit, MAPE {mape['Linear fit']:.0f}%",
             )
         )
-    pipeline_handles = [
-        _marker(
-            marker=marker, markerfacecolor="0.4", markeredgecolor="white",
-            label=f"  {_pipeline_label(pipeline)}",
-        )
-        for pipeline, marker in PIPELINE_MARKERS.items()
-        if pipeline in data["pipeline"].unique()
-    ]
-    machine_handles = [
-        _marker(
-            marker="o", markerfacecolor=color, markeredgecolor="white",
-            label=f"  {machine}",
-        )
-        for machine, color in MACHINE_PALETTE.items()
-    ]
-    headers = {"Model", "Pipeline", "Machine"}
+    pipeline_handles, machine_handles = _pipeline_and_machine_handles(
+        data["pipeline"].unique()
+    )
 
     # Not tight_layout(): it doesn't know about the figure-level legend to
     # the right of the axes. Explicit margins instead, reserving space for it.
     fig.subplots_adjust(left=0.09, right=0.62, bottom=0.14, top=0.95)
     leg = fig.legend(
         handles=[
-            _H("Model"), *model_handles,
-            _H("Pipeline"), *pipeline_handles,
-            _H("Machine"), *machine_handles,
+            _legend_header("Model"), *model_handles,
+            _legend_header("Pipeline"), *pipeline_handles,
+            _legend_header("Machine"), *machine_handles,
         ],
         loc="center left",
         bbox_to_anchor=(0.64, 0.545),
@@ -2807,10 +3056,7 @@ def plot_cpu_usage_vs_error(
         fontsize=16,
         frameon=False,
     )
-    for text in leg.get_texts():
-        if text.get_text() in headers:
-            text.set_fontweight("bold")
-            text.set_fontsize(17)
+    _bold_headers(leg, {"Model", "Pipeline", "Machine"})
 
     if save:
         _save_fig(fig, save_name, save_dir, max_width_mm=170)
@@ -2836,10 +3082,9 @@ def plot_estimation_accuracy_overview(
     CPU + memory) for a single machine -- same convention as
     plot_energy_components_proportional, just one machine's panel instead of
     the full multi-machine grid; (b) measured CPU utilization vs. TDP
-    CPU-energy error against RAPL-pkg-prop, across every run (see
-    load_cpu_usage_vs_error_data). Panel order matches the order these are
-    typically referenced in text (the single-machine breakdown first, the
-    utilization-vs-error trend second).
+    CPU-energy error against RAPL-pkg-prop, one point per run (mean over its
+    repeats; see load_cpu_usage_vs_error_data), with a least-squares TDP
+    trend line through the run means.
 
     Font sizes here are intentionally large (matching plot_energy_components'
     convention): _save_fig's max_width_mm=170 (the GigaScience double-column
@@ -2849,117 +3094,13 @@ def plot_estimation_accuracy_overview(
     print size.
     """
     fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(13, 8.5))
-    ALPHA_SCALE = 0.95
-    a = lambda x: x * ALPHA_SCALE  # noqa: E731
-
-    def _patch(fc, alpha, lbl, hatch=None):
-        return mpatches.Patch(facecolor=fc, alpha=alpha, hatch=hatch, label=lbl)
-
-    _H = lambda lbl: mpatches.Patch(facecolor="none", edgecolor="none", label=lbl)  # noqa: E731
 
     # ── Panel (a): proportional energy components, single machine ──────────
-    scaled = _scale_energy_components_proportional(acc, trace_df)
-    mdf = scaled[scaled["machine"] == machine]
-    pipes = [p for p in pipeline_order if p in mdf["pipeline"].astype(str).values]
-
-    has_rapl_mem = (
-        "RAPL_memory_workflow[Wh]" in mdf.columns
-        and mdf["RAPL_memory_workflow[Wh]"].notna().any()
+    handles_a, headers_a = _draw_energy_components_panel(
+        ax_a, acc, trace_df, machine, pipeline_order
     )
-    if has_rapl_mem:
-        rapl_segments = [
-            ("RAPL_workflow[Wh]", a(1.00), None),
-            ("RAPL_baseline[Wh]", a(0.30), None),
-            ("RAPL_memory_workflow[Wh]", a(1.00), "////"),
-            ("RAPL_memory_baseline[Wh]", a(0.30), "////"),
-        ]
-    else:
-        rapl_segments = [
-            ("RAPL_workflow[Wh]", a(1.00), None),
-            ("RAPL_baseline[Wh]", a(0.30), None),
-        ]
-    bar_groups = [
-        {"label": "RAPL", "color": METHOD_COLOR["RAPL"], "segments": rapl_segments},
-        {
-            "label": "Wattmeter",
-            "color": METHOD_COLOR["Wattmeter"],
-            "segments": [
-                ("Wattmeter_workflow[Wh]", a(1.00), None),
-                ("Wattmeter_baseline[Wh]", a(0.30), None),
-            ],
-        },
-        {
-            "label": "nf-co2footprint",
-            "color": PLUGIN_COLOR,
-            "segments": [
-                ("Plugin_CPU[Wh]", a(0.85), None),
-                ("Plugin_memory[Wh]", a(0.85), "////"),
-            ],
-        },
-    ]
-    x = _draw_stacked_bars(ax_a, mdf, "pipeline", pipes, bar_groups)
-    ax_a.set_xticks(x)
-    ax_a.set_xticklabels([_pipeline_tick_label(p) for p in pipes], fontsize=17)
-    ax_a.set_ylabel("Energy [Wh]", fontsize=18)
-    ax_a.tick_params(axis="y", labelsize=17)
     ax_a.set_title(machine.capitalize(), fontsize=19)
 
-    # Dense grid, no blank filler cells: split RAPL into "pkg"/"ram" columns
-    # when both exist so every column has exactly one header + two items
-    # (active on top, idle/memory below) -- matches panel (b)'s legends,
-    # where each title+items block is sized to its own item count rather
-    # than padded to a common row count.
-    if has_rapl_mem:
-        columns = [
-            (
-                "RAPL pkg",
-                [
-                    _patch(METHOD_COLOR["RAPL"], a(1.00), "  active"),
-                    _patch(METHOD_COLOR["RAPL"], a(0.30), "  idle (pkg_prop)"),
-                ],
-            ),
-            (
-                "RAPL ram",
-                [
-                    _patch(METHOD_COLOR["RAPL"], a(1.00), "  active", hatch="////"),
-                    _patch(METHOD_COLOR["RAPL"], a(0.30), "  idle (ram_prop)", hatch="////"),
-                ],
-            ),
-        ]
-    else:
-        columns = [
-            (
-                "RAPL",
-                [
-                    _patch(METHOD_COLOR["RAPL"], a(1.00), "  workflow"),
-                    _patch(METHOD_COLOR["RAPL"], a(0.30), "  idle baseline"),
-                ],
-            ),
-        ]
-    columns += [
-        (
-            "Wattmeter",
-            [
-                _patch(METHOD_COLOR["Wattmeter"], a(1.00), "  workflow"),
-                _patch(METHOD_COLOR["Wattmeter"], a(0.30), "  idle (prop)"),
-            ],
-        ),
-        (
-            "nf-co2footprint",
-            [
-                _patch(PLUGIN_COLOR, a(0.85), "  CPU"),
-                _patch(PLUGIN_COLOR, a(0.85), "  memory", hatch="////"),
-            ],
-        ),
-    ]
-    # Two legend columns, each stacking two header+items groups on top of
-    # each other (RAPL pkg/ram in column 1, Wattmeter/nf-co2footprint in
-    # column 2) rather than one column per group -- still no blank filler
-    # cells, just narrower.
-    header_labels = {label for label, _ in columns}
-    left_col = [h for label, items in columns[:2] for h in [_H(label), *items]]
-    right_col = [h for label, items in columns[2:] for h in [_H(label), *items]]
-    handles = left_col + right_col
     # Not tight_layout(): it doesn't know about the legends hung below the
     # axes, so it would let them collide with tick labels. Explicit margins
     # instead, reserving bottom space for the legends. Both panels' legends
@@ -2968,7 +3109,7 @@ def plot_estimation_accuracy_overview(
     LEGEND_TOP = 0.34
     fig.subplots_adjust(left=0.08, right=0.98, bottom=0.44, top=0.92, wspace=0.3)
     leg_a = ax_a.legend(
-        handles=handles,
+        handles=handles_a,
         loc="upper center",
         bbox_to_anchor=(ax_a.get_position().x0 + ax_a.get_position().width / 2, LEGEND_TOP),
         bbox_transform=fig.transFigure,
@@ -2978,28 +3119,34 @@ def plot_estimation_accuracy_overview(
         fontsize=16,
         frameon=False,
     )
-    for text in leg_a.get_texts():
-        if text.get_text() in header_labels:
-            text.set_fontweight("bold")
-            text.set_fontsize(17)
+    _bold_headers(leg_a, headers_a)
 
     # ── Panel (b): CPU utilization vs. error, all runs ──────────────────────
     # TDP rows only -- the linear-fit comparison lives in plot_cpu_usage_vs_error.
-    cpu_usage_vs_error_data = cpu_usage_vs_error_data[
-        cpu_usage_vs_error_data["model"] == "TDP"
-    ]
-    for (m, pipeline), sub in cpu_usage_vs_error_data.groupby(["machine", "pipeline"]):
+    # One point per run (mean over its repeats), as in plot_cpu_usage_vs_error.
+    run_means = (
+        cpu_usage_vs_error_data[cpu_usage_vs_error_data["model"] == "TDP"]
+        .groupby(["machine", "version", "run", "pipeline"])[
+            ["cpu_utilization_pct", "err_pct"]
+        ]
+        .mean()
+        .reset_index()
+    )
+    for (m, pipeline), sub in run_means.groupby(["machine", "pipeline"]):
         ax_b.scatter(
             sub["cpu_utilization_pct"],
             sub["err_pct"],
             color=MACHINE_PALETTE[m.capitalize()],
             marker=PIPELINE_MARKERS.get(pipeline, "o"),
-            s=55,
-            alpha=0.85,
+            s=110,
+            alpha=0.9,
             edgecolor="white",
-            linewidth=0.5,
+            linewidth=0.8,
         )
-    ax_b.axhline(0, color="gray", linestyle="--", linewidth=0.8, zorder=0)
+    _draw_trend_line(
+        ax_b, run_means["cpu_utilization_pct"], run_means["err_pct"], "TDP trend"
+    )
+    _zero_line(ax_b)
     ax_b.set_xlabel("CPU utilization [%]", fontsize=18)
     ax_b.set_ylabel("CPU err. vs. RAPL-pkg-prop [%]", fontsize=18)
     ax_b.tick_params(axis="both", labelsize=17)
@@ -3023,9 +3170,11 @@ def plot_estimation_accuracy_overview(
     # One two-column legend in the same header+items style as panel (a):
     # Pipeline (header + 3) fills the first column, Machine (header + 2) the
     # second -- matplotlib fills column-major, so no blank filler cells.
-    b_headers = {"Pipeline", "Machine"}
     leg_b = ax_b.legend(
-        handles=[_H("Pipeline"), *pipeline_handles, _H("Machine"), *machine_handles],
+        handles=[
+            _legend_header("Pipeline"), *pipeline_handles,
+            _legend_header("Machine"), *machine_handles,
+        ],
         loc="upper center",
         bbox_to_anchor=(ax_b.get_position().x0 + ax_b.get_position().width / 2, LEGEND_TOP),
         bbox_transform=fig.transFigure,
@@ -3035,16 +3184,403 @@ def plot_estimation_accuracy_overview(
         fontsize=16,
         frameon=False,
     )
-    for text in leg_b.get_texts():
-        if text.get_text() in b_headers:
-            text.set_fontweight("bold")
-            text.set_fontsize(17)
+    _bold_headers(leg_b, {"Pipeline", "Machine"})
 
     _panel_label(ax_a, "(a)", fontsize=19, dy=1.05)
     _panel_label(ax_b, "(b)", fontsize=19, dy=1.05)
 
-
     if save:
         _save_fig(fig, save_name, save_dir, max_width_mm=170)
 
+    return fig
+
+
+# ── Calibration figure: CPU and memory, default -> calibrated ────────────────
+
+
+def plot_calibration_figure(
+    cpu_usage_vs_error_data: pd.DataFrame,
+    memory_error_data: pd.DataFrame,
+    save: bool = False,
+    save_dir: str = "out/figures",
+    save_name: str = "calibration_effect",
+) -> plt.Figure:
+    """
+    Effect of machine-specific calibration, one vertical pair per run (mean
+    over its repeats) from the default estimate to the calibrated one:
+
+    (a) CPU: error vs. RAPL-pkg-prop against CPU utilization, TDP -> linear
+        fit, all runs in `cpu_usage_vs_error_data`.
+    (b) Memory: error vs. RAPL-ram-prop against requested memory (mean
+        requested concurrent memory / machine memory, the scale behind
+        RAPL-ram-prop), default 0.3725 W/GB -> machine-specific constant
+        (`memory_error_data` from paper_tables.load_memory_error_data; only
+        machines with a RAPL memory domain).
+
+    The plugin's default models are drawn prominently (filled markers) and
+    the calibrated ones recessively (hollow, pale). Layout, fonts and legend style follow
+    plot_estimation_accuracy_overview; the 13-inch canvas is scaled to
+    GigaScience's 170 mm width on save.
+    """
+    fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(13, 7.0))
+    # Not tight_layout(): it doesn't know about the figure-level legend hung
+    # below the axes. Explicit margins instead, reserving space for it.
+    fig.subplots_adjust(left=0.08, right=0.98, bottom=0.36, top=0.91, wspace=0.3)
+
+    _draw_paired_errors(
+        ax_a,
+        _run_means(cpu_usage_vs_error_data, "cpu_utilization_pct"),
+        "TDP",
+        "Linear fit",
+        # No trend lines here: the TDP trend is shown in
+        # plot_estimation_accuracy_overview (b), and the linear-fit error
+        # depends mainly on the reserved share rather than utilization (see
+        # plot_power_model_curves).
+        trends=False,
+        emphasize_default=True,
+        label_parallel=False,
+    )
+    ax_a.set_title("CPU", fontsize=19)
+    ax_a.set_xlabel("CPU utilization [%]", fontsize=18)
+    ax_a.set_ylabel("CPU err. vs. RAPL-pkg-prop [%]", fontsize=18)
+
+    _draw_paired_errors(
+        ax_b,
+        _run_means(memory_error_data, "mem_share_pct"),
+        "Default constant",
+        "Machine-specific constant",
+        trends=False,
+        emphasize_default=True,
+    )
+    machines_b = ", ".join(
+        m.capitalize() for m in sorted(memory_error_data["machine"].unique())
+    )
+    ax_b.set_title(f"Memory ({machines_b})", fontsize=19)
+    ax_b.set_xlabel("Requested memory [%]", fontsize=18)
+    ax_b.set_ylabel("Mem. err. vs. RAPL-ram-prop [%]", fontsize=18)
+    lo, hi = ax_b.get_xlim()
+    ax_b.set_xlim(lo - 0.15 * (hi - lo), hi + 0.15 * (hi - lo))
+
+    # Shared legend below both panels: side-by-side blocks so each group
+    # stays in one column.
+    pipeline_handles, machine_handles = _pipeline_and_machine_handles(
+        pd.concat(
+            [cpu_usage_vs_error_data["pipeline"], memory_error_data["pipeline"]]
+        ).unique()
+    )
+    blocks = [
+        (
+            "Estimate",
+            _default_and_calibrated_handles(
+                "default (TDP / 0.3725 W/GB)",
+                "calibrated (linear fit / machine const.)",
+                emphasize_default=True,
+            ),
+            0.06,
+        ),
+        ("Machine", machine_handles, 0.47),
+        ("Pipeline", pipeline_handles, 0.66),
+    ]
+    for header, handles, x in blocks:
+        leg = fig.legend(
+            handles=[_legend_header(header), *handles],
+            loc="upper left",
+            bbox_to_anchor=(x, 0.22),
+            handlelength=1.2,
+            fontsize=16,
+            frameon=False,
+        )
+        _bold_headers(leg, {header})
+
+    _panel_label(ax_a, "(a)", fontsize=19, dy=1.05)
+    _panel_label(ax_b, "(b)", fontsize=19, dy=1.05)
+
+    if save:
+        _save_fig(fig, save_name, save_dir, max_width_mm=170)
+    return fig
+
+
+# ── Parallel runs: dynamic/idle breakdown of the linear-fit estimate ──────────
+
+
+def plot_parallel_energy_breakdown(
+    data: pd.DataFrame,
+    title: str = "Ramses, nf-core/taxprofiler",
+    save: bool = False,
+    save_dir: str = "out/figures",
+    save_name: str = "parallel_energy_breakdown",
+) -> plt.Figure:
+    """
+    CPU energy of 1-4 concurrent instances: RAPL-pkg-prop (active + the
+    allocated-cores share of idle) next to the linear-fit plugin estimate
+    (dynamic + idle), each bar the mean over the replicates, dots = each
+    replicate's total. Above the plugin bar: its mean percentage error vs.
+    RAPL-pkg-prop (MPE). `data` from paper_tables.load_linear_parallel_breakdown;
+    energies are per batch of N instances.
+    """
+    ALPHA_SCALE = 0.95
+    a = lambda x: x * ALPHA_SCALE  # noqa: E731
+    instances = sorted(data["instances"].unique())
+
+    fig, ax = plt.subplots(figsize=(13, 6.6))
+    bar_groups = [
+        {
+            "label": "RAPL",
+            "color": METHOD_COLOR["RAPL"],
+            "segments": [
+                ("rapl_workflow[Wh]", a(1.00), None),
+                ("rapl_idle_prop[Wh]", a(0.30), None),
+            ],
+        },
+        {
+            "label": "nf-co2footprint (linear fit)",
+            "color": _ORANGE,
+            "segments": [
+                ("plugin_dynamic[Wh]", a(1.00), None),
+                ("plugin_idle[Wh]", a(0.30), None),
+            ],
+        },
+    ]
+    x = _draw_stacked_bars(ax, data, "instances", instances, bar_groups)
+
+    # Plugin bar offset within each group, as computed in _draw_stacked_bars.
+    group_w = 0.72
+    plugin_x = x + group_w / 4
+    err = 100 * (data["energy_consumption CPU[Wh]"] - data["rapl_prop[Wh]"]) / data[
+        "rapl_prop[Wh]"
+    ]
+    mpe = err.groupby(data["instances"]).mean()
+    top = data.groupby("instances")["energy_consumption CPU[Wh]"].max()
+    for xi, n in zip(plugin_x, instances):
+        ax.annotate(
+            f"{mpe[n]:+.0f}%", xy=(xi, top[n]), xytext=(0, 10),
+            textcoords="offset points", ha="center", va="bottom",
+            fontsize=15, color="0.25",
+        )
+
+    ax.set_xticks(x)
+    ax.set_xticklabels([f"{n}×" for n in instances], fontsize=17)
+    ax.set_xlabel("Concurrent instances", fontsize=18)
+    ax.set_ylabel("CPU energy [Wh]", fontsize=18)
+    ax.tick_params(axis="y", labelsize=17)
+    ax.tick_params(axis="x", length=0)
+    ax.margins(y=0.1)
+    ax.set_title(title, fontsize=19)
+
+    def _patch(fc, alpha, lbl):
+        return mpatches.Patch(facecolor=fc, alpha=alpha, label=lbl)
+
+    plugin_header = "nf-co2footprint\n(linear fit)"
+    handles = [
+        _legend_header("RAPL pkg"),
+        _patch(METHOD_COLOR["RAPL"], a(1.00), "  active"),
+        _patch(METHOD_COLOR["RAPL"], a(0.30), "  idle (pkg_prop)"),
+        _legend_header(plugin_header),
+        _patch(_ORANGE, a(1.00), "  dynamic"),
+        _patch(_ORANGE, a(0.30), "  idle"),
+        Line2D(
+            [0], [0], marker="o", linestyle="none", markersize=6,
+            markerfacecolor="0.15", markeredgecolor="none",
+            label="  replicate total",
+        ),
+    ]
+    # Not tight_layout(): it doesn't know about the figure-level legend to
+    # the right of the axes. Explicit margins instead, reserving space for it.
+    fig.subplots_adjust(left=0.09, right=0.68, bottom=0.14, top=0.92)
+    leg = fig.legend(
+        handles=handles,
+        loc="center left",
+        bbox_to_anchor=(0.70, 0.58),
+        handlelength=1.2,
+        fontsize=16,
+        frameon=False,
+    )
+    _bold_headers(leg, {"RAPL pkg", plugin_header})
+    fig.text(
+        0.70 + 0.012, 0.22, "+x%: plugin error vs.\nRAPL-pkg-prop (MPE)",
+        fontsize=15, color="0.25", va="top",
+    )
+
+    if save:
+        _save_fig(fig, save_name, save_dir, max_width_mm=170)
+    return fig
+
+
+# ── nf-co2footprint vs. Ichnos+: idle attribution (two panels) ────────────────
+
+
+def plot_idle_attribution_comparison(
+    model_acc: pd.DataFrame,
+    parallel_errors: pd.DataFrame,
+    machine: str = "ramses",
+    pipeline: str = "rnaseq",
+    runs: list[str] | None = None,
+    version: str = "4.1",
+    base_dir: Path | None = None,
+    ts_dir: Path | None = None,
+    save: bool = False,
+    save_dir: str = "out/figures",
+    save_name: str = "idle_attribution_comparison",
+) -> plt.Figure:
+    """
+    nf-co2footprint vs. Ichnos+: the same fitted linear CPU power model with
+    proportional vs. full-machine idle attribution.
+
+    (a) One single run (`machine` / `pipeline`), CPU energy split into
+        active/dynamic (solid) and idle (light): RAPL-pkg-prop next to
+        nf-co2footprint's linear-fit estimate (idle charged per reserved
+        core), and RAPL-pkg-total next to Ichnos+ (full idle). Same numbers
+        as plot_model_comparison_bars (_compute_single_run_model_data); the
+        label above each estimate is its error vs. its reference.
+    (b) CPU error vs. number of concurrent instances (`parallel_errors` from
+        paper_tables.load_parallel_errors): nf-co2footprint's linear fit vs.
+        RAPL-pkg-prop, replicates as dots, mean ± SD. Ichnos+ (vs.
+        RAPL-pkg-total) assumes exclusive use of the machine: its single
+        instance is drawn like nf-co2footprint, the concurrent instances
+        hollow with a dashed line, as a hypothetical application outside its
+        intended use.
+
+    Colors: measurements gray, nf-co2footprint linear fit orange, Ichnos+
+    purple; 13-inch canvas scaled to 170 mm on save, legend below.
+    """
+    if runs is None:
+        runs = ["standard", "heavy"]
+    if base_dir is None:
+        base_dir = Path("out") / "measurements"
+    if ts_dir is None:
+        ts_dir = Path("dependencies") / "ichnos" / "data" / "ts"
+    ichnos_color = MODEL_COLOR["Ichnos (baseline)"]
+    gray = "0.45"
+
+    row = _compute_single_run_model_data(
+        machine, pipeline, model_acc, runs, version, base_dir, ts_dir, "linear"
+    )
+    fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(13, 7.2))
+    fig.subplots_adjust(left=0.08, right=0.98, bottom=0.36, top=0.9, wspace=0.3)
+
+    # (a) energy decomposition: (reference, estimate) pair per convention
+    bars = [
+        ("RAPL-pkg-\nprop", gray, row["rapl_workflow"], row["rapl_idle_alloc"], None),
+        (
+            "nf-co2-\nfootprint",
+            _ORANGE,
+            row["linear_dynamic_Wh"],
+            row["linear_idle_alloc_Wh"],
+            row["rapl_workflow"] + row["rapl_idle_alloc"],
+        ),
+        ("RAPL-pkg-\ntotal", gray, row["rapl_workflow"], row["rapl_idle_full"], None),
+        (
+            "Ichnos+",
+            ichnos_color,
+            row["linear_dynamic_Wh"],
+            row["linear_idle_full_Wh"],
+            row["rapl_workflow"] + row["rapl_idle_full"],
+        ),
+    ]
+    x = np.array([0, 1, 2.4, 3.4])
+    for xi, (_, color, active, idle, ref) in zip(x, bars):
+        ax_a.bar(xi, active, width=0.8, color=color, alpha=0.95, zorder=2)
+        ax_a.bar(xi, idle, width=0.8, bottom=active, color=color, alpha=0.3, zorder=2)
+        if ref is not None:
+            total = active + idle
+            ax_a.annotate(
+                f"{100 * (total - ref) / ref:+.0f}%".replace("-", "−"),
+                xy=(xi, total), xytext=(0, 4), textcoords="offset points",
+                ha="center", va="bottom", fontsize=16, color="0.15",
+            )
+    ax_a.set_xticks(x)
+    ax_a.set_xticklabels([b[0] for b in bars], fontsize=16)
+    ax_a.tick_params(axis="x", length=0)
+    ax_a.tick_params(axis="y", labelsize=17)
+    ax_a.set_ylabel("CPU energy [Wh]", fontsize=18)
+    ax_a.margins(y=0.12)
+    for x_mid, text in [(0.5, "proportional idle"), (2.9, "full-machine idle")]:
+        ax_a.text(
+            x_mid, 1.0, text, transform=ax_a.get_xaxis_transform(), ha="center",
+            va="bottom", fontsize=16, color="0.3", style="italic",
+        )
+    ax_a.axvline(1.7, color="0.85", linewidth=1.0, zorder=0)
+    ax_a.set_title(
+        f"{machine.capitalize()}, {_pipeline_label(pipeline)}", fontsize=19, pad=30
+    )
+
+    # (b) error vs. concurrent instances
+    rng = np.random.default_rng(42)
+    instances = sorted(parallel_errors["instances"].unique())
+
+    def _series(model, color, offset, ns, hollow):
+        d = parallel_errors[parallel_errors["model"] == model]
+        means = []
+        for n in ns:
+            sub = d.loc[d["instances"] == n, "err_pct"]
+            ax_b.scatter(
+                n + offset + rng.uniform(-0.05, 0.05, len(sub)), sub,
+                facecolors="none" if hollow else color, edgecolors=color,
+                s=45, alpha=0.6, linewidths=1.0 if hollow else 0.6, zorder=3,
+            )
+            ax_b.errorbar(
+                n + offset, sub.mean(), yerr=sub.std(ddof=1), fmt="o", color=color,
+                markerfacecolor="white" if hollow else color,
+                markeredgecolor=color if hollow else "white",
+                elinewidth=1.6, capsize=6, capthick=1.6, markersize=10,
+                markeredgewidth=1.6 if hollow else 1.0, zorder=4,
+            )
+            means.append(sub.mean())
+        return [n + offset for n in ns], means
+
+    lin_x, lin_y = _series("Linear fit", _ORANGE, -0.1, instances, hollow=False)
+    ax_b.plot(lin_x, lin_y, color=_ORANGE, linewidth=1.8, zorder=2)
+    # Ichnos+ is designed for exclusive use of a machine: its single instance
+    # is a real use case, the concurrent instances a hypothetical one.
+    ich_x1, ich_y1 = _series("Ichnos+", ichnos_color, 0.1, instances[:1], hollow=False)
+    ich_xn, ich_yn = _series("Ichnos+", ichnos_color, 0.1, instances[1:], hollow=True)
+    ax_b.plot(ich_x1 + ich_xn, ich_y1 + ich_yn, color=ichnos_color, linewidth=1.6,
+              linestyle="--", zorder=2)
+    _zero_line(ax_b)
+    ax_b.set_xticks(instances)
+    ax_b.set_xticklabels([str(n) for n in instances], fontsize=17)
+    ax_b.tick_params(axis="x", length=0)
+    ax_b.tick_params(axis="y", labelsize=17)
+    ax_b.set_xlabel("Concurrent instances", fontsize=18)
+    ax_b.set_ylabel("CPU err. vs. reference [%]", fontsize=18)
+    ax_b.set_title("Ramses, nf-core/taxprofiler", fontsize=19, pad=30)
+
+    def _patch(color, alpha, label):
+        return mpatches.Patch(facecolor=color, alpha=alpha, label=label)
+
+    blocks = [
+        (
+            "Energy (a)",
+            [_patch("0.45", 0.95, "  active / dynamic"), _patch("0.45", 0.3, "  idle")],
+            0.07,
+        ),
+        (
+            "Estimate vs. reference (a, b)",
+            [
+                Line2D([0], [0], color=_ORANGE, linewidth=1.8, marker="o",
+                       markersize=9, markeredgecolor="white",
+                       label="  nf-co2footprint (linear fit) vs. RAPL-pkg-prop"),
+                Line2D([0], [0], color=ichnos_color, linestyle="none", marker="o",
+                       markersize=9, markeredgecolor="white",
+                       label="  Ichnos+ (linear) vs. RAPL-pkg-total, single instance"),
+                Line2D([0], [0], color=ichnos_color, linewidth=1.6, linestyle="--",
+                       marker="o", markersize=9, markerfacecolor="white",
+                       markeredgecolor=ichnos_color,
+                       label="  Ichnos+, concurrent (outside intended use)"),
+            ],
+            0.32,
+        ),
+    ]
+    for header, handles, x0 in blocks:
+        leg = fig.legend(
+            handles=[_legend_header(header), *handles], loc="upper left",
+            bbox_to_anchor=(x0, 0.2), handlelength=2.0, fontsize=16, frameon=False,
+        )
+        _bold_headers(leg, {header})
+
+    _panel_label(ax_a, "(a)", fontsize=19, dy=1.12)
+    _panel_label(ax_b, "(b)", fontsize=19, dy=1.12)
+
+    if save:
+        _save_fig(fig, save_name, save_dir, max_width_mm=170)
     return fig
