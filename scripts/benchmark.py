@@ -297,7 +297,7 @@ async def main(experiments_path: str, start_time_str: str, password_login: bool)
         # Test connection
         await hello_connect(ssh_pass_cmd, user, address)
 
-        logger.log("Tested connection.", step=True)
+        logger.log("Tested SSH connection.", step=True)
 
         # Prepare recording
         recorder = Recorder(
@@ -307,7 +307,7 @@ async def main(experiments_path: str, start_time_str: str, password_login: bool)
         )
         await recorder.connect_to_meter()
 
-        logger.log("Connected to Recorder.", step=True)
+        logger.log("Connected to Bluetooth Watt Recorder.", step=True)
         logger.log(
             f"Recorder name: {recorder.device_name}, address: {recorder.device_address}",
             step=False,
