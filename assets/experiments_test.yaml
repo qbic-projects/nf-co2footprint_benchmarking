@@ -5,7 +5,7 @@ out_dir: "/home/jcarl/Code/EnergyMeasurements/out"
 server_name: "ramses"
 
 # Bluetooth Watt-Meter (Voltcraft SEM6000)
-device_address: "3BE08343-B278-1677-278E-56C8B01E7446"
+device_address: "BA:00:00:00:04:BC" #"3BE08343-B278-1677-278E-56C8B01E7446"
 
 # Remote settings
 remote_nextflow_home: "/home/{user}"
@@ -30,6 +30,7 @@ general:
   parallel_runs: 1
   retries: 0
   extra_variables: {"NXF_APPTAINER_CACHEDIR": "$HOME/.nextflow/apptainer_cache"}
+  experimental: True
 
 runs:
   - run_name: "demo"
@@ -63,6 +64,390 @@ runs:
     pipeline_runs: [{"name": "taxprofiler", "test_set": "test_full", "revision": "2.0.1"}]
     parallel_runs: 2
     experimental: True
+  
+  - run_name: "taxprofiler-optimized"
+    pipeline_runs: [{"name": "taxprofiler", "test_set": "test_full", "revision": "2.0.1"}]
+    parallel_runs: 1
+    experimental: True
+    config_additions: |
+      process {
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_BUILD' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:MINIMAP2_INDEX' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:FASTQC' {
+            memory = 3.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED' {
+            memory = 2.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED' {
+            memory = 2.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_NONPAREIL' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_CURVE' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI' {
+            memory = 16.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_FILTERING:NANOQ' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_NONPAREILCURVESR' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_SET' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:FASTQC_PROCESSED' {
+            memory = 2.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:MINIMAP2_ALIGN' {
+            memory = 9.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_STATS' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_VIEW' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_FASTQ' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KAIJU_KAIJU' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:CENTRIFUGE_CENTRIFUGE' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:MERGE_RUNS' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:GANON_CLASSIFY' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MOTUS_PREPLONG' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KRAKEN2_KRAKEN2' {
+            memory = 2.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:METAPHLAN_METAPHLAN' {
+            memory = 5.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:METACACHE_QUERY' {
+            memory = 2.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MOTUS_PROFILE' {
+            memory = 8.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KMCP_SEARCH' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MELON' {
+            memory = 9.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:CENTRIFUGE_KREPORT' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KAIJU_KAIJU2TABLE_SINGLE' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KAIJU_KAIJU2KRONA' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:GANON_REPORT' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KRAKENTOOLS_KREPORT2KRONA' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:BRACKEN_BRACKEN' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KMCP_PROFILE' {
+            memory = 2.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MALT_RUN' {
+            memory = 16.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KRAKENUNIQ_PRELOADEDKRAKENUNIQ' {
+            memory = 16.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MEGAN_RMA2INFO_TSV' {
+            memory = 4.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:SYLPH_PROFILE' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KAIJU_KAIJU2TABLE_COMBINED' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:SYLPHTAX_TAXPROF' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:DIAMOND_BLASTX' {
+            memory = 14.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:GANON_TABLE' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KRONA_KTIMPORTTEXT' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:METAPHLAN_MERGEMETAPHLANTABLES' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:BRACKEN_COMBINEBRACKENOUTPUTS' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:TAXPASTA_MERGE' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KRAKENTOOLS_COMBINEKREPORTS_KRAKEN' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KRAKENTOOLS_COMBINEKREPORTS_CENTRIFUGE' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:MOTUS_MERGE' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:SYLPHTAX_MERGE' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:MULTIQC' {
+            memory = 2.GB
+        }
+      }
+  
+  - run_name: "taxprofiler-parallel-3-optimized"
+    pipeline_runs: [{"name": "taxprofiler", "test_set": "test_full", "revision": "2.0.1"}]
+    parallel_runs: 3
+    experimental: True
+    config_additions: |
+      process {
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_BUILD' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:MINIMAP2_INDEX' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:FASTQC' {
+            memory = 3.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED' {
+            memory = 2.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED' {
+            memory = 2.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_NONPAREIL' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_CURVE' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI' {
+            memory = 16.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_FILTERING:NANOQ' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_NONPAREILCURVESR' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_SET' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:FASTQC_PROCESSED' {
+            memory = 2.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:MINIMAP2_ALIGN' {
+            memory = 9.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_STATS' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_VIEW' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_FASTQ' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KAIJU_KAIJU' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:CENTRIFUGE_CENTRIFUGE' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:MERGE_RUNS' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:GANON_CLASSIFY' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MOTUS_PREPLONG' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KRAKEN2_KRAKEN2' {
+            memory = 2.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:METAPHLAN_METAPHLAN' {
+            memory = 5.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:METACACHE_QUERY' {
+            memory = 2.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MOTUS_PROFILE' {
+            memory = 8.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KMCP_SEARCH' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MELON' {
+            memory = 9.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:CENTRIFUGE_KREPORT' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KAIJU_KAIJU2TABLE_SINGLE' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KAIJU_KAIJU2KRONA' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:GANON_REPORT' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KRAKENTOOLS_KREPORT2KRONA' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:BRACKEN_BRACKEN' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KMCP_PROFILE' {
+            memory = 2.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MALT_RUN' {
+            memory = 16.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KRAKENUNIQ_PRELOADEDKRAKENUNIQ' {
+            memory = 16.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MEGAN_RMA2INFO_TSV' {
+            memory = 4.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:SYLPH_PROFILE' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KAIJU_KAIJU2TABLE_COMBINED' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:SYLPHTAX_TAXPROF' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:DIAMOND_BLASTX' {
+            memory = 14.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:GANON_TABLE' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KRONA_KTIMPORTTEXT' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:METAPHLAN_MERGEMETAPHLANTABLES' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:BRACKEN_COMBINEBRACKENOUTPUTS' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:TAXPASTA_MERGE' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KRAKENTOOLS_COMBINEKREPORTS_KRAKEN' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KRAKENTOOLS_COMBINEKREPORTS_CENTRIFUGE' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:MOTUS_MERGE' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:SYLPHTAX_MERGE' {
+            memory = 1.GB
+        }
+        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:MULTIQC' {
+            memory = 2.GB
+        }
+      }
+
+  - run_name: "rnaseq-parallel-3-limited-1"
+    pipeline_runs: [{"name": "rnaseq", "test_set": "test", "revision": "3.23.0"}]
+    parallel_runs: 3
+    experimental: True
+    config_additions: |
+      executor {
+        cpus = 64
+        memory = '125 GB'
+      }
+  - run_name: "rnaseq-parallel-3-limited-2"
+    pipeline_runs: [{"name": "rnaseq", "test_set": "test", "revision": "3.23.0"}]
+    parallel_runs: 3
+    experimental: True
+    config_additions: |
+      executor {
+        cpus = 21
+        memory = '41.3 GB'
+      }
+
+  - run_name: "taxprofiler-parallel-3-limited-1"
+    pipeline_runs: [{"name": "taxprofiler", "test_set": "test_full", "revision": "2.0.1"}]
+    parallel_runs: 3
+    experimental: True
+    config_additions: |
+      executor {
+        cpus = 64
+        memory = '125 GB'
+      }
+  - run_name: "taxprofiler-parallel-3-limited-2"
+    pipeline_runs: [{"name": "taxprofiler", "test_set": "test_full", "revision": "2.0.1"}]
+    parallel_runs: 3
+    experimental: True
+    config_additions: |
+      executor {
+        cpus = 21
+        memory = '41.3 GB'
+      }
 
 #  - run_name: "rnaseq"
 #    pipeline_runs: [{"name": "rnaseq", "test_set": "test", "revision": "3.23.0"}]
