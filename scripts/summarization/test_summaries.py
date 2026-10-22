@@ -42,7 +42,7 @@ def make_wattmeter_file(tmp_path):
 
 def test_summarize_wattmeter(tmp_path):
     path = make_wattmeter_file(tmp_path)
-    df = summarize_wattmeter(str(path), run_name="run1", machine="m1", background_W=1.0)
+    df = summarize_wattmeter(str(path), run_name="run1", machine="m1", background_W=1.0, pipeline="test_pipeline")
     row = df.iloc[0]
 
     assert row["observation_method"] == "Watt-Meter"
