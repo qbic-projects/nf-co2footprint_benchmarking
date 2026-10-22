@@ -376,7 +376,7 @@ class Runner:
             for process in inspection.get("processes"):
                 container = process.get("container", None)
                 if container:
-                    apptainer_cmd = setup_cmd.clone().add( ["apptainer", "pull", "-F", '"docker://{container}"'] )
+                    apptainer_cmd = setup_cmd.clone().add( ["apptainer", "pull", "-F", f"docker://{container}"] )
                     stdout, stderr = await self.execute_remote_command(
                         apptainer_cmd.to_string(), prev_stdout=stdout, prev_stderr=stderr
                     )
@@ -541,7 +541,7 @@ class Runner:
 
         if cores > 0:
             threads_list = await self.get_cpu_list(cores, threads)
-            pipeline_cmd.commands[0] = ["taskset", "-c", ','.join(threads_list)] + pipeline_cmd.commands[0]
+            pipeline_cmd.commands[0] = ["taskset", "--cpu-list", ','.join(threads_list)] + pipeline_cmd.commands[0]
         if rapl_cmd:
             pipeline_cmd.commands[0] = [rapl_cmd, "-o", f"out/rapl_energy_{timestamp}.txt"] + pipeline_cmd.commands[0]
             if "measure_PkgWatt" not in rapl_cmd:

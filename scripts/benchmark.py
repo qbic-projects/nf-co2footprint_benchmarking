@@ -217,6 +217,8 @@ async def run_benchmark(
                 failed_repetitions += 1
                 logger.log(str(e), level="ERROR", verbosity=2)
                 continue
+            if exceptions:
+                failed_repetitions += 1
         if failed_repetitions > 0:
             logger.log(
                 f"There were {failed_repetitions} failed repetitions of {pipeline_run}.\n" +
