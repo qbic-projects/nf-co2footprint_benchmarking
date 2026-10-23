@@ -10,6 +10,7 @@ Run from the repo root with:
 """
 
 import ast
+import io
 import json
 import re
 from pathlib import Path
@@ -276,9 +277,22 @@ def test_saved_table_csvs_are_up_to_date(tables):
     stale = [
         name
         for name, table in fresh.items()
-        if (pt.CSV_DIR / f"{name}.csv").read_text() != table.to_csv(index=False)
+        if not _csv_matches(pt.CSV_DIR / f"{name}.csv", table)
     ]
     assert not stale, f"re-run paper_tables.ipynb; stale CSVs: {stale}"
+
+
+def _csv_matches(path, table):
+    """Whether the saved CSV at path holds the same values as table. Numbers
+    are compared with a tight relative tolerance, since numpy/pandas
+    versions can differ in the last floating-point digit."""
+    saved = pd.read_csv(path)
+    fresh = pd.read_csv(io.StringIO(table.to_csv(index=False)))
+    try:
+        pd.testing.assert_frame_equal(saved, fresh, check_exact=False, rtol=1e-9)
+    except AssertionError:
+        return False
+    return True
 
 
 # ── Calibration figure ──────────────────────────────────────────
