@@ -20,48 +20,83 @@ from typing import Any
 
 import matplotlib.pyplot as plt
 import yaml
+import pandas as pd
 
 DEFAULT_PATTERN = r"co2footprint_data_.*\.json"
 DEFAULT_STATS = ["%cpu", "cpus", "memory", "rss"]
 GB = 10**9
 
 
-def _parse_iso(s: str) -> datetime:
+def _parse_time(s: str) -> datetime:
     """Parse an ISO-8601 timestamp into an aware UTC datetime."""
-    return datetime.fromisoformat(s).astimezone(UTC)
+    if s == "-":
+        s = "0" 
+    
+    x = None
+    try:
+        x = int(s)
+    except ValueError:
+        pass
 
+    if x is not None:
+        x = int(x / 1000)
+        return datetime.fromtimestamp(x).astimezone(UTC)
+    else:
+        return datetime.fromisoformat(s).astimezone(UTC)
 
-def _stat(node: dict[str, Any], key: str) -> float | None:
+def _get_value(entry) -> Any:
+    """Return the value of a dictionary if one is passed with 'value' entry."""
+    if isinstance(entry, dict) and "value" in entry:
+        return entry.get("value")
+    else:
+        return entry
+
+def _stat(node: dict, key: str) -> float | None:
     """Return the numeric value of a resource field, or None if absent."""
-    val = node.get(key)
-    if isinstance(val, dict):
-        val = val.get("value")
+    val = _get_value(node.get(key))
     return float(val) if val is not None else None
 
 
-def collect_tasks(node: dict[str, Any], level: str = "task") -> Generator[dict, None, None]:
+def collect_tasks(node: dict[str, Any], level: str = "task") -> list[dict]:
     """Recursively yield nodes whose workflowLevel matches ``level``."""
     wf = node.get("workflowLevel")
-    if isinstance(wf, dict) and wf.get("value") == level:
-        yield node
+    tasks = []
+    if isinstance(wf, dict) and _get_value(wf) == level:
+        tasks.append(node)
     for child in node.get("hasPart", []):
-        yield from collect_tasks(child, level)
+        tasks += collect_tasks(child, level)
+    
+    return tasks
 
 
-def load_files(run_dir: str, pattern: str) -> list[dict[str, Any]]:
+def search_files(run_dir: str, pattern: str) -> list[str]:
     """Load every JSON file under ``run_dir`` whose name matches ``pattern``."""
     prog = re.compile(pattern)
-    files = []
+    file_paths = []
     for root, _, names in os.walk(run_dir):
         for name in names:
-            if prog.fullmatch(name) and name.endswith(".json"):
-                with open(os.path.join(root, name)) as f:
-                    files.append(json.load(f))
-    return files
+            if prog.fullmatch(name):
+                file_path = os.path.join(root, name)
+                file_paths.append(file_path)
+
+    return file_paths
+
+def load_files(file_paths: list[str]) -> list[pd.DataFrame|dict[str, Any]]:
+    loaded_files = []
+    for file_path in file_paths:
+        if file_path.endswith(".json"):
+            with open(file_path) as f:
+                loaded_files.append(json.load(f))
+        else:
+            loaded_files.append(
+                pd.read_csv(file_path, delimiter=",")
+            )
+
+    return loaded_files
 
 
 def compute_stats(
-    files: list[dict[str, Any]], stats: list[str]
+    files: list[pd.DataFrame|dict[str, Any]], stats: list[str]
 ) -> list[dict[str, Any]]:
     """Build ordered time periods with summed resource utilization.
 
@@ -72,17 +107,20 @@ def compute_stats(
     deltas: dict[datetime, dict[str, float]] = defaultdict(
         lambda: defaultdict(float)
     )
+
     for data in files:
-        for task in collect_tasks(data):
-            start_raw = task.get("start")
-            complete_raw = task.get("complete")
-            if not isinstance(start_raw, dict) or not isinstance(complete_raw, dict):
+        if isinstance(data, pd.DataFrame):
+            tasks = data.to_dict('records')
+        else:
+            tasks = collect_tasks(data)
+
+        for task in tasks:
+            start_raw = _get_value(task.get("start"))
+            complete_raw = _get_value(task.get("complete"))
+            if start_raw is None or complete_raw is None:
                 continue
-            try:
-                start = _parse_iso(start_raw.get("value"))
-                complete = _parse_iso(complete_raw.get("value"))
-            except (ValueError, TypeError):
-                continue
+            start = _parse_time(start_raw)
+            complete = _parse_time(complete_raw)
             for stat in stats:
                 val = _stat(task, stat)
                 if val is None:
@@ -205,8 +243,11 @@ def main(
     run_dir: str, pattern: str, stats: list[str], output_path: str | None,
     pretty_print: bool, figure: str | None,
 ) -> None:
+    if figure is None:
+        figure = os.path.join("out", "figures", "resource_utilization", os.path.basename(run_dir) + ".png")
     """Load provenance files, compute utilization periods, and dump as YAML."""
-    files = load_files(run_dir, pattern)
+    file_paths = search_files(run_dir, pattern)
+    files = load_files(file_paths)
     periods = compute_stats(files, stats)
     if figure and periods:
         title = os.path.basename(os.path.normpath(run_dir))

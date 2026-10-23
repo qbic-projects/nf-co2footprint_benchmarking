@@ -171,11 +171,20 @@ async def run_benchmark(
             if os.path.isdir(pipeline_out):
                 prev_repetitions = round( len([entry for entry in os.listdir(pipeline_out) if entry.endswith(".log")]) / parallel_runs )
                 repetitions = repetitions - prev_repetitions
+
+            # Logging execution schedule
+            logger.log(
+                f"Pipeline run with path {pipeline_out} has {prev_repetitions}/{scheduled_repetitions} repetitions of {parallel_runs} parallel runs."
+            )
             if repetitions < 1:
                 logger.log(
-                    f"Pipeline run with path {pipeline_out} already has {prev_repetitions}/{scheduled_repetitions} repetitions of {parallel_runs} parallel runs. Skipping execution. Move directory to rerun."
+                    "No remaining executions. Move directory, delete runs, or change number of scheduled repetitions to rerun experiment."
                 )
                 continue
+            else:
+                logger.log(
+                    f"Executing remaining {repetitions} runs."
+                )
 
         # Do run and fetch results
         failed_repetitions = 0
