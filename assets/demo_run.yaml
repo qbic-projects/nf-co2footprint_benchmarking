@@ -1,0 +1,36 @@
+# Experiments for benchmarking nf-co2footprint
+testing: False
+version: "RUN_TEST"
+out_dir: "/home/jcarl/Code/EnergyMeasurements/out"
+server_name: "ramses"
+
+# Bluetooth Watt-Meter (Voltcraft SEM6000)
+device_address: "BA:00:00:00:04:BC" #"3BE08343-B278-1677-278E-56C8B01E7446"
+
+# Remote settings
+remote_nextflow_home: "/home/{user}"
+remote_run_dir: "/home/{user}/measurements"
+
+# Background measurements settings
+measure_background: False
+background_name: "idle"
+background_cmd: "perf stat -e power/energy-pkg/,power_core/energy-core/ -o <background_file>.txt sleep 10m"
+
+# Execution environment settings
+containerization: "singularity"
+
+# Experiments:
+general:
+  pipeline_default: {"repo": "nf-core", "test_set": "test", "containerization": "apptainer"}
+  pipeline_runs: [{"name": "demo", "revision": "1.2.0"}]
+  
+  pull_state: "pull"
+  repetitions: 1
+  rapl_cmd: "perf stat -e power/energy-pkg/,power_core/energy-core/" # ./measure_PkgWatt.sh
+  parallel_runs: 1
+  retries: 0
+  extra_variables: {"NXF_APPTAINER_CACHEDIR": "$HOME/.nextflow/apptainer_cache"}
+
+runs:
+  - run_name: "demo"
+    experimental: True

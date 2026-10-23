@@ -32,7 +32,6 @@ from scripts.helpers.helper import (
     read_yaml,
 )
 from scripts.logging.logging import logger
-from scripts.logging.metadata import Metadata_Recorder
 from scripts.measurement.measuring import Runner as Measurement_Runner
 from scripts.measurement.measuring import (
     modify_plugin_usage,
@@ -52,8 +51,6 @@ parser.add_argument(
     action="store_true",
     help="Whether to use sshpass with a password for access to the server. If not set, another login method (pubkey) without password is assumed.",
 )
-
-metadata_recorder = Metadata_Recorder()
 
 
 # Helpers
@@ -105,7 +102,7 @@ async def measure_background(
 
         if outfile:
             machine_pipeline_runner.fetch_remote_files(
-                join(machine_out_dir, background_name), outfile
+                join(machine_out_dir, background_name), [outfile]
             )
             machine_pipeline_runner.clean_remote_files(outfile)
             background_files.append(join(machine_out_dir, background_name, outfile))
@@ -136,7 +133,7 @@ async def run_benchmark(
     extra_variables: dict[str, str] | None = None,
     config_additions: str = "",
     rapl_cmd: str = "perf stat -e power/energy-pkg/,power/energy-cores/,power/energy-ram/",
-    retries: int = 1,
+    retries: int = 0,
     force: bool = False,
     experimental: bool = False,
 ) -> tuple[str, list[str]]:
@@ -160,23 +157,29 @@ async def run_benchmark(
 
     export_paths = []
     run_out_dir = join(machine_out_dir, run_version, run_name)
+    scheduled_repetitions = repetitions
     for pipeline_run in pipeline_runs:
         # Incorporate defaults into run
         pipeline_run = pipeline_default | pipeline_run
 
         pipeline_out = join(run_out_dir, "pipelines", pipeline_run["name"])
-        prev_repetitions = round( len([entry for entry in os.listdir(pipeline_out) if entry.endswith(".log")]) / parallel_runs )
+
+        # Determine previous repetitions and remaining runs
+        repetitions = scheduled_repetitions
         if not force:
-            repetitions = repetitions - prev_repetitions
-        
-        if repetitions < 1:
-            logger.log(
-                f"Pipeline run with path {pipeline_out} already has {prev_repetitions} repetitions of {parallel_runs} parallel runs. Skipping execution. Move directory to rerun."
-            )
-            continue
+            prev_repetitions = 0
+            if os.path.isdir(pipeline_out):
+                prev_repetitions = round( len([entry for entry in os.listdir(pipeline_out) if entry.endswith(".log")]) / parallel_runs )
+                repetitions = repetitions - prev_repetitions
+            if repetitions < 1:
+                logger.log(
+                    f"Pipeline run with path {pipeline_out} already has {prev_repetitions}/{scheduled_repetitions} repetitions of {parallel_runs} parallel runs. Skipping execution. Move directory to rerun."
+                )
+                continue
 
         # Do run and fetch results
         failed_repetitions = 0
+        all_exceptions = []
         for i in tqdm(range(repetitions), "Recording runs"):
             timestamp = datetime.now()
             timestamps = [
@@ -186,7 +189,8 @@ async def run_benchmark(
             try:
                 (
                     export_path,
-                    fetch_glob,
+                    fetch_globs,
+                    exceptions
                 ) = await machine_pipeline_runner.measure_pipeline(
                     pipeline_run,
                     remote_run_dir,
@@ -206,15 +210,19 @@ async def run_benchmark(
                 )
                 export_paths.append(export_path)
                 machine_pipeline_runner.fetch_remote_files(
-                    join(run_out_dir, "pipelines", pipeline_run["name"]), fetch_glob
+                    join(run_out_dir, "pipelines", pipeline_run["name"]), fetch_globs
                 )
+                all_exceptions += exceptions
             except Exception as e:
                 failed_repetitions += 1
                 logger.log(str(e), level="ERROR", verbosity=2)
                 continue
+            if exceptions:
+                failed_repetitions += 1
         if failed_repetitions > 0:
             logger.log(
-                f"There were {failed_repetitions} failed repetitions of {pipeline_run}"
+                f"There were {failed_repetitions} failed repetitions of {pipeline_run}.\n" +
+                f"The following errors were reported: {'\n'.join([str(e) for e in all_exceptions])}"
             )
 
     return run_out_dir, export_paths
@@ -250,7 +258,9 @@ async def main(experiments_path: str, start_time_str: str, password_login: bool)
                 or subprocess.check_output(["which", "sshpass"]).strip().decode()
             )
             ssh_pass_cmd = [ssh_pass_path, "-p", password]
+            ssh_key_path = None
         else:
+            ssh_key_path = get_env_var("BENCHMARKING_SSH_KEY_PATH", env) or input("SSH key_id:")
             password = None
             ssh_pass_cmd = []
 
@@ -258,8 +268,9 @@ async def main(experiments_path: str, start_time_str: str, password_login: bool)
         wait_until(start_time_str)
 
         # Define experiment options
+        experiment_config = read_yaml(experiments_path)
         experiment_options = format_dict(
-            read_yaml(experiments_path),
+            experiment_config,
             {"address": address, "user": user, "password": password},
         )
         experiment_options = put_if_absent(
@@ -276,9 +287,6 @@ async def main(experiments_path: str, start_time_str: str, password_login: bool)
             ),
         )
 
-        metadata_recorder.set_path(
-            join(experiment_options["out_dir"], f"metadata_{timestamp}.tsv")
-        )
         logger.set_path(join(experiment_options["out_dir"], "benchmarking.log"))
         logger.log("Defined environment.", step=True)
         logger.log(
@@ -291,7 +299,7 @@ async def main(experiments_path: str, start_time_str: str, password_login: bool)
         # Test connection
         await hello_connect(ssh_pass_cmd, user, address)
 
-        logger.log("Tested connection.", step=True)
+        logger.log("Tested SSH connection.", step=True)
 
         # Prepare recording
         recorder = Recorder(
@@ -301,7 +309,7 @@ async def main(experiments_path: str, start_time_str: str, password_login: bool)
         )
         await recorder.connect_to_meter()
 
-        logger.log("Connected to Recorder.", step=True)
+        logger.log("Connected to Bluetooth Watt Recorder.", step=True)
         logger.log(
             f"Recorder name: {recorder.device_name}, address: {recorder.device_address}",
             step=False,
@@ -310,7 +318,7 @@ async def main(experiments_path: str, start_time_str: str, password_login: bool)
         )
 
         machine_pipeline_runner = Measurement_Runner(
-            recorder, user, address, ssh_pass_cmd
+            recorder, user, address, password, ssh_key_path, ssh_pass_cmd
         )
 
         logger.log("Defined pipeline runner.", step=True)
@@ -333,7 +341,6 @@ async def main(experiments_path: str, start_time_str: str, password_login: bool)
                 testing=experiment_options.get("testing"),
             )
 
-        metadata_recorder.record(step, True, {"background_files": background_files})
         logger.log("Measured background.", step=True)
         logger.log(
             f"Background files: {background_files}",
@@ -397,11 +404,6 @@ async def main(experiments_path: str, start_time_str: str, password_login: bool)
                                 **run_options,
                             )
 
-                            metadata_recorder.record(
-                                step,
-                                True,
-                                {"run_dir": run_dir, "export_paths": export_paths},
-                            )
                             logger.log("Ran pipelines.", step=True)
                             logger.log(
                                 f"Pipeline runs: {run_options.get('pipeline_runs')}",
@@ -453,7 +455,6 @@ async def main(experiments_path: str, start_time_str: str, password_login: bool)
                             )
                             ichnos_runner.calculate_emissions(run_dir, verbose=False)
 
-                            metadata_recorder.record(step, True, {"run_dir": run_dir})
                             logger.log("Estimated with Ichnos+.", step=True)
                             logger.log(
                                 f"Ichnos+ estimations calculated for {run_dir}",
@@ -472,9 +473,6 @@ async def main(experiments_path: str, start_time_str: str, password_login: bool)
                                 )
                             )
 
-                            metadata_recorder.record(
-                                step, True, {"summary_dir": summary_dir}
-                            )
                             logger.log("Summarized pipeline.", step=True)
                             logger.log(
                                 f"Summary directory: {summary_dir}",
@@ -489,7 +487,6 @@ async def main(experiments_path: str, start_time_str: str, password_login: bool)
                             )
                             plot_summary_box_arrows(summary_dir)
 
-                            metadata_recorder.record(step, True)
                             logger.log("Added plot.", step=True)
 
             except Exception:
@@ -506,7 +503,7 @@ async def main(experiments_path: str, start_time_str: str, password_login: bool)
 
         logger.log("✅ Experiment finished.")
     except Exception as e:
-        metadata_recorder.record(step, False, {})
+        logger.log(str(e))
         raise e
 
 

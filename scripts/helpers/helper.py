@@ -12,6 +12,7 @@ def get_bechmark_config(env_path: str = ".env") -> dict[str, str]:
     benchmark_config["server_name"] = env.get("BENCHMARKING_NAME") or "benchmarking"
     benchmark_config["address"] = env.get("BENCHMARKING_ADDRESS") or input("Address:")
     benchmark_config["user"] = env.get("BENCHMARKING_USER") or input("Username:")
+    benchmark_config["ssh_key_path"] = env.get("BENCHMARKING_SSH_KEY_PATH") or input("SSH key_id:")
     benchmark_config["password"] = env.get("BENCHMARKING_PASSWORD") or getpass.getpass()
     benchmark_config["out_dir"] = env.get("BENCHMARKING_OUT") or os.path.join(
         os.environ["HOME"], "EnergyMeasurements", "out"
@@ -62,7 +63,10 @@ def format_dict(mapping, replacements: dict):
         for i, item in enumerate(mapping):
             mapping[i] = format_dict(item, replacements)
     elif isinstance(mapping, str):
-        mapping = mapping.format(**replacements)
+        try:
+            mapping = mapping.format(**replacements)
+        except KeyError:
+            pass
     return mapping
 
 

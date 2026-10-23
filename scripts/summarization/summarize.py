@@ -278,22 +278,6 @@ def time_specific_usage(
 
 
 # --- Timestamp / path helpers ------------------------------------------------
-def get_wattmeter_pipeline_name(path: str) -> str:
-    """
-    Extract the pipeline name from a wattmeter measurement path.
-    """
-    parts = os.path.normpath(path).split(os.sep)
-    if "pipelines" in parts:
-        pipeline_idx = parts.index("pipelines") + 1
-        if pipeline_idx < len(parts):
-            return parts[pipeline_idx]
-
-    filename = os.path.basename(path).removesuffix(".tsv")
-    if filename.startswith("wattmeter_"):
-        return filename.removeprefix("wattmeter_").rsplit("_", 2)[0]
-
-    return filename.split("_")[0]
-
 
 def to_local_timestamp(timestamp: str) -> pd.Timestamp:
     """
@@ -309,7 +293,7 @@ def to_local_timestamp(timestamp: str) -> pd.Timestamp:
 
 # --- Single-file summary methods --------------------------------------------
 def summarize_wattmeter(
-    path: str, run_name: str = "", machine: str = "", background_W: float = 0.0
+    path: str, run_name: str = "", machine: str = "", background_W: float = 0.0, pipeline: str | None = None
 ) -> pd.DataFrame:
     """
     Summarize one measurement TSV by computing runtime and energy statistics.
@@ -336,7 +320,7 @@ def summarize_wattmeter(
         "observation_method": "Watt-Meter",
         "run": run_name,
         "machine": machine,
-        "pipeline": get_wattmeter_pipeline_name(path),
+        "pipeline": pipeline,
         "timestamp": to_local_timestamp(df["timestamp"][0]),
         "runtime[s]": 0,
         "energy_consumption[Wh]": df["energy_consumption[W]"].sum()
@@ -1299,7 +1283,7 @@ def summarize_run_summary_tables(
         # e.g. "session_post_run_linear_fit" reuses the plain "session" summarizer.
         summarize_by_prefix: dict[str, Callable[[str], pd.DataFrame]] = {
             "wattmeter": lambda p: summarize_wattmeter(
-                p, run_name, machine, background_W
+                p, run_name, machine, background_W, pipeline=pipeline
             ),
             "plugin": lambda p, pipeline=pipeline: summarize_co2trace(
                 p, run_name, machine, pipeline=pipeline

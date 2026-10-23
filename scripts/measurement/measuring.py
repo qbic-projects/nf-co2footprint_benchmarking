@@ -7,7 +7,12 @@ import re
 import subprocess
 from datetime import datetime, timedelta
 
+from paramiko import SSHClient
+import paramiko
+from scp import SCPClient, SCPException
 from bleak import BleakScanner
+from nbconvert import export
+from scripts.helpers.command import BashCommand
 from spb012ble.device import DeviceNotFound, Mode, VoltcraftSEM6000
 
 from scripts.logging.logging import logger
@@ -61,7 +66,7 @@ async def record_measurements(
     meter: VoltcraftSEM6000,
     duration: str,
     interval: float = 0.5,
-    export_path: str = "../out/measurments.tsv",
+    export_path: str = "../out/measurements.tsv",
 ) -> str:
     """
     Record measurements from the meter for a specified duration.
@@ -74,6 +79,11 @@ async def record_measurements(
         String of export path.
     """
     # Parse duration string
+    logger.log(
+        f"Recording Wattmeter measurements at {export_path}",
+        level="DEBUG",
+        verbosity=0,
+    )
     pattern = re.compile(r"((?P<hours>\d+)h)?((?P<minutes>\d+)m)?((?P<seconds>\d+)s)?")
     match = pattern.fullmatch(duration)
     if not match:
@@ -177,11 +187,13 @@ def modify_plugin_usage(config: str, use_plugin: bool = True):
 
 class Runner:
     def __init__(
-        self, recorder: Recorder, user: str, address: str, ssh_pass: list[str]
+        self, recorder: Recorder, user: str, address: str, password: str|None, ssh_key_path: str|None, ssh_pass: list[str]
     ) -> None:
         self.recorder = recorder
         self.user = user
         self.address = address
+        self.password = password
+        self.ssh_key_path = ssh_key_path
         self.ssh_pass = ssh_pass
         self.ssh_cmd = ssh_pass + ["ssh", f"{user}@{address}"]
 
@@ -234,11 +246,13 @@ class Runner:
 
     async def execute_remote_command(
         self,
-        command: str,
+        command: str|BashCommand,
         input: str | None = None,
         prev_stdout: str = "",
         prev_stderr: str = "",
     ) -> tuple[str, str]:
+        if isinstance(command, BashCommand):
+            command = command.to_string()
         logger.log(f"Executing remote command: {command}", level="DEBUG", verbosity=0)
         exec_cmd = self.ssh_cmd + [command]
         process = await asyncio.create_subprocess_exec(
@@ -281,49 +295,58 @@ class Runner:
         Configure the remote run directory to suit the needs for the run.
         """
         # Commands
-        setup_cmd = f'mkdir -p {remote_run_dir}; cd {remote_run_dir}; export PATH="{remote_nextflow_home}:$PATH"; '
-        clean_cmd = (
-            setup_cmd
-            + "nextflow log -q | while IFS= read -r run_name; do "
-            + "nextflow clean -quiet -force -keep-logs $run_name; "
-            + "line=$(cat .nextflow/history | grep $run_name); "
-            + 'history=$(sed "/$line/d" .nextflow/history); '
-            + "echo $history >| .nextflow/history; "
-            + "echo $line >> .nextflow/history.bak; "
-            + "done"
+        setup_cmd = BashCommand(
+            [
+                ["mkdir", "-p", remote_run_dir],
+                ["cd", remote_run_dir],
+                ["export", f'PATH="{remote_nextflow_home}:$PATH"']
+            ]
         )
-        pull_cmd = (
-            setup_cmd
-            + f"nextflow pull {pipeline['repo']}/{pipeline['name']} -r {pipeline['revision']}"
+
+        clean_cmd = setup_cmd.clone().add(
+            [
+                ["nextflow", "log", "-q", "|", "while", "IFS=", "read", "-r", "run_name"],
+                ["do", "nextflow", "clean", "-quiet", "-force", "-keep-logs", "$run_name"],
+                ["line=$(cat .nextflow/history | grep $run_name)"],
+                ['history=$(sed "/$line/d" .nextflow/history)'],
+                ["echo $history >| .nextflow/history"],
+                ["echo $line >> .nextflow/history.bak"],
+                ["done"]
+            ]
         )
-        inspect_cmd = (
-            setup_cmd
-            + f"nextflow inspect -concretize -ignore-errors {pipeline['repo']}/{pipeline['name']} -r {pipeline['revision']} -format json"
+
+        pull_cmd = setup_cmd.clone().add(
+            [ ["nextflow", "pull", f"{pipeline['repo']}/{pipeline['name']}", "-r"] ],
         )
-        drop_cmd = setup_cmd + f"nextflow drop {pipeline['repo']}/{pipeline['name']}"
-        config_cmd = (
-            setup_cmd
-            + f"mkdir -p {remote_run_dir}/configs; cat > {remote_run_dir}/configs/{config_name}"
-        )
-        turbostat_cmd = (
-            setup_cmd
-            + f"cat > {remote_run_dir}/measure_PkgWatt.sh; chmod +x {remote_run_dir}/measure_PkgWatt.sh"
-        )
-        out_dir_cmd = setup_cmd + f"mkdir -p {out_dir}"
+        pull_cmd.options = {"-r": pipeline['revision']}
+
+        inspect_cmd = setup_cmd.clone().add( ["nextflow", "inspect", "-concretize", "-ignore-errors", f"{pipeline['repo']}/{pipeline['name']}", "-r", "-format", "json"])           
+        inspect_cmd.options = {"-r": pipeline['revision']}
+
+        drop_cmd = setup_cmd.clone().add(["nextflow", "drop", f"{pipeline['repo']}/{pipeline['name']}"])
+
+        config_cmd = setup_cmd.clone().add( [
+            ["mkdir", "-p", f"{remote_run_dir}/configs"],
+            ["cat", ">", f"{remote_run_dir}/configs/{config_name}"]
+        ] )
+        turbostat_cmd = setup_cmd.clone().add( [
+            ["cat", ">", f"{remote_run_dir}/measure_PkgWatt.sh"], ["chmod", "+x", f"{remote_run_dir}/measure_PkgWatt.sh"]
+        ] )
+        out_dir_cmd = setup_cmd.clone().add( ["mkdir", "-p", out_dir] )
 
         # Collection of executed commands
         stdout, stderr = "", ""
         if clean_start:
             stdout, stderr = await self.execute_remote_command(
-                clean_cmd, prev_stdout=stdout, prev_stderr=stderr
+                clean_cmd.to_string(), prev_stdout=stdout, prev_stderr=stderr
             )
         if "pull" in pull_state:
             stdout, stderr = await self.execute_remote_command(
-                pull_cmd, prev_stdout=stdout, prev_stderr=stderr
+                pull_cmd.to_string(), prev_stdout=stdout, prev_stderr=stderr
             )
         if "inspect" in pull_state:
             stdout, stderr = await self.execute_remote_command(
-                inspect_cmd, prev_stdout=stdout, prev_stderr=stderr
+                inspect_cmd.to_string(), prev_stdout=stdout, prev_stderr=stderr
             )
             json_string = ""
             try:
@@ -353,11 +376,9 @@ class Runner:
             for process in inspection.get("processes"):
                 container = process.get("container", None)
                 if container:
-                    apptainer_cmd = (
-                        setup_cmd + f'apptainer pull -F "docker://{container}"'
-                    )
+                    apptainer_cmd = setup_cmd.clone().add( ["apptainer", "pull", "-F", f"docker://{container}"] )
                     stdout, stderr = await self.execute_remote_command(
-                        apptainer_cmd, prev_stdout=stdout, prev_stderr=stderr
+                        apptainer_cmd.to_string(), prev_stdout=stdout, prev_stderr=stderr
                     )
                 else:
                     logger.log(
@@ -367,19 +388,19 @@ class Runner:
                     )
         if "drop" in pull_state:
             stdout, stderr = await self.execute_remote_command(
-                drop_cmd, prev_stdout=stdout, prev_stderr=stderr
+                drop_cmd.to_string(), prev_stdout=stdout, prev_stderr=stderr
             )
         if config is not None:
             stdout, stderr = await self.execute_remote_command(
-                config_cmd, input=config, prev_stdout=stdout, prev_stderr=stderr
+                config_cmd.to_string(), input=config, prev_stdout=stdout, prev_stderr=stderr
             )
         if turbostat:
             stdout, stderr = await self.execute_remote_command(
-                turbostat_cmd, input=turbostat, prev_stdout=stdout, prev_stderr=stderr
+                turbostat_cmd.to_string(), input=turbostat, prev_stdout=stdout, prev_stderr=stderr
             )
         if out_dir:
             stdout, stderr = await self.execute_remote_command(
-                out_dir_cmd, prev_stdout=stdout, prev_stderr=stderr
+                out_dir_cmd.to_string(), prev_stdout=stdout, prev_stderr=stderr
             )
 
         return stdout, stderr
@@ -501,20 +522,28 @@ class Runner:
         )
 
         # Define file names
-        record_name = f"{pipeline['name']}_{timestamp}"
-        config_name = f"{record_name}.config"
-        export_path = os.path.join(export_dir, f"wattmeter_{record_name}.tsv")
+        config_name = f"config_{timestamp}.config"
+        export_path = os.path.join(export_dir, f"wattmeter_{timestamp}.tsv")
 
         # Define commands
         nextflow_cmd = "nextflow_experimental" if experimental else "nextflow"
-        pipeline_cmd = f"{nextflow_cmd} -log out/{record_name}.log run {pipeline['repo']}/{pipeline['name']} -r {pipeline['revision']} -profile {pipeline['test_set']},{pipeline['containerization']} --outdir out -c configs/{config_name}"
+        pipeline_cmd = BashCommand(
+            [
+                [nextflow_cmd, "-log", "run", f"{pipeline['repo']}/{pipeline['name']}", "-r", "-profile", "-c", "--outdir", "out"]
+            ],
+            {
+                "-log": f"out/pipeline_info/log_{timestamp}.log",
+                "-r": pipeline['revision'],
+                "-profile": ','.join( [pipeline['test_set'], pipeline['containerization']] ),
+                "-c": f"configs/{config_name}",
+            }
+        )
+
         if cores > 0:
             threads_list = await self.get_cpu_list(cores, threads)
-            pipeline_cmd = f"taskset -c {','.join(threads_list)} " + pipeline_cmd
+            pipeline_cmd.commands[0] = ["taskset", "--cpu-list", ','.join(threads_list)] + pipeline_cmd.commands[0]
         if rapl_cmd:
-            pipeline_cmd = (
-                f"{rapl_cmd} -o out/rapl_energy_{timestamp}.txt " + pipeline_cmd
-            )
+            pipeline_cmd.commands[0] = [rapl_cmd, "-o", f"out/rapl_energy_{timestamp}.txt"] + pipeline_cmd.commands[0]
             if "measure_PkgWatt" not in rapl_cmd:
                 turbostat = None
 
@@ -524,7 +553,7 @@ class Runner:
             [
                 f"cd {remote_run_dir}",
                 *exports,
-                pipeline_cmd,
+                pipeline_cmd.to_string(),
                 "exit",
             ]
         )
@@ -546,11 +575,11 @@ class Runner:
             turbostat,
         )
 
-        logger.log(f"\nExecuting {pipeline_cmd} on remote.")
+        logger.log(f"\nExecuting {pipeline_cmd.to_string()} on remote.")
         # Start recording energy in the background for up to 48 hours
         measure_task = asyncio.create_task(
             self.recorder.record_measurements(
-                record_name=record_name,
+                record_name=timestamp,
                 duration="48h",
                 interval=0.5,
                 export_path=export_path,
@@ -558,12 +587,12 @@ class Runner:
         )
         try:
             # Enable recording and execute the pipeline command
-            self.recorder.start(record_name)
+            self.recorder.start(timestamp)
 
             await self.execute_remote_command(command)
 
             # Stop recording as soon as the pipeline ends
-            self.recorder.stop(record_name)
+            self.recorder.stop(timestamp)
 
             # Wait until energy recording finishes and reset the flag
             exported_path = await measure_task
@@ -591,7 +620,7 @@ class Runner:
         timestamps: list[str] | None = None,
         experimental: bool = False,
         extra_variables: dict[str, str] | None = None,
-    ):
+    ) -> tuple[str, list, list]:
         """
         Launch pipline on a remote server and record power/energy usage until it finishes. Can launch multiple parallel instances of the same workflow.
 
@@ -621,22 +650,29 @@ class Runner:
             timestamps = [datetime.now().strftime("%Y-%m-%d_%H-%M-%S")]
         if extra_variables is None:
             extra_variables = {}
-        try:
-            # Prepare a local file path for energy measurements
-            export_dir = os.path.join(local_target_dir, "pipelines", pipeline["name"])
-            os.makedirs(export_dir, exist_ok=True)
 
-            file_globs: list[str] = []
+        # Prepare a local file path for energy measurements
+        export_dir = os.path.join(local_target_dir, "pipelines", pipeline["name"])
+        os.makedirs(export_dir, exist_ok=True)
+
+        file_globs: list[str] = []
+        exceptions = []
+        try:
+            
             futures: list = []
             for timestamp in timestamps:
+
                 # Define glob requests that should fetch the correct result files
                 file_globs.append(f"pipeline_info/execution_trace_{timestamp}*")
-                file_globs.append(f"*{timestamp}.log")
+                file_globs.append(f"pipeline_info/log_{timestamp}.log")
                 if "id 'nf-co2footprint" in config:
                     file_globs.append(f"pipeline_info/co2footprint_trace_{timestamp}*")
                     file_globs.append(f"pipeline_info/co2footprint_data_{timestamp}*")
+                    file_globs.append(f"pipeline_info/co2footprint_report_{timestamp}*")
                 if rapl_cmd:
                     file_globs.append(f"rapl_energy_{timestamp}*")
+
+                # Execute pipeline
                 futures.append(
                     self.execute_pipeline_run(
                         pipeline,
@@ -659,14 +695,15 @@ class Runner:
             # Parallel execution of pipelines
             await asyncio.gather(*futures)
 
-        except Exception as e:
+        except Exception as exception:
+            exceptions.append(exception)
             # Retry if pipeline fails
             if retries > 0:
                 logger.log(
-                    f"Pipeline run failed with exception `{e!s}`, retrying in 10 min.",
+                    f"Pipeline run failed with exception `{exception!s}`, retrying in 1 min.",
                     level="ERROR",
                 )
-                await asyncio.sleep(10 * 60)
+                await asyncio.sleep(60)
                 return await self.measure_pipeline(
                     pipeline,
                     remote_run_dir,
@@ -684,16 +721,15 @@ class Runner:
                     experimental,
                     extra_variables
                 )
-            else:
-                raise e
+        
+        fetch_globs = [f"{remote_run_dir}/out/{file_glob}" for file_glob in file_globs]
 
-        fetch_glob = f"{remote_run_dir}/out/" + "{" + ",".join(file_globs) + "}"
-        return export_dir, fetch_glob
+        return export_dir, fetch_globs, exceptions
 
     def fetch_remote_files(
         self,
         target_dir: str,
-        fetch_glob: str,
+        fetch_globs: list[str],
     ):
         """
         Copy nf-co2footprint trace files and Nextflow execution trace files
@@ -703,7 +739,7 @@ class Runner:
             target_dir: Local directory on your machine where the copied
                 files will be stored.
             pipeline: Dict with at least key 'name' to locate and name results locally.
-            fetch_glob: Glob expression to search for remote files,
+            fetch_globs: Glob expressions to search for remote files,
                 e.g. "/home-link/<user>/measurements/*trace_file*".
 
         Raises:
@@ -711,24 +747,27 @@ class Runner:
         """
         os.makedirs(target_dir, exist_ok=True)
 
-        process = subprocess.Popen(
-            self.ssh_pass
-            + [
-                "rsync",
-                "-q",
-                "-au",
-                f"{self.user}@{self.address}:{fetch_glob}",
-                target_dir,
-            ]
-        )
-        process.wait()
+        with SSHClient() as ssh:
+            ssh.load_system_host_keys()
+            ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+            ssh.connect(hostname=self.address, username=self.user, password=self.password, key_filename=self.ssh_key_path)
 
-        if process.returncode != 0:
-            raise RuntimeError(
-                f"rsync failed for glob '{fetch_glob}' (exit code {process.returncode})"
+            transport = ssh.get_transport()
+            assert transport is not None
+            with SCPClient(transport, sanitize=lambda x: x) as scp:
+                failed_globs = []
+                for fetch_glob in fetch_globs:
+                    try:
+                        scp.get(fetch_glob, target_dir)
+                    except SCPException:
+                        failed_globs.append(fetch_glob)
+
+        if failed_globs:
+            logger.log(
+                f"Fetching failed for the following globs: {failed_globs}",
+                level="ERROR"
             )
 
-        # No explicit return → returns None on success
 
     def clean_remote_files(self, delete_glob: str):
         """
