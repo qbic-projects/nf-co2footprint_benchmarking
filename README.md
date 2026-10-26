@@ -36,6 +36,7 @@ The following measurement versions are retained in
 | Ramses | `4.3`, `4.4` | `heavy` (rnaseq) | Runs used for Application Case |
 | Firefly | `4.2` | `standard` | Workflow accuracy, machine-specific calibration |
 | Firefly | `4.3` | `standard` | Head-node overhead analysis |
+| Ramses | `4.9` | `standard`, `<pipeline>-memory-optimized`, `<pipeline>-memory-optimized-parallel-N` | Newer Nextflow/plugin versions with memory-optimized and parallel runs |
 
 `standard` runs cover the `demo`, `detaxizer`, and `taxprofiler` pipelines;
 `heavy` runs the larger `rnaseq` pipeline; `parallel-N` runs N concurrent
@@ -58,6 +59,31 @@ retried by Nextflow (`status=FAILED`, exit 137); the retry completed
 normally, but the failed attempt's wasted runtime/CPU/memory is excluded
 from `summary_execution_trace_runs.tsv` (see `summarize_execution_trace` /
 `load_raw_execution_traces`, which both drop `FAILED` rows).
+
+**`4.9` (Ramses, 14–19 Oct 2026):** run with Nextflow `26.10.0` and
+nf-co2footprint `1.4.1` (all earlier versions used `1.2.1` or `1.4.0`), on
+taxprofiler `2.0.1`, detaxizer `1.3.0` and rnaseq `3.23.0`; experiment
+definition in `assets/4.9.yaml`. `standard` holds 6 taxprofiler replicates and
+one detaxizer and one rnaseq run. The `*-memory-optimized` runs set a reduced
+memory request per process (whole GB, in the format of the HTML report's
+memory recommendation) and limit the executor to 64 CPUs / 125 GB;
+`*-memory-optimized-parallel-N` run N such instances concurrently. Like `4.3`, `4.4` and `4.6`, `4.9` reuses the idle
+(background) measurements from 5 June 2026. The completed runs are
+`standard`, `taxprofiler-memory-optimized` (+ `parallel-2/3/4`) and
+`rnaseq-memory-optimized` (+ `parallel-2`). `out/figures/resource_utilization/`
+holds per-run CPU/memory utilization plots, made with
+`scripts/evaluation/resource_stats.py`.
+
+### Failed runs (`out/bak/`)
+
+Failed or incomplete runs are kept in `out/bak/<machine>/<version>/`, outside
+`out/measurements/`, so that summaries and analyses skip them:
+
+| Location | Content |
+|---|---|
+| `out/bak/ramses/4.6/parallel-3`, `parallel-4` | Erroneous instances of the `4.6` parallel runs (29 Aug 2026), moved out of `out/measurements/ramses/4.6/` on 1 Sep 2026 |
+| `out/bak/ramses/4.9/rnaseq-memory-optimized-parallel-3`, `-parallel-4` | Incomplete: fewer execution traces than Wattmeter files (2 of 3, 1 of 8), failed `STAR_ALIGN_IGENOMES` tasks |
+| `out/bak/ramses/4.9/detaxizer-memory-optimized` (+ `-parallel-2`) | Failed: only Wattmeter files (a single reading for the single run), no traces or plugin output |
 
 ### Provenance
 
