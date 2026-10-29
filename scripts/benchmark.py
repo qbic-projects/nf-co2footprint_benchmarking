@@ -452,6 +452,14 @@ async def main(experiments_path: str, start_time_str: str, password_login: bool)
                                 verbosity=0,
                             )
 
+                            # Sanity checking after run; must never abort the run
+                            try:
+                                sanity_report(run_dir)
+                            except Exception:  # noqa: BLE001
+                                logger.log(
+                                    traceback.format_exc(), level="WARNING", verbosity=2
+                                )
+
                         case "ichnos":
                             assert run_dir, (
                                 "Parameter `run_dir` needs to be given when Ichnos+ is started without prior pipeline run."
@@ -505,10 +513,6 @@ async def main(experiments_path: str, start_time_str: str, password_login: bool)
                     "Run options: " + str(run_options), level="DEBUG", verbosity=0
                 )
                 continue
-
-            # Log-only: a failed check must never abort the experiment.
-            if run_dir:
-                sanity_report(run_dir)
 
             logger.log(f"✅ Finished run: {run_options.get('run_name')}")
 

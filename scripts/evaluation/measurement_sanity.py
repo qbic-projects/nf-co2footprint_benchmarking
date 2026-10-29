@@ -12,7 +12,6 @@ or as a log-only report from scripts/benchmark.py via ``sanity_report``.
 
 import json
 import re
-from functools import cache
 from pathlib import Path
 
 import pandas as pd
@@ -35,7 +34,6 @@ SEPARATORS = {
 }
 TIMESPAN_RTOL = 0.01
 TIMESPAN_ATOL_S = 60.0
-MEMORY_SCALES = (1e9, 1024**3)  # the plugin prints GB in either SI or binary
 JOULES = re.compile(r"([\d,]+(?:\.\d+)?)\s+Joules\s+\S+")
 ELAPSED = re.compile(r"([\d.]+)\s+seconds time elapsed")
 DURATION_PART = re.compile(r"^(\d+(?:\.\d+)?)(ms|s|min|h)$")
@@ -79,12 +77,10 @@ def measurement_files(pipeline_dir):
 # ── Readers ────────────────────────────────────────────────────────────────────
 
 
-@cache
 def _read_table(path, separator):
     return pd.read_csv(path, sep=separator, dtype=str, keep_default_na=False)
 
 
-@cache
 def _provenance_tasks(path):
     """The task records of a provenance JSON (nodes marked workflowLevel "task")."""
     tasks = []
@@ -129,10 +125,7 @@ def _memory_matches(printed, raw_bytes):
         raw = float(raw_bytes)
     except ValueError:
         return False
-    return any(
-        f"{raw / scale:.2f}".rstrip("0").rstrip(".") == parts[0]
-        for scale in MEMORY_SCALES
-    )
+    return f"{raw / 1e9:.2f}".rstrip("0").rstrip(".") == parts[0]
 
 
 # ── Checks ─────────────────────────────────────────────────────────────────────
@@ -338,7 +331,6 @@ CHECKS = [
 # ── Report ─────────────────────────────────────────────────────────────────────
 
 
-@cache
 def run_checks(root):
     """Map check name -> problems for every run and pipeline below root (empty list = pass)."""
     root = Path(root)
@@ -362,7 +354,14 @@ def _run_check(check, pipeline_dir):
 
 def sanity_report(root):
     """Log each check's problems at DEBUG and a summary at INFO/WARNING; return overall success."""
-    results = run_checks(Path(root))
+    root = Path(root)
+    if not run_dirs(root):
+        logger.log(
+            f"Measurement sanity checks: no measurements found below {root}",
+            level="WARNING",
+        )
+        return False
+    results = run_checks(root)
     for name, problems in results.items():
         state = f"FAIL ({len(problems)} problems)" if problems else "PASS"
         logger.log(f"Sanity check '{name}': {state}", level="DEBUG", verbosity=0)
