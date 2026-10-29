@@ -24,6 +24,7 @@ from os.path import abspath, join
 from tqdm.auto import tqdm
 
 from scripts.calculation.ichnos import Runner as Ichnos_Runner
+from scripts.evaluation.measurement_sanity import sanity_report
 from scripts.helpers.helper import (
     format_dict,
     merge_on_subset,
@@ -504,6 +505,10 @@ async def main(experiments_path: str, start_time_str: str, password_login: bool)
                     "Run options: " + str(run_options), level="DEBUG", verbosity=0
                 )
                 continue
+
+            # Log-only: a failed check must never abort the experiment.
+            if run_dir:
+                sanity_report(run_dir)
 
             logger.log(f"✅ Finished run: {run_options.get('run_name')}")
 
