@@ -638,12 +638,12 @@ def plot_idle_attribution_explainer(
     conventions = [
         (f"Ichnos+ ({fit_label}, full active-time)", "ichnos", ichnos_model_name, None),
         (
-            f"nf-co2footprint ({fit_label}, allocated cores)",
+            f"nf-co2footprint ({fit_label}, requested cores)",
             "alloc",
             "Linear fit",
             "cpus_concurrent",
         ),
-        ("nf-co2footprint (TDP, allocated cores)", "tdp", "TDP", "cpus_concurrent"),
+        ("nf-co2footprint (TDP, requested cores)", "tdp", "TDP", "cpus_concurrent"),
     ]
 
     machines = sorted(runs.keys())
@@ -1207,7 +1207,7 @@ def plot_power_model_curves(
     gray = "0.3"
     blocks = [
         (
-            "Reserved cores",
+            "Requested cores",
             [
                 Line2D([0], [0], color=gray, linewidth=1.6, label="  whole machine"),
                 Line2D([0], [0], color=gray, linewidth=1.6, linestyle="--",
@@ -1287,13 +1287,13 @@ def plot_resource_requirements(
     df = trace_df[trace_df["pipeline"].isin(pipelines)].copy()
     df["io[GB]"] = df["read[GB]"] + df["write[GB]"]
 
-    # Palette: full color = allocated, lighter = used
+    # Palette: full color = requested, lighter = used
     paired_palette = {}
     for m, c in machine_colors.items():
-        paired_palette[f"{m} allocated"] = c
+        paired_palette[f"{m} requested"] = c
         paired_palette[f"{m} used"] = _lighten(c)
     hue_order_paired = [
-        f"{m} {v}" for m in sorted(machines) for v in ["allocated", "used"]
+        f"{m} {v}" for m in sorted(machines) for v in ["requested", "used"]
     ]
 
     panels = [
@@ -1310,7 +1310,7 @@ def plot_resource_requirements(
                 [
                     df[["pipeline", "machine", alloc_col]]
                     .rename(columns={alloc_col: "value"})
-                    .assign(variant="allocated"),
+                    .assign(variant="requested"),
                     df[["pipeline", "machine", used_col]]
                     .rename(columns={used_col: "value"})
                     .assign(variant="used"),
@@ -2004,7 +2004,7 @@ def plot_parallel_cpu_timeline(
 
     ax_used.set_ylabel("Concurrent CPU usage\n[cores]")
     ax_used.legend(title="Concurrent runs", loc="upper right")
-    ax_alloc.set_ylabel("Concurrent allocated\nCPUs [cores]")
+    ax_alloc.set_ylabel("Concurrent requested\nCPUs [cores]")
     ax_alloc.set_xlabel("Normalised time")
     fig.suptitle(f"{_pipeline_label(pipeline)} on {machine.capitalize()} — concurrent CPU usage")
 

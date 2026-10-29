@@ -340,7 +340,7 @@ def build_all_runs_tdp_table(specs=ALL_RUNS_TDP_SPECS):
                     "_order": order,
                     "n": len(p),
                     "CPU util. [%]": f"{100 * usage / MACHINE_CORES[machine]:.1f}",
-                    "Reserved cores [%]": f"{100 * p['cpu_scale'].iloc[0]:.1f}",
+                    "Requested cores [%]": f"{100 * p['cpu_scale'].iloc[0]:.1f}",
                     "Runtime [h]": fmt_mean_sd(p["runtime[s]"] / 3600),
                     "Energy [Wh]": fmt_mean_sd(p["energy_consumption[Wh]"]),
                     "CPU [Wh]": fmt_mean_sd(p["energy_consumption CPU[Wh]"]),

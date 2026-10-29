@@ -2,7 +2,7 @@
 Create CI and memory optimization plots from co2footprint_data JSON files.
 
 Mimics the CI plot and memory optimization plot from the nf-co2footprint HTML report,
-in the matplotlib style of the other paper figures (saved as a 170 mm wide PDF).
+in the report's own style (saved as a 170 mm wide PDF).
 
 Usage:
     uv run python -m scripts.visualization.html_report_plot \\
@@ -26,6 +26,11 @@ ENERGY_COLOR = "#F4A21F"
 CI_COLOR = "#0D6A8A"
 ALLOCATED_COLOR = "#0D6A8A"
 HYPOTHETICAL_COLOR = "#E76F51"
+REPORT_PLOT_BG = "#FCFEFF"
+REPORT_GRID_X = ((36 / 255, 64 / 255, 87 / 255), 0.08)  # (rgb, alpha)
+REPORT_GRID_Y = ((13 / 255, 106 / 255, 140 / 255), 0.12)  # hsla(195, 83%, 30%, 0.12)
+REPORT_LEGEND_EDGE = (36 / 255, 64 / 255, 87 / 255, 0.20)
+REPORT_TICK = "#444444"  # Plotly's default text color
 
 
 def _parse_iso(s: str, shift: str = "+00:00") -> datetime:
@@ -210,10 +215,55 @@ def _hours_since(times, t0):
     return [(t - t0).total_seconds() / 3600 for t in times]
 
 
-def _draw_step(ax, x, y, color, label, fill=True, linewidth=2.0):
+def _draw_step(ax, x, y, color, label, fill=True, linewidth=2.0, fill_alpha=0.24):
     ax.step(x, y, where="post", color=color, linewidth=linewidth, label=label)
     if fill:
-        ax.fill_between(x, y, step="post", color=color, alpha=0.24, linewidth=0)
+        ax.fill_between(x, y, step="post", color=color, alpha=fill_alpha, linewidth=0)
+
+
+def _report_axes_style(ax, grid_y=True):
+    """Plotly look of the HTML report: very light plot background, no axis
+    lines, light grid lines on both axes, grey tick labels."""
+    ax.set_facecolor(REPORT_PLOT_BG)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    # alpha passed separately: the paper style's grid.alpha would override
+    # an alpha given in the color.
+    ax.grid(
+        True, axis="x", color=REPORT_GRID_X[0], alpha=REPORT_GRID_X[1], linewidth=1.0
+    )
+    if grid_y:
+        ax.grid(
+            True,
+            axis="y",
+            color=REPORT_GRID_Y[0],
+            alpha=REPORT_GRID_Y[1],
+            linewidth=1.0,
+        )
+    else:
+        ax.grid(False, axis="y")
+    ax.set_axisbelow(True)
+    ax.tick_params(axis="both", length=0, labelsize=16, colors=REPORT_TICK, pad=6)
+
+
+def _report_legend(ax, handles, loc="upper right"):
+    """Legend as in the report: semi-transparent white box with a thin
+    border (top right by default)."""
+    leg = ax.legend(
+        handles=handles,
+        loc=loc,
+        fontsize=15,
+        handlelength=1.6,
+        frameon=True,
+        fancybox=False,
+        borderaxespad=0.5,
+    )
+    # Face and edge alpha set via RGBA: framealpha would apply to both.
+    leg.get_frame().set_alpha(None)
+    leg.get_frame().set_facecolor((1, 1, 1, 0.8))
+    leg.get_frame().set_edgecolor(REPORT_LEGEND_EDGE)
+    leg.get_frame().set_linewidth(1.0)
+    return leg
 
 
 def plot_combined_report(
@@ -224,18 +274,18 @@ def plot_combined_report(
 ):
     """
     2x2 grid of the HTML report's CI/energy and memory plots for two runs,
-    in the style of the other paper figures (scripts.visualization.
-    paper_visualizations): 13-inch canvas scaled to GigaScience's 170 mm
-    page width, so 16-19 pt fonts end up at 8-10 pt.
+    styled like the report itself (colors, line widths, fills, light plot
+    background with grid lines on both axes, boxed legends, axis titles and
+    units). 13-inch canvas scaled to GigaScience's 170 mm page width.
 
-      Row 0 - energy of the running tasks (nf-co2footprint default model,
-              filled step) with the carbon intensity on a right-hand axis
+      Row 0 - carbon intensity (left axis, step line) and the energy of the
+              running tasks (right axis, filled step), in kWh as in the report
       Row 1 - memory energy of the running tasks: allocated (requested
               memory) vs. hypothetical (1.2 x the process's peak RSS)
 
-    The x-axis is the time since the first task started, shared across
-    both columns so the runtimes are directly comparable; each row shares
-    its y-scale.
+    Unlike the report, the x-axis is the time since the first task started,
+    with the same range in all panels so the runtimes are directly
+    comparable; each row shares its y-scales.
     """
     events_left, ci_records_left = _extract_events(data_left)
     events_right, ci_records_right = _extract_events(data_right)
@@ -251,9 +301,10 @@ def plot_combined_report(
         figsize=(13, 8.5),
         sharex=True,
         sharey="row",
-        gridspec_kw={"hspace": 0.18, "wspace": 0.08},
+        gridspec_kw={"hspace": 0.2, "wspace": 0.06},
     )
-    ci_axes = []
+    fig.patch.set_facecolor("white")
+    energy_axes = []
     t_max = 0.0
     for col, (events, ci_records, title) in enumerate(
         [
@@ -267,14 +318,30 @@ def plot_combined_report(
         t_energy = _hours_since(energy["time"], t0)
         t_max = max(t_max, t_energy[-1])
 
-        ax_en, ax_mem = axes[0, col], axes[1, col]
-        _draw_step(ax_en, t_energy, energy["energy"], ENERGY_COLOR, "Energy")
+        ax_ci, ax_mem = axes[0, col], axes[1, col]
+        _report_axes_style(ax_ci)
+        _report_axes_style(ax_mem)
 
-        # Carbon intensity on a twin axis, drawn as a line only; its records
-        # start at the full hour before the first task, so clip at t = 0.
-        ax_ci = ax_en.twinx()
-        ax_ci.spines["right"].set_visible(True)
-        ax_ci.grid(False)
+        # Energy on the right-hand axis, in kWh as in the report.
+        ax_en = ax_ci.twinx()
+        _report_axes_style(ax_en, grid_y=False)
+        ax_en.grid(False, axis="x")
+        _draw_step(
+            ax_en,
+            t_energy,
+            [e / 1000 for e in energy["energy"]],
+            ENERGY_COLOR,
+            "Energy consumption",
+            linewidth=1.8,
+        )
+        energy_axes.append(ax_en)
+
+        # Carbon intensity on the left-hand axis, drawn above the energy; its
+        # records start at the full hour before the first task (clipped at 0).
+        ax_ci.set_zorder(ax_en.get_zorder() + 1)
+        ax_ci.patch.set_visible(False)
+        ax_en.patch.set_visible(True)
+        ax_en.set_facecolor(REPORT_PLOT_BG)
         if ci_records["time"]:
             _draw_step(
                 ax_ci,
@@ -283,66 +350,65 @@ def plot_combined_report(
                 CI_COLOR,
                 "Carbon intensity",
                 fill=False,
-                linewidth=2.0,
+                linewidth=3.0,
             )
-        ci_axes.append(ax_ci)
 
+        # Memory fills at Plotly's default fill opacity, as in the report.
         t_mem = _hours_since(memory["time"], t0)
-        _draw_step(ax_mem, t_mem, memory["allocated"], ALLOCATED_COLOR, "Allocated")
+        _draw_step(
+            ax_mem,
+            t_mem,
+            memory["allocated"],
+            ALLOCATED_COLOR,
+            "Allocated energy\nconsumption",
+            linewidth=3.0,
+            fill_alpha=0.5,
+        )
         _draw_step(
             ax_mem,
             t_mem,
             memory["hypothetical"],
             HYPOTHETICAL_COLOR,
-            "Hypothetical\n(1.2 × peak RSS)",
+            "Hypothetical energy\nconsumption",
+            linewidth=3.0,
+            fill_alpha=0.5,
         )
 
-        ax_en.set_title(title, fontsize=19, pad=12)
-        ax_mem.set_xlabel("Time since workflow start [h]", fontsize=18)
+        ax_ci.set_title(title, fontsize=19, pad=12, color="black")
+        ax_mem.set_xlabel("Time since workflow start (h)", fontsize=17, color="black")
 
-    # Shared scales: one CI scale on the right of (b) (the CI axis of (a)
-    # has no spine of its own), then all panels from 0.
+    # Same x-range everywhere; shared y-scales per row, all from 0.
     ci_hi = max(
         max(ci_records_left["ci"], default=0), max(ci_records_right["ci"], default=0)
     )
-    for ax in ci_axes:
-        ax.set_ylim(0, ci_hi * 1.08)
-    ci_axes[0].spines["right"].set_visible(False)
-    ci_axes[0].tick_params(axis="y", right=False, labelright=False)
-    ci_axes[1].tick_params(axis="y", labelsize=16)
-    ci_axes[1].set_ylabel("Carbon intensity [gCO₂e/kWh]", fontsize=18)
+    en_hi = max(ax.get_ylim()[1] for ax in energy_axes)
+    for ax in energy_axes:
+        ax.set_ylim(0, en_hi)
+    energy_axes[0].tick_params(axis="y", labelright=False)
+    energy_axes[1].set_ylabel("Energy (kWh)", fontsize=17, color="black")
     for ax in axes.flat:
         ax.set_xlim(0, t_max)
-        ax.set_ylim(bottom=0)
         ax.xaxis.set_major_locator(MultipleLocator(2))
-        ax.tick_params(axis="both", labelsize=16)
-    axes[0, 0].set_ylabel("Energy of running\ntasks [Wh]", fontsize=18)
-    axes[1, 0].set_ylabel("Memory energy of\nrunning tasks [Wh]", fontsize=18)
+    axes[0, 0].set_ylim(0, ci_hi * 1.08)
+    axes[1, 0].set_ylim(bottom=0)
+    axes[0, 0].set_ylabel("Carbon intensity (g/kWh)", fontsize=17, color="black")
+    axes[1, 0].set_ylabel("Memory Energy (Wh)", fontsize=17, color="black")
 
     for ax, label in zip(axes.flat, ["(a)", "(b)", "(c)", "(d)"]):
         _panel_label(ax, label, fontsize=19, dx=-0.02, dy=1.03)
         ax.texts[-1].set_ha("right")
 
-    # Compact frameless legends in the empty upper right of the right
-    # panels (the reduced run ends after ~9 h), one per row.
-    en_handles = [
-        *axes[0, 0].get_legend_handles_labels()[0],
-        *ci_axes[0].get_legend_handles_labels()[0],
-    ]
-    ci_axes[1].legend(
-        handles=en_handles,
-        loc="upper right",
-        fontsize=16,
-        handlelength=1.6,
-        borderaxespad=0.3,
+    # Legends in the empty upper right of the right panels (the run with
+    # reduced requests ends after ~9 h), one per row; the memory labels are
+    # wrapped so that legend stays clear of the curves.
+    _report_legend(
+        axes[0, 1],
+        [
+            *axes[0, 1].get_legend_handles_labels()[0],
+            *energy_axes[1].get_legend_handles_labels()[0],
+        ],
     )
-    axes[1, 1].legend(
-        handles=axes[1, 0].get_legend_handles_labels()[0],
-        loc="upper right",
-        fontsize=16,
-        handlelength=1.6,
-        borderaxespad=0.3,
-    )
+    _report_legend(axes[1, 1], axes[1, 1].get_legend_handles_labels()[0])
 
     if output_path:
         out_dir, filename = os.path.split(output_path)
