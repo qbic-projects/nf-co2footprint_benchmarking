@@ -42,7 +42,7 @@ def make_wattmeter_file(tmp_path):
 
 def test_summarize_wattmeter(tmp_path):
     path = make_wattmeter_file(tmp_path)
-    df = summarize_wattmeter(str(path), run_name="run1", machine="m1", background_W=1.0)
+    df = summarize_wattmeter(str(path), run_name="run1", machine="m1", background_W=1.0, pipeline="test_pipeline")
     row = df.iloc[0]
 
     assert row["observation_method"] == "Watt-Meter"
@@ -147,6 +147,35 @@ def test_summarize_co2trace(tmp_path):
     assert pytest.approx(row["CO2e[g]"], rel=1e-6) == 302.0
     assert pytest.approx(row["runtime[s]"], rel=1e-6) == 4801.0
     assert pytest.approx(row["powerdraw_cpu[W]"], rel=1e-6) == 5.0
+
+
+def test_summarize_co2trace_empty_realtime(tmp_path):
+    # The plugin leaves realtime empty for tasks that took 0 ms.
+    trace_path = tmp_path / "co2footprint_trace_2025-09-29_12-00-00.txt"
+    df = pd.DataFrame(
+        [
+            {
+                "powerdraw_cpu": "5 W",
+                "energy_consumption": "1 mWh",
+                "raw_energy_memory": "0.4 mWh",
+                "raw_energy_processor": "0.6 mWh",
+                "CO2e": "2 g",
+                "realtime": "1s",
+            },
+            {
+                "powerdraw_cpu": "5 W",
+                "energy_consumption": "0 Wh",
+                "raw_energy_memory": "0 Wh",
+                "raw_energy_processor": "0 Wh",
+                "CO2e": "0 g",
+                "realtime": "",
+            },
+        ]
+    )
+    trace_path.write_text(df.to_csv(sep="\t", index=False))
+
+    out = summarize_co2trace(str(trace_path), run_name="run1", machine="m1")
+    assert pytest.approx(out.iloc[0]["runtime[s]"], rel=1e-6) == 1.0
 
 
 def test_summarize_co2session(tmp_path):

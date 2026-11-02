@@ -88,6 +88,24 @@ run_post_run_linear_only \
     "$RAMSES_CONFIG" \
     rnaseq
 
+echo "--- firefly / 4.3 / standard (linear fit only) ---"
+run_post_run_linear_only \
+    "$REPO_ROOT/out/measurements/firefly/4.3/standard/pipelines" \
+    "$FIREFLY_CONFIG" \
+    demo detaxizer taxprofiler
+
+echo "--- ramses / 4.3 / heavy (linear fit only) ---"
+run_post_run_linear_only \
+    "$REPO_ROOT/out/measurements/ramses/4.3/heavy/pipelines" \
+    "$RAMSES_CONFIG" \
+    rnaseq
+
+echo "--- ramses / 4.4 / heavy (linear fit only) ---"
+run_post_run_linear_only \
+    "$REPO_ROOT/out/measurements/ramses/4.4/heavy/pipelines" \
+    "$RAMSES_CONFIG" \
+    rnaseq
+
 echo "--- ramses / 4.6 / parallel-2 ---"
 run_post_run \
     "$REPO_ROOT/out/measurements/ramses/4.6/parallel-2/pipelines" \
