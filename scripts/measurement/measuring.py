@@ -553,7 +553,8 @@ class Runner:
             [
                 f"cd {remote_run_dir}",
                 *exports,
-                pipeline_cmd.to_string()
+                pipeline_cmd.to_string(),
+                "exit"
             ]
         )
 
