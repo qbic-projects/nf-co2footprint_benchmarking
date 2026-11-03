@@ -1,0 +1,17 @@
+Machine,Pipeline,Run,CPU: TDP (default) vs. RAPL-pkg-prop [%],CPU: linear fit (calibrated) vs. RAPL-pkg-prop [%],CPU: Ichnos+ (linear) vs. RAPL-pkg-total [%],Mem: default constant vs. RAPL-ram-prop [%],Mem: machine-specific constant vs. RAPL-ram-prop [%]
+Firefly,nf-core/detaxizer,single,-28.0 ± 0.4,-21.9 ± 0.4,-17.3 ± 0.3,214.3 ± 1.1,-17.6 ± 0.3
+Firefly,nf-core/detaxizer,repeat,-24.6,-22.1,-17.4,221.2,-15.8
+Firefly,nf-core/taxprofiler,single,31.3 ± 1.4,5.1 ± 1.1,6.4 ± 0.4,109.3 ± 2.3,-45.1 ± 0.6
+Firefly,nf-core/taxprofiler,repeat,38.2,5.1,6.0,114.0,-43.9
+Firefly,Macro-MAPE,single runs,29.7,13.5,11.8,161.8,31.4
+Firefly,Macro-MAPE,all runs,29.9,13.5,11.8,162.6,31.2
+Ramses,nf-core/detaxizer,single,-64.9 ± 0.2,-56.6 ± 0.3,-17.8 ± 0.2,-,-
+Ramses,nf-core/taxprofiler,single,-29.1 ± 1.2,-33.1 ± 1.1,-11.0 ± 0.6,-,-
+Ramses,nf-core/taxprofiler,2× parallel,-18.0 ± 0.5,-9.9 ± 0.2,-,-,-
+Ramses,nf-core/taxprofiler,3× parallel,-29.0 ± 0.2,-10.4 ± 1.0,-,-,-
+Ramses,nf-core/taxprofiler,4× parallel,-42.4 ± 7.0,-11.0 ± 3.4,-,-,-
+Ramses,nf-core/rnaseq,single,-56.8 ± 1.0,-48.3 ± 1.2,-13.1 ± 1.0,-,-
+Ramses,nf-core/rnaseq,repeat,-55.6,-46.9,-12.0,-,-
+Ramses,nf-core/rnaseq,reduced memory requests,-40.1,-28.7,-14.4,-,-
+Ramses,Macro-MAPE,single runs,50.3,46.0,14.0,-,-
+Ramses,Macro-MAPE,all runs,49.2,40.1,14.0,-,-

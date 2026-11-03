@@ -420,9 +420,11 @@ def summarize_co2trace(
         co2 = scale_units(row["CO2e"], None, "g", "")
         summary["CO2e[g]"] += co2
 
-        # Parse and convert process runtime (e.g. "2 m 5 s") to seconds
+        # Parse and convert process runtime (e.g. "2 m 5 s") to seconds. The
+        # plugin leaves realtime empty for 0 ms tasks (read as NaN): 0 s.
         time = 0.0
-        for t in row["realtime"].split(" "):
+        realtime = row["realtime"] if isinstance(row["realtime"], str) else ""
+        for t in realtime.split():
             m = re.match(r"^(\d*)", t)
             if m:
                 v = float(m[0])

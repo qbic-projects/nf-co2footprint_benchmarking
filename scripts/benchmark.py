@@ -24,6 +24,7 @@ from os.path import abspath, join
 from tqdm.auto import tqdm
 
 from scripts.calculation.ichnos import Runner as Ichnos_Runner
+from scripts.evaluation.measurement_sanity import sanity_report
 from scripts.helpers.helper import (
     format_dict,
     merge_on_subset,
@@ -226,6 +227,8 @@ async def run_benchmark(
                 failed_repetitions += 1
                 logger.log(str(e), level="ERROR", verbosity=2)
                 continue
+            if exceptions:
+                failed_repetitions += 1
         if failed_repetitions > 0:
             logger.log(
                 f"There were {failed_repetitions} failed repetitions of {pipeline_run}.\n" +
@@ -448,6 +451,14 @@ async def main(experiments_path: str, start_time_str: str, password_login: bool)
                                 level="DEBUG",
                                 verbosity=0,
                             )
+
+                            # Sanity checking after run; must never abort the run
+                            try:
+                                sanity_report(run_dir)
+                            except Exception:  # noqa: BLE001
+                                logger.log(
+                                    traceback.format_exc(), level="WARNING", verbosity=2
+                                )
 
                         case "ichnos":
                             assert run_dir, (
