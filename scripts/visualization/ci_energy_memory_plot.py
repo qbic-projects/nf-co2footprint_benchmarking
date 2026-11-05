@@ -5,7 +5,7 @@ Mimics the CI plot and memory optimization plot from the nf-co2footprint HTML re
 in the report's own style (saved as a 170 mm wide PDF).
 
 Usage:
-    uv run python -m scripts.visualization.html_report_plot \\
+    uv run python -m scripts.visualization.ci_energy_memory_plot \\
         co2footprint_data_A.json co2footprint_data_B.json [output.pdf]
 """
 

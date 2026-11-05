@@ -18,7 +18,7 @@ their text is scaled up, just enough to reach >= 7 pt at the panel width.
 Screenshots are taken with a headless Chrome (fetched by kaleido) driven by
 Playwright, which is not a project dependency:
 
-    uv run --with playwright python -m scripts.visualization.html_report_figure \\
+    uv run --with playwright python -m scripts.visualization.report_screenshot_figure \\
         <co2footprint_report.html> [out/figures/html_report_overview] [top_n]
 
 The report's fonts are not embedded in it (system stack for the page, Open

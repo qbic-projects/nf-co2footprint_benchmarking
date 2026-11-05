@@ -1559,7 +1559,7 @@ def plot_parallelism_timeline(
                         "alpha": 0.75,
                     },
                 )
-        ax.set_xlabel("Normalised time", fontsize=18)
+        ax.set_xlabel("Normalized time", fontsize=18)
         ax.set_ylabel(ylabel or f"Concurrent {col}", fontsize=18)
         ax.set_title(_pipeline_label(pipeline), fontsize=19)
         ax.tick_params(axis="both", labelsize=17)
@@ -1785,7 +1785,7 @@ def plot_cpus_and_power_timeline(
                 else:
                     ax_pow.tick_params(axis="y", right=False, labelright=False)
             if row == n_rows - 1:
-                ax_cpu.set_xlabel("Normalised time", fontsize=18)
+                ax_cpu.set_xlabel("Normalized time", fontsize=18)
 
             if row == 0 and col == 0 and show_power:
                 lines_cpu, labels_cpu = ax_cpu.get_legend_handles_labels()
@@ -2005,7 +2005,7 @@ def plot_parallel_cpu_timeline(
     ax_used.set_ylabel("Concurrent CPU usage\n[cores]")
     ax_used.legend(title="Concurrent runs", loc="upper right")
     ax_alloc.set_ylabel("Concurrent requested\nCPUs [cores]")
-    ax_alloc.set_xlabel("Normalised time")
+    ax_alloc.set_xlabel("Normalized time")
     fig.suptitle(f"{_pipeline_label(pipeline)} on {machine.capitalize()} — concurrent CPU usage")
 
     if save:
@@ -2054,7 +2054,7 @@ def plot_parallel_memory_timeline(
     ax_mem.set_ylabel("Concurrent allocated\nmemory [GB]")
     ax_mem.legend(title="Concurrent runs", loc="upper right")
     ax_rss.set_ylabel("Concurrent peak\nRSS [GB]")
-    ax_rss.set_xlabel("Normalised time")
+    ax_rss.set_xlabel("Normalized time")
     fig.suptitle(f"{_pipeline_label(pipeline)} on {machine.capitalize()} — concurrent memory usage")
 
     if save:
