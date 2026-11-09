@@ -61,8 +61,9 @@ class Recorder:
                     break
 
             if not device_address:
+                devices = {device.name: device.address for device in devices}
                 raise DeviceNotFound(
-                    f"No device named '{device_name}' found in devices '{set([device.name for device in devices])}'."
+                    f"No device named '{device_name}' found in devices '{devices}'."
                 )
 
         if device_address:

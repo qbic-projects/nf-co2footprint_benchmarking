@@ -27,1396 +27,1396 @@ general:
 
 
 runs:
-  - run_name: "standard"
-    pipeline_runs: [{"name": "taxprofiler", "revision": "2.0.1"}]
-    repetitions: 6
-    parallel_runs: 1
+#   - run_name: "standard"
+#     pipeline_runs: [{"name": "taxprofiler", "revision": "2.0.1"}]
+#     repetitions: 6
+#     parallel_runs: 1
   
-  - run_name: "standard"
-    pipeline_runs: [{"name": "detaxizer", "revision": "1.3.0"}]
-    repetitions: 1
-    parallel_runs: 1
-    extra_variables: {"NXF_VER": "26.10.0", "NXF_APPTAINER_CACHEDIR": "$HOME/.nextflow/apptainer_cache", "NXF_SYNTAX_PARSER": "v1"}
+#   - run_name: "standard"
+#     pipeline_runs: [{"name": "detaxizer", "revision": "1.3.0"}]
+#     repetitions: 6
+#     parallel_runs: 1
+#     extra_variables: {"NXF_VER": "26.10.0", "NXF_APPTAINER_CACHEDIR": "$HOME/.nextflow/apptainer_cache", "NXF_SYNTAX_PARSER": "v1"}
 
-  - run_name: "standard"
-    pipeline_runs: [{"name": "rnaseq", "revision": "3.23.0"}]
-    repetitions: 1
-    parallel_runs: 1
+#   - run_name: "standard"
+#     pipeline_runs: [{"name": "rnaseq", "revision": "3.23.0"}]
+#     repetitions: 3
+#     parallel_runs: 1
 
 
-  - run_name: "taxprofiler-memory-optimized"
-    pipeline_runs: [{"name": "taxprofiler", "revision": "2.0.1"}]
-    repetitions: 1
-    parallel_runs: 1
-    config_additions: |
-      executor {
-        cpus = 64
-        memory = '125 GB'
-      }
-      process {
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_BUILD' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:MINIMAP2_INDEX' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:FASTQC' {
-            memory = 3.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_NONPAREIL' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_CURVE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI' {
-            memory = 16.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_FILTERING:NANOQ' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_NONPAREILCURVESR' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_SET' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:FASTQC_PROCESSED' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:MINIMAP2_ALIGN' {
-            memory = 9.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_STATS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_VIEW' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_FASTQ' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KAIJU_KAIJU' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:CENTRIFUGE_CENTRIFUGE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:MERGE_RUNS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:GANON_CLASSIFY' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MOTUS_PREPLONG' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KRAKEN2_KRAKEN2' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:METAPHLAN_METAPHLAN' {
-            memory = 5.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:METACACHE_QUERY' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MOTUS_PROFILE' {
-            memory = 8.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KMCP_SEARCH' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MELON' {
-            memory = 9.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:CENTRIFUGE_KREPORT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KAIJU_KAIJU2TABLE_SINGLE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KAIJU_KAIJU2KRONA' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:GANON_REPORT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KRAKENTOOLS_KREPORT2KRONA' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:BRACKEN_BRACKEN' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KMCP_PROFILE' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MALT_RUN' {
-            memory = 16.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KRAKENUNIQ_PRELOADEDKRAKENUNIQ' {
-            memory = 16.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MEGAN_RMA2INFO_TSV' {
-            memory = 4.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:SYLPH_PROFILE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KAIJU_KAIJU2TABLE_COMBINED' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:SYLPHTAX_TAXPROF' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:DIAMOND_BLASTX' {
-            memory = 14.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:GANON_TABLE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KRONA_KTIMPORTTEXT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:METAPHLAN_MERGEMETAPHLANTABLES' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:BRACKEN_COMBINEBRACKENOUTPUTS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:TAXPASTA_MERGE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KRAKENTOOLS_COMBINEKREPORTS_KRAKEN' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KRAKENTOOLS_COMBINEKREPORTS_CENTRIFUGE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:MOTUS_MERGE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:SYLPHTAX_MERGE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:MULTIQC' {
-            memory = 2.GB
-        }
-      }
+#   - run_name: "taxprofiler-memory-optimized"
+#     pipeline_runs: [{"name": "taxprofiler", "revision": "2.0.1"}]
+#     repetitions: 3
+#     parallel_runs: 1
+#     config_additions: |
+#       executor {
+#         cpus = 64
+#         memory = '125 GB'
+#       }
+#       process {
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_BUILD' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:MINIMAP2_INDEX' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:FASTQC' {
+#             memory = 3.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_NONPAREIL' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_CURVE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI' {
+#             memory = 16.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_FILTERING:NANOQ' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_NONPAREILCURVESR' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_SET' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:FASTQC_PROCESSED' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:MINIMAP2_ALIGN' {
+#             memory = 9.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_STATS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_VIEW' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_FASTQ' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KAIJU_KAIJU' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:CENTRIFUGE_CENTRIFUGE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:MERGE_RUNS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:GANON_CLASSIFY' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MOTUS_PREPLONG' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KRAKEN2_KRAKEN2' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:METAPHLAN_METAPHLAN' {
+#             memory = 5.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:METACACHE_QUERY' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MOTUS_PROFILE' {
+#             memory = 8.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KMCP_SEARCH' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MELON' {
+#             memory = 9.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:CENTRIFUGE_KREPORT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KAIJU_KAIJU2TABLE_SINGLE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KAIJU_KAIJU2KRONA' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:GANON_REPORT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KRAKENTOOLS_KREPORT2KRONA' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:BRACKEN_BRACKEN' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KMCP_PROFILE' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MALT_RUN' {
+#             memory = 16.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KRAKENUNIQ_PRELOADEDKRAKENUNIQ' {
+#             memory = 16.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MEGAN_RMA2INFO_TSV' {
+#             memory = 4.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:SYLPH_PROFILE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KAIJU_KAIJU2TABLE_COMBINED' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:SYLPHTAX_TAXPROF' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:DIAMOND_BLASTX' {
+#             memory = 14.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:GANON_TABLE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KRONA_KTIMPORTTEXT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:METAPHLAN_MERGEMETAPHLANTABLES' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:BRACKEN_COMBINEBRACKENOUTPUTS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:TAXPASTA_MERGE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KRAKENTOOLS_COMBINEKREPORTS_KRAKEN' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KRAKENTOOLS_COMBINEKREPORTS_CENTRIFUGE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:MOTUS_MERGE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:SYLPHTAX_MERGE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:MULTIQC' {
+#             memory = 2.GB
+#         }
+#       }
 
-  - run_name: "taxprofiler-memory-optimized-parallel-2"
-    pipeline_runs: [{"name": "taxprofiler", "revision": "2.0.1"}]
-    repetitions: 1
-    parallel_runs: 2
-    config_additions: |
-      executor {
-        cpus = 32
-        memory = '62.5 GB'
-      }
-      process {
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_BUILD' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:MINIMAP2_INDEX' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:FASTQC' {
-            memory = 3.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_NONPAREIL' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_CURVE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI' {
-            memory = 16.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_FILTERING:NANOQ' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_NONPAREILCURVESR' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_SET' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:FASTQC_PROCESSED' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:MINIMAP2_ALIGN' {
-            memory = 9.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_STATS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_VIEW' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_FASTQ' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KAIJU_KAIJU' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:CENTRIFUGE_CENTRIFUGE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:MERGE_RUNS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:GANON_CLASSIFY' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MOTUS_PREPLONG' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KRAKEN2_KRAKEN2' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:METAPHLAN_METAPHLAN' {
-            memory = 5.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:METACACHE_QUERY' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MOTUS_PROFILE' {
-            memory = 8.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KMCP_SEARCH' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MELON' {
-            memory = 9.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:CENTRIFUGE_KREPORT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KAIJU_KAIJU2TABLE_SINGLE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KAIJU_KAIJU2KRONA' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:GANON_REPORT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KRAKENTOOLS_KREPORT2KRONA' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:BRACKEN_BRACKEN' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KMCP_PROFILE' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MALT_RUN' {
-            memory = 16.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KRAKENUNIQ_PRELOADEDKRAKENUNIQ' {
-            memory = 16.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MEGAN_RMA2INFO_TSV' {
-            memory = 4.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:SYLPH_PROFILE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KAIJU_KAIJU2TABLE_COMBINED' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:SYLPHTAX_TAXPROF' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:DIAMOND_BLASTX' {
-            memory = 14.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:GANON_TABLE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KRONA_KTIMPORTTEXT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:METAPHLAN_MERGEMETAPHLANTABLES' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:BRACKEN_COMBINEBRACKENOUTPUTS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:TAXPASTA_MERGE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KRAKENTOOLS_COMBINEKREPORTS_KRAKEN' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KRAKENTOOLS_COMBINEKREPORTS_CENTRIFUGE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:MOTUS_MERGE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:SYLPHTAX_MERGE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:MULTIQC' {
-            memory = 2.GB
-        }
-      }
+#   - run_name: "taxprofiler-memory-optimized-parallel-2"
+#     pipeline_runs: [{"name": "taxprofiler", "revision": "2.0.1"}]
+#     repetitions: 3
+#     parallel_runs: 2
+#     config_additions: |
+#       executor {
+#         cpus = 32
+#         memory = '62.5 GB'
+#       }
+#       process {
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_BUILD' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:MINIMAP2_INDEX' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:FASTQC' {
+#             memory = 3.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_NONPAREIL' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_CURVE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI' {
+#             memory = 16.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_FILTERING:NANOQ' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_NONPAREILCURVESR' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_SET' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:FASTQC_PROCESSED' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:MINIMAP2_ALIGN' {
+#             memory = 9.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_STATS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_VIEW' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_FASTQ' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KAIJU_KAIJU' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:CENTRIFUGE_CENTRIFUGE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:MERGE_RUNS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:GANON_CLASSIFY' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MOTUS_PREPLONG' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KRAKEN2_KRAKEN2' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:METAPHLAN_METAPHLAN' {
+#             memory = 5.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:METACACHE_QUERY' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MOTUS_PROFILE' {
+#             memory = 8.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KMCP_SEARCH' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MELON' {
+#             memory = 9.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:CENTRIFUGE_KREPORT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KAIJU_KAIJU2TABLE_SINGLE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KAIJU_KAIJU2KRONA' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:GANON_REPORT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KRAKENTOOLS_KREPORT2KRONA' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:BRACKEN_BRACKEN' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KMCP_PROFILE' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MALT_RUN' {
+#             memory = 16.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KRAKENUNIQ_PRELOADEDKRAKENUNIQ' {
+#             memory = 16.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MEGAN_RMA2INFO_TSV' {
+#             memory = 4.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:SYLPH_PROFILE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KAIJU_KAIJU2TABLE_COMBINED' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:SYLPHTAX_TAXPROF' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:DIAMOND_BLASTX' {
+#             memory = 14.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:GANON_TABLE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KRONA_KTIMPORTTEXT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:METAPHLAN_MERGEMETAPHLANTABLES' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:BRACKEN_COMBINEBRACKENOUTPUTS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:TAXPASTA_MERGE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KRAKENTOOLS_COMBINEKREPORTS_KRAKEN' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KRAKENTOOLS_COMBINEKREPORTS_CENTRIFUGE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:MOTUS_MERGE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:SYLPHTAX_MERGE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:MULTIQC' {
+#             memory = 2.GB
+#         }
+#       }
 
-  - run_name: "taxprofiler-memory-optimized-parallel-3"
-    pipeline_runs: [{"name": "taxprofiler", "revision": "2.0.1"}]
-    repetitions: 1
-    parallel_runs: 3
-    config_additions: |
-      executor {
-        cpus = 21
-        memory = '41.33 GB'
-      }
-      process {
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_BUILD' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:MINIMAP2_INDEX' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:FASTQC' {
-            memory = 3.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_NONPAREIL' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_CURVE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI' {
-            memory = 16.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_FILTERING:NANOQ' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_NONPAREILCURVESR' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_SET' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:FASTQC_PROCESSED' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:MINIMAP2_ALIGN' {
-            memory = 9.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_STATS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_VIEW' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_FASTQ' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KAIJU_KAIJU' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:CENTRIFUGE_CENTRIFUGE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:MERGE_RUNS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:GANON_CLASSIFY' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MOTUS_PREPLONG' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KRAKEN2_KRAKEN2' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:METAPHLAN_METAPHLAN' {
-            memory = 5.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:METACACHE_QUERY' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MOTUS_PROFILE' {
-            memory = 8.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KMCP_SEARCH' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MELON' {
-            memory = 9.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:CENTRIFUGE_KREPORT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KAIJU_KAIJU2TABLE_SINGLE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KAIJU_KAIJU2KRONA' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:GANON_REPORT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KRAKENTOOLS_KREPORT2KRONA' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:BRACKEN_BRACKEN' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KMCP_PROFILE' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MALT_RUN' {
-            memory = 16.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KRAKENUNIQ_PRELOADEDKRAKENUNIQ' {
-            memory = 16.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MEGAN_RMA2INFO_TSV' {
-            memory = 4.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:SYLPH_PROFILE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KAIJU_KAIJU2TABLE_COMBINED' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:SYLPHTAX_TAXPROF' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:DIAMOND_BLASTX' {
-            memory = 14.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:GANON_TABLE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KRONA_KTIMPORTTEXT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:METAPHLAN_MERGEMETAPHLANTABLES' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:BRACKEN_COMBINEBRACKENOUTPUTS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:TAXPASTA_MERGE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KRAKENTOOLS_COMBINEKREPORTS_KRAKEN' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KRAKENTOOLS_COMBINEKREPORTS_CENTRIFUGE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:MOTUS_MERGE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:SYLPHTAX_MERGE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:MULTIQC' {
-            memory = 2.GB
-        }
-      }
+#   - run_name: "taxprofiler-memory-optimized-parallel-3"
+#     pipeline_runs: [{"name": "taxprofiler", "revision": "2.0.1"}]
+#     repetitions: 3
+#     parallel_runs: 3
+#     config_additions: |
+#       executor {
+#         cpus = 21
+#         memory = '41.33 GB'
+#       }
+#       process {
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_BUILD' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:MINIMAP2_INDEX' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:FASTQC' {
+#             memory = 3.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_NONPAREIL' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_CURVE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI' {
+#             memory = 16.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_FILTERING:NANOQ' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_NONPAREILCURVESR' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_SET' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:FASTQC_PROCESSED' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:MINIMAP2_ALIGN' {
+#             memory = 9.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_STATS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_VIEW' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_FASTQ' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KAIJU_KAIJU' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:CENTRIFUGE_CENTRIFUGE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:MERGE_RUNS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:GANON_CLASSIFY' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MOTUS_PREPLONG' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KRAKEN2_KRAKEN2' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:METAPHLAN_METAPHLAN' {
+#             memory = 5.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:METACACHE_QUERY' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MOTUS_PROFILE' {
+#             memory = 8.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KMCP_SEARCH' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MELON' {
+#             memory = 9.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:CENTRIFUGE_KREPORT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KAIJU_KAIJU2TABLE_SINGLE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KAIJU_KAIJU2KRONA' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:GANON_REPORT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KRAKENTOOLS_KREPORT2KRONA' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:BRACKEN_BRACKEN' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KMCP_PROFILE' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MALT_RUN' {
+#             memory = 16.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KRAKENUNIQ_PRELOADEDKRAKENUNIQ' {
+#             memory = 16.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MEGAN_RMA2INFO_TSV' {
+#             memory = 4.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:SYLPH_PROFILE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KAIJU_KAIJU2TABLE_COMBINED' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:SYLPHTAX_TAXPROF' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:DIAMOND_BLASTX' {
+#             memory = 14.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:GANON_TABLE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KRONA_KTIMPORTTEXT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:METAPHLAN_MERGEMETAPHLANTABLES' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:BRACKEN_COMBINEBRACKENOUTPUTS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:TAXPASTA_MERGE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KRAKENTOOLS_COMBINEKREPORTS_KRAKEN' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KRAKENTOOLS_COMBINEKREPORTS_CENTRIFUGE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:MOTUS_MERGE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:SYLPHTAX_MERGE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:MULTIQC' {
+#             memory = 2.GB
+#         }
+#       }
 
-  - run_name: "taxprofiler-memory-optimized-parallel-4"
-    pipeline_runs: [{"name": "taxprofiler", "revision": "2.0.1"}]
-    repetitions: 1
-    parallel_runs: 4
-    config_additions: |
-      executor {
-        cpus = 16
-        memory = '31.25 GB'
-      }
-      process {
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_BUILD' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:MINIMAP2_INDEX' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:FASTQC' {
-            memory = 3.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_NONPAREIL' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_CURVE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI' {
-            memory = 16.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_FILTERING:NANOQ' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_NONPAREILCURVESR' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_SET' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:FASTQC_PROCESSED' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:MINIMAP2_ALIGN' {
-            memory = 9.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_STATS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_VIEW' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_FASTQ' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KAIJU_KAIJU' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:CENTRIFUGE_CENTRIFUGE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:MERGE_RUNS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:GANON_CLASSIFY' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MOTUS_PREPLONG' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KRAKEN2_KRAKEN2' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:METAPHLAN_METAPHLAN' {
-            memory = 5.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:METACACHE_QUERY' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MOTUS_PROFILE' {
-            memory = 8.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KMCP_SEARCH' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MELON' {
-            memory = 9.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:CENTRIFUGE_KREPORT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KAIJU_KAIJU2TABLE_SINGLE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KAIJU_KAIJU2KRONA' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:GANON_REPORT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KRAKENTOOLS_KREPORT2KRONA' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:BRACKEN_BRACKEN' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KMCP_PROFILE' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MALT_RUN' {
-            memory = 16.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KRAKENUNIQ_PRELOADEDKRAKENUNIQ' {
-            memory = 16.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MEGAN_RMA2INFO_TSV' {
-            memory = 4.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:SYLPH_PROFILE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KAIJU_KAIJU2TABLE_COMBINED' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:SYLPHTAX_TAXPROF' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:DIAMOND_BLASTX' {
-            memory = 14.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:GANON_TABLE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KRONA_KTIMPORTTEXT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:METAPHLAN_MERGEMETAPHLANTABLES' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:BRACKEN_COMBINEBRACKENOUTPUTS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:TAXPASTA_MERGE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KRAKENTOOLS_COMBINEKREPORTS_KRAKEN' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KRAKENTOOLS_COMBINEKREPORTS_CENTRIFUGE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:MOTUS_MERGE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:SYLPHTAX_MERGE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_TAXPROFILER:TAXPROFILER:MULTIQC' {
-            memory = 2.GB
-        }
-      }
+#   - run_name: "taxprofiler-memory-optimized-parallel-4"
+#     pipeline_runs: [{"name": "taxprofiler", "revision": "2.0.1"}]
+#     repetitions: 3
+#     parallel_runs: 4
+#     config_additions: |
+#       executor {
+#         cpus = 16
+#         memory = '31.25 GB'
+#       }
+#       process {
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:UNTAR' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_BUILD' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:MINIMAP2_INDEX' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:FASTQC' {
+#             memory = 3.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:SHORTREAD_FASTP:FASTP_PAIRED' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_PREPROCESSING:FASTQC_PROCESSED' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:BOWTIE2_ALIGN' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_NONPAREIL' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_CURVE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_ADAPTERREMOVAL:PORECHOP_ABI' {
+#             memory = 16.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_INDEX' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:SHORTREAD_HOSTREMOVAL:SAMTOOLS_STATS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:LONGREAD_FILTERING:NANOQ' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_NONPAREILCURVESR' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:NONPAREIL:NONPAREIL_SET' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_PREPROCESSING:FASTQC_PROCESSED' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:MINIMAP2_ALIGN' {
+#             memory = 9.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_STATS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_VIEW' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:LONGREAD_HOSTREMOVAL:SAMTOOLS_FASTQ' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KAIJU_KAIJU' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:CENTRIFUGE_CENTRIFUGE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:MERGE_RUNS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:GANON_CLASSIFY' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MOTUS_PREPLONG' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KRAKEN2_KRAKEN2' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:METAPHLAN_METAPHLAN' {
+#             memory = 5.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:METACACHE_QUERY' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MOTUS_PROFILE' {
+#             memory = 8.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KMCP_SEARCH' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MELON' {
+#             memory = 9.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:CENTRIFUGE_KREPORT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KAIJU_KAIJU2TABLE_SINGLE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KAIJU_KAIJU2KRONA' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:GANON_REPORT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KRAKENTOOLS_KREPORT2KRONA' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:BRACKEN_BRACKEN' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KMCP_PROFILE' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MALT_RUN' {
+#             memory = 16.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:KRAKENUNIQ_PRELOADEDKRAKENUNIQ' {
+#             memory = 16.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:MEGAN_RMA2INFO_TSV' {
+#             memory = 4.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:SYLPH_PROFILE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KAIJU_KAIJU2TABLE_COMBINED' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:SYLPHTAX_TAXPROF' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:PROFILING:DIAMOND_BLASTX' {
+#             memory = 14.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:GANON_TABLE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:VISUALIZATION_KRONA:KRONA_KTIMPORTTEXT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:METAPHLAN_MERGEMETAPHLANTABLES' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:BRACKEN_COMBINEBRACKENOUTPUTS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:TAXPASTA_MERGE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KRAKENTOOLS_COMBINEKREPORTS_KRAKEN' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:KRAKENTOOLS_COMBINEKREPORTS_CENTRIFUGE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:MOTUS_MERGE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:STANDARDISATION_PROFILES:SYLPHTAX_MERGE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_TAXPROFILER:TAXPROFILER:MULTIQC' {
+#             memory = 2.GB
+#         }
+#       }
   
-  - run_name: "rnaseq-memory-optimized"
-    pipeline_runs: [{"name": "rnaseq", "revision": "3.23.0"}]
-    repetitions: 1
-    parallel_runs: 1
-    config_additions: |
-      executor {
-        cpus = 64
-        memory = '125 GB'
-      }
-      process {
-        withName: 'NFCORE_RNASEQ:PREPARE_GENOME:SAMTOOLS_FAIDX' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FQ_LINT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FASTQ_FASTQC_UMITOOLS_TRIMGALORE:TRIMGALORE' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FASTQ_FASTQC_UMITOOLS_TRIMGALORE:FASTQC' {
-            memory = 5.GB
-        }
-        withName: 'NFCORE_RNASEQ:PREPARE_GENOME:GTF_FILTER' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FQ_LINT_AFTER_TRIMMING' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:PREPARE_GENOME:MAKE_TRANSCRIPTS_FASTA' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:PREPARE_GENOME:SALMON_INDEX' {
-            memory = 24.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:SALMON_QUANT' {
-            memory = 23.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:STAR_ALIGN_IGENOMES' {
-            memory = 47.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:CUSTOM_TX2GENE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:TXIMETA_TXIMPORT' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:DESEQ2_QC_PSEUDO' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_GENE_UNIFIED' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_TRANSCRIPT_UNIFIED' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:SALMON_QUANT' {
-            memory = 8.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:SAMTOOLS_SORT' {
-            memory = 7.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:SAMTOOLS_INDEX' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:PICARD_MARKDUPLICATES' {
-            memory = 38.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:SAMTOOLS_INDEX' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BEDTOOLS_GENOMECOV_FW' {
-            memory = 6.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BEDTOOLS_GENOMECOV_REV' {
-            memory = 6.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:DUPRADAR' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:SUBREAD_FEATURECOUNTS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:STRINGTIE_STRINGTIE' {
-            memory = 3.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:MULTIQC_CUSTOM_BIOTYPE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:SAMTOOLS_SORT_QUALIMAP' {
-            memory = 7.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_READDUPLICATION' {
-            memory = 37.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_BAMSTAT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_JUNCTIONSATURATION' {
-            memory = 3.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_JUNCTIONANNOTATION' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_READDISTRIBUTION' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_INFEREXPERIMENT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_INNERDISTANCE' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_REVERSE:UCSC_BEDCLIP' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_FORWARD:UCSC_BEDCLIP' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_REVERSE:UCSC_BEDGRAPHTOBIGWIG' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUALIMAP_RNASEQ' {
-            memory = 8.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_FORWARD:UCSC_BEDGRAPHTOBIGWIG' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:CUSTOM_TX2GENE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_FLAGSTAT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_IDXSTATS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_STATS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:TXIMETA_TXIMPORT' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:DESEQ2_QC_BAM_SALMON' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_GENE_UNIFIED' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_TRANSCRIPT_UNIFIED' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:BAM_STATS_SAMTOOLS:SAMTOOLS_IDXSTATS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:BAM_STATS_SAMTOOLS:SAMTOOLS_FLAGSTAT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:BAM_STATS_SAMTOOLS:SAMTOOLS_STATS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:MULTIQC' {
-            memory = 2.GB
-        }
-      }
+#   - run_name: "rnaseq-memory-optimized"
+#     pipeline_runs: [{"name": "rnaseq", "revision": "3.23.0"}]
+#     repetitions: 1
+#     parallel_runs: 1
+#     config_additions: |
+#       executor {
+#         cpus = 64
+#         memory = '125 GB'
+#       }
+#       process {
+#         withName: 'NFCORE_RNASEQ:PREPARE_GENOME:SAMTOOLS_FAIDX' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FQ_LINT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FASTQ_FASTQC_UMITOOLS_TRIMGALORE:TRIMGALORE' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FASTQ_FASTQC_UMITOOLS_TRIMGALORE:FASTQC' {
+#             memory = 5.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:PREPARE_GENOME:GTF_FILTER' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FQ_LINT_AFTER_TRIMMING' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:PREPARE_GENOME:MAKE_TRANSCRIPTS_FASTA' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:PREPARE_GENOME:SALMON_INDEX' {
+#             memory = 24.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:SALMON_QUANT' {
+#             memory = 23.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:STAR_ALIGN_IGENOMES' {
+#             memory = 47.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:CUSTOM_TX2GENE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:TXIMETA_TXIMPORT' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:DESEQ2_QC_PSEUDO' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_GENE_UNIFIED' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_TRANSCRIPT_UNIFIED' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:SALMON_QUANT' {
+#             memory = 8.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:SAMTOOLS_SORT' {
+#             memory = 7.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:SAMTOOLS_INDEX' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:PICARD_MARKDUPLICATES' {
+#             memory = 38.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:SAMTOOLS_INDEX' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BEDTOOLS_GENOMECOV_FW' {
+#             memory = 6.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BEDTOOLS_GENOMECOV_REV' {
+#             memory = 6.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:DUPRADAR' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:SUBREAD_FEATURECOUNTS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:STRINGTIE_STRINGTIE' {
+#             memory = 3.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:MULTIQC_CUSTOM_BIOTYPE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:SAMTOOLS_SORT_QUALIMAP' {
+#             memory = 7.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_READDUPLICATION' {
+#             memory = 37.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_BAMSTAT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_JUNCTIONSATURATION' {
+#             memory = 3.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_JUNCTIONANNOTATION' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_READDISTRIBUTION' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_INFEREXPERIMENT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_INNERDISTANCE' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_REVERSE:UCSC_BEDCLIP' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_FORWARD:UCSC_BEDCLIP' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_REVERSE:UCSC_BEDGRAPHTOBIGWIG' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUALIMAP_RNASEQ' {
+#             memory = 8.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_FORWARD:UCSC_BEDGRAPHTOBIGWIG' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:CUSTOM_TX2GENE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_FLAGSTAT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_IDXSTATS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_STATS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:TXIMETA_TXIMPORT' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:DESEQ2_QC_BAM_SALMON' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_GENE_UNIFIED' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_TRANSCRIPT_UNIFIED' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:BAM_STATS_SAMTOOLS:SAMTOOLS_IDXSTATS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:BAM_STATS_SAMTOOLS:SAMTOOLS_FLAGSTAT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:BAM_STATS_SAMTOOLS:SAMTOOLS_STATS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:MULTIQC' {
+#             memory = 2.GB
+#         }
+#       }
 
-  - run_name: "rnaseq-memory-optimized-parallel-2"
-    pipeline_runs: [{"name": "rnaseq", "revision": "3.23.0"}]
-    repetitions: 1
-    parallel_runs: 2
-    config_additions: |
-      executor {
-        cpus = 32
-        memory = '62.5 GB'
-      }
-      process {
-        withName: 'NFCORE_RNASEQ:PREPARE_GENOME:SAMTOOLS_FAIDX' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FQ_LINT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FASTQ_FASTQC_UMITOOLS_TRIMGALORE:TRIMGALORE' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FASTQ_FASTQC_UMITOOLS_TRIMGALORE:FASTQC' {
-            memory = 5.GB
-        }
-        withName: 'NFCORE_RNASEQ:PREPARE_GENOME:GTF_FILTER' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FQ_LINT_AFTER_TRIMMING' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:PREPARE_GENOME:MAKE_TRANSCRIPTS_FASTA' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:PREPARE_GENOME:SALMON_INDEX' {
-            memory = 24.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:SALMON_QUANT' {
-            memory = 23.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:STAR_ALIGN_IGENOMES' {
-            memory = 47.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:CUSTOM_TX2GENE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:TXIMETA_TXIMPORT' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:DESEQ2_QC_PSEUDO' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_GENE_UNIFIED' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_TRANSCRIPT_UNIFIED' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:SALMON_QUANT' {
-            memory = 8.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:SAMTOOLS_SORT' {
-            memory = 7.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:SAMTOOLS_INDEX' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:PICARD_MARKDUPLICATES' {
-            memory = 38.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:SAMTOOLS_INDEX' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BEDTOOLS_GENOMECOV_FW' {
-            memory = 6.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BEDTOOLS_GENOMECOV_REV' {
-            memory = 6.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:DUPRADAR' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:SUBREAD_FEATURECOUNTS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:STRINGTIE_STRINGTIE' {
-            memory = 3.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:MULTIQC_CUSTOM_BIOTYPE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:SAMTOOLS_SORT_QUALIMAP' {
-            memory = 7.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_READDUPLICATION' {
-            memory = 37.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_BAMSTAT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_JUNCTIONSATURATION' {
-            memory = 3.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_JUNCTIONANNOTATION' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_READDISTRIBUTION' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_INFEREXPERIMENT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_INNERDISTANCE' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_REVERSE:UCSC_BEDCLIP' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_FORWARD:UCSC_BEDCLIP' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_REVERSE:UCSC_BEDGRAPHTOBIGWIG' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUALIMAP_RNASEQ' {
-            memory = 8.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_FORWARD:UCSC_BEDGRAPHTOBIGWIG' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:CUSTOM_TX2GENE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_FLAGSTAT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_IDXSTATS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_STATS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:TXIMETA_TXIMPORT' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:DESEQ2_QC_BAM_SALMON' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_GENE_UNIFIED' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_TRANSCRIPT_UNIFIED' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:BAM_STATS_SAMTOOLS:SAMTOOLS_IDXSTATS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:BAM_STATS_SAMTOOLS:SAMTOOLS_FLAGSTAT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:BAM_STATS_SAMTOOLS:SAMTOOLS_STATS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:MULTIQC' {
-            memory = 2.GB
-        }
-      }
+#   - run_name: "rnaseq-memory-optimized-parallel-2"
+#     pipeline_runs: [{"name": "rnaseq", "revision": "3.23.0"}]
+#     repetitions: 1
+#     parallel_runs: 2
+#     config_additions: |
+#       executor {
+#         cpus = 32
+#         memory = '62.5 GB'
+#       }
+#       process {
+#         withName: 'NFCORE_RNASEQ:PREPARE_GENOME:SAMTOOLS_FAIDX' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FQ_LINT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FASTQ_FASTQC_UMITOOLS_TRIMGALORE:TRIMGALORE' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FASTQ_FASTQC_UMITOOLS_TRIMGALORE:FASTQC' {
+#             memory = 5.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:PREPARE_GENOME:GTF_FILTER' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FQ_LINT_AFTER_TRIMMING' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:PREPARE_GENOME:MAKE_TRANSCRIPTS_FASTA' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:PREPARE_GENOME:SALMON_INDEX' {
+#             memory = 24.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:SALMON_QUANT' {
+#             memory = 23.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:STAR_ALIGN_IGENOMES' {
+#             memory = 47.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:CUSTOM_TX2GENE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:TXIMETA_TXIMPORT' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:DESEQ2_QC_PSEUDO' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_GENE_UNIFIED' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_TRANSCRIPT_UNIFIED' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:SALMON_QUANT' {
+#             memory = 8.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:SAMTOOLS_SORT' {
+#             memory = 7.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:SAMTOOLS_INDEX' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:PICARD_MARKDUPLICATES' {
+#             memory = 38.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:SAMTOOLS_INDEX' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BEDTOOLS_GENOMECOV_FW' {
+#             memory = 6.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BEDTOOLS_GENOMECOV_REV' {
+#             memory = 6.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:DUPRADAR' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:SUBREAD_FEATURECOUNTS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:STRINGTIE_STRINGTIE' {
+#             memory = 3.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:MULTIQC_CUSTOM_BIOTYPE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:SAMTOOLS_SORT_QUALIMAP' {
+#             memory = 7.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_READDUPLICATION' {
+#             memory = 37.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_BAMSTAT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_JUNCTIONSATURATION' {
+#             memory = 3.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_JUNCTIONANNOTATION' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_READDISTRIBUTION' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_INFEREXPERIMENT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_INNERDISTANCE' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_REVERSE:UCSC_BEDCLIP' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_FORWARD:UCSC_BEDCLIP' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_REVERSE:UCSC_BEDGRAPHTOBIGWIG' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUALIMAP_RNASEQ' {
+#             memory = 8.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_FORWARD:UCSC_BEDGRAPHTOBIGWIG' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:CUSTOM_TX2GENE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_FLAGSTAT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_IDXSTATS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_STATS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:TXIMETA_TXIMPORT' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:DESEQ2_QC_BAM_SALMON' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_GENE_UNIFIED' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_TRANSCRIPT_UNIFIED' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:BAM_STATS_SAMTOOLS:SAMTOOLS_IDXSTATS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:BAM_STATS_SAMTOOLS:SAMTOOLS_FLAGSTAT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:BAM_STATS_SAMTOOLS:SAMTOOLS_STATS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:MULTIQC' {
+#             memory = 2.GB
+#         }
+#       }
 
-  - run_name: "rnaseq-memory-optimized-parallel-3"
-    pipeline_runs: [{"name": "rnaseq", "revision": "3.23.0"}]
-    repetitions: 0
-    parallel_runs: 3
-    config_additions: |
-      executor {
-        cpus = 21
-        memory = '41.33 GB'
-      }
-      process {
-        withName: 'NFCORE_RNASEQ:PREPARE_GENOME:SAMTOOLS_FAIDX' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FQ_LINT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FASTQ_FASTQC_UMITOOLS_TRIMGALORE:TRIMGALORE' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FASTQ_FASTQC_UMITOOLS_TRIMGALORE:FASTQC' {
-            memory = 5.GB
-        }
-        withName: 'NFCORE_RNASEQ:PREPARE_GENOME:GTF_FILTER' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FQ_LINT_AFTER_TRIMMING' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:PREPARE_GENOME:MAKE_TRANSCRIPTS_FASTA' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:PREPARE_GENOME:SALMON_INDEX' {
-            memory = 24.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:SALMON_QUANT' {
-            memory = 23.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:STAR_ALIGN_IGENOMES' {
-            memory = 47.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:CUSTOM_TX2GENE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:TXIMETA_TXIMPORT' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:DESEQ2_QC_PSEUDO' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_GENE_UNIFIED' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_TRANSCRIPT_UNIFIED' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:SALMON_QUANT' {
-            memory = 8.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:SAMTOOLS_SORT' {
-            memory = 7.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:SAMTOOLS_INDEX' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:PICARD_MARKDUPLICATES' {
-            memory = 38.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:SAMTOOLS_INDEX' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BEDTOOLS_GENOMECOV_FW' {
-            memory = 6.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BEDTOOLS_GENOMECOV_REV' {
-            memory = 6.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:DUPRADAR' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:SUBREAD_FEATURECOUNTS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:STRINGTIE_STRINGTIE' {
-            memory = 3.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:MULTIQC_CUSTOM_BIOTYPE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:SAMTOOLS_SORT_QUALIMAP' {
-            memory = 7.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_READDUPLICATION' {
-            memory = 37.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_BAMSTAT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_JUNCTIONSATURATION' {
-            memory = 3.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_JUNCTIONANNOTATION' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_READDISTRIBUTION' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_INFEREXPERIMENT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_INNERDISTANCE' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_REVERSE:UCSC_BEDCLIP' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_FORWARD:UCSC_BEDCLIP' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_REVERSE:UCSC_BEDGRAPHTOBIGWIG' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUALIMAP_RNASEQ' {
-            memory = 8.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_FORWARD:UCSC_BEDGRAPHTOBIGWIG' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:CUSTOM_TX2GENE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_FLAGSTAT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_IDXSTATS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_STATS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:TXIMETA_TXIMPORT' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:DESEQ2_QC_BAM_SALMON' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_GENE_UNIFIED' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_TRANSCRIPT_UNIFIED' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:BAM_STATS_SAMTOOLS:SAMTOOLS_IDXSTATS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:BAM_STATS_SAMTOOLS:SAMTOOLS_FLAGSTAT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:BAM_STATS_SAMTOOLS:SAMTOOLS_STATS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:MULTIQC' {
-            memory = 2.GB
-        }
-      }
+#   - run_name: "rnaseq-memory-optimized-parallel-3"
+#     pipeline_runs: [{"name": "rnaseq", "revision": "3.23.0"}]
+#     repetitions: 0
+#     parallel_runs: 3
+#     config_additions: |
+#       executor {
+#         cpus = 21
+#         memory = '41.33 GB'
+#       }
+#       process {
+#         withName: 'NFCORE_RNASEQ:PREPARE_GENOME:SAMTOOLS_FAIDX' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FQ_LINT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FASTQ_FASTQC_UMITOOLS_TRIMGALORE:TRIMGALORE' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FASTQ_FASTQC_UMITOOLS_TRIMGALORE:FASTQC' {
+#             memory = 5.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:PREPARE_GENOME:GTF_FILTER' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FQ_LINT_AFTER_TRIMMING' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:PREPARE_GENOME:MAKE_TRANSCRIPTS_FASTA' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:PREPARE_GENOME:SALMON_INDEX' {
+#             memory = 24.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:SALMON_QUANT' {
+#             memory = 23.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:STAR_ALIGN_IGENOMES' {
+#             memory = 47.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:CUSTOM_TX2GENE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:TXIMETA_TXIMPORT' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:DESEQ2_QC_PSEUDO' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_GENE_UNIFIED' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_TRANSCRIPT_UNIFIED' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:SALMON_QUANT' {
+#             memory = 8.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:SAMTOOLS_SORT' {
+#             memory = 7.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:SAMTOOLS_INDEX' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:PICARD_MARKDUPLICATES' {
+#             memory = 38.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:SAMTOOLS_INDEX' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BEDTOOLS_GENOMECOV_FW' {
+#             memory = 6.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BEDTOOLS_GENOMECOV_REV' {
+#             memory = 6.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:DUPRADAR' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:SUBREAD_FEATURECOUNTS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:STRINGTIE_STRINGTIE' {
+#             memory = 3.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:MULTIQC_CUSTOM_BIOTYPE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:SAMTOOLS_SORT_QUALIMAP' {
+#             memory = 7.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_READDUPLICATION' {
+#             memory = 37.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_BAMSTAT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_JUNCTIONSATURATION' {
+#             memory = 3.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_JUNCTIONANNOTATION' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_READDISTRIBUTION' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_INFEREXPERIMENT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_INNERDISTANCE' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_REVERSE:UCSC_BEDCLIP' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_FORWARD:UCSC_BEDCLIP' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_REVERSE:UCSC_BEDGRAPHTOBIGWIG' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUALIMAP_RNASEQ' {
+#             memory = 8.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_FORWARD:UCSC_BEDGRAPHTOBIGWIG' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:CUSTOM_TX2GENE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_FLAGSTAT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_IDXSTATS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_STATS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:TXIMETA_TXIMPORT' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:DESEQ2_QC_BAM_SALMON' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_GENE_UNIFIED' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_TRANSCRIPT_UNIFIED' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:BAM_STATS_SAMTOOLS:SAMTOOLS_IDXSTATS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:BAM_STATS_SAMTOOLS:SAMTOOLS_FLAGSTAT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:BAM_STATS_SAMTOOLS:SAMTOOLS_STATS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:MULTIQC' {
+#             memory = 2.GB
+#         }
+#       }
       
-  - run_name: "rnaseq-memory-optimized-parallel-4"
-    pipeline_runs: [{"name": "rnaseq", "revision": "3.23.0"}]
-    repetitions: 0
-    parallel_runs: 4
-    config_additions: |
-      executor {
-        cpus = 16
-        memory = '31.25 GB'
-      }
-      process {
-        withName: 'NFCORE_RNASEQ:PREPARE_GENOME:SAMTOOLS_FAIDX' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FQ_LINT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FASTQ_FASTQC_UMITOOLS_TRIMGALORE:TRIMGALORE' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FASTQ_FASTQC_UMITOOLS_TRIMGALORE:FASTQC' {
-            memory = 5.GB
-        }
-        withName: 'NFCORE_RNASEQ:PREPARE_GENOME:GTF_FILTER' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FQ_LINT_AFTER_TRIMMING' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:PREPARE_GENOME:MAKE_TRANSCRIPTS_FASTA' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:PREPARE_GENOME:SALMON_INDEX' {
-            memory = 24.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:SALMON_QUANT' {
-            memory = 23.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:STAR_ALIGN_IGENOMES' {
-            memory = 47.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:CUSTOM_TX2GENE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:TXIMETA_TXIMPORT' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:DESEQ2_QC_PSEUDO' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_GENE_UNIFIED' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_TRANSCRIPT_UNIFIED' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:SALMON_QUANT' {
-            memory = 8.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:SAMTOOLS_SORT' {
-            memory = 7.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:SAMTOOLS_INDEX' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:PICARD_MARKDUPLICATES' {
-            memory = 38.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:SAMTOOLS_INDEX' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BEDTOOLS_GENOMECOV_FW' {
-            memory = 6.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BEDTOOLS_GENOMECOV_REV' {
-            memory = 6.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:DUPRADAR' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:SUBREAD_FEATURECOUNTS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:STRINGTIE_STRINGTIE' {
-            memory = 3.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:MULTIQC_CUSTOM_BIOTYPE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:SAMTOOLS_SORT_QUALIMAP' {
-            memory = 7.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_READDUPLICATION' {
-            memory = 37.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_BAMSTAT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_JUNCTIONSATURATION' {
-            memory = 3.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_JUNCTIONANNOTATION' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_READDISTRIBUTION' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_INFEREXPERIMENT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_INNERDISTANCE' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_REVERSE:UCSC_BEDCLIP' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_FORWARD:UCSC_BEDCLIP' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_REVERSE:UCSC_BEDGRAPHTOBIGWIG' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUALIMAP_RNASEQ' {
-            memory = 8.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_FORWARD:UCSC_BEDGRAPHTOBIGWIG' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:CUSTOM_TX2GENE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_FLAGSTAT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_IDXSTATS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_STATS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:TXIMETA_TXIMPORT' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:DESEQ2_QC_BAM_SALMON' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_GENE_UNIFIED' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_TRANSCRIPT_UNIFIED' {
-            memory = 2.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:BAM_STATS_SAMTOOLS:SAMTOOLS_IDXSTATS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:BAM_STATS_SAMTOOLS:SAMTOOLS_FLAGSTAT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:BAM_STATS_SAMTOOLS:SAMTOOLS_STATS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_RNASEQ:RNASEQ:MULTIQC' {
-            memory = 2.GB
-        }
-      }
+#   - run_name: "rnaseq-memory-optimized-parallel-4"
+#     pipeline_runs: [{"name": "rnaseq", "revision": "3.23.0"}]
+#     repetitions: 0
+#     parallel_runs: 4
+#     config_additions: |
+#       executor {
+#         cpus = 16
+#         memory = '31.25 GB'
+#       }
+#       process {
+#         withName: 'NFCORE_RNASEQ:PREPARE_GENOME:SAMTOOLS_FAIDX' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FQ_LINT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FASTQ_FASTQC_UMITOOLS_TRIMGALORE:TRIMGALORE' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FASTQ_FASTQC_UMITOOLS_TRIMGALORE:FASTQC' {
+#             memory = 5.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:PREPARE_GENOME:GTF_FILTER' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS:FQ_LINT_AFTER_TRIMMING' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:PREPARE_GENOME:MAKE_TRANSCRIPTS_FASTA' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:PREPARE_GENOME:SALMON_INDEX' {
+#             memory = 24.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:SALMON_QUANT' {
+#             memory = 23.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:STAR_ALIGN_IGENOMES' {
+#             memory = 47.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:CUSTOM_TX2GENE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:TXIMETA_TXIMPORT' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:DESEQ2_QC_PSEUDO' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_GENE_UNIFIED' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_PSEUDO_ALIGNMENT:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_TRANSCRIPT_UNIFIED' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:SALMON_QUANT' {
+#             memory = 8.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:SAMTOOLS_SORT' {
+#             memory = 7.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:SAMTOOLS_INDEX' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:PICARD_MARKDUPLICATES' {
+#             memory = 38.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:SAMTOOLS_INDEX' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BEDTOOLS_GENOMECOV_FW' {
+#             memory = 6.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BEDTOOLS_GENOMECOV_REV' {
+#             memory = 6.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:DUPRADAR' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:SUBREAD_FEATURECOUNTS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:STRINGTIE_STRINGTIE' {
+#             memory = 3.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:MULTIQC_CUSTOM_BIOTYPE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:SAMTOOLS_SORT_QUALIMAP' {
+#             memory = 7.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_READDUPLICATION' {
+#             memory = 37.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_BAMSTAT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_JUNCTIONSATURATION' {
+#             memory = 3.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_JUNCTIONANNOTATION' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_READDISTRIBUTION' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_INFEREXPERIMENT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_RSEQC:RSEQC_INNERDISTANCE' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_REVERSE:UCSC_BEDCLIP' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_FORWARD:UCSC_BEDCLIP' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_REVERSE:UCSC_BEDGRAPHTOBIGWIG' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUALIMAP_RNASEQ' {
+#             memory = 8.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_FORWARD:UCSC_BEDGRAPHTOBIGWIG' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:CUSTOM_TX2GENE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_FLAGSTAT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_IDXSTATS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_STATS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:TXIMETA_TXIMPORT' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:DESEQ2_QC_BAM_SALMON' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_GENE_UNIFIED' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:QUANTIFY_BAM_SALMON:QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT:SE_TRANSCRIPT_UNIFIED' {
+#             memory = 2.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:BAM_STATS_SAMTOOLS:SAMTOOLS_IDXSTATS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:BAM_STATS_SAMTOOLS:SAMTOOLS_FLAGSTAT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:BAM_MARKDUPLICATES_PICARD:BAM_STATS_SAMTOOLS:SAMTOOLS_STATS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_RNASEQ:RNASEQ:MULTIQC' {
+#             memory = 2.GB
+#         }
+#       }
 
   - run_name: "detaxizer-memory-optimized"
     pipeline_runs: [{"name": "detaxizer", "revision": "1.3.0"}]
-    repetitions: 1
+    repetitions: 3
     parallel_runs: 1
-    extra_variables: {"NXF_VER": "26.10.0", NXF_SYNTAX_PARSER": "v1", "NXF_APPTAINER_CACHEDIR": "$HOME/.nextflow/apptainer_cache"}
+    extra_variables: {"NXF_VER": "26.10.0", "NXF_SYNTAX_PARSER": "v1", "NXF_APPTAINER_CACHEDIR": "$HOME/.nextflow/apptainer_cache"}
     config_additions: |
       executor {
         cpus = 64
@@ -1473,185 +1473,185 @@ runs:
         }
       }
 
-  - run_name: "detaxizer-memory-optimized-parallel-2"
-    pipeline_runs: [{"name": "detaxizer", "revision": "1.3.0"}]
-    repetitions: 1
-    parallel_runs: 2
-    extra_variables: {"NXF_VER": "26.10.0", "NXF_SYNTAX_PARSER": "v1", "NXF_APPTAINER_CACHEDIR": "$HOME/.nextflow/apptainer_cache"}
-    config_additions: |
-      executor {
-        cpus = 32
-        memory = '62.5 GB'
-      }
-      process {
-        withName: 'NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_DETAXIZER:FASTQC' {
-            memory = 21.GB
-        }
-        withName: 'NFCORE_DETAXIZER:BBMAP_BBDUK' {
-            memory = 86.GB
-        }
-        withName: 'NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_DETAXIZER:KRAKEN2PREPARATION' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_DETAXIZER:KRAKEN2_KRAKEN2' {
-            memory = 13.GB
-        }
-        withName: 'NFCORE_DETAXIZER:PARSE_KRAKEN2REPORT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_DETAXIZER:MERGE_IDS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_DETAXIZER:FILTER' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER' {
-            memory = 10.GB
-        }
-        withName: 'NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED' {
-            memory = 12.GB
-        }
-        withName: 'NFCORE_DETAXIZER:SUMMARIZER' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED' {
-            memory = 12.GB
-        }
-        withName: 'NFCORE_DETAXIZER:MULTIQC' {
-            memory = 2.GB
-        }
-      }
+#   - run_name: "detaxizer-memory-optimized-parallel-2"
+#     pipeline_runs: [{"name": "detaxizer", "revision": "1.3.0"}]
+#     repetitions: 0
+#     parallel_runs: 2
+#     extra_variables: {"NXF_VER": "26.10.0", "NXF_SYNTAX_PARSER": "v1", "NXF_APPTAINER_CACHEDIR": "$HOME/.nextflow/apptainer_cache"}
+#     config_additions: |
+#       executor {
+#         cpus = 32
+#         memory = '62.5 GB'
+#       }
+#       process {
+#         withName: 'NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:FASTQC' {
+#             memory = 21.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:BBMAP_BBDUK' {
+#             memory = 86.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:KRAKEN2PREPARATION' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:KRAKEN2_KRAKEN2' {
+#             memory = 13.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:PARSE_KRAKEN2REPORT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:MERGE_IDS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:FILTER' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER' {
+#             memory = 10.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED' {
+#             memory = 12.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:SUMMARIZER' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED' {
+#             memory = 12.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:MULTIQC' {
+#             memory = 2.GB
+#         }
+#       }
 
-  - run_name: "detaxizer-memory-optimized-parallel-3"
-    pipeline_runs: [{"name": "detaxizer", "revision": "1.3.0"}]
-    repetitions: 1
-    parallel_runs: 3
-    extra_variables: {"NXF_VER": "26.10.0", "NXF_SYNTAX_PARSER": "v1", "NXF_APPTAINER_CACHEDIR": "$HOME/.nextflow/apptainer_cache"}
-    config_additions: |
-      executor {
-        cpus = 21
-        memory = '41.33 GB'
-      }
-      process {
-        withName: 'NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_DETAXIZER:FASTQC' {
-            memory = 21.GB
-        }
-        withName: 'NFCORE_DETAXIZER:BBMAP_BBDUK' {
-            memory = 86.GB
-        }
-        withName: 'NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_DETAXIZER:KRAKEN2PREPARATION' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_DETAXIZER:KRAKEN2_KRAKEN2' {
-            memory = 13.GB
-        }
-        withName: 'NFCORE_DETAXIZER:PARSE_KRAKEN2REPORT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_DETAXIZER:MERGE_IDS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_DETAXIZER:FILTER' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER' {
-            memory = 10.GB
-        }
-        withName: 'NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED' {
-            memory = 12.GB
-        }
-        withName: 'NFCORE_DETAXIZER:SUMMARIZER' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED' {
-            memory = 12.GB
-        }
-        withName: 'NFCORE_DETAXIZER:MULTIQC' {
-            memory = 2.GB
-        }
-      }
+#   - run_name: "detaxizer-memory-optimized-parallel-3"
+#     pipeline_runs: [{"name": "detaxizer", "revision": "1.3.0"}]
+#     repetitions: 0
+#     parallel_runs: 3
+#     extra_variables: {"NXF_VER": "26.10.0", "NXF_SYNTAX_PARSER": "v1", "NXF_APPTAINER_CACHEDIR": "$HOME/.nextflow/apptainer_cache"}
+#     config_additions: |
+#       executor {
+#         cpus = 21
+#         memory = '41.33 GB'
+#       }
+#       process {
+#         withName: 'NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:FASTQC' {
+#             memory = 21.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:BBMAP_BBDUK' {
+#             memory = 86.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:KRAKEN2PREPARATION' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:KRAKEN2_KRAKEN2' {
+#             memory = 13.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:PARSE_KRAKEN2REPORT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:MERGE_IDS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:FILTER' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER' {
+#             memory = 10.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED' {
+#             memory = 12.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:SUMMARIZER' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED' {
+#             memory = 12.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:MULTIQC' {
+#             memory = 2.GB
+#         }
+#       }
       
-  - run_name: "detaxizer-memory-optimized-parallel-4"
-    pipeline_runs: [{"name": "detaxizer", "revision": "1.3.0"}]
-    repetitions: 1
-    parallel_runs: 4
-    extra_variables: {"NXF_VER": "26.10.0", "NXF_SYNTAX_PARSER": "v1", "NXF_APPTAINER_CACHEDIR": "$HOME/.nextflow/apptainer_cache"}
-    config_additions: |
-      executor {
-        cpus = 16
-        memory = '31.25 GB'
-      }
-      process {
-        withName: 'NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_DETAXIZER:FASTQC' {
-            memory = 21.GB
-        }
-        withName: 'NFCORE_DETAXIZER:BBMAP_BBDUK' {
-            memory = 86.GB
-        }
-        withName: 'NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_DETAXIZER:KRAKEN2PREPARATION' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_DETAXIZER:KRAKEN2_KRAKEN2' {
-            memory = 13.GB
-        }
-        withName: 'NFCORE_DETAXIZER:PARSE_KRAKEN2REPORT' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_DETAXIZER:MERGE_IDS' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_DETAXIZER:FILTER' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER' {
-            memory = 10.GB
-        }
-        withName: 'NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED' {
-            memory = 12.GB
-        }
-        withName: 'NFCORE_DETAXIZER:SUMMARIZER' {
-            memory = 1.GB
-        }
-        withName: 'NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED' {
-            memory = 12.GB
-        }
-        withName: 'NFCORE_DETAXIZER:MULTIQC' {
-            memory = 2.GB
-        }
-      }
+#   - run_name: "detaxizer-memory-optimized-parallel-4"
+#     pipeline_runs: [{"name": "detaxizer", "revision": "1.3.0"}]
+#     repetitions: 0
+#     parallel_runs: 4
+#     extra_variables: {"NXF_VER": "26.10.0", "NXF_SYNTAX_PARSER": "v1", "NXF_APPTAINER_CACHEDIR": "$HOME/.nextflow/apptainer_cache"}
+#     config_additions: |
+#       executor {
+#         cpus = 16
+#         memory = '31.25 GB'
+#       }
+#       process {
+#         withName: 'NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:FASTQC' {
+#             memory = 21.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:BBMAP_BBDUK' {
+#             memory = 86.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:KRAKEN2PREPARATION' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:KRAKEN2_KRAKEN2' {
+#             memory = 13.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:PARSE_KRAKEN2REPORT' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:MERGE_IDS' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:FILTER' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER' {
+#             memory = 10.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED' {
+#             memory = 12.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:SUMMARIZER' {
+#             memory = 1.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED' {
+#             memory = 12.GB
+#         }
+#         withName: 'NFCORE_DETAXIZER:MULTIQC' {
+#             memory = 2.GB
+#         }
+#       }

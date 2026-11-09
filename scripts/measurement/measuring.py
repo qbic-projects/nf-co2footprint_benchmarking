@@ -445,7 +445,7 @@ class Runner:
         )
         if cmd:
             try:
-                command = self.ssh_cmd + [f"{cmd}; exit"]
+                command = self.ssh_cmd + [cmd]
                 self.recorder.start(timestamp)
                 process = await asyncio.create_subprocess_exec(
                     *command,
