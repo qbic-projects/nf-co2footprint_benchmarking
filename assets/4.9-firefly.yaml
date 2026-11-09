@@ -11,7 +11,7 @@ remote_nextflow_home: "/home/{user}"
 remote_run_dir: "/home/{user}/measurements"
 
 # Background measurements settings
-measure_background: True
+measure_background: False
 background_name: "idle"
 background_cmd: "perf stat -e power/energy-pkg/,power/energy-cores/,power/energy-ram/ -o <background_file>.txt sleep 10m"
 
@@ -38,7 +38,3 @@ runs:
     parallel_runs: 1
     extra_variables: {"NXF_VER": "26.10.0", "NXF_APPTAINER_CACHEDIR": "$HOME/.nextflow/apptainer_cache", "NXF_SYNTAX_PARSER": "v1"}
 
-  - run_name: "standard"
-    pipeline_runs: [{"name": "rnaseq", "revision": "3.23.0"}]
-    repetitions: 3
-    parallel_runs: 1
