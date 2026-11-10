@@ -1,127 +1,46 @@
 #!/usr/bin/env bash
-# Run nf-co2footprint postRun for all benchmark pipelines on all machines.
+# Run nf-co2footprint postRun for all pipelines of one machine/version.
 #
-# Two variants per pipeline:
-#   post_run               -- TDP-based (tdp_per_core from machine_config.json)
-#   post_run_linear_fit    -- linear polynomial (cpu_power_model_linear)
+# Usage (from the repo root):
+#   NXF_VER=26.04.9 scripts/calculation/run_post_run.sh <machine> <version> [plugin_id]
+#   NXF_VER=26.04.9 scripts/calculation/run_post_run.sh ramses 4.9 nf-co2footprint@1.4.1
 #
-# Machine configs:
-#   out/measurements/firefly/machine_config.json
-#   out/measurements/ramses/machine_config.json
+# Two variants per pipeline folder, written next to the raw files:
+#   post_run/             TDP-based (tdp_per_core from machine_config.json)
+#   post_run_linear_fit/  fitted linear CPU power model (cpu_power_model_linear)
 #
-# Machine configs are maintained manually; cpu_power_model_linear is updated
-# automatically from turbostress files each time this script runs (raw fit,
-# no proportional-idle redistribution -- see fit_cpu_power_model in post_run.py).
+# plugin_id defaults to the one in post_run.py. Nextflow 26.10.0 cannot run
+# postRun with nf-co2footprint 1.4.1; use NXF_VER=26.04.9.
+# MEASUREMENTS_DIR overrides out/measurements (e.g. for testing on a copy).
+#
+# To refit cpu_power_model_linear in machine_config.json from the turbostress
+# files first (changes the config!):
+#   uv run python -m scripts.calculation.post_run \
+#       --ts_dir dependencies/ichnos/data/ts --machine <machine> \
+#       --fit-cpu-model out/measurements/<machine>/machine_config.json
 
 set -euo pipefail
 
+[ $# -ge 2 ] || { sed -n '2,14p' "$0"; exit 1; }
+machine="$1"
+version="$2"
+plugin_args=()
+[ $# -ge 3 ] && plugin_args=(--plugin-id "$3")
+
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-FIREFLY_CONFIG="$REPO_ROOT/out/measurements/firefly/machine_config.json"
-RAMSES_CONFIG="$REPO_ROOT/out/measurements/ramses/machine_config.json"
-TS_DIR="$REPO_ROOT/dependencies/ichnos/data/ts"
+cd "$REPO_ROOT"
+MEAS="${MEASUREMENTS_DIR:-out/measurements}"
+config="$MEAS/$machine/machine_config.json"
 
-echo "--- regenerating cpu_power_model_linear in machine configs ---"
-uv run python "$REPO_ROOT/scripts/calculation/post_run.py" \
-    --ts_dir "$TS_DIR" --machine firefly \
-    --fit-cpu-model "$FIREFLY_CONFIG"
-
-uv run python "$REPO_ROOT/scripts/calculation/post_run.py" \
-    --ts_dir "$TS_DIR" --machine ramses \
-    --fit-cpu-model "$RAMSES_CONFIG"
-
-# Full reprocessing (TDP + linear fit) for a pipeline directory.
-run_post_run() {
-    local base="$1"
-    local config="$2"
-    shift 2
-    local pipelines=("$@")
-
-    for pipeline in "${pipelines[@]}"; do
-        echo "=== $pipeline: TDP run ==="
-        uv run python "$REPO_ROOT/scripts/calculation/post_run.py" \
-            -i "$base/$pipeline" \
-            -o post_run \
-            -c "$config"
-
-        echo "=== $pipeline: linear fit run ==="
-        uv run python "$REPO_ROOT/scripts/calculation/post_run.py" \
-            -i "$base/$pipeline" \
-            -o post_run_linear_fit \
-            -c "$config" \
-            --fitted --model-key cpu_power_model_linear
-    done
-}
-
-# Linear-fit-only reprocessing (TDP results are unaffected by a
-# cpu_power_model_linear change, so there's no need to regenerate them).
-run_post_run_linear_only() {
-    local base="$1"
-    local config="$2"
-    shift 2
-    local pipelines=("$@")
-
-    for pipeline in "${pipelines[@]}"; do
-        echo "=== $pipeline: linear fit run ==="
-        uv run python "$REPO_ROOT/scripts/calculation/post_run.py" \
-            -i "$base/$pipeline" \
-            -o post_run_linear_fit \
-            -c "$config" \
-            --fitted --model-key cpu_power_model_linear
-    done
-}
-
-echo "--- firefly / 4.2 / standard (linear fit only) ---"
-run_post_run_linear_only \
-    "$REPO_ROOT/out/measurements/firefly/4.2/standard/pipelines" \
-    "$FIREFLY_CONFIG" \
-    demo detaxizer taxprofiler
-
-echo "--- ramses / standard (linear fit only) ---"
-run_post_run_linear_only \
-    "$REPO_ROOT/out/measurements/ramses/4.1/standard/pipelines" \
-    "$RAMSES_CONFIG" \
-    demo detaxizer taxprofiler
-
-echo "--- ramses / heavy (linear fit only) ---"
-run_post_run_linear_only \
-    "$REPO_ROOT/out/measurements/ramses/4.1/heavy/pipelines" \
-    "$RAMSES_CONFIG" \
-    rnaseq
-
-echo "--- firefly / 4.3 / standard (linear fit only) ---"
-run_post_run_linear_only \
-    "$REPO_ROOT/out/measurements/firefly/4.3/standard/pipelines" \
-    "$FIREFLY_CONFIG" \
-    demo detaxizer taxprofiler
-
-echo "--- ramses / 4.3 / heavy (linear fit only) ---"
-run_post_run_linear_only \
-    "$REPO_ROOT/out/measurements/ramses/4.3/heavy/pipelines" \
-    "$RAMSES_CONFIG" \
-    rnaseq
-
-echo "--- ramses / 4.4 / heavy (linear fit only) ---"
-run_post_run_linear_only \
-    "$REPO_ROOT/out/measurements/ramses/4.4/heavy/pipelines" \
-    "$RAMSES_CONFIG" \
-    rnaseq
-
-echo "--- ramses / 4.6 / parallel-2 ---"
-run_post_run \
-    "$REPO_ROOT/out/measurements/ramses/4.6/parallel-2/pipelines" \
-    "$RAMSES_CONFIG" \
-    taxprofiler
-
-echo "--- ramses / 4.6 / parallel-3 ---"
-run_post_run \
-    "$REPO_ROOT/out/measurements/ramses/4.6/parallel-3/pipelines" \
-    "$RAMSES_CONFIG" \
-    taxprofiler
-
-echo "--- ramses / 4.6 / parallel-4 ---"
-run_post_run \
-    "$REPO_ROOT/out/measurements/ramses/4.6/parallel-4/pipelines" \
-    "$RAMSES_CONFIG" \
-    taxprofiler
-
-echo "Done. Results written to post_run/ and post_run_linear_fit/ inside each pipeline directory."
+for pipeline_dir in "$MEAS/$machine/$version"/*/pipelines/*/; do
+    pipeline_dir="${pipeline_dir%/}"
+    [ -d "$pipeline_dir" ] || continue
+    echo "=== $pipeline_dir: TDP ==="
+    uv run python -m scripts.calculation.post_run \
+        -i "$pipeline_dir" -o post_run -c "$config" "${plugin_args[@]}"
+    echo "=== $pipeline_dir: linear fit ==="
+    uv run python -m scripts.calculation.post_run \
+        -i "$pipeline_dir" -o post_run_linear_fit -c "$config" \
+        --fitted --model-key cpu_power_model_linear "${plugin_args[@]}"
+done
+echo "Done. Results are in post_run/ and post_run_linear_fit/ of each pipeline folder."

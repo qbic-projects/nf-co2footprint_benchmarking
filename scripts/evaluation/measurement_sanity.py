@@ -4,7 +4,9 @@ Sanity checks on the raw measurement files in out/measurements.
 Every pipeline run must produce one file of each kind per timestamp, the
 numbers in the plugin and Nextflow traces must agree, no task may have failed,
 the tables must be fully filled, the RAPL files must hold parsable counters,
-and the three timing sources must cover roughly the same span.
+the three timing sources must cover roughly the same span, the wattmeter must
+have no long gaps, the post-run configs must use the plugin version of the live
+run, and every run needs three idle measurements and equally long summaries.
 
 Run the checks from pytest (scripts/evaluation/test_measurement_sanity.py)
 or as a log-only report from scripts/benchmark.py via ``sanity_report``.
@@ -317,6 +319,72 @@ def _provenance_span(path):
     return (pd.Timestamp(complete) - pd.Timestamp(start)).total_seconds()
 
 
+MAX_WATTMETER_GAP_S = 5.0
+IDLE_SETS = 3
+PLUGIN_ID = re.compile(r"id\s+'nf-co2footprint@([^']+)'")
+
+
+def check_wattmeter_gaps(pipeline_dir):
+    """No gap between two wattmeter samples is longer than MAX_WATTMETER_GAP_S."""
+    problems = []
+    for stamp, path in sorted(measurement_files(pipeline_dir)["wattmeter"].items()):
+        times = pd.to_datetime(
+            _read_table(path, SEPARATORS["wattmeter"])["timestamp"], format="ISO8601"
+        )
+        gaps = times.diff().dt.total_seconds()
+        long = gaps[gaps > MAX_WATTMETER_GAP_S]
+        if len(long):
+            problems.append(
+                f"{stamp}: {len(long)} gap(s) over {MAX_WATTMETER_GAP_S:.0f} s, "
+                f"longest {long.max():.0f} s at row {long.idxmax()}"
+            )
+    return problems
+
+
+def check_post_run_plugin(pipeline_dir):
+    """The post-run configs use the plugin version that the live run reported."""
+    pipeline_dir = Path(pipeline_dir)
+    live = set()
+    for path in measurement_files(pipeline_dir)["provenance"].values():
+        used = json.loads(Path(path).read_text())["prov:wasGeneratedBy"]["prov:used"]
+        live.add(used["softwareVersion"])
+    problems = []
+    for config in sorted(pipeline_dir.glob("post_run*/post_run_*.config")):
+        versions = set(PLUGIN_ID.findall(config.read_text()))
+        if live and versions != live:
+            problems.append(
+                f"{config.parent.name}/{config.name}: plugin {sorted(versions)}, live run {sorted(live)}"
+            )
+    return problems
+
+
+def check_idle(run_dir):
+    """The run has IDLE_SETS idle measurements (Wattmeter + RAPL) in background/."""
+    background = Path(run_dir) / "background"
+    if not background.is_dir():
+        return ["no background/ folder"]
+    problems = []
+    for pattern in ("wattmeter_*.tsv", "rapl_*.txt"):
+        found = len(list(background.glob(pattern)))
+        if found != IDLE_SETS:
+            problems.append(f"{found} files {pattern}, expected {IDLE_SETS}")
+    return problems
+
+
+def check_summaries(run_dir):
+    """The run has summaries, and all summary tables have the same number of rows."""
+    summaries = Path(run_dir) / "summaries"
+    tables = sorted(summaries.glob("summary_*.tsv")) if summaries.is_dir() else []
+    if not tables:
+        return ["no summary tables"]
+    rows = {
+        table.name: max(len(table.read_text().splitlines()) - 1, 0) for table in tables
+    }
+    if len(set(rows.values())) > 1:
+        return [f"row counts differ: {rows}"]
+    return []
+
+
 CHECKS = [
     ("file sets", check_file_sets),
     ("trace numbers", check_trace_numbers),
@@ -325,6 +393,13 @@ CHECKS = [
     ("empty cells", check_no_empty_cells),
     ("rapl format", check_rapl),
     ("timespans", check_timespans),
+    ("wattmeter gaps", check_wattmeter_gaps),
+    ("post-run plugin", check_post_run_plugin),
+]
+# Checks of a whole run directory (idle measurements, summaries)
+RUN_CHECKS = [
+    ("idle measurements", check_idle),
+    ("summaries", check_summaries),
 ]
 
 
@@ -334,8 +409,12 @@ CHECKS = [
 def run_checks(root):
     """Map check name -> problems for every run and pipeline below root (empty list = pass)."""
     root = Path(root)
-    results = {name: [] for name, _ in CHECKS}
+    results = {name: [] for name, _ in CHECKS + RUN_CHECKS}
     for run in run_dirs(root):
+        run_prefix = run.relative_to(root).as_posix()
+        for name, check in RUN_CHECKS:
+            problems = _run_check(check, run)
+            results[name].extend(f"{run_prefix}: {problem}" for problem in problems)
         for pipeline_dir in pipeline_dirs(run):
             prefix = pipeline_dir.relative_to(root).as_posix()
             for name, check in CHECKS:

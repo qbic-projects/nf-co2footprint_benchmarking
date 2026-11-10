@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.evaluation.measurement_sanity import CHECKS, run_checks, run_dirs
+from scripts.evaluation.measurement_sanity import CHECKS, RUN_CHECKS, run_checks, run_dirs
 
 ROOT = Path(os.environ.get("MEASUREMENT_ROOT", "out/measurements"))
 RUNS = run_dirs(ROOT)
@@ -25,7 +25,7 @@ def results(request):
     return run_checks(request.param)
 
 
-@pytest.mark.parametrize("check", [name for name, _ in CHECKS])
+@pytest.mark.parametrize("check", [name for name, _ in CHECKS + RUN_CHECKS])
 def test_measurement_sanity(results, check):
     problems = results[check]
     assert not problems, f"{len(problems)} problem(s), first: {problems[:3]}"
