@@ -28,3 +28,15 @@ from `summary_execution_trace_runs.tsv` (see `summarize_execution_trace` /
 ## Wattmeter gaps in old failed files
 
 Four files in `out/archive/failed/ramses/4.6` (parallel-3 and parallel-4, taxprofiler, 2026-08-29) have gaps of about 30 s. Their position in the run was not checked.
+
+## Run types and how the analysis combines them
+
+`standard` runs cover the `demo`, `detaxizer`, and `taxprofiler` pipelines;
+`heavy` runs the larger `rnaseq` pipeline; `parallel-N` runs N concurrent
+`taxprofiler` instances; `without-plugin` is a plugin-disabled baseline. The
+parallel-scaling analysis uses `4.1`'s `standard` run as its single-instance
+(N=1) baseline alongside `4.6`'s `parallel-2`/`parallel-3`/`parallel-4` runs,
+since `4.6` has no `standard` run of its own. The all-runs accuracy table
+(`paper_tables.ipynb`, section 1.1) and the CPU-usage-vs-error figure
+(`paper_visualizations.ipynb`) combine all of the runs above except
+`without-plugin`.

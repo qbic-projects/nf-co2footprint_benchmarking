@@ -39,15 +39,7 @@ The following measurement versions are retained in
 | Ramses | `4.9` | `standard`, `<pipeline>-memory-optimized`, `<pipeline>-memory-optimized-parallel-N` | Newer Nextflow/plugin versions with memory-optimized and parallel runs |
 | Firefly | `4.9` | `standard` | Newer Nextflow/plugin versions on the second machine (taxprofiler, detaxizer) |
 
-`standard` runs cover the `demo`, `detaxizer`, and `taxprofiler` pipelines;
-`heavy` runs the larger `rnaseq` pipeline; `parallel-N` runs N concurrent
-`taxprofiler` instances; `without-plugin` is a plugin-disabled baseline. The
-parallel-scaling analysis uses `4.1`'s `standard` run as its single-instance
-(N=1) baseline alongside `4.6`'s `parallel-2`/`parallel-3`/`parallel-4` runs,
-since `4.6` has no `standard` run of its own. The all-runs accuracy table
-(`paper_tables.ipynb`, section 1.1) and the CPU-usage-vs-error figure
-(`paper_visualizations.ipynb`) combine all of the runs above except
-`without-plugin`.
+`parallel-N` runs N instances of a pipeline concurrently on one machine.
 
 **`4.9` (Ramses, 14–29 Oct 2026; Firefly, 4–6 Nov 2026):** run with Nextflow
 `26.10.0` and nf-co2footprint `1.4.1` on both machines. Settings per experiment:

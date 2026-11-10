@@ -14,7 +14,6 @@ import json
 import os
 import re
 from collections import defaultdict
-from collections.abc import Generator
 from datetime import UTC, datetime
 from typing import Any
 

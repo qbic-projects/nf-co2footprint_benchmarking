@@ -13,7 +13,6 @@ import argparse
 import asyncio
 import getpass
 import os
-import re
 import shutil
 import subprocess
 import time
@@ -253,7 +252,6 @@ def wait_until(start_time_str: str):
 
 async def main(experiments_path: str, start_time_str: str, password_login: bool):
     step = "setup"
-    timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     try:
         # Determine environment parameters
         base_dir = abspath(".")
