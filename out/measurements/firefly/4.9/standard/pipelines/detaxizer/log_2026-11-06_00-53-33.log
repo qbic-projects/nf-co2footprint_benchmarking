@@ -1,0 +1,1015 @@
+Nov-06 00:53:48.393 [main] DEBUG nextflow.cli.Launcher - $> nextflow -log out/pipeline_info/log_2026-11-06_00-53-33.log run nf-core/detaxizer -r 1.3.0 -profile test_full,apptainer -c configs/config_2026-11-06_00-53-33.config --outdir out
+Nov-06 00:53:48.499 [main] DEBUG nextflow.cli.CmdRun - N E X T F L O W  ~  version 26.10.0
+Nov-06 00:53:48.530 [main] DEBUG nextflow.plugin.PluginsFacade - Setting up plugin manager > mode=prod; embedded=false; plugins-dir=/home/jcarl/.nextflow/plugins; core-plugins: nf-agent-pi@0.6.0,nf-agent@0.2.0,nf-amazon@3.12.0,nf-azure@1.24.1,nf-cloudcache@0.6.2,nf-codecommit@0.6.1,nf-console@1.3.1,nf-google@1.29.0,nf-k8s@1.6.1,nf-seqera@0.26.0,nf-tower@1.32.0,nf-wave@1.22.2
+Nov-06 00:53:48.558 [main] INFO  o.pf4j.DefaultPluginStatusProvider - Enabled plugins: []
+Nov-06 00:53:48.559 [main] INFO  o.pf4j.DefaultPluginStatusProvider - Disabled plugins: []
+Nov-06 00:53:48.563 [main] INFO  org.pf4j.DefaultPluginManager - PF4J version 3.14.1 in 'deployment' mode
+Nov-06 00:53:48.584 [main] DEBUG nextflow.util.RetryConfig - Missing nextflow session - using default retry config
+Nov-06 00:53:48.735 [main] DEBUG nextflow.plugin.PluginUpdater - Using plugin repository: HttpPluginRepository [registry]; url=https://registry.nextflow.io/api
+Nov-06 00:53:48.742 [main] INFO  org.pf4j.AbstractPluginManager - No plugins
+Nov-06 00:53:48.758 [main] DEBUG nextflow.scm.ProviderConfig - Using SCM config path: /home/jcarl/.nextflow/scm
+Nov-06 00:53:48.781 [main] DEBUG nextflow.scm.AssetManager - Legacy repository detected, selecting legacy strategy
+Nov-06 00:53:49.774 [main] DEBUG nextflow.scm.AssetManager - Git config: /home/jcarl/.nextflow/assets/nf-core/detaxizer/.git/config; branch: master; remote: origin; url: https://github.com/nf-core/detaxizer.git
+Nov-06 00:53:49.827 [main] DEBUG nextflow.scm.RepositoryFactory - Found Git repository result: [RepositoryFactory]
+Nov-06 00:53:49.841 [main] DEBUG nextflow.scm.AssetManager - Git config: /home/jcarl/.nextflow/assets/nf-core/detaxizer/.git/config; branch: master; remote: origin; url: https://github.com/nf-core/detaxizer.git
+Nov-06 00:53:49.845 [main] WARN  nextflow.cli.CmdRun - This Nextflow version supports a new Multi-revision strategy for managing the SCM repositories, but 'nf-core/detaxizer:1.3.0' is single-revision legacy strategy - Please consider to update the repository with the 'nextflow pull -migrate' command.
+Nov-06 00:53:50.486 [main] DEBUG nextflow.config.ConfigCmdAdapter - Found config base: /home/jcarl/.nextflow/assets/nf-core/detaxizer/nextflow.config
+Nov-06 00:53:50.490 [main] DEBUG nextflow.config.ConfigCmdAdapter - User config file: /home/jcarl/measurements/configs/config_2026-11-06_00-53-33.config
+Nov-06 00:53:50.492 [main] DEBUG nextflow.config.ConfigCmdAdapter - Parsing config file: /home/jcarl/.nextflow/assets/nf-core/detaxizer/nextflow.config
+Nov-06 00:53:50.492 [main] DEBUG nextflow.config.ConfigCmdAdapter - Parsing config file: /home/jcarl/measurements/configs/config_2026-11-06_00-53-33.config
+Nov-06 00:53:50.502 [main] DEBUG nextflow.config.ConfigBuilder - Applying config profile: `test_full,apptainer`
+Nov-06 00:53:52.149 [main] DEBUG nextflow.config.ConfigBuilder - Applying config profile: `test_full,apptainer`
+Nov-06 00:53:52.204 [main] DEBUG nextflow.config.ConfigBuilder - Available config profiles: [bih, cfc_dev, uzl_omics, ifb_core, embl_hd, mcw_rcc, denbi_qbic, alice, mjolnir_globe, uppmax, giga, verily_workbench, incliva, ilifu, ki_luria, uge, icr_alma, rosalind_uge, lugh, mccleary, unibe_ibu, vai, czbiohub_aws, jax, roslin, iris, tes, unc_longleaf, tigem, tubingen_apg, test_filter_preprocessed, apollo, ipop_up, vsc_calcua, pdc_kth, saga_sigma2, ceci_nic5, ccga_cau, humantechnopole, stjude, daisybio, eddie, medair, biowulf, mahuika, apptainer, bi, bigpurple, adcra, cedars, pawsey_setonix, vsc_kul_uhasselt, purdue_gautschi, rki, ucl_myriad, charliecloud, fred_hutch, seattlechildrens, ceres, purdue_negishi, munin, rosalind, hasta, cfc, emulate_amd64, uzh, shu_bmrc, ebi_codon_slurm, ebc, ccga_dx, crick, ku_sund_danhead, marvin, lrz_cm4, purdue_bell, shifter, biohpc_gen, kelvin2, mana, mamba, york_viking, unc_lccc, wehi, awsbatch, arcc, ceci_dragon2, imperial, maestro, cannon, genotoul, nci_gadi, abims, eva_grace, janelia, nu_genomics, googlebatch, oist, sahmri, kaust, alliance_canada, arm64, mpcdf, leicester, vsc_ugent, create, sage, cambridge, jex, podman, ebi_codon, cheaha, xanadu, nyu_hpc, test, marjorie, palmetto, computerome, ucd_sonic, gpu, seg_globe, mssm, sanger, dkfz, bluebear, pasteur, einstein, ethz_euler, m3c, test_full, imb, ucl_cscluster, tuos_stanage, azurebatch, seadragon, crukmi, csiro_petrichor, naiss, qmul_apocrita, wave, docker, engaging, gis, hypatia, psmn, eva, unity, cropdiversityhpc, nygc, fgcz, conda, crg, singularity, mpcdf_viper, dirac, self_hosted_runner, tufts, uw_hyak_pedslabs, binac2, debug, hki_genie, genouest, cbe, test_blastn, unsw_katana, utd_juno, hazel, phoenix, seawulf, uod_hpc, fub_curta, lovelace, uct_hpc, aws_tower, fsu_draco]
+Nov-06 00:53:52.235 [main] DEBUG nextflow.plugin.PluginsFacade - Plugins declared=[nf-co2footprint@1.4.1, nf-schema@2.8.0]
+Nov-06 00:53:52.236 [main] DEBUG nextflow.plugin.PluginsFacade - Plugins default=[]
+Nov-06 00:53:52.237 [main] DEBUG nextflow.plugin.PluginsFacade - Plugins resolved requirement=[nf-co2footprint@1.4.1, nf-schema@2.8.0]
+Nov-06 00:53:52.239 [main] DEBUG nextflow.plugin.PluginUpdater - Installing plugin nf-co2footprint version: 1.4.1
+Nov-06 00:53:52.278 [main] INFO  org.pf4j.AbstractPluginManager - Plugin 'nf-co2footprint@1.4.1' resolved
+Nov-06 00:53:52.279 [main] INFO  org.pf4j.AbstractPluginManager - Start plugin 'nf-co2footprint@1.4.1'
+Nov-06 00:53:52.667 [main] INFO  n.co2footprint.CO2FootprintPlugin - nf-co2footprint plugin  ~  version 1.4.1
+Nov-06 00:53:52.695 [main] DEBUG nextflow.plugin.BasePlugin - Plugin started nf-co2footprint@1.4.1
+Nov-06 00:53:52.695 [main] DEBUG nextflow.plugin.PluginUpdater - Installing plugin nf-schema version: 2.8.0
+Nov-06 00:53:52.723 [main] INFO  org.pf4j.AbstractPluginManager - Plugin 'nf-schema@2.8.0' resolved
+Nov-06 00:53:52.723 [main] INFO  org.pf4j.AbstractPluginManager - Start plugin 'nf-schema@2.8.0'
+Nov-06 00:53:52.788 [main] DEBUG nextflow.plugin.BasePlugin - Plugin started nf-schema@2.8.0
+Nov-06 00:53:52.842 [main] DEBUG n.secret.LocalSecretsProvider - Secrets store: /home/jcarl/.nextflow/secrets/store.json
+Nov-06 00:53:52.846 [main] DEBUG nextflow.secret.SecretsLoader - Discovered secrets providers: [nextflow.secret.LocalSecretsProvider@601d295] - activable => nextflow.secret.LocalSecretsProvider@601d295
+Nov-06 00:53:52.847 [main] DEBUG nextflow.cli.CmdRun - Launching `https://github.com/nf-core/detaxizer` [crazy_magritte] - revision: 3586921aa3 [1.3.0]
+Nov-06 00:53:52.910 [main] DEBUG nextflow.Session - Session UUID: cb3117ad-ffd6-450e-9628-fc8428e0c985
+Nov-06 00:53:52.911 [main] DEBUG nextflow.Session - Run name: crazy_magritte
+Nov-06 00:53:52.911 [main] DEBUG nextflow.Session - Executor pool size: 12
+Nov-06 00:53:52.922 [main] DEBUG nextflow.file.FilePorter - File porter settings maxRetries=3; maxTransfers=50; pollTimeout=null
+Nov-06 00:53:52.929 [main] DEBUG nextflow.util.ThreadPoolBuilder - Creating thread pool 'FileTransfer' minSize=10; maxSize=36; workQueue=LinkedBlockingQueue[-1]; allowCoreThreadTimeout=false
+Nov-06 00:53:52.938 [main] DEBUG nextflow.cli.CmdRun - 
+  Version: 26.10.0 build 14055
+  Created: 12-10-2026 10:48 UTC (12:48 CEST)
+  System: Linux 5.14.0-687.64.1.el9_8.x86_64
+  Runtime: Groovy 4.0.33 on OpenJDK 64-Bit Server VM 17.0.21+9-LTS
+  Encoding: UTF-8 (ANSI_X3.4-1968)
+  Process: 4158362@firefly.qbic.uni-tuebingen.de [134.2.182.52]
+  CPUs: 12 - Mem: 125.3 GB (89.3 GB) - Swap: 4 GB (3.9 GB)
+Nov-06 00:53:52.951 [main] DEBUG nextflow.cache.CacheFactory - Using Nextflow cache factory: nextflow.cache.DefaultCacheFactory
+Nov-06 00:53:52.976 [main] DEBUG nextflow.util.CustomThreadPool - Creating default thread pool > poolSize: 13; maxThreads: 1000
+Nov-06 00:53:53.222 [main] DEBUG nextflow.Session - Work-dir: /home/jcarl/measurements/work [xfs]
+Nov-06 00:53:53.274 [main] DEBUG nextflow.executor.ExecutorFactory - Extension executors providers=[K8sExecutor]
+Nov-06 00:53:53.312 [main] DEBUG nextflow.Session - Observer factory (v2): LinObserverFactory
+Nov-06 00:53:53.316 [main] DEBUG nextflow.Session - Observer factory (v2): DefaultObserverFactory
+Nov-06 00:53:53.341 [main] DEBUG nextflow.Session - Observer factory (v2): CO2FootprintFactory
+Nov-06 00:53:53.434 [main] INFO  n.co2footprint.CO2FootprintFactory - 🔕 Repeated task-specific messages (🔁) are only logged once in the console. Further occurrences are logged at DEBUG level, appearing only in the `.nextflow.log` file.
+Nov-06 00:53:55.775 [main] INFO  n.co2footprint.Records.CiRecord - Electricity Maps API key is set. Attempting to retrieve real-time carbon intensity.
+Nov-06 00:53:55.780 [main] DEBUG n.co2footprint.CO2FootprintConfig - No executor found in config under process.executor.
+Nov-06 00:53:55.781 [main] WARN  n.co2footprint.CO2FootprintConfig - Fallback to: `machineType = null`, `pue = 1.0`. To eliminate this warning you can set `machineType` in the config to one of [local, compute cluster, cloud].
+Nov-06 00:53:56.821 [main] DEBUG nextflow.Session - Observer factory (v2): ValidationObserverFactory
+Nov-06 00:53:56.926 [main] DEBUG nextflow.Session - Session start
+Nov-06 00:53:56.933 [main] DEBUG nextflow.trace.TraceFileObserver - Workflow started -- trace file: out/pipeline_info/execution_trace_2026-11-06_00-53-33.txt
+Nov-06 00:53:56.934 [main] DEBUG n.co2footprint.CO2FootprintObserver - Workflow started -- CO2Footprint file instantiated
+Nov-06 00:53:56.981 [Timer-0] DEBUG n.co2footprint.Records.CiRecord - Attempting update of CI value.
+Nov-06 00:53:57.103 [main] DEBUG nextflow.script.ScriptRunner - > Launching execution
+Nov-06 00:53:57.112 [Timer-0] WARN  n.co2footprint.Records.CiRecord - API call failed. Response code: 401 -> {"error":"Request unauthorized for zoneKey=DE,requestType=latest,dataType=carbon-intensity.","message":"You do not have access to this specific endpoint for this specific zone. Please visit https://help.electricitymaps.com if this is a mistake"}
+Nov-06 00:53:58.644 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsSummaryMap:paramsSummaryMap]; plugin Id: nf-schema
+Nov-06 00:53:58.687 [main] DEBUG n.validation.config.ValidationConfig - Set `validation.monochromeLogs` to false
+Nov-06 00:53:58.691 [main] DEBUG n.validation.config.ValidationConfig - Added the following parameters to the ignored parameters: [genomes]
+Nov-06 00:53:59.300 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsSummaryLog:paramsSummaryLog]; plugin Id: nf-schema
+Nov-06 00:53:59.301 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [validateParameters:validateParameters]; plugin Id: nf-schema
+Nov-06 00:53:59.302 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsHelp:paramsHelp]; plugin Id: nf-schema
+Nov-06 00:53:59.307 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsSummaryMap:paramsSummaryMap]; plugin Id: nf-schema
+Nov-06 00:53:59.308 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [samplesheetToList:samplesheetToList]; plugin Id: nf-schema
+Nov-06 00:53:59.309 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsHelp:paramsHelp]; plugin Id: nf-schema
+Nov-06 00:54:01.946 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsSummaryLog:paramsSummaryLog]; plugin Id: nf-schema
+Nov-06 00:54:01.946 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [validateParameters:validateParameters]; plugin Id: nf-schema
+Nov-06 00:54:01.947 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsHelp:paramsHelp]; plugin Id: nf-schema
+Nov-06 00:54:01.950 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsSummaryMap:paramsSummaryMap]; plugin Id: nf-schema
+Nov-06 00:54:01.951 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [samplesheetToList:samplesheetToList]; plugin Id: nf-schema
+Nov-06 00:54:01.951 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsHelp:paramsHelp]; plugin Id: nf-schema
+Nov-06 00:54:02.144 [main] INFO  nextflow.Nextflow - 
+-[2m----------------------------------------------------[0m-
+                                        [0;32m,--.[0;30m/[0;32m,-.[0m
+[0;34m        ___     __   __   __   ___     [0;32m/,-._.--~'[0m
+[0;34m  |\ | |__  __ /  ` /  \ |__) |__         [0;33m}  {[0m
+[0;34m  | \| |       \__, \__/ |  \ |___     [0;32m\`-._,-`-,[0m
+                                        [0;32m`._,._,'[0m
+[0;35m  nf-core/detaxizer 1.3.0[0m
+-[2m----------------------------------------------------[0m-
+
+Nov-06 00:54:02.307 [main] INFO  nextflow.Nextflow - [1mInput/output options[0m
+  [0;34minput                                : [0;32mhttps://raw.githubusercontent.com/nf-core/test-datasets/detaxizer/samplesheets/samplesheet.full.csv[0m
+  [0;34moutdir                               : [0;32mout[0m
+
+[1mGeneral workflow parameters[0m
+  [0;34mclassification_bbduk                 : [0;32mtrue[0m
+  [0;34mclassification_kraken2               : [0;32mtrue[0m
+  [0;34mclassification_kraken2_post_filtering: [0;32mtrue[0m
+  [0;34moutput_removed_reads                 : [0;32mtrue[0m
+
+[1mbbduk[0m
+  [0;34mfasta_bbduk                          : [0;32ms3://ngi-igenomes/igenomes/Homo_sapiens/NCBI/GRCh38/Sequence/WholeGenomeFasta/genome.fa[0m
+
+[1mkraken2[0m
+  [0;34mkraken2db                            : [0;32mhttps://genome-idx.s3.amazonaws.com/kraken/k2_standard_08gb_20240904.tar.gz[0m
+  [0;34mkraken2confidence                    : [0;32m0.00[0m
+  [0;34mkraken2confidence_filtered           : [0;32m0.00[0m
+  [0;34mkraken2confidence_removed            : [0;32m0.00[0m
+
+[1mDownstream pipeline samplesheet generation options[0m
+  [0;34mgenerate_downstream_samplesheets     : [0;32mtrue[0m
+
+[1mInstitutional config options[0m
+  [0;34mconfig_profile_name                  : [0;32mFull test profile[0m
+  [0;34mconfig_profile_description           : [0;32mFull test dataset to check pipeline function[0m
+
+[1mGeneric options[0m
+  [0;34mtrace_report_suffix                  : [0;32m2026-11-06_00-53-33[0m
+
+[1mCore Nextflow options[0m
+  [0;34mrevision                             : [0;32m1.3.0[0m
+  [0;34mrunName                              : [0;32mcrazy_magritte[0m
+  [0;34mcontainerEngine                      : [0;32mapptainer[0m
+  [0;34mlaunchDir                            : [0;32m/home/jcarl/measurements[0m
+  [0;34mworkDir                              : [0;32m/home/jcarl/measurements/work[0m
+  [0;34mprojectDir                           : [0;32m/home/jcarl/.nextflow/assets/nf-core/detaxizer[0m
+  [0;34muserName                             : [0;32mjcarl[0m
+  [0;34mprofile                              : [0;32mtest_full,apptainer[0m
+  [0;34mconfigFiles                          : [0;32m/home/jcarl/.nextflow/assets/nf-core/detaxizer/nextflow.config, /home/jcarl/measurements/configs/config_2026-11-06_00-53-33.config[0m
+
+!! Only displaying parameters that differ from the pipeline defaults !!
+-[2m----------------------------------------------------[0m-
+Nov-06 00:54:02.308 [main] INFO  nextflow.Nextflow - 
+* The pipeline
+    https://doi.org/10.5281/zenodo.10877147
+    https://doi.org/10.1093/nargab/lqaf125
+
+* The nf-core framework
+    https://doi.org/10.1038/s41587-020-0439-x
+
+* Software dependencies
+    https://github.com/nf-core/detaxizer/blob/master/CITATIONS.md
+
+Nov-06 00:54:02.362 [main] DEBUG n.v.parameters.ParameterValidator - Starting parameters validation
+Nov-06 00:54:02.787 [main] DEBUG n.v.v.evaluators.SchemaEvaluator - Started validating /nf-core/test-datasets/detaxizer/samplesheets/samplesheet.full.csv
+Nov-06 00:54:02.861 [main] DEBUG nextflow.file.FileHelper - Detected required plugin 'nf-amazon'
+Nov-06 00:54:02.862 [main] DEBUG nextflow.plugin.PluginUpdater - Installing plugin nf-amazon version: 3.12.0
+Nov-06 00:54:02.869 [main] INFO  org.pf4j.AbstractPluginManager - Plugin 'nf-amazon@3.12.0' resolved
+Nov-06 00:54:02.869 [main] INFO  org.pf4j.AbstractPluginManager - Start plugin 'nf-amazon@3.12.0'
+Nov-06 00:54:03.600 [main] DEBUG nextflow.plugin.BasePlugin - Plugin started nf-amazon@3.12.0
+Nov-06 00:54:03.658 [main] DEBUG nextflow.file.FileHelper - > Added 'S3FileSystemProvider' to list of installed providers [s3]
+Nov-06 00:54:03.658 [main] DEBUG nextflow.file.FileHelper - Started plugin 'nf-amazon' required to handle file: s3://ngi-igenomes/test-data/mag/ERR3201942.fastq.gz
+Nov-06 00:54:03.698 [main] DEBUG nextflow.file.FileHelper - Creating a file system instance for provider: S3FileSystemProvider; config=[:]
+Nov-06 00:54:03.747 [main] DEBUG nextflow.cloud.aws.config.AwsConfig - AWS S3 config properties: {max_error_retry=5}
+Nov-06 00:54:05.966 [main] DEBUG nextflow.cloud.aws.AwsClientFactory - No AWS credentials available - falling back to anonymous access
+Nov-06 00:54:06.768 [main] DEBUG nextflow.cloud.aws.nio.S3Client - Unable to fetch caller account - (Service: S3, Status Code: 307, Request ID: R1S9X4QEFKQA1FX1, Extended Request ID: KpXLrRlfXKFb0FhshPeJ72cW9MWcy3IRNHOCjgd1j0N5sE3nPPP0HhfBYDa9AU3wOb6M1CAc7u+Vxw1LskxZhaI93qmyFIxk) (SDK Attempt Count: 1) 
+Nov-06 00:54:08.586 [main] DEBUG n.v.v.evaluators.SchemaEvaluator - Validation of file 'https://raw.githubusercontent.com/nf-core/test-datasets/detaxizer/samplesheets/samplesheet.full.csv' passed!
+Nov-06 00:54:08.875 [main] DEBUG n.v.parameters.ParameterValidator - Finishing parameters validation
+Nov-06 00:54:10.292 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low` matches labels `process_low` for process with name NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE
+Nov-06 00:54:10.300 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-06 00:54:10.300 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-06 00:54:10.308 [main] DEBUG nextflow.executor.Executor - [warm up] executor > local
+Nov-06 00:54:10.315 [main] DEBUG n.processor.LocalPollingMonitor - Creating local task monitor for executor 'local' > cpus=12; memory=125.3 GB; capacity=12; pollInterval=100ms; dumpInterval=5m
+Nov-06 00:54:10.322 [main] DEBUG n.processor.TaskPollingMonitor - >>> barrier register (monitor: local)
+Nov-06 00:54:10.341 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE': maxForks=0; fair=false; array=0
+Nov-06 00:54:10.367 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_medium` matches labels `process_medium` for process with name NFCORE_DETAXIZER:FASTQC
+Nov-06 00:54:10.368 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:FASTQC` matches process NFCORE_DETAXIZER:FASTQC
+Nov-06 00:54:10.371 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-06 00:54:10.371 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-06 00:54:10.372 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:FASTQC': maxForks=0; fair=false; array=0
+Nov-06 00:54:10.395 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_high` matches labels `process_high` for process with name NFCORE_DETAXIZER:KRAKEN2PREPARATION
+Nov-06 00:54:10.397 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-06 00:54:10.397 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-06 00:54:10.398 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:KRAKEN2PREPARATION': maxForks=0; fair=false; array=0
+Nov-06 00:54:10.409 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_high` matches labels `process_high` for process with name NFCORE_DETAXIZER:KRAKEN2_KRAKEN2
+Nov-06 00:54:10.409 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:KRAKEN2_KRAKEN2` matches process NFCORE_DETAXIZER:KRAKEN2_KRAKEN2
+Nov-06 00:54:10.413 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-06 00:54:10.413 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-06 00:54:10.414 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:KRAKEN2_KRAKEN2': maxForks=0; fair=false; array=0
+Nov-06 00:54:10.430 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_single` matches labels `process_single` for process with name NFCORE_DETAXIZER:PARSE_KRAKEN2REPORT
+Nov-06 00:54:10.431 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:PARSE_KRAKEN2REPORT` matches process NFCORE_DETAXIZER:PARSE_KRAKEN2REPORT
+Nov-06 00:54:10.433 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-06 00:54:10.433 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-06 00:54:10.434 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:PARSE_KRAKEN2REPORT': maxForks=0; fair=false; array=0
+Nov-06 00:54:10.451 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low` matches labels `process_low` for process with name NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS
+Nov-06 00:54:10.452 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:ISOLATE_KRAKEN2_IDS` matches process NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS
+Nov-06 00:54:10.454 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-06 00:54:10.454 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-06 00:54:10.455 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS': maxForks=0; fair=false; array=0
+Nov-06 00:54:10.465 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_high` matches labels `process_high` for process with name NFCORE_DETAXIZER:BBMAP_BBDUK
+Nov-06 00:54:10.466 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BBMAP_BBDUK` matches process NFCORE_DETAXIZER:BBMAP_BBDUK
+Nov-06 00:54:10.468 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-06 00:54:10.468 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-06 00:54:10.469 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:BBMAP_BBDUK': maxForks=0; fair=false; array=0
+Nov-06 00:54:10.480 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low` matches labels `process_low` for process with name NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS
+Nov-06 00:54:10.481 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:ISOLATE_BBDUK_IDS` matches process NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS
+Nov-06 00:54:10.483 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-06 00:54:10.483 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-06 00:54:10.484 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS': maxForks=0; fair=false; array=0
+Nov-06 00:54:10.501 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_high` matches labels `process_high` for process with name NFCORE_DETAXIZER:MERGE_IDS
+Nov-06 00:54:10.502 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:MERGE_IDS` matches process NFCORE_DETAXIZER:MERGE_IDS
+Nov-06 00:54:10.504 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-06 00:54:10.504 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-06 00:54:10.505 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:MERGE_IDS': maxForks=0; fair=false; array=0
+Nov-06 00:54:10.513 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_single` matches labels `process_single` for process with name NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION
+Nov-06 00:54:10.514 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:SUMMARY_CLASSIFICATION` matches process NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION
+Nov-06 00:54:10.516 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-06 00:54:10.516 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-06 00:54:10.516 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION': maxForks=0; fair=false; array=0
+Nov-06 00:54:10.531 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_high` matches labels `process_high` for process with name NFCORE_DETAXIZER:FILTER
+Nov-06 00:54:10.534 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-06 00:54:10.534 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-06 00:54:10.534 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:FILTER': maxForks=0; fair=false; array=0
+Nov-06 00:54:10.559 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_medium` matches labels `process_medium` for process with name NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER
+Nov-06 00:54:10.560 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:RENAME_FASTQ_HEADERS_AFTER` matches process NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER
+Nov-06 00:54:10.562 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-06 00:54:10.563 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-06 00:54:10.563 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER': maxForks=0; fair=false; array=0
+Nov-06 00:54:10.578 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_high` matches labels `process_high` for process with name NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED
+Nov-06 00:54:10.579 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:KRAKEN2_KRAKEN2` matches process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED
+Nov-06 00:54:10.580 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:KRAKEN2_POST_CLASSIFICATION_FILTERED` matches process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED
+Nov-06 00:54:10.582 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-06 00:54:10.582 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-06 00:54:10.583 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED': maxForks=0; fair=false; array=0
+Nov-06 00:54:10.600 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_high` matches labels `process_high` for process with name NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED
+Nov-06 00:54:10.601 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:KRAKEN2_KRAKEN2` matches process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED
+Nov-06 00:54:10.601 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:KRAKEN2_POST_CLASSIFICATION_REMOVED` matches process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED
+Nov-06 00:54:10.604 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-06 00:54:10.604 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-06 00:54:10.604 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED': maxForks=0; fair=false; array=0
+Nov-06 00:54:10.625 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_single` matches labels `process_single` for process with name NFCORE_DETAXIZER:SUMMARIZER
+Nov-06 00:54:10.626 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:SUMMARIZER` matches process NFCORE_DETAXIZER:SUMMARIZER
+Nov-06 00:54:10.628 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-06 00:54:10.628 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-06 00:54:10.629 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:SUMMARIZER': maxForks=0; fair=false; array=0
+Nov-06 00:54:10.813 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_single` matches labels `process_single` for process with name NFCORE_DETAXIZER:MULTIQC
+Nov-06 00:54:10.814 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:MULTIQC` matches process NFCORE_DETAXIZER:MULTIQC
+Nov-06 00:54:10.816 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-06 00:54:10.816 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-06 00:54:10.817 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:MULTIQC': maxForks=0; fair=false; array=0
+Nov-06 00:54:10.837 [main] DEBUG nextflow.Session - Config process names validation disabled as requested
+Nov-06 00:54:10.839 [main] DEBUG nextflow.Session - Igniting dataflow network (33)
+Nov-06 00:54:10.844 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE
+Nov-06 00:54:10.844 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:FASTQC
+Nov-06 00:54:10.845 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:KRAKEN2PREPARATION
+Nov-06 00:54:10.845 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:KRAKEN2_KRAKEN2
+Nov-06 00:54:10.845 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:PARSE_KRAKEN2REPORT
+Nov-06 00:54:10.845 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS
+Nov-06 00:54:10.845 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:BBMAP_BBDUK
+Nov-06 00:54:10.845 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS
+Nov-06 00:54:10.845 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:MERGE_IDS
+Nov-06 00:54:10.845 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION
+Nov-06 00:54:10.845 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:FILTER
+Nov-06 00:54:10.846 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER
+Nov-06 00:54:10.846 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED
+Nov-06 00:54:10.846 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED
+Nov-06 00:54:10.846 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:SUMMARIZER
+Nov-06 00:54:10.847 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:MULTIQC
+Nov-06 00:54:10.848 [main] DEBUG nextflow.script.ScriptRunner - Parsed script files:
+  _nf_script_680a16062f1df98c: /home/jcarl/.nextflow/assets/nf-core/detaxizer/modules/nf-core/blast/blastn/main.nf
+  _nf_script_ad388b1a697b59d2: /home/jcarl/.nextflow/assets/nf-core/detaxizer/modules/local/isolate_bbduk_ids.nf
+  _nf_script_b2a4edac81b9727c: /home/jcarl/.nextflow/assets/nf-core/detaxizer/modules/local/isolate_kraken2_ids.nf
+  _nf_script_ebbf5b51f2529d17: /home/jcarl/.nextflow/assets/nf-core/detaxizer/subworkflows/local/utils_nfcore_detaxizer_pipeline/main.nf
+  _nf_script_353f905a374dd313: /home/jcarl/.nextflow/assets/nf-core/detaxizer/modules/local/summary_classification.nf
+  _nf_script_9eeed8cbabb15746: /home/jcarl/.nextflow/assets/nf-core/detaxizer/modules/nf-core/blast/makeblastdb/main.nf
+  _nf_script_134e90019f9f87ec: /home/jcarl/.nextflow/assets/nf-core/detaxizer/modules/nf-core/multiqc/main.nf
+  _nf_script_73a0dd8b3a4d52de: /home/jcarl/.nextflow/assets/nf-core/detaxizer/modules/local/prepare_fasta4blastn.nf
+  _nf_script_44114fd62fdc88d5: /home/jcarl/.nextflow/assets/nf-core/detaxizer/modules/local/summary_blastn.nf
+  _nf_script_a64a54a01f8015c7: /home/jcarl/.nextflow/assets/nf-core/detaxizer/subworkflows/nf-core/utils_nfschema_plugin/main.nf
+  _nf_script_f53be0281709ae24: /home/jcarl/.nextflow/assets/nf-core/detaxizer/main.nf
+  _nf_script_aa6a9861425171b1: /home/jcarl/.nextflow/assets/nf-core/detaxizer/modules/local/summarizer.nf
+  _nf_script_78caad6b8ea44528: /home/jcarl/.nextflow/assets/nf-core/detaxizer/modules/nf-core/bbmap/bbduk/main.nf
+  _nf_script_97d4e7f56ee000e3: /home/jcarl/.nextflow/assets/nf-core/detaxizer/modules/local/map_kraken2seqids_to_fqheaders.nf
+  _nf_script_41e87713c2fa7b84: /home/jcarl/.nextflow/assets/nf-core/detaxizer/modules/local/kraken2preparation.nf
+  _nf_script_daa8499af78ffdc5: /home/jcarl/.nextflow/assets/nf-core/detaxizer/modules/nf-core/bbmap/filterbyname/main.nf
+  _nf_script_4f612cfd8c52e8cd: /home/jcarl/.nextflow/assets/nf-core/detaxizer/subworkflows/nf-core/utils_nextflow_pipeline/main.nf
+  _nf_script_4dbd9707d16ec67d: /home/jcarl/.nextflow/assets/nf-core/detaxizer/modules/local/merge_ids.nf
+  _nf_script_b00f243f370bd0c4: /home/jcarl/.nextflow/assets/nf-core/detaxizer/modules/local/filter.nf
+  _nf_script_5eb40187a2d9aef4: /home/jcarl/.nextflow/assets/nf-core/detaxizer/modules/local/rename_fastq_headers_pre.nf
+  _nf_script_0ec3ccd7cfb17184: /home/jcarl/.nextflow/assets/nf-core/detaxizer/modules/local/rename_fastq_headers_after.nf
+  _nf_script_1f8784e81dcc7fcf: /home/jcarl/.nextflow/assets/nf-core/detaxizer/modules/local/parse_kraken2report.nf
+  _nf_script_5bad80985ac4cd43: /home/jcarl/.nextflow/assets/nf-core/detaxizer/modules/local/filter_blastn_identcov.nf
+  _nf_script_65af6306252bcdd8: /home/jcarl/.nextflow/assets/nf-core/detaxizer/modules/nf-core/fastp/main.nf
+  _nf_script_bdf2d07b03a508dc: /home/jcarl/.nextflow/assets/nf-core/detaxizer/subworkflows/local/generate_downstream_samplesheets/main.nf
+  _nf_script_5c4e8d4051efa81e: /home/jcarl/.nextflow/assets/nf-core/detaxizer/subworkflows/nf-core/utils_nfcore_pipeline/main.nf
+  _nf_script_9e61b79b569950a4: /home/jcarl/.nextflow/assets/nf-core/detaxizer/modules/nf-core/fastqc/main.nf
+  _nf_script_b19778996aa455c5: /home/jcarl/.nextflow/assets/nf-core/detaxizer/modules/nf-core/kraken2/kraken2/main.nf
+  _nf_script_18a64e77fd54fa0b: /home/jcarl/.nextflow/assets/nf-core/detaxizer/workflows/detaxizer.nf
+Nov-06 00:54:10.849 [main] DEBUG nextflow.script.ScriptRunner - > Awaiting termination 
+Nov-06 00:54:10.849 [main] DEBUG nextflow.Session - Session await
+Nov-06 00:54:10.940 [Actor Thread 13] DEBUG nextflow.sort.BigSort - Sort completed -- entries: 1; slices: 1; internal sort time: 0.001 s; external sort time: 0.017 s; total time: 0.018 s
+Nov-06 00:54:10.940 [Actor Thread 9] DEBUG nextflow.sort.BigSort - Sort completed -- entries: 1; slices: 1; internal sort time: 0.001 s; external sort time: 0.017 s; total time: 0.018 s
+Nov-06 00:54:10.946 [Actor Thread 9] DEBUG nextflow.file.FileCollector - Saved collect-files list to: /home/jcarl/measurements/work/collect-file/35ad88e3bf9bf739b20746234ea51d67
+Nov-06 00:54:10.946 [Actor Thread 13] DEBUG nextflow.file.FileCollector - Saved collect-files list to: /home/jcarl/measurements/work/collect-file/146d0907c904b467b84742a7ae00a433
+Nov-06 00:54:10.956 [Actor Thread 9] DEBUG nextflow.file.FileCollector - Deleting file collector temp dir: /tmp/nxf-8428583479484250258
+Nov-06 00:54:10.956 [Actor Thread 13] DEBUG nextflow.file.FileCollector - Deleting file collector temp dir: /tmp/nxf-436399176382422615
+Nov-06 00:54:11.682 [FileTransfer-1] DEBUG nextflow.file.FilePorter - Copying foreign file s3://ngi-igenomes/test-data/mag/ERR3201938.fastq.gz to work dir: /home/jcarl/measurements/work/stage-cb3117ad-ffd6-450e-9628-fc8428e0c985/83/ece60d9ce5f47c3ed9dc3a8ebdec22/ERR3201938.fastq.gz
+Nov-06 00:54:11.725 [FileTransfer-2] DEBUG nextflow.file.FilePorter - Copying foreign file s3://ngi-igenomes/test-data/mag/ERR3201952.fastq.gz to work dir: /home/jcarl/measurements/work/stage-cb3117ad-ffd6-450e-9628-fc8428e0c985/c0/053a12c874b47f71a1c8dad9eb096f/ERR3201952.fastq.gz
+Nov-06 00:54:11.725 [FileTransfer-3] DEBUG nextflow.file.FilePorter - Copying foreign file s3://ngi-igenomes/test-data/mag/ERR3201942.fastq.gz to work dir: /home/jcarl/measurements/work/stage-cb3117ad-ffd6-450e-9628-fc8428e0c985/39/0f4879a20146fe2174f0572a2558f1/ERR3201942.fastq.gz
+Nov-06 00:54:11.726 [FileTransfer-4] DEBUG nextflow.file.FilePorter - Copying foreign file https://genome-idx.s3.amazonaws.com/kraken/k2_standard_08gb_20240904.tar.gz to work dir: /home/jcarl/measurements/work/stage-cb3117ad-ffd6-450e-9628-fc8428e0c985/15/5cad27638a21e02f2cea259f4f127b/k2_standard_08gb_20240904.tar.gz
+Nov-06 00:54:11.769 [FileTransfer-2] DEBUG n.cloud.aws.nio.S3FileSystemProvider - S3 download file from=s3://ngi-igenomes/test-data/mag/ERR3201952.fastq.gz to=/home/jcarl/measurements/work/stage-cb3117ad-ffd6-450e-9628-fc8428e0c985/c0/053a12c874b47f71a1c8dad9eb096f/ERR3201952.fastq.gz size=7118026141
+Nov-06 00:54:11.778 [FileTransfer-2] DEBUG nextflow.util.ThreadPoolBuilder - Creating thread pool 'S3TransferManager' minSize=10; maxSize=36; workQueue=LinkedBlockingQueue[-1]; allowCoreThreadTimeout=false
+Nov-06 00:54:11.804 [FileTransfer-1] DEBUG n.cloud.aws.nio.S3FileSystemProvider - S3 download file from=s3://ngi-igenomes/test-data/mag/ERR3201938.fastq.gz to=/home/jcarl/measurements/work/stage-cb3117ad-ffd6-450e-9628-fc8428e0c985/83/ece60d9ce5f47c3ed9dc3a8ebdec22/ERR3201938.fastq.gz size=8466741650
+Nov-06 00:54:11.840 [FileTransfer-5] DEBUG nextflow.file.FilePorter - Copying foreign file s3://ngi-igenomes/test-data/mag/ERR3201914_1.fastq.gz to work dir: /home/jcarl/measurements/work/stage-cb3117ad-ffd6-450e-9628-fc8428e0c985/1c/142c187d4ec6efb7c20ddf6b4ecc31/ERR3201914_1.fastq.gz
+Nov-06 00:54:11.840 [FileTransfer-3] DEBUG n.cloud.aws.nio.S3FileSystemProvider - S3 download file from=s3://ngi-igenomes/test-data/mag/ERR3201942.fastq.gz to=/home/jcarl/measurements/work/stage-cb3117ad-ffd6-450e-9628-fc8428e0c985/39/0f4879a20146fe2174f0572a2558f1/ERR3201942.fastq.gz size=4250788051
+Nov-06 00:54:11.841 [FileTransfer-6] DEBUG nextflow.file.FilePorter - Copying foreign file s3://ngi-igenomes/test-data/mag/ERR3201914_2.fastq.gz to work dir: /home/jcarl/measurements/work/stage-cb3117ad-ffd6-450e-9628-fc8428e0c985/a4/d18bd0b83c59add9f10c78ec9e06aa/ERR3201914_2.fastq.gz
+Nov-06 00:54:11.841 [FileTransfer-7] DEBUG nextflow.file.FilePorter - Copying foreign file s3://ngi-igenomes/test-data/mag/ERR3201928_1.fastq.gz to work dir: /home/jcarl/measurements/work/stage-cb3117ad-ffd6-450e-9628-fc8428e0c985/cf/dcc7924b7b0f033d97f36900311231/ERR3201928_1.fastq.gz
+Nov-06 00:54:11.841 [FileTransfer-8] DEBUG nextflow.file.FilePorter - Copying foreign file s3://ngi-igenomes/test-data/mag/ERR3201928_2.fastq.gz to work dir: /home/jcarl/measurements/work/stage-cb3117ad-ffd6-450e-9628-fc8428e0c985/0e/2b8e0add8a35922d1ca486eb64044c/ERR3201928_2.fastq.gz
+Nov-06 00:54:11.842 [FileTransfer-9] DEBUG nextflow.file.FilePorter - Copying foreign file s3://ngi-igenomes/test-data/mag/ERR3201918_1.fastq.gz to work dir: /home/jcarl/measurements/work/stage-cb3117ad-ffd6-450e-9628-fc8428e0c985/71/967216bf139a62bbddfddf5f1fd6eb/ERR3201918_1.fastq.gz
+Nov-06 00:54:11.843 [FileTransfer-10] DEBUG nextflow.file.FilePorter - Copying foreign file s3://ngi-igenomes/test-data/mag/ERR3201918_2.fastq.gz to work dir: /home/jcarl/measurements/work/stage-cb3117ad-ffd6-450e-9628-fc8428e0c985/18/3645d6827a024748041bc94e5c0583/ERR3201918_2.fastq.gz
+Nov-06 00:54:11.882 [FileTransfer-8] DEBUG n.cloud.aws.nio.S3FileSystemProvider - S3 download file from=s3://ngi-igenomes/test-data/mag/ERR3201928_2.fastq.gz to=/home/jcarl/measurements/work/stage-cb3117ad-ffd6-450e-9628-fc8428e0c985/0e/2b8e0add8a35922d1ca486eb64044c/ERR3201928_2.fastq.gz size=1545487013
+Nov-06 00:54:11.883 [FileTransfer-5] DEBUG n.cloud.aws.nio.S3FileSystemProvider - S3 download file from=s3://ngi-igenomes/test-data/mag/ERR3201914_1.fastq.gz to=/home/jcarl/measurements/work/stage-cb3117ad-ffd6-450e-9628-fc8428e0c985/1c/142c187d4ec6efb7c20ddf6b4ecc31/ERR3201914_1.fastq.gz size=1245179538
+Nov-06 00:54:11.884 [FileTransfer-6] DEBUG n.cloud.aws.nio.S3FileSystemProvider - S3 download file from=s3://ngi-igenomes/test-data/mag/ERR3201914_2.fastq.gz to=/home/jcarl/measurements/work/stage-cb3117ad-ffd6-450e-9628-fc8428e0c985/a4/d18bd0b83c59add9f10c78ec9e06aa/ERR3201914_2.fastq.gz size=1269056416
+Nov-06 00:54:11.884 [FileTransfer-7] DEBUG n.cloud.aws.nio.S3FileSystemProvider - S3 download file from=s3://ngi-igenomes/test-data/mag/ERR3201928_1.fastq.gz to=/home/jcarl/measurements/work/stage-cb3117ad-ffd6-450e-9628-fc8428e0c985/cf/dcc7924b7b0f033d97f36900311231/ERR3201928_1.fastq.gz size=1522113405
+Nov-06 00:54:11.962 [FileTransfer-9] DEBUG n.cloud.aws.nio.S3FileSystemProvider - S3 download file from=s3://ngi-igenomes/test-data/mag/ERR3201918_1.fastq.gz to=/home/jcarl/measurements/work/stage-cb3117ad-ffd6-450e-9628-fc8428e0c985/71/967216bf139a62bbddfddf5f1fd6eb/ERR3201918_1.fastq.gz size=956905918
+Nov-06 00:54:11.962 [FileTransfer-10] DEBUG n.cloud.aws.nio.S3FileSystemProvider - S3 download file from=s3://ngi-igenomes/test-data/mag/ERR3201918_2.fastq.gz to=/home/jcarl/measurements/work/stage-cb3117ad-ffd6-450e-9628-fc8428e0c985/18/3645d6827a024748041bc94e5c0583/ERR3201918_2.fastq.gz size=967402278
+Nov-06 00:54:13.682 [Actor Thread 11] INFO  nextflow.file.FilePorter - Staging foreign file: s3://ngi-igenomes/test-data/mag/ERR3201938.fastq.gz
+Nov-06 00:54:13.724 [Actor Thread 2] INFO  nextflow.file.FilePorter - Staging foreign file: s3://ngi-igenomes/test-data/mag/ERR3201952.fastq.gz
+Nov-06 00:54:13.725 [Actor Thread 4] INFO  nextflow.file.FilePorter - Staging foreign file: s3://ngi-igenomes/test-data/mag/ERR3201942.fastq.gz
+Nov-06 00:54:13.726 [Actor Thread 5] INFO  nextflow.file.FilePorter - Staging foreign file: https://genome-idx.s3.amazonaws.com/kraken/k2_standard_08gb_20240904.tar.gz
+Nov-06 00:54:13.787 [FileTransfer-2] DEBUG nextflow.cloud.aws.AwsClientFactory - No AWS credentials available - falling back to anonymous access
+Nov-06 00:54:13.840 [Actor Thread 10] INFO  nextflow.file.FilePorter - Staging foreign file: s3://ngi-igenomes/test-data/mag/ERR3201914_1.fastq.gz
+Nov-06 00:54:13.841 [Actor Thread 8] INFO  nextflow.file.FilePorter - Staging foreign file: s3://ngi-igenomes/test-data/mag/ERR3201928_1.fastq.gz
+Nov-06 00:54:13.842 [Actor Thread 7] INFO  nextflow.file.FilePorter - Staging foreign file: s3://ngi-igenomes/test-data/mag/ERR3201918_1.fastq.gz
+Nov-06 00:54:15.841 [Actor Thread 10] INFO  nextflow.file.FilePorter - Staging foreign file: s3://ngi-igenomes/test-data/mag/ERR3201914_2.fastq.gz
+Nov-06 00:54:15.841 [Actor Thread 8] INFO  nextflow.file.FilePorter - Staging foreign file: s3://ngi-igenomes/test-data/mag/ERR3201928_2.fastq.gz
+Nov-06 00:54:15.842 [Actor Thread 7] INFO  nextflow.file.FilePorter - Staging foreign file: s3://ngi-igenomes/test-data/mag/ERR3201918_2.fastq.gz
+Nov-06 00:54:58.568 [Actor Thread 13] DEBUG nextflow.container.SingularityCache - Apptainer found local store for image=docker://quay.io/biocontainers/dnaio:1.2.2--py312hf67a6ed_0; path=/home/jcarl/.nextflow/apptainer_cache/quay.io-biocontainers-dnaio-1.2.2--py312hf67a6ed_0.img
+Nov-06 00:54:58.757 [Actor Thread 7] DEBUG nextflow.util.HashBuilder - Hash asset file sha-256: /home/jcarl/.nextflow/assets/nf-core/detaxizer/bin/rename_fastq_headers_pre.py
+Nov-06 00:54:58.926 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 00:54:58.928 [Task submitter] INFO  nextflow.Session - [6f/f2ee6f] Submitted process > NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S11)
+Nov-06 00:55:53.423 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 00:55:53.424 [Task submitter] INFO  nextflow.Session - [a0/83de7c] Submitted process > NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S7)
+Nov-06 00:56:05.528 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 00:56:05.528 [Task submitter] INFO  nextflow.Session - [4b/e8e931] Submitted process > NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S21)
+Nov-06 00:57:30.856 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 00:57:30.857 [Task submitter] INFO  nextflow.Session - [ee/09e45c] Submitted process > NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S11_longReads)
+Nov-06 00:58:07.312 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 00:58:07.314 [Task submitter] INFO  nextflow.Session - [8c/e67172] Submitted process > NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S21_longReads)
+Nov-06 00:58:48.890 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 00:58:48.891 [Task submitter] INFO  nextflow.Session - [0b/7ee7d2] Submitted process > NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S7_longReads)
+Nov-06 00:59:10.471 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 6 -- submitted tasks are shown below
+~> TaskHandler[id: 3; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S11); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/6f/f2ee6f333a9bf63e7428597bf854b6]
+~> TaskHandler[id: 5; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S7); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/a0/83de7c91a63973180e4d83de78e775]
+~> TaskHandler[id: 4; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S21); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/4b/e8e93183b9852be09462c1538c3275]
+~> TaskHandler[id: 2; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S11_longReads); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/ee/09e45c86aa7060a15223092a7fa3e6]
+~> TaskHandler[id: 6; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S21_longReads); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/8c/e6717287249c06828ea33586c41b1d]
+~> TaskHandler[id: 7; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S7_longReads); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/0b/7ee7d284548b6c1ceb92367ad84af8]
+Nov-06 01:03:38.417 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 2; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S11_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/ee/09e45c86aa7060a15223092a7fa3e6]
+Nov-06 01:03:38.418 [Task monitor] DEBUG nextflow.util.ThreadPoolBuilder - Creating thread pool 'TaskFinalizer' minSize=10; maxSize=36; workQueue=LinkedBlockingQueue[-1]; allowCoreThreadTimeout=false
+Nov-06 01:03:38.450 [Actor Thread 7] DEBUG nextflow.container.SingularityCache - Apptainer found local store for image=docker://quay.io/biocontainers/fastqc:0.12.1--hdfd78af_0; path=/home/jcarl/.nextflow/apptainer_cache/quay.io-biocontainers-fastqc-0.12.1--hdfd78af_0.img
+Nov-06 01:03:38.587 [FileTransfer-10] DEBUG nextflow.file.FilePorter - Copying foreign file s3://ngi-igenomes/igenomes/Homo_sapiens/NCBI/GRCh38/Sequence/WholeGenomeFasta/genome.fa to work dir: /home/jcarl/measurements/work/stage-cb3117ad-ffd6-450e-9628-fc8428e0c985/bf/90e621f26d33a81a795ef5ea64670f/genome.fa
+Nov-06 01:03:38.633 [FileTransfer-10] DEBUG n.cloud.aws.nio.S3FileSystemProvider - S3 download file from=s3://ngi-igenomes/igenomes/Homo_sapiens/NCBI/GRCh38/Sequence/WholeGenomeFasta/genome.fa to=/home/jcarl/measurements/work/stage-cb3117ad-ffd6-450e-9628-fc8428e0c985/bf/90e621f26d33a81a795ef5ea64670f/genome.fa size=3144230986
+Nov-06 01:03:38.651 [TaskFinalizer-1] WARN  n.c.DataContainers.TDPDataMatrix - Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 01:03:40.587 [Actor Thread 13] INFO  nextflow.file.FilePorter - Staging foreign file: s3://ngi-igenomes/igenomes/Homo_sapiens/NCBI/GRCh38/Sequence/WholeGenomeFasta/genome.fa
+Nov-06 01:03:43.717 [Actor Thread 7] DEBUG nextflow.container.SingularityCache - Apptainer found local store for image=docker://quay.io/nf-core/ubuntu:22.04; path=/home/jcarl/.nextflow/apptainer_cache/quay.io-nf-core-ubuntu-22.04.img
+Nov-06 01:04:10.559 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 5 -- submitted tasks are shown below
+~> TaskHandler[id: 3; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S11); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/6f/f2ee6f333a9bf63e7428597bf854b6]
+~> TaskHandler[id: 5; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S7); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/a0/83de7c91a63973180e4d83de78e775]
+~> TaskHandler[id: 4; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S21); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/4b/e8e93183b9852be09462c1538c3275]
+~> TaskHandler[id: 6; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S21_longReads); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/8c/e6717287249c06828ea33586c41b1d]
+~> TaskHandler[id: 7; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S7_longReads); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/0b/7ee7d284548b6c1ceb92367ad84af8]
+Nov-06 01:04:26.654 [Actor Thread 1] DEBUG nextflow.container.SingularityCache - Apptainer found local store for image=docker://community.wave.seqera.io/library/bbmap_pigz:07416fe99b090fa9; path=/home/jcarl/.nextflow/apptainer_cache/community.wave.seqera.io-library-bbmap_pigz-07416fe99b090fa9.img
+Nov-06 01:07:15.828 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 3; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S11); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/6f/f2ee6f333a9bf63e7428597bf854b6]
+Nov-06 01:07:15.872 [TaskFinalizer-2] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 01:08:31.137 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 6; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S21_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/8c/e6717287249c06828ea33586c41b1d]
+Nov-06 01:08:31.148 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:08:31.148 [Task submitter] INFO  nextflow.Session - [d5/19a78d] Submitted process > NFCORE_DETAXIZER:FASTQC (CAPES_S11_longReads)
+Nov-06 01:08:31.179 [TaskFinalizer-3] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 01:08:39.228 [Task submitter] DEBUG n.processor.TaskPollingMonitor - %% executor local > tasks in the submission queue: 6 -- tasks to be submitted are shown below
+~> TaskHandler[id: 1; name: NFCORE_DETAXIZER:KRAKEN2PREPARATION (kraken2_db); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/00/f2bb38c503f69a5eaa7f71dc5cf127]
+~> TaskHandler[id: 9; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S11_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/4c/e998454acce8a3317a0a7d90b77173]
+~> TaskHandler[id: 10; name: NFCORE_DETAXIZER:FASTQC (CAPES_S11); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/ff/aa2f173bf5ce6c8bb20eed69951d2c]
+~> TaskHandler[id: 11; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S11); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/c8/e5ddc60398247378f3c70a9020a73f]
+~> TaskHandler[id: 12; name: NFCORE_DETAXIZER:FASTQC (CAPES_S21_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/21/5b1f04fe65345053680128d40994f2]
+~> TaskHandler[id: 13; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S21_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/82/1ed58c957c8dbfd9ceb706f6e7ac32]
+Nov-06 01:09:10.584 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 4 -- submitted tasks are shown below
+~> TaskHandler[id: 5; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S7); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/a0/83de7c91a63973180e4d83de78e775]
+~> TaskHandler[id: 4; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S21); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/4b/e8e93183b9852be09462c1538c3275]
+~> TaskHandler[id: 7; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S7_longReads); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/0b/7ee7d284548b6c1ceb92367ad84af8]
+~> TaskHandler[id: 8; name: NFCORE_DETAXIZER:FASTQC (CAPES_S11_longReads); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/d5/19a78da32a1eee638dea400e4eca2e]
+Nov-06 01:09:36.085 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 7; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S7_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/0b/7ee7d284548b6c1ceb92367ad84af8]
+Nov-06 01:09:36.116 [TaskFinalizer-4] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 01:10:55.355 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 5; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S7); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/a0/83de7c91a63973180e4d83de78e775]
+Nov-06 01:10:55.375 [TaskFinalizer-5] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 01:11:43.795 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 8; name: NFCORE_DETAXIZER:FASTQC (CAPES_S11_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/d5/19a78da32a1eee638dea400e4eca2e]
+Nov-06 01:11:43.802 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:11:43.802 [Task submitter] INFO  nextflow.Session - [ff/aa2f17] Submitted process > NFCORE_DETAXIZER:FASTQC (CAPES_S11)
+Nov-06 01:11:43.811 [TaskFinalizer-6] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 01:12:53.681 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 10; name: NFCORE_DETAXIZER:FASTQC (CAPES_S11); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/ff/aa2f173bf5ce6c8bb20eed69951d2c]
+Nov-06 01:12:53.687 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:12:53.687 [Task submitter] INFO  nextflow.Session - [21/5b1f04] Submitted process > NFCORE_DETAXIZER:FASTQC (CAPES_S21_longReads)
+Nov-06 01:12:53.706 [TaskFinalizer-7] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 01:13:39.712 [Task submitter] DEBUG n.processor.TaskPollingMonitor - %% executor local > tasks in the submission queue: 8 -- tasks to be submitted are shown below
+~> TaskHandler[id: 1; name: NFCORE_DETAXIZER:KRAKEN2PREPARATION (kraken2_db); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/00/f2bb38c503f69a5eaa7f71dc5cf127]
+~> TaskHandler[id: 9; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S11_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/4c/e998454acce8a3317a0a7d90b77173]
+~> TaskHandler[id: 11; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S11); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/c8/e5ddc60398247378f3c70a9020a73f]
+~> TaskHandler[id: 13; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S21_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/82/1ed58c957c8dbfd9ceb706f6e7ac32]
+~> TaskHandler[id: 15; name: NFCORE_DETAXIZER:FASTQC (CAPES_S7_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/75/718bb59dd78d254ca5a664dac367f0]
+~> TaskHandler[id: 14; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S7_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/23/7d72c7d3925e2a103c11d80d643b66]
+~> TaskHandler[id: 17; name: NFCORE_DETAXIZER:FASTQC (CAPES_S7); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/cb/189823e34aacb5a0ba62d70349459f]
+~> TaskHandler[id: 16; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S7); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/69/179e6ac19240b518ee1de9c31c5bb9]
+Nov-06 01:14:10.663 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 2 -- submitted tasks are shown below
+~> TaskHandler[id: 4; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S21); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/4b/e8e93183b9852be09462c1538c3275]
+~> TaskHandler[id: 12; name: NFCORE_DETAXIZER:FASTQC (CAPES_S21_longReads); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/21/5b1f04fe65345053680128d40994f2]
+Nov-06 01:14:18.208 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 4; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S21); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/4b/e8e93183b9852be09462c1538c3275]
+Nov-06 01:14:18.215 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:14:18.215 [Task submitter] INFO  nextflow.Session - [75/718bb5] Submitted process > NFCORE_DETAXIZER:FASTQC (CAPES_S7_longReads)
+Nov-06 01:14:18.227 [TaskFinalizer-8] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 01:18:40.395 [Task submitter] DEBUG n.processor.TaskPollingMonitor - %% executor local > tasks in the submission queue: 9 -- tasks to be submitted are shown below
+~> TaskHandler[id: 1; name: NFCORE_DETAXIZER:KRAKEN2PREPARATION (kraken2_db); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/00/f2bb38c503f69a5eaa7f71dc5cf127]
+~> TaskHandler[id: 9; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S11_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/4c/e998454acce8a3317a0a7d90b77173]
+~> TaskHandler[id: 11; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S11); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/c8/e5ddc60398247378f3c70a9020a73f]
+~> TaskHandler[id: 13; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S21_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/82/1ed58c957c8dbfd9ceb706f6e7ac32]
+~> TaskHandler[id: 14; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S7_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/23/7d72c7d3925e2a103c11d80d643b66]
+~> TaskHandler[id: 17; name: NFCORE_DETAXIZER:FASTQC (CAPES_S7); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/cb/189823e34aacb5a0ba62d70349459f]
+~> TaskHandler[id: 16; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S7); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/69/179e6ac19240b518ee1de9c31c5bb9]
+~> TaskHandler[id: 18; name: NFCORE_DETAXIZER:FASTQC (CAPES_S21); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/5e/d0f14f9507de117b24838b5356d82a]
+~> TaskHandler[id: 19; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S21); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/af/0a514c3703b496d72ed92ffd3f9f53]
+Nov-06 01:19:10.718 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 2 -- submitted tasks are shown below
+~> TaskHandler[id: 12; name: NFCORE_DETAXIZER:FASTQC (CAPES_S21_longReads); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/21/5b1f04fe65345053680128d40994f2]
+~> TaskHandler[id: 15; name: NFCORE_DETAXIZER:FASTQC (CAPES_S7_longReads); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/75/718bb59dd78d254ca5a664dac367f0]
+Nov-06 01:20:48.226 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 12; name: NFCORE_DETAXIZER:FASTQC (CAPES_S21_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/21/5b1f04fe65345053680128d40994f2]
+Nov-06 01:20:48.233 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:20:48.233 [Task submitter] INFO  nextflow.Session - [cb/189823] Submitted process > NFCORE_DETAXIZER:FASTQC (CAPES_S7)
+Nov-06 01:20:48.242 [TaskFinalizer-9] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 01:20:49.609 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 15; name: NFCORE_DETAXIZER:FASTQC (CAPES_S7_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/75/718bb59dd78d254ca5a664dac367f0]
+Nov-06 01:20:49.616 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:20:49.617 [Task submitter] INFO  nextflow.Session - [5e/d0f14f] Submitted process > NFCORE_DETAXIZER:FASTQC (CAPES_S21)
+Nov-06 01:20:49.625 [TaskFinalizer-10] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 01:22:18.159 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 17; name: NFCORE_DETAXIZER:FASTQC (CAPES_S7); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/cb/189823e34aacb5a0ba62d70349459f]
+Nov-06 01:22:18.174 [TaskFinalizer-1] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 01:22:36.531 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 18; name: NFCORE_DETAXIZER:FASTQC (CAPES_S21); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/5e/d0f14f9507de117b24838b5356d82a]
+Nov-06 01:22:36.537 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:22:36.537 [Task submitter] INFO  nextflow.Session - [00/f2bb38] Submitted process > NFCORE_DETAXIZER:KRAKEN2PREPARATION (kraken2_db)
+Nov-06 01:22:36.546 [TaskFinalizer-2] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 01:23:32.582 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 1; name: NFCORE_DETAXIZER:KRAKEN2PREPARATION (kraken2_db); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/00/f2bb38c503f69a5eaa7f71dc5cf127]
+Nov-06 01:23:32.590 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:23:32.590 [Task submitter] INFO  nextflow.Session - [4c/e99845] Submitted process > NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S11_longReads)
+Nov-06 01:23:32.595 [Actor Thread 2] DEBUG nextflow.container.SingularityCache - Apptainer found local store for image=docker://community.wave.seqera.io/library/kraken2_coreutils_pigz:920ecc6b96e2ba71; path=/home/jcarl/.nextflow/apptainer_cache/community.wave.seqera.io-library-kraken2_coreutils_pigz-920ecc6b96e2ba71.img
+Nov-06 01:23:32.600 [TaskFinalizer-3] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 01:23:40.641 [Task submitter] DEBUG n.processor.TaskPollingMonitor - %% executor local > tasks in the submission queue: 11 -- tasks to be submitted are shown below
+~> TaskHandler[id: 11; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S11); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/c8/e5ddc60398247378f3c70a9020a73f]
+~> TaskHandler[id: 13; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S21_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/82/1ed58c957c8dbfd9ceb706f6e7ac32]
+~> TaskHandler[id: 14; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S7_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/23/7d72c7d3925e2a103c11d80d643b66]
+~> TaskHandler[id: 16; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S7); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/69/179e6ac19240b518ee1de9c31c5bb9]
+~> TaskHandler[id: 19; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S21); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/af/0a514c3703b496d72ed92ffd3f9f53]
+~> TaskHandler[id: 20; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S11_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/8c/04ebd764f69a103b450830ea702e15]
+~> TaskHandler[id: 24; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S7); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/14/df52e76da1e5aa1251279a050bf7d1]
+~> TaskHandler[id: 22; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S21_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/cf/babb71d8304d19e64ef910798dda04]
+~> TaskHandler[id: 21; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S11); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/27/9a558122fdedb069c7290dbe237887]
+~> TaskHandler[id: 23; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S7_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/a6/b04d8e8aa393713ce8a5c7b42de4b3]
+Nov-06 01:24:10.724 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 1 -- submitted tasks are shown below
+~> TaskHandler[id: 9; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S11_longReads); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/4c/e998454acce8a3317a0a7d90b77173]
+Nov-06 01:28:12.249 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 9; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S11_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/4c/e998454acce8a3317a0a7d90b77173]
+Nov-06 01:28:12.257 [Actor Thread 1] DEBUG nextflow.container.SingularityCache - Apptainer found local store for image=docker://quay.io/biocontainers/seqkit:2.8.2--h9ee0642_0; path=/home/jcarl/.nextflow/apptainer_cache/quay.io-biocontainers-seqkit-2.8.2--h9ee0642_0.img
+Nov-06 01:28:12.264 [TaskFinalizer-4] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 01:28:12.280 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:28:12.280 [Task submitter] INFO  nextflow.Session - [c8/e5ddc6] Submitted process > NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S11)
+Nov-06 01:28:41.298 [Task submitter] DEBUG n.processor.TaskPollingMonitor - %% executor local > tasks in the submission queue: 11 -- tasks to be submitted are shown below
+~> TaskHandler[id: 13; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S21_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/82/1ed58c957c8dbfd9ceb706f6e7ac32]
+~> TaskHandler[id: 14; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S7_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/23/7d72c7d3925e2a103c11d80d643b66]
+~> TaskHandler[id: 16; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S7); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/69/179e6ac19240b518ee1de9c31c5bb9]
+~> TaskHandler[id: 19; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S21); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/af/0a514c3703b496d72ed92ffd3f9f53]
+~> TaskHandler[id: 20; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S11_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/8c/04ebd764f69a103b450830ea702e15]
+~> TaskHandler[id: 24; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S7); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/14/df52e76da1e5aa1251279a050bf7d1]
+~> TaskHandler[id: 22; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S21_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/cf/babb71d8304d19e64ef910798dda04]
+~> TaskHandler[id: 21; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S11); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/27/9a558122fdedb069c7290dbe237887]
+~> TaskHandler[id: 23; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S7_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/a6/b04d8e8aa393713ce8a5c7b42de4b3]
+~> TaskHandler[id: 25; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S21); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/dc/fd10d313956b646fba890c5d9982c8]
+Nov-06 01:29:10.810 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 1 -- submitted tasks are shown below
+~> TaskHandler[id: 11; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S11); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/c8/e5ddc60398247378f3c70a9020a73f]
+Nov-06 01:31:59.225 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 11; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S11); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/c8/e5ddc60398247378f3c70a9020a73f]
+Nov-06 01:31:59.233 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:31:59.233 [Task submitter] INFO  nextflow.Session - [82/1ed58c] Submitted process > NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S21_longReads)
+Nov-06 01:31:59.250 [TaskFinalizer-5] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 01:33:41.311 [Task submitter] DEBUG n.processor.TaskPollingMonitor - %% executor local > tasks in the submission queue: 11 -- tasks to be submitted are shown below
+~> TaskHandler[id: 14; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S7_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/23/7d72c7d3925e2a103c11d80d643b66]
+~> TaskHandler[id: 16; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S7); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/69/179e6ac19240b518ee1de9c31c5bb9]
+~> TaskHandler[id: 19; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S21); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/af/0a514c3703b496d72ed92ffd3f9f53]
+~> TaskHandler[id: 20; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S11_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/8c/04ebd764f69a103b450830ea702e15]
+~> TaskHandler[id: 24; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S7); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/14/df52e76da1e5aa1251279a050bf7d1]
+~> TaskHandler[id: 22; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S21_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/cf/babb71d8304d19e64ef910798dda04]
+~> TaskHandler[id: 21; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S11); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/27/9a558122fdedb069c7290dbe237887]
+~> TaskHandler[id: 23; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S7_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/a6/b04d8e8aa393713ce8a5c7b42de4b3]
+~> TaskHandler[id: 25; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S21); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/dc/fd10d313956b646fba890c5d9982c8]
+~> TaskHandler[id: 26; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S11_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/55/3590a327726069b3d9b2be22837305]
+Nov-06 01:34:10.873 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 1 -- submitted tasks are shown below
+~> TaskHandler[id: 13; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S21_longReads); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/82/1ed58c957c8dbfd9ceb706f6e7ac32]
+Nov-06 01:37:18.879 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 13; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S21_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/82/1ed58c957c8dbfd9ceb706f6e7ac32]
+Nov-06 01:37:18.884 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:37:18.884 [Task submitter] INFO  nextflow.Session - [23/7d72c7] Submitted process > NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S7_longReads)
+Nov-06 01:37:18.907 [TaskFinalizer-6] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 01:38:41.901 [Task submitter] DEBUG n.processor.TaskPollingMonitor - %% executor local > tasks in the submission queue: 11 -- tasks to be submitted are shown below
+~> TaskHandler[id: 16; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S7); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/69/179e6ac19240b518ee1de9c31c5bb9]
+~> TaskHandler[id: 19; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S21); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/af/0a514c3703b496d72ed92ffd3f9f53]
+~> TaskHandler[id: 20; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S11_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/8c/04ebd764f69a103b450830ea702e15]
+~> TaskHandler[id: 24; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S7); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/14/df52e76da1e5aa1251279a050bf7d1]
+~> TaskHandler[id: 22; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S21_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/cf/babb71d8304d19e64ef910798dda04]
+~> TaskHandler[id: 21; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S11); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/27/9a558122fdedb069c7290dbe237887]
+~> TaskHandler[id: 23; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S7_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/a6/b04d8e8aa393713ce8a5c7b42de4b3]
+~> TaskHandler[id: 25; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S21); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/dc/fd10d313956b646fba890c5d9982c8]
+~> TaskHandler[id: 26; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S11_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/55/3590a327726069b3d9b2be22837305]
+~> TaskHandler[id: 27; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S11); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/49/f277e52d467c755d7862ca806ce41c]
+Nov-06 01:39:10.891 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 1 -- submitted tasks are shown below
+~> TaskHandler[id: 14; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S7_longReads); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/23/7d72c7d3925e2a103c11d80d643b66]
+Nov-06 01:42:58.597 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 14; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S7_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/23/7d72c7d3925e2a103c11d80d643b66]
+Nov-06 01:42:58.602 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:42:58.603 [Task submitter] INFO  nextflow.Session - [69/179e6a] Submitted process > NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S7)
+Nov-06 01:42:58.623 [TaskFinalizer-7] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 01:43:42.613 [Task submitter] DEBUG n.processor.TaskPollingMonitor - %% executor local > tasks in the submission queue: 11 -- tasks to be submitted are shown below
+~> TaskHandler[id: 19; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S21); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/af/0a514c3703b496d72ed92ffd3f9f53]
+~> TaskHandler[id: 20; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S11_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/8c/04ebd764f69a103b450830ea702e15]
+~> TaskHandler[id: 24; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S7); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/14/df52e76da1e5aa1251279a050bf7d1]
+~> TaskHandler[id: 22; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S21_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/cf/babb71d8304d19e64ef910798dda04]
+~> TaskHandler[id: 21; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S11); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/27/9a558122fdedb069c7290dbe237887]
+~> TaskHandler[id: 23; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S7_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/a6/b04d8e8aa393713ce8a5c7b42de4b3]
+~> TaskHandler[id: 25; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S21); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/dc/fd10d313956b646fba890c5d9982c8]
+~> TaskHandler[id: 26; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S11_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/55/3590a327726069b3d9b2be22837305]
+~> TaskHandler[id: 27; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S11); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/49/f277e52d467c755d7862ca806ce41c]
+~> TaskHandler[id: 28; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S21_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/4f/19e81fce33bb07110be458c6b614f9]
+Nov-06 01:44:10.980 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 1 -- submitted tasks are shown below
+~> TaskHandler[id: 16; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S7); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/69/179e6ac19240b518ee1de9c31c5bb9]
+Nov-06 01:47:03.005 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 16; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S7); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/69/179e6ac19240b518ee1de9c31c5bb9]
+Nov-06 01:47:03.011 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:47:03.011 [Task submitter] INFO  nextflow.Session - [af/0a514c] Submitted process > NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S21)
+Nov-06 01:47:03.020 [TaskFinalizer-8] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 01:48:43.069 [Task submitter] DEBUG n.processor.TaskPollingMonitor - %% executor local > tasks in the submission queue: 11 -- tasks to be submitted are shown below
+~> TaskHandler[id: 20; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S11_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/8c/04ebd764f69a103b450830ea702e15]
+~> TaskHandler[id: 24; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S7); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/14/df52e76da1e5aa1251279a050bf7d1]
+~> TaskHandler[id: 22; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S21_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/cf/babb71d8304d19e64ef910798dda04]
+~> TaskHandler[id: 21; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S11); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/27/9a558122fdedb069c7290dbe237887]
+~> TaskHandler[id: 23; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S7_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/a6/b04d8e8aa393713ce8a5c7b42de4b3]
+~> TaskHandler[id: 25; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S21); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/dc/fd10d313956b646fba890c5d9982c8]
+~> TaskHandler[id: 26; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S11_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/55/3590a327726069b3d9b2be22837305]
+~> TaskHandler[id: 27; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S11); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/49/f277e52d467c755d7862ca806ce41c]
+~> TaskHandler[id: 28; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S21_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/4f/19e81fce33bb07110be458c6b614f9]
+~> TaskHandler[id: 29; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S7_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/49/523f0217ca1a711e36bc4f67a2a0fa]
+Nov-06 01:49:11.046 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 1 -- submitted tasks are shown below
+~> TaskHandler[id: 19; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S21); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/af/0a514c3703b496d72ed92ffd3f9f53]
+Nov-06 01:51:21.608 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 19; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S21); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/af/0a514c3703b496d72ed92ffd3f9f53]
+Nov-06 01:51:21.613 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:51:21.613 [Task submitter] INFO  nextflow.Session - [8c/04ebd7] Submitted process > NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S11_longReads)
+Nov-06 01:51:21.627 [TaskFinalizer-9] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 01:52:36.833 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 20; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S11_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/8c/04ebd764f69a103b450830ea702e15]
+Nov-06 01:52:36.837 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:52:36.837 [Task submitter] INFO  nextflow.Session - [14/df52e7] Submitted process > NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S7)
+Nov-06 01:52:37.123 [TaskFinalizer-10] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-06 01:52:37.124 [TaskFinalizer-10] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-06 01:52:37.169 [Actor Thread 12] DEBUG nextflow.container.SingularityCache - Apptainer found local store for image=docker://quay.io/biocontainers/python:3.12; path=/home/jcarl/.nextflow/apptainer_cache/quay.io-biocontainers-python-3.12.img
+Nov-06 01:52:37.187 [Actor Thread 1] DEBUG nextflow.util.HashBuilder - Hash asset file sha-256: /home/jcarl/.nextflow/assets/nf-core/detaxizer/bin/parse_kraken2report.py
+Nov-06 01:52:37.274 [TaskFinalizer-10] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 01:53:27.690 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 24; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S7); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/14/df52e76da1e5aa1251279a050bf7d1]
+Nov-06 01:53:27.695 [TaskFinalizer-1] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-06 01:53:27.696 [TaskFinalizer-1] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-06 01:53:27.698 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:53:27.699 [Task submitter] INFO  nextflow.Session - [cf/babb71] Submitted process > NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S21_longReads)
+Nov-06 01:53:27.796 [TaskFinalizer-1] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 01:53:43.866 [Task submitter] DEBUG n.processor.TaskPollingMonitor - %% executor local > tasks in the submission queue: 10 -- tasks to be submitted are shown below
+~> TaskHandler[id: 21; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S11); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/27/9a558122fdedb069c7290dbe237887]
+~> TaskHandler[id: 23; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S7_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/a6/b04d8e8aa393713ce8a5c7b42de4b3]
+~> TaskHandler[id: 25; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S21); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/dc/fd10d313956b646fba890c5d9982c8]
+~> TaskHandler[id: 26; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S11_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/55/3590a327726069b3d9b2be22837305]
+~> TaskHandler[id: 27; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S11); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/49/f277e52d467c755d7862ca806ce41c]
+~> TaskHandler[id: 28; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S21_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/4f/19e81fce33bb07110be458c6b614f9]
+~> TaskHandler[id: 29; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S7_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/49/523f0217ca1a711e36bc4f67a2a0fa]
+~> TaskHandler[id: 30; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S7); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/ad/cfe2e9923a3e77c6a41d4b4512b63e]
+~> TaskHandler[id: 31; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S21); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/70/d00ad43b9428b39600adfc2e722fdd]
+~> TaskHandler[id: 32; name: NFCORE_DETAXIZER:PARSE_KRAKEN2REPORT (CAPES_S11_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/26/481f2a25e2cf8e266c2c1d755ff326]
+Nov-06 01:53:56.983 [Timer-0] DEBUG n.co2footprint.Records.CiRecord - Attempting update of CI value.
+Nov-06 01:53:57.090 [Timer-0] DEBUG n.co2footprint.Records.CiRecord - [DUPLICATE] API call failed. Response code: 401 -> {"error":"Request unauthorized for zoneKey=DE,requestType=latest,dataType=carbon-intensity.","message":"You do not have access to this specific endpoint for this specific zone. Please visit https://help.electricitymaps.com if this is a mistake"}
+Nov-06 01:54:11.082 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 1 -- submitted tasks are shown below
+~> TaskHandler[id: 22; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S21_longReads); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/cf/babb71d8304d19e64ef910798dda04]
+Nov-06 01:55:21.948 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 22; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S21_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/cf/babb71d8304d19e64ef910798dda04]
+Nov-06 01:55:21.952 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:55:21.953 [TaskFinalizer-2] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-06 01:55:21.953 [TaskFinalizer-2] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-06 01:55:21.953 [Task submitter] INFO  nextflow.Session - [27/9a5581] Submitted process > NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S11)
+Nov-06 01:55:22.056 [TaskFinalizer-2] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 01:56:07.136 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 21; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S11); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/27/9a558122fdedb069c7290dbe237887]
+Nov-06 01:56:07.141 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:56:07.141 [Task submitter] INFO  nextflow.Session - [a6/b04d8e] Submitted process > NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S7_longReads)
+Nov-06 01:56:07.142 [TaskFinalizer-3] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-06 01:56:07.142 [TaskFinalizer-3] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-06 01:56:07.208 [TaskFinalizer-3] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 01:58:10.524 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 23; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S7_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/a6/b04d8e8aa393713ce8a5c7b42de4b3]
+Nov-06 01:58:10.528 [TaskFinalizer-4] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-06 01:58:10.528 [TaskFinalizer-4] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-06 01:58:10.530 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:58:10.530 [Task submitter] INFO  nextflow.Session - [dc/fd10d3] Submitted process > NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S21)
+Nov-06 01:58:10.555 [TaskFinalizer-4] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 01:58:44.656 [Task submitter] DEBUG n.processor.TaskPollingMonitor - %% executor local > tasks in the submission queue: 7 -- tasks to be submitted are shown below
+~> TaskHandler[id: 26; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S11_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/55/3590a327726069b3d9b2be22837305]
+~> TaskHandler[id: 27; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S11); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/49/f277e52d467c755d7862ca806ce41c]
+~> TaskHandler[id: 28; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S21_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/4f/19e81fce33bb07110be458c6b614f9]
+~> TaskHandler[id: 29; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S7_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/49/523f0217ca1a711e36bc4f67a2a0fa]
+~> TaskHandler[id: 30; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S7); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/ad/cfe2e9923a3e77c6a41d4b4512b63e]
+~> TaskHandler[id: 31; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S21); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/70/d00ad43b9428b39600adfc2e722fdd]
+~> TaskHandler[id: 32; name: NFCORE_DETAXIZER:PARSE_KRAKEN2REPORT (CAPES_S11_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/26/481f2a25e2cf8e266c2c1d755ff326]
+Nov-06 01:59:11.167 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 1 -- submitted tasks are shown below
+~> TaskHandler[id: 25; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S21); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/dc/fd10d313956b646fba890c5d9982c8]
+Nov-06 01:59:13.951 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 25; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S21); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/dc/fd10d313956b646fba890c5d9982c8]
+Nov-06 01:59:13.955 [TaskFinalizer-5] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-06 01:59:13.955 [TaskFinalizer-5] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-06 01:59:13.955 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:59:13.956 [Task submitter] INFO  nextflow.Session - [55/3590a3] Submitted process > NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S11_longReads)
+Nov-06 01:59:13.961 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:59:13.962 [Task submitter] INFO  nextflow.Session - [49/f277e5] Submitted process > NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S11)
+Nov-06 01:59:13.984 [TaskFinalizer-5] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 01:59:14.018 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:59:14.018 [Task submitter] INFO  nextflow.Session - [4f/19e81f] Submitted process > NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S21_longReads)
+Nov-06 01:59:14.023 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:59:14.024 [Task submitter] INFO  nextflow.Session - [49/523f02] Submitted process > NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S7_longReads)
+Nov-06 01:59:14.030 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:59:14.031 [Task submitter] INFO  nextflow.Session - [ad/cfe2e9] Submitted process > NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S7)
+Nov-06 01:59:14.040 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:59:14.041 [Task submitter] INFO  nextflow.Session - [70/d00ad4] Submitted process > NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S21)
+Nov-06 01:59:14.720 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 30; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S7); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/ad/cfe2e9923a3e77c6a41d4b4512b63e]
+Nov-06 01:59:14.726 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:59:14.727 [Task submitter] INFO  nextflow.Session - [26/481f2a] Submitted process > NFCORE_DETAXIZER:PARSE_KRAKEN2REPORT (CAPES_S11_longReads)
+Nov-06 01:59:14.743 [TaskFinalizer-6] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 01:59:14.764 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 27; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S11); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/49/f277e52d467c755d7862ca806ce41c]
+Nov-06 01:59:14.782 [TaskFinalizer-7] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 01:59:14.892 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 31; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S21); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/70/d00ad43b9428b39600adfc2e722fdd]
+Nov-06 01:59:14.912 [TaskFinalizer-8] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 01:59:15.799 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 32; name: NFCORE_DETAXIZER:PARSE_KRAKEN2REPORT (CAPES_S11_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/26/481f2a25e2cf8e266c2c1d755ff326]
+Nov-06 01:59:15.809 [Actor Thread 7] DEBUG nextflow.container.SingularityCache - Apptainer found local store for image=docker://quay.io/biocontainers/python:3.10.4; path=/home/jcarl/.nextflow/apptainer_cache/quay.io-biocontainers-python-3.10.4.img
+Nov-06 01:59:15.823 [TaskFinalizer-9] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 01:59:15.838 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:59:15.838 [Task submitter] INFO  nextflow.Session - [95/25e3d6] Submitted process > NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS (CAPES_S21_longReads)
+Nov-06 01:59:15.856 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:59:15.856 [Task submitter] INFO  nextflow.Session - [63/77b21b] Submitted process > NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS (CAPES_S11)
+Nov-06 01:59:15.864 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:59:15.865 [Task submitter] INFO  nextflow.Session - [1f/dc1acf] Submitted process > NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS (CAPES_S21)
+Nov-06 01:59:35.013 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 26; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S11_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/55/3590a327726069b3d9b2be22837305]
+Nov-06 01:59:35.020 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 01:59:35.020 [Task submitter] INFO  nextflow.Session - [89/7b5e35] Submitted process > NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS (CAPES_S11_longReads)
+Nov-06 01:59:35.037 [TaskFinalizer-10] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:00:09.782 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 33; name: NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS (CAPES_S11_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/89/7b5e3581011f8496bf703834a91d29]
+Nov-06 02:00:09.789 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:00:09.789 [Task submitter] INFO  nextflow.Session - [8b/4777e8] Submitted process > NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS (CAPES_S7_longReads)
+Nov-06 02:00:09.793 [Actor Thread 12] DEBUG nextflow.container.SingularityCache - Apptainer found local store for image=docker://quay.io/biocontainers/gawk:5.3.0; path=/home/jcarl/.nextflow/apptainer_cache/quay.io-biocontainers-gawk-5.3.0.img
+Nov-06 02:00:09.807 [TaskFinalizer-1] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:00:10.751 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 35; name: NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS (CAPES_S21_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/95/25e3d62b2d7a77a85f55b864f34b42]
+Nov-06 02:00:10.758 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:00:10.758 [Task submitter] INFO  nextflow.Session - [a2/e9a36e] Submitted process > NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS (CAPES_S7)
+Nov-06 02:00:10.776 [TaskFinalizer-2] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:00:19.650 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 29; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S7_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/49/523f0217ca1a711e36bc4f67a2a0fa]
+Nov-06 02:00:19.670 [TaskFinalizer-3] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:00:38.731 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 28; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S21_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/4f/19e81fce33bb07110be458c6b614f9]
+Nov-06 02:00:38.755 [TaskFinalizer-4] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:01:22.706 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 37; name: NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS (CAPES_S7_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/8b/4777e8c5e6de276db83fce2433e577]
+Nov-06 02:01:22.731 [TaskFinalizer-5] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:02:48.691 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 36; name: NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS (CAPES_S11); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/63/77b21b34181791e3ceb7e62e9eb54d]
+Nov-06 02:02:48.713 [TaskFinalizer-6] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:03:44.736 [Task submitter] DEBUG n.processor.TaskPollingMonitor - %% executor local > tasks in the submission queue: 4 -- tasks to be submitted are shown below
+~> TaskHandler[id: 39; name: NFCORE_DETAXIZER:MERGE_IDS (CAPES_S11_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/c4/f241c08e92a7d0137d66c47dc1c19c]
+~> TaskHandler[id: 40; name: NFCORE_DETAXIZER:MERGE_IDS (CAPES_S21_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/01/7c7fe3907ea8b427c6e0761293c2fc]
+~> TaskHandler[id: 41; name: NFCORE_DETAXIZER:MERGE_IDS (CAPES_S7_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/7f/e7248a692b949552356dbcc6714f62]
+~> TaskHandler[id: 42; name: NFCORE_DETAXIZER:MERGE_IDS (CAPES_S11); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/bb/1408a8a7b035746ef2cdf5b404bff3]
+Nov-06 02:04:11.190 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 2 -- submitted tasks are shown below
+~> TaskHandler[id: 38; name: NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS (CAPES_S21); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/1f/dc1acf3278cca322312b707cf20bd9]
+~> TaskHandler[id: 34; name: NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS (CAPES_S7); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/a2/e9a36eb3862ffc2a4319e8b40672f7]
+Nov-06 02:05:11.190 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 34; name: NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS (CAPES_S7); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/a2/e9a36eb3862ffc2a4319e8b40672f7]
+Nov-06 02:05:11.214 [TaskFinalizer-7] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:05:26.226 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 38; name: NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS (CAPES_S21); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/1f/dc1acf3278cca322312b707cf20bd9]
+Nov-06 02:05:26.232 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:05:26.232 [Task submitter] INFO  nextflow.Session - [c4/f241c0] Submitted process > NFCORE_DETAXIZER:MERGE_IDS (CAPES_S11_longReads)
+Nov-06 02:05:26.240 [TaskFinalizer-8] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:05:26.574 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 39; name: NFCORE_DETAXIZER:MERGE_IDS (CAPES_S11_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/c4/f241c08e92a7d0137d66c47dc1c19c]
+Nov-06 02:05:26.579 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:05:26.579 [Task submitter] INFO  nextflow.Session - [01/7c7fe3] Submitted process > NFCORE_DETAXIZER:MERGE_IDS (CAPES_S21_longReads)
+Nov-06 02:05:26.581 [Actor Thread 9] DEBUG nextflow.container.SingularityCache - Apptainer found local store for image=docker://quay.io/biocontainers/pandas:1.5.2; path=/home/jcarl/.nextflow/apptainer_cache/quay.io-biocontainers-pandas-1.5.2.img
+Nov-06 02:05:26.594 [TaskFinalizer-9] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:05:27.204 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 40; name: NFCORE_DETAXIZER:MERGE_IDS (CAPES_S21_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/01/7c7fe3907ea8b427c6e0761293c2fc]
+Nov-06 02:05:27.209 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:05:27.209 [Task submitter] INFO  nextflow.Session - [7f/e7248a] Submitted process > NFCORE_DETAXIZER:MERGE_IDS (CAPES_S7_longReads)
+Nov-06 02:05:27.220 [TaskFinalizer-10] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:05:27.537 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 41; name: NFCORE_DETAXIZER:MERGE_IDS (CAPES_S7_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/7f/e7248a692b949552356dbcc6714f62]
+Nov-06 02:05:27.542 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:05:27.543 [Task submitter] INFO  nextflow.Session - [bb/1408a8] Submitted process > NFCORE_DETAXIZER:MERGE_IDS (CAPES_S11)
+Nov-06 02:05:27.553 [TaskFinalizer-1] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:05:27.751 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 42; name: NFCORE_DETAXIZER:MERGE_IDS (CAPES_S11); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/bb/1408a8a7b035746ef2cdf5b404bff3]
+Nov-06 02:05:27.757 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:05:27.758 [Task submitter] INFO  nextflow.Session - [df/b3048a] Submitted process > NFCORE_DETAXIZER:MERGE_IDS (CAPES_S7)
+Nov-06 02:05:27.765 [TaskFinalizer-2] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:05:27.976 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 43; name: NFCORE_DETAXIZER:MERGE_IDS (CAPES_S7); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/df/b3048adb70988e6ce756a84531b5bb]
+Nov-06 02:05:27.981 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:05:27.982 [Task submitter] INFO  nextflow.Session - [1e/9c51c0] Submitted process > NFCORE_DETAXIZER:MERGE_IDS (CAPES_S21)
+Nov-06 02:05:27.993 [TaskFinalizer-3] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:05:28.193 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 44; name: NFCORE_DETAXIZER:MERGE_IDS (CAPES_S21); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/1e/9c51c0d92be37c4cc9aec8ef5f1629]
+Nov-06 02:05:28.198 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:05:28.198 [Task submitter] INFO  nextflow.Session - [51/9054c8] Submitted process > NFCORE_DETAXIZER:FILTER (CAPES_S11_longReads)
+Nov-06 02:05:28.206 [TaskFinalizer-4] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:07:37.266 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 46; name: NFCORE_DETAXIZER:FILTER (CAPES_S11_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/51/9054c82fc0f2f5fd5f5819caaef5e9]
+Nov-06 02:07:37.270 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:07:37.271 [Task submitter] INFO  nextflow.Session - [3a/89bb0a] Submitted process > NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION (CAPES_S11_longReads)
+Nov-06 02:07:37.286 [TaskFinalizer-5] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:07:37.323 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:07:37.323 [Task submitter] INFO  nextflow.Session - [db/7aee1b] Submitted process > NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION (CAPES_S21_longReads)
+Nov-06 02:07:37.329 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:07:37.329 [Task submitter] INFO  nextflow.Session - [45/e8729c] Submitted process > NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION (CAPES_S7_longReads)
+Nov-06 02:07:37.335 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:07:37.335 [Task submitter] INFO  nextflow.Session - [08/a30fe7] Submitted process > NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION (CAPES_S11)
+Nov-06 02:07:37.343 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:07:37.344 [Task submitter] INFO  nextflow.Session - [7a/4cc613] Submitted process > NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION (CAPES_S7)
+Nov-06 02:07:37.350 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:07:37.351 [Task submitter] INFO  nextflow.Session - [d7/508f16] Submitted process > NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION (CAPES_S21)
+Nov-06 02:07:37.357 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:07:37.358 [Task submitter] INFO  nextflow.Session - [8e/88871f] Submitted process > NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S11_longReads)
+Nov-06 02:07:39.150 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 51; name: NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION (CAPES_S11); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/08/a30fe71de7024a7bb37a94409ef710]
+Nov-06 02:07:39.170 [TaskFinalizer-6] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:07:39.186 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 45; name: NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION (CAPES_S11_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/3a/89bb0adaa1ae7033410bde5fd1d4e6]
+Nov-06 02:07:39.197 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 55; name: NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION (CAPES_S21); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/d7/508f1636af0fb040d3b38c51647b34]
+Nov-06 02:07:39.207 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 49; name: NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION (CAPES_S7_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/45/e8729cb05f94b67b8003414f1111cb]
+Nov-06 02:07:39.223 [TaskFinalizer-8] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:07:39.224 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 53; name: NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION (CAPES_S7); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/7a/4cc613df5fff70478ef380f84c056e]
+Nov-06 02:07:39.245 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 47; name: NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION (CAPES_S21_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/db/7aee1b772dc866cf541a4a65d522bc]
+Nov-06 02:07:39.270 [TaskFinalizer-7] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:07:39.303 [TaskFinalizer-1] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:07:39.335 [TaskFinalizer-10] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:07:39.368 [TaskFinalizer-9] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:07:40.254 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:07:40.254 [Task submitter] INFO  nextflow.Session - [b6/f69612] Submitted process > NFCORE_DETAXIZER:SUMMARIZER (summary_of_classification)
+Nov-06 02:07:41.417 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 58; name: NFCORE_DETAXIZER:SUMMARIZER (summary_of_classification); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/b6/f6961280153ff734c3ce630b36ca4d]
+Nov-06 02:07:41.426 [TaskFinalizer-2] DEBUG nextflow.util.ThreadPoolBuilder - Creating thread pool 'PublishDir' minSize=10; maxSize=36; workQueue=LinkedBlockingQueue[-1]; allowCoreThreadTimeout=false
+Nov-06 02:07:41.448 [TaskFinalizer-2] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:08:45.480 [Task submitter] DEBUG n.processor.TaskPollingMonitor - %% executor local > tasks in the submission queue: 5 -- tasks to be submitted are shown below
+~> TaskHandler[id: 48; name: NFCORE_DETAXIZER:FILTER (CAPES_S21_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/40/02689a201a499ee88ea404a508d94f]
+~> TaskHandler[id: 50; name: NFCORE_DETAXIZER:FILTER (CAPES_S7_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/fa/37ecf9757bf1912ebe71621662e4ef]
+~> TaskHandler[id: 52; name: NFCORE_DETAXIZER:FILTER (CAPES_S11); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/ce/ee16a209821b27960cb53dc56fe584]
+~> TaskHandler[id: 54; name: NFCORE_DETAXIZER:FILTER (CAPES_S7); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/57/ff0174c1852306d13e2ce25c72ea46]
+~> TaskHandler[id: 56; name: NFCORE_DETAXIZER:FILTER (CAPES_S21); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/b3/0c4f1c79130254bf4114f20370a42f]
+Nov-06 02:08:52.656 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 57; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S11_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/8e/88871f22a05beeaa53f38bff2726ad]
+Nov-06 02:08:52.679 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:08:52.679 [Task submitter] INFO  nextflow.Session - [40/02689a] Submitted process > NFCORE_DETAXIZER:FILTER (CAPES_S21_longReads)
+Nov-06 02:08:52.681 [TaskFinalizer-3] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:08:52.686 [Actor Thread 2] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=CAPES_S11 size=2
+Nov-06 02:09:11.288 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 1 -- submitted tasks are shown below
+~> TaskHandler[id: 48; name: NFCORE_DETAXIZER:FILTER (CAPES_S21_longReads); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/40/02689a201a499ee88ea404a508d94f]
+Nov-06 02:12:31.737 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 48; name: NFCORE_DETAXIZER:FILTER (CAPES_S21_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/40/02689a201a499ee88ea404a508d94f]
+Nov-06 02:12:31.742 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:12:31.742 [Task submitter] INFO  nextflow.Session - [fa/37ecf9] Submitted process > NFCORE_DETAXIZER:FILTER (CAPES_S7_longReads)
+Nov-06 02:12:31.761 [TaskFinalizer-4] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:13:45.813 [Task submitter] DEBUG n.processor.TaskPollingMonitor - %% executor local > tasks in the submission queue: 6 -- tasks to be submitted are shown below
+~> TaskHandler[id: 52; name: NFCORE_DETAXIZER:FILTER (CAPES_S11); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/ce/ee16a209821b27960cb53dc56fe584]
+~> TaskHandler[id: 54; name: NFCORE_DETAXIZER:FILTER (CAPES_S7); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/57/ff0174c1852306d13e2ce25c72ea46]
+~> TaskHandler[id: 56; name: NFCORE_DETAXIZER:FILTER (CAPES_S21); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/b3/0c4f1c79130254bf4114f20370a42f]
+~> TaskHandler[id: 60; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S11_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/54/7af2df271ae6530305fdc73e3c3743]
+~> TaskHandler[id: 59; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S11_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/27/0fb2a4dd6959f6d27aa46e630149e0]
+~> TaskHandler[id: 61; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S21_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/9b/d0795ef7de40bb7269bdb0db39b491]
+Nov-06 02:14:11.360 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 1 -- submitted tasks are shown below
+~> TaskHandler[id: 50; name: NFCORE_DETAXIZER:FILTER (CAPES_S7_longReads); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/fa/37ecf9757bf1912ebe71621662e4ef]
+Nov-06 02:16:31.631 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 50; name: NFCORE_DETAXIZER:FILTER (CAPES_S7_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/fa/37ecf9757bf1912ebe71621662e4ef]
+Nov-06 02:16:31.636 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:16:31.636 [Task submitter] INFO  nextflow.Session - [ce/ee16a2] Submitted process > NFCORE_DETAXIZER:FILTER (CAPES_S11)
+Nov-06 02:16:31.644 [TaskFinalizer-5] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:17:32.060 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 52; name: NFCORE_DETAXIZER:FILTER (CAPES_S11); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/ce/ee16a209821b27960cb53dc56fe584]
+Nov-06 02:17:32.067 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:17:32.067 [Task submitter] INFO  nextflow.Session - [57/ff0174] Submitted process > NFCORE_DETAXIZER:FILTER (CAPES_S7)
+Nov-06 02:17:32.079 [TaskFinalizer-6] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:18:46.148 [Task submitter] DEBUG n.processor.TaskPollingMonitor - %% executor local > tasks in the submission queue: 6 -- tasks to be submitted are shown below
+~> TaskHandler[id: 56; name: NFCORE_DETAXIZER:FILTER (CAPES_S21); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/b3/0c4f1c79130254bf4114f20370a42f]
+~> TaskHandler[id: 60; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S11_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/54/7af2df271ae6530305fdc73e3c3743]
+~> TaskHandler[id: 59; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S11_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/27/0fb2a4dd6959f6d27aa46e630149e0]
+~> TaskHandler[id: 61; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S21_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/9b/d0795ef7de40bb7269bdb0db39b491]
+~> TaskHandler[id: 62; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S7_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/c7/c690fc27b3e05344fbd4430abc3a82]
+~> TaskHandler[id: 63; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S11); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/b9/2423457ddc9f6806e6fda0fed26770]
+Nov-06 02:18:51.394 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 54; name: NFCORE_DETAXIZER:FILTER (CAPES_S7); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/57/ff0174c1852306d13e2ce25c72ea46]
+Nov-06 02:18:51.399 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:18:51.399 [Task submitter] INFO  nextflow.Session - [b3/0c4f1c] Submitted process > NFCORE_DETAXIZER:FILTER (CAPES_S21)
+Nov-06 02:18:51.416 [TaskFinalizer-8] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:19:11.415 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 1 -- submitted tasks are shown below
+~> TaskHandler[id: 56; name: NFCORE_DETAXIZER:FILTER (CAPES_S21); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/b3/0c4f1c79130254bf4114f20370a42f]
+Nov-06 02:20:28.034 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 56; name: NFCORE_DETAXIZER:FILTER (CAPES_S21); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/b3/0c4f1c79130254bf4114f20370a42f]
+Nov-06 02:20:28.038 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:20:28.039 [Task submitter] INFO  nextflow.Session - [54/7af2df] Submitted process > NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S11_longReads)
+Nov-06 02:20:28.048 [TaskFinalizer-7] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:20:36.133 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 60; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S11_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/54/7af2df271ae6530305fdc73e3c3743]
+Nov-06 02:20:36.137 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:20:36.137 [TaskFinalizer-1] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-06 02:20:36.137 [TaskFinalizer-1] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-06 02:20:36.137 [Task submitter] INFO  nextflow.Session - [27/0fb2a4] Submitted process > NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S11_longReads)
+Nov-06 02:20:36.150 [TaskFinalizer-1] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:21:38.758 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 59; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S11_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/27/0fb2a4dd6959f6d27aa46e630149e0]
+Nov-06 02:21:38.763 [TaskFinalizer-10] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-06 02:21:38.764 [TaskFinalizer-10] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-06 02:21:38.764 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:21:38.764 [Task submitter] INFO  nextflow.Session - [9b/d0795e] Submitted process > NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S21_longReads)
+Nov-06 02:21:38.773 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:21:38.773 [Task submitter] INFO  nextflow.Session - [c7/c690fc] Submitted process > NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S7_longReads)
+Nov-06 02:21:38.775 [Actor Thread 4] DEBUG nextflow.sort.BigSort - Sort completed -- entries: 15; slices: 1; internal sort time: 0.006 s; external sort time: 0.002 s; total time: 0.008 s
+Nov-06 02:21:38.779 [TaskFinalizer-10] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:21:38.819 [Actor Thread 4] DEBUG nextflow.file.FileCollector - Saved collect-files list to: /home/jcarl/measurements/work/collect-file/cf3821a27d11ad7dee420dcbcbd5bde6
+Nov-06 02:21:38.820 [Actor Thread 4] DEBUG nextflow.file.FileCollector - Deleting file collector temp dir: /tmp/nxf-5742415545096017706
+Nov-06 02:21:38.829 [Actor Thread 4] DEBUG nextflow.container.SingularityCache - Apptainer found local store for image=docker://community.wave.seqera.io/library/multiqc:1.32--d58f60e4deb769bf; path=/home/jcarl/.nextflow/apptainer_cache/community.wave.seqera.io-library-multiqc-1.32--d58f60e4deb769bf.img
+Nov-06 02:21:38.831 [Actor Thread 9] DEBUG nextflow.util.HashBuilder - Hash asset file sha-256: /home/jcarl/.nextflow/assets/nf-core/detaxizer/assets/multiqc_config.yml
+Nov-06 02:23:46.846 [Task submitter] DEBUG n.processor.TaskPollingMonitor - %% executor local > tasks in the submission queue: 4 -- tasks to be submitted are shown below
+~> TaskHandler[id: 63; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S11); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/b9/2423457ddc9f6806e6fda0fed26770]
+~> TaskHandler[id: 64; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S7); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/86/ab227409d62f36678ce3846a8128bf]
+~> TaskHandler[id: 65; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S21); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/e4/4fdbbd15d4c71e0bdac810eed62434]
+~> TaskHandler[id: 66; name: NFCORE_DETAXIZER:MULTIQC; status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/99/eab58a19ec6744462aa74fdbfc8db8]
+Nov-06 02:24:11.434 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 2 -- submitted tasks are shown below
+~> TaskHandler[id: 61; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S21_longReads); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/9b/d0795ef7de40bb7269bdb0db39b491]
+~> TaskHandler[id: 62; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S7_longReads); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/c7/c690fc27b3e05344fbd4430abc3a82]
+Nov-06 02:24:19.510 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 61; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S21_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/9b/d0795ef7de40bb7269bdb0db39b491]
+Nov-06 02:24:19.514 [Actor Thread 10] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=CAPES_S21 size=2
+Nov-06 02:24:19.517 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:24:19.517 [Task submitter] INFO  nextflow.Session - [b9/242345] Submitted process > NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S11)
+Nov-06 02:24:19.539 [TaskFinalizer-9] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:24:20.760 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 62; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S7_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/c7/c690fc27b3e05344fbd4430abc3a82]
+Nov-06 02:24:20.764 [Actor Thread 13] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=CAPES_S7 size=2
+Nov-06 02:24:20.767 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:24:20.767 [Task submitter] INFO  nextflow.Session - [86/ab2274] Submitted process > NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S7)
+Nov-06 02:24:20.787 [TaskFinalizer-2] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:27:00.176 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 63; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S11); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/b9/2423457ddc9f6806e6fda0fed26770]
+Nov-06 02:27:00.179 [Actor Thread 2] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=CAPES_S11 size=2
+Nov-06 02:27:00.182 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:27:00.182 [Task submitter] INFO  nextflow.Session - [e4/4fdbbd] Submitted process > NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S21)
+Nov-06 02:27:00.196 [TaskFinalizer-3] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:27:34.365 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 64; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S7); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/86/ab227409d62f36678ce3846a8128bf]
+Nov-06 02:27:34.368 [Actor Thread 1] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=CAPES_S7 size=2
+Nov-06 02:27:34.374 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:27:34.374 [Task submitter] INFO  nextflow.Session - [99/eab58a] Submitted process > NFCORE_DETAXIZER:MULTIQC
+Nov-06 02:27:34.391 [TaskFinalizer-4] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:27:51.986 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 66; name: NFCORE_DETAXIZER:MULTIQC; status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/99/eab58a19ec6744462aa74fdbfc8db8]
+Nov-06 02:27:52.007 [TaskFinalizer-5] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:28:47.007 [Task submitter] DEBUG n.processor.TaskPollingMonitor - %% executor local > tasks in the submission queue: 8 -- tasks to be submitted are shown below
+~> TaskHandler[id: 68; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S21_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/c4/4a58e904c2cea8446e7929fbd54166]
+~> TaskHandler[id: 67; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S21_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/0e/4b830488463255c818c4dc494eda19]
+~> TaskHandler[id: 69; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S7_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/88/1ab257042358c6834cbdc516bb9652]
+~> TaskHandler[id: 70; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S7_longReads); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/66/9f24c607fe7bdc5f81e36b4c358762]
+~> TaskHandler[id: 71; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S11); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/0f/495d3b40f0e83fd3bb8695ea323a34]
+~> TaskHandler[id: 72; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S11); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/32/f28aca24b3fcb15f3f635d05fd090c]
+~> TaskHandler[id: 73; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S7); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/c0/f9df0c49f11b12e3a3e0941eb1276f]
+~> TaskHandler[id: 74; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S7); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/d3/987e2e5adc338921e491cea351c0ef]
+Nov-06 02:29:11.469 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 1 -- submitted tasks are shown below
+~> TaskHandler[id: 65; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S21); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/e4/4fdbbd15d4c71e0bdac810eed62434]
+Nov-06 02:30:19.803 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 65; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S21); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/e4/4fdbbd15d4c71e0bdac810eed62434]
+Nov-06 02:30:19.806 [Actor Thread 12] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=CAPES_S21 size=2
+Nov-06 02:30:19.807 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:30:19.808 [Task submitter] INFO  nextflow.Session - [c4/4a58e9] Submitted process > NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S21_longReads)
+Nov-06 02:30:19.815 [Actor Thread 5] DEBUG nextflow.file.FileCollector - Deleting file collector temp dir: /tmp/nxf-3621370269130531900
+Nov-06 02:30:19.815 [Actor Thread 12] DEBUG nextflow.file.FileCollector - Deleting file collector temp dir: /tmp/nxf-3149649997533835702
+Nov-06 02:30:19.825 [TaskFinalizer-6] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:30:53.692 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 68; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S21_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/c4/4a58e904c2cea8446e7929fbd54166]
+Nov-06 02:30:53.695 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:30:53.696 [TaskFinalizer-8] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-06 02:30:53.696 [TaskFinalizer-8] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-06 02:30:53.696 [Task submitter] INFO  nextflow.Session - [0e/4b8304] Submitted process > NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S21_longReads)
+Nov-06 02:30:53.709 [TaskFinalizer-8] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:32:31.388 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 67; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S21_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/0e/4b830488463255c818c4dc494eda19]
+Nov-06 02:32:31.392 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:32:31.392 [Task submitter] INFO  nextflow.Session - [88/1ab257] Submitted process > NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S7_longReads)
+Nov-06 02:32:31.392 [TaskFinalizer-7] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-06 02:32:31.392 [TaskFinalizer-7] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-06 02:32:31.405 [TaskFinalizer-7] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:32:53.130 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 69; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S7_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/88/1ab257042358c6834cbdc516bb9652]
+Nov-06 02:32:53.134 [TaskFinalizer-1] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-06 02:32:53.134 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:32:53.134 [TaskFinalizer-1] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-06 02:32:53.134 [Task submitter] INFO  nextflow.Session - [66/9f24c6] Submitted process > NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S7_longReads)
+Nov-06 02:32:53.155 [TaskFinalizer-1] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:33:47.146 [Task submitter] DEBUG n.processor.TaskPollingMonitor - %% executor local > tasks in the submission queue: 6 -- tasks to be submitted are shown below
+~> TaskHandler[id: 71; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S11); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/0f/495d3b40f0e83fd3bb8695ea323a34]
+~> TaskHandler[id: 72; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S11); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/32/f28aca24b3fcb15f3f635d05fd090c]
+~> TaskHandler[id: 73; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S7); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/c0/f9df0c49f11b12e3a3e0941eb1276f]
+~> TaskHandler[id: 74; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S7); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/d3/987e2e5adc338921e491cea351c0ef]
+~> TaskHandler[id: 76; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S21); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/aa/3fd82dd0dcb70dd52840476ef19774]
+~> TaskHandler[id: 75; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S21); status: NEW; exit: -; error: -; workDir: /home/jcarl/measurements/work/de/bc71f3163d1972b5955f2045de540a]
+Nov-06 02:34:11.507 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 1 -- submitted tasks are shown below
+~> TaskHandler[id: 70; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S7_longReads); status: RUNNING; exit: -; error: -; workDir: /home/jcarl/measurements/work/66/9f24c607fe7bdc5f81e36b4c358762]
+Nov-06 02:34:35.296 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 70; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S7_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/66/9f24c607fe7bdc5f81e36b4c358762]
+Nov-06 02:34:35.300 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:34:35.301 [Task submitter] INFO  nextflow.Session - [0f/495d3b] Submitted process > NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S11)
+Nov-06 02:34:35.301 [TaskFinalizer-10] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-06 02:34:35.301 [TaskFinalizer-10] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-06 02:34:35.316 [TaskFinalizer-10] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:35:27.302 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 71; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S11); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/0f/495d3b40f0e83fd3bb8695ea323a34]
+Nov-06 02:35:27.306 [TaskFinalizer-9] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-06 02:35:27.307 [TaskFinalizer-9] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-06 02:35:27.308 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:35:27.308 [Task submitter] INFO  nextflow.Session - [32/f28aca] Submitted process > NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S11)
+Nov-06 02:35:27.321 [TaskFinalizer-9] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:35:30.320 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 72; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S11); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/32/f28aca24b3fcb15f3f635d05fd090c]
+Nov-06 02:35:30.324 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:35:30.324 [Task submitter] INFO  nextflow.Session - [c0/f9df0c] Submitted process > NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S7)
+Nov-06 02:35:30.325 [TaskFinalizer-2] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-06 02:35:30.325 [TaskFinalizer-2] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-06 02:35:30.337 [TaskFinalizer-2] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:36:31.534 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 73; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S7); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/c0/f9df0c49f11b12e3a3e0941eb1276f]
+Nov-06 02:36:31.538 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:36:31.538 [Task submitter] INFO  nextflow.Session - [d3/987e2e] Submitted process > NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S7)
+Nov-06 02:36:31.538 [TaskFinalizer-3] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-06 02:36:31.539 [TaskFinalizer-3] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-06 02:36:31.551 [TaskFinalizer-3] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:36:34.545 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 74; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S7); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/d3/987e2e5adc338921e491cea351c0ef]
+Nov-06 02:36:34.549 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:36:34.549 [TaskFinalizer-4] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-06 02:36:34.549 [TaskFinalizer-4] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-06 02:36:34.549 [Task submitter] INFO  nextflow.Session - [aa/3fd82d] Submitted process > NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S21)
+Nov-06 02:36:34.561 [TaskFinalizer-4] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:37:50.537 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 76; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S21); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/aa/3fd82dd0dcb70dd52840476ef19774]
+Nov-06 02:37:50.541 [TaskFinalizer-5] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-06 02:37:50.541 [TaskFinalizer-5] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-06 02:37:50.541 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-06 02:37:50.541 [Task submitter] INFO  nextflow.Session - [de/bc71f3] Submitted process > NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S21)
+Nov-06 02:37:50.553 [TaskFinalizer-5] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:37:53.674 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 75; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S21); status: COMPLETED; exit: 0; error: -; workDir: /home/jcarl/measurements/work/de/bc71f3163d1972b5955f2045de540a]
+Nov-06 02:37:53.678 [TaskFinalizer-6] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-06 02:37:53.678 [TaskFinalizer-6] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-06 02:37:53.680 [main] DEBUG nextflow.Session - Session await > all processes finished
+Nov-06 02:37:53.690 [TaskFinalizer-6] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:37:53.774 [Task monitor] DEBUG n.processor.TaskPollingMonitor - <<< barrier arrives (monitor: local) - terminating tasks monitor poll loop
+Nov-06 02:37:53.775 [main] DEBUG nextflow.Session - Session await > all barriers passed
+Nov-06 02:37:53.905 [main] DEBUG nextflow.util.ThreadPoolManager - Thread pool 'TaskFinalizer' shutdown completed (hard=false)
+Nov-06 02:37:53.906 [main] DEBUG nextflow.util.ThreadPoolManager - Thread pool 'PublishDir' shutdown completed (hard=false)
+Nov-06 02:37:53.926 [main] INFO  nextflow.Nextflow - -[0;35m[nf-core/detaxizer][0;32m Pipeline completed successfully[0m-
+Nov-06 02:37:53.992 [main] DEBUG n.trace.WorkflowStatsObserver - Workflow completed > WorkflowStats[succeededCount=76; failedCount=0; ignoredCount=0; cachedCount=0; pendingCount=0; submittedCount=0; runningCount=0; retriesCount=0; abortedCount=0; succeedDuration=18h 42m 34s; failedDuration=0ms; cachedDuration=0ms;loadCpus=0; loadMemory=0; peakRunning=7; peakCpus=24; peakMemory=160 GB; ]
+Nov-06 02:37:54.079 [main] DEBUG nextflow.trace.ReportObserver - Workflow completed -- rendering execution report
+Nov-06 02:37:54.575 [main] DEBUG nextflow.trace.TimelineObserver - Workflow completed -- rendering execution timeline
+Nov-06 02:37:54.660 [main] DEBUG nextflow.trace.TraceFileObserver - Workflow completed -- saving trace file
+Nov-06 02:37:54.666 [main] DEBUG n.co2footprint.CO2FootprintObserver - Workflow completed -- rendering & saving files
+Nov-06 02:37:55.749 [main] INFO  n.co2footprint.CO2FootprintObserver - 🌱 The workflow run used 134.63 Wh of electricity, resulting in the release of 44.94 g of CO₂ equivalents into the atmosphere.
+Nov-06 02:37:55.801 [main] DEBUG nextflow.cache.CacheDB - Closing CacheDB done
+Nov-06 02:37:55.826 [main] INFO  org.pf4j.AbstractPluginManager - Stop plugin 'nf-amazon@3.12.0'
+Nov-06 02:37:55.826 [main] DEBUG nextflow.plugin.BasePlugin - Plugin stopped nf-amazon
+Nov-06 02:37:55.826 [main] INFO  org.pf4j.AbstractPluginManager - Stop plugin 'nf-schema@2.8.0'
+Nov-06 02:37:55.826 [main] DEBUG nextflow.plugin.BasePlugin - Plugin stopped nf-schema
+Nov-06 02:37:55.826 [main] INFO  org.pf4j.AbstractPluginManager - Stop plugin 'nf-co2footprint@1.4.1'
+Nov-06 02:37:56.054 [main] DEBUG n.c.DataContainers.TDPDataMatrix - [DUPLICATE] Could not find CPU model "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz" in given TDP data table. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.
+Nov-06 02:37:57.649 [main] DEBUG nextflow.plugin.BasePlugin - Plugin stopped nf-co2footprint
+Nov-06 02:37:57.650 [main] DEBUG nextflow.util.ThreadPoolManager - Thread pool 'FileTransfer' shutdown completed (hard=false)
+Nov-06 02:37:57.651 [main] DEBUG nextflow.util.ThreadPoolManager - Thread pool 'S3TransferManager' shutdown completed (hard=false)
+Nov-06 02:37:57.652 [main] DEBUG nextflow.script.ScriptRunner - > Execution complete -- Goodbye
