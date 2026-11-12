@@ -10,7 +10,7 @@ happens to the data afterwards (post-run, summaries, analysis), see
 - Only the benchmarking user should be present on the platform, with no other processes running.
 - Set the fan speed to 100% to avoid variations in cooling power.
 - Set `kernel.perf_event_paranoid=-1` during benchmarking, so that `perf stat -e power/energy-pkg/` works.
-- Pair the Voltcraft SEM6000 wattmeter over Bluetooth and set its address as `device_address` in the experiment file.
+- Set the Bluetooth address of the Voltcraft SEM6000 wattmeter as `device_address` in the experiment file. This pairs the meter. The address can differ between operating systems (e.g. a MAC address on Linux, a UUID on macOS), so check it on the machine you run on.
 
 ## Running an experiment
 
