@@ -335,7 +335,7 @@ def main(
 
 argparser = argparse.ArgumentParser(
     "ichnos",
-    usage="uv run python scripts/calculation/ichnos.py --measurements-dir out/measurements/firefly/4.1/standard/pipelines",
+    usage="uv run python -m scripts.calculation.ichnos --measurements-dir out/measurements/<machine>/<version>",
 )
 argparser.add_argument(
     "--measurements-dir", help="Root directory to walk for execution traces"

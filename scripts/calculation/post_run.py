@@ -405,6 +405,7 @@ def main(
     cpu_power_model: str = "",
     powerdraw_memory: float = 0.3725,
     tdp: float | None = None,
+    plugin_id: str = PLUGIN_ID,
 ):
     """
     Run the nf-co2footprint post-run command for all matching trace files below
@@ -448,7 +449,7 @@ def main(
             other_options += f"\npowerdrawCpuDefault = {tdp}"
 
         config = default_config.format(
-            plugin_id=PLUGIN_ID,
+            plugin_id=plugin_id,
             outdir=out_dir,
             timestamp=timestamp,
             other_options=other_options,
@@ -519,7 +520,7 @@ def main(
 # CLI
 argparser = argparse.ArgumentParser(
     "Benchmarking summarizer",
-    usage="uv run python scripts/calculation/post_run.py -i out/measurements/firefly/4.1/standard/pipelines/demo -o post_run -c out/measurements/firefly/machine_config.json",
+    usage="uv run python -m scripts.calculation.post_run -i out/measurements/<machine>/<version>/<run>/pipelines/<pipeline> -o post_run -c out/measurements/<machine>/machine_config.json",
 )
 argparser.add_argument("-i", "--in_dir")
 argparser.add_argument("-o", "--out_path")
@@ -557,6 +558,15 @@ argparser.add_argument(
 )
 argparser.add_argument("-mem", "--powerdraw_memory", type=float, default=None)
 argparser.add_argument("-tdp", "--tdp", type=float, default=None)
+argparser.add_argument(
+    "--plugin-id",
+    dest="plugin_id",
+    default=PLUGIN_ID,
+    help=(
+        "Plugin id used for the post-run config (default: %(default)s). "
+        "Use 'nf-co2footprint@1.4.1' for the 4.9 runs."
+    ),
+)
 argparser.add_argument(
     "--degree",
     type=int,
@@ -640,4 +650,5 @@ if __name__ == "__main__":
         cpu_power_model,
         powerdraw_memory,
         tdp,
+        args.plugin_id,
     )
