@@ -1559,7 +1559,7 @@ def plot_parallelism_timeline(
                         "alpha": 0.75,
                     },
                 )
-        ax.set_xlabel("Normalised time", fontsize=18)
+        ax.set_xlabel("Normalized time", fontsize=18)
         ax.set_ylabel(ylabel or f"Concurrent {col}", fontsize=18)
         ax.set_title(_pipeline_label(pipeline), fontsize=19)
         ax.tick_params(axis="both", labelsize=17)
@@ -1785,7 +1785,7 @@ def plot_cpus_and_power_timeline(
                 else:
                     ax_pow.tick_params(axis="y", right=False, labelright=False)
             if row == n_rows - 1:
-                ax_cpu.set_xlabel("Normalised time", fontsize=18)
+                ax_cpu.set_xlabel("Normalized time", fontsize=18)
 
             if row == 0 and col == 0 and show_power:
                 lines_cpu, labels_cpu = ax_cpu.get_legend_handles_labels()
@@ -2005,7 +2005,7 @@ def plot_parallel_cpu_timeline(
     ax_used.set_ylabel("Concurrent CPU usage\n[cores]")
     ax_used.legend(title="Concurrent runs", loc="upper right")
     ax_alloc.set_ylabel("Concurrent requested\nCPUs [cores]")
-    ax_alloc.set_xlabel("Normalised time")
+    ax_alloc.set_xlabel("Normalized time")
     fig.suptitle(f"{_pipeline_label(pipeline)} on {machine.capitalize()} — concurrent CPU usage")
 
     if save:
@@ -2054,7 +2054,7 @@ def plot_parallel_memory_timeline(
     ax_mem.set_ylabel("Concurrent allocated\nmemory [GB]")
     ax_mem.legend(title="Concurrent runs", loc="upper right")
     ax_rss.set_ylabel("Concurrent peak\nRSS [GB]")
-    ax_rss.set_xlabel("Normalised time")
+    ax_rss.set_xlabel("Normalized time")
     fig.suptitle(f"{_pipeline_label(pipeline)} on {machine.capitalize()} — concurrent memory usage")
 
     if save:
@@ -2852,10 +2852,12 @@ def _draw_paired_errors(
     trends=True,
     emphasize_default=False,
     label_parallel=True,
+    mark_memory_optimized=False,
 ):
     """One vertical pair per run (`means` from _run_means), joined by a line
     in the machine's color; marker = pipeline. With `label_parallel`, "N×"
-    labels mark parallel-N runs. By default: hollow marker = `default` model, filled = `calibrated`.
+    labels mark parallel-N runs; with `mark_memory_optimized`, a gray ring
+    around both markers marks memory-optimized runs. By default: hollow marker = `default` model, filled = `calibrated`.
     With `emphasize_default`, the default model is drawn prominently
     (filled, larger, solid dark trend) and the calibrated one recessive
     (hollow, lighter, smaller, light dashed trend). With `trends`, a
@@ -2920,10 +2922,17 @@ def _draw_paired_errors(
             )
             ax.scatter([r["x"]], [y_cal], **calibrated_style)
         ax.scatter([r["x"]], [r["y"]], **default_style)
-        if label_parallel and r["run"].startswith("parallel-"):
+        if mark_memory_optimized and "memory-optimized" in r["run"]:
+            for y in (r["y"], y_cal):
+                if y is not None:
+                    ax.scatter(
+                        [r["x"]], [y], marker="o", s=420, facecolors="none",
+                        edgecolors="0.25", linewidths=1.0, zorder=5,
+                    )
+        if label_parallel and "parallel-" in r["run"]:
             top = r["y"] if y_cal is None else max(r["y"], y_cal)
             ax.annotate(
-                f"{r['run'].split('-')[1]}×", xy=(r["x"], top), xytext=(0, 12),
+                f"{r['run'].rsplit('parallel-', 1)[1]}×", xy=(r["x"], top), xytext=(0, 12),
                 textcoords="offset points", ha="center", va="bottom",
                 fontsize=15, color="0.25",
             )
@@ -3004,6 +3013,7 @@ def plot_cpu_usage_vs_error(
     plot_estimation_accuracy_overview.
     """
     keys = ["machine", "version", "run", "pipeline"]
+    has_memory_optimized = bool(data["run"].str.contains("memory-optimized").any())
     fig, ax = plt.subplots(figsize=(13, 6.6))
     _draw_paired_errors(
         ax,
@@ -3011,6 +3021,7 @@ def plot_cpu_usage_vs_error(
         "TDP",
         "Linear fit",
         trends=("TDP trend", "linear-fit trend"),
+        mark_memory_optimized=has_memory_optimized,
     )
     ax.set_xlabel("CPU utilization [%]", fontsize=18)
     ax.set_ylabel("CPU err. vs. RAPL-pkg-prop [%]", fontsize=18)
@@ -3040,6 +3051,17 @@ def plot_cpu_usage_vs_error(
     pipeline_handles, machine_handles = _pipeline_and_machine_handles(
         data["pipeline"].unique()
     )
+    memory_handles = (
+        [
+            _legend_header("Memory"),
+            _legend_marker(
+                marker="o", markerfacecolor="none", markeredgecolor="0.25",
+                markeredgewidth=1.0, markersize=17, label="  optimized",
+            ),
+        ]
+        if has_memory_optimized
+        else []
+    )
 
     # Not tight_layout(): it doesn't know about the figure-level legend to
     # the right of the axes. Explicit margins instead, reserving space for it.
@@ -3049,6 +3071,7 @@ def plot_cpu_usage_vs_error(
             _legend_header("Model"), *model_handles,
             _legend_header("Pipeline"), *pipeline_handles,
             _legend_header("Machine"), *machine_handles,
+            *memory_handles,
         ],
         loc="center left",
         bbox_to_anchor=(0.64, 0.545),
@@ -3056,7 +3079,7 @@ def plot_cpu_usage_vs_error(
         fontsize=16,
         frameon=False,
     )
-    _bold_headers(leg, {"Model", "Pipeline", "Machine"})
+    _bold_headers(leg, {"Model", "Pipeline", "Machine", "Memory"})
 
     if save:
         _save_fig(fig, save_name, save_dir, max_width_mm=170)

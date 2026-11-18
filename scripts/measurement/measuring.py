@@ -11,7 +11,6 @@ from paramiko import SSHClient
 import paramiko
 from scp import SCPClient, SCPException
 from bleak import BleakScanner
-from nbconvert import export
 from scripts.helpers.command import BashCommand
 from spb012ble.device import DeviceNotFound, Mode, VoltcraftSEM6000
 
