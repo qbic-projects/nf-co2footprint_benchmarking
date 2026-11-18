@@ -1,43 +1,46 @@
 # Handoff
 
-Branch: `chore/evaluate-4.9` (from `main`, after PR #29 was merged). Date: 2026-11-11. A PR from this branch to `main` is being opened.
+Date: 2026-11-18. Repo: EnergyMeasurements (qbic-projects).
 
 ## Goal
 
-Clean up and document the new 4.9 measurements (Ramses, Firefly) so they can be evaluated for the paper. Make the repo workflow (benchmark, check, post-run, summaries, plots) clear and consistent.
+Evaluate and document the new 4.9 energy measurements (Ramses, Firefly) for the paper, and keep the repo workflow (benchmark, check, post-run, summaries, plots) clear. PR #32 (`chore/evaluate-4.9`) is merged into `main`.
 
 ## State
 
-Done (the user commits; the last batch of changes is committed with the PR):
-- Leftover `ichnos_*` of two failed Firefly runs deleted (already committed, 9ae3785).
-- 4.9 post-runs (TDP + linear fit) redone for all Ramses and Firefly runs with nf-co2footprint 1.4.1 on Nextflow 26.04.9; summaries rebuilt for every 4.9 experiment (Firefly new, Ramses `detaxizer-memory-optimized` new, idle files copied from the archive). `scripts/calculation/post_run.py` got `--plugin-id`.
-- `out/measurements/KNOWN_ISSUES.md` (4.9 problems) and `out/measurements/RUNS_4.9.md` (settings per experiment) written.
-- `out/bak/` and `old/` merged into `out/archive/{failed,old}/` with a README; notes on pre-4.9 data in `out/archive/old/OLD_DATA_NOTES.md`.
-- README: new "Workflow" section with one command per step; `Benchmarking.md` rewritten; `run_post_run.sh` is now generic (`<machine> <version> [plugin_id]`); `run_ichnos.sh` deleted; `testpaths = ["scripts"]` in `pyproject.toml`; five empty `scripts/*` dirs removed.
-- New figure `out/figures/cpu_usage_vs_error_4.9.pdf` (cell below the CPU-usage-vs-error plot in `notebooks/paper_visualizations.ipynb`), 4.9 data only, memory-optimized runs marked with a gray ring. It was made on the data **before** the buggy runs were rerun; regenerate it afterwards. All other paper figures and tables still use only versions 4.1 to 4.6, not 4.9.
-- Ruff findings fixed (unused imports and variable).
-- `measurement_sanity.py`: new checks (wattmeter gaps > 5 s, post-run plugin version, 3 idle sets, equal summary row counts).
+Done and merged (PR #32):
+- 4.9 post-runs redone with nf-co2footprint 1.4.1 on Nextflow 26.04.9; summaries rebuilt; `KNOWN_ISSUES.md`, `RUNS_4.9.md`, README "Workflow" section, `Benchmarking.md`, archive in `out/archive/`, extra checks in `measurement_sanity.py`, figure `out/figures/cpu_usage_vs_error_4.9.pdf`. `Benchmarking.md` `device_address` wording was fixed and pushed.
 
-Test status (`pytest scripts`, 4.9 only): 3 failures, all known: Firefly taxprofiler 2026-11-06_10-09-29 and 15-20-57 have no RAPL values; 10 Firefly runs have a start-of-file wattmeter gap; 2 Ramses parallel-2 runs have a truncated wattmeter. Older versions (4.1 to 4.6) fail 15 checks (missing reports, memory mismatches, one OOM task); not looked into.
+Done but NOT committed (staged on `chore/evaluate-4.9`, which is already merged; the user wants a new branch off `origin/main`):
+- `scripts/visualization/ci_energy_memory_plot.py`: legend labels "Requested"/"Recommended" (were Allocated/Hypothetical), top row energy in Wh (was kWh), one `LINE_WIDTH = 1.8` for all step lines, legend in panel (d) moved clear of the curves.
+- `out/figures/CI-Energy_Memory_optimization.pdf` and `.png` regenerated from Ramses `4.3/heavy` (`co2footprint_data_2026-07-13_10-27-00.json`, left) and `4.4/heavy` (`co2footprint_data_2026-07-15_09-42-39.json`, right). PNG checked visually; PDF not viewed (no PDF renderer here).
+- This `HANDOFF.md` (unstaged).
+
+Open (not done):
+- Buggy 4.9 runs probably need a rerun (see `out/measurements/KNOWN_ISSUES.md`): Ramses `taxprofiler-memory-optimized-parallel-2` 2026-10-28_06-01-40/41 (truncated wattmeter); Firefly taxprofiler 2026-11-06_10-09-29 and 15-20-57 (no RAPL); Firefly start-of-file wattmeter gaps; Ramses rnaseq standard 2026-10-15_10-02-59 (about 10% higher power/energy, cause unknown). After reruns: rebuild post-runs and summaries, regenerate `cpu_usage_vs_error_4.9`.
+- Only that one figure uses 4.9 data; all other paper figures and tables use 4.1 to 4.6.
+- Ruff: `except Exception` (BLE001) in `ci_energy_memory_plot.py:443`, existed before.
+- Local `AGENTS.md` and `CLAUDE.md` exist in the repo root on purpose; they are personal and hidden via `.git/info/exclude`, never commit them.
+- Root disk was 99% full (now 80%); `claude update` had failed with ENOSPC. Retry `claude update`.
 
 ## Decisions
 
-- Old data (before 4.9) will be deleted later by the user; do not fix it. Notes for it are in `out/archive/old/`.
-- Post-runs use Nextflow 26.04.9, not 26.10.0: 26.10.0 `postRun` fails with plugin 1.4.1 (`PluginExecAware.exec`).
-- Raw measurement files stay unchanged (including the odd timestamp row in `wattmeter_2026-10-17_00-33-24.tsv`).
-- Rejected: changing the summarizer to integrate real time differences (not requested).
-- `dependencies/WattMeter/measure/nextflow.config` is an old example config (plugin 1.0.0) inside a git submodule; unused, not touched.
+- Old data (before 4.9) will be deleted later by the user; do not fix it.
+- Post-runs use Nextflow 26.04.9, because 26.10.0 `postRun` fails with plugin 1.4.1.
+- Raw measurement files stay unchanged.
+- `AGENTS.md`/`CLAUDE.md` are not committed (shared repo; they contain the personal global setup). A PR for them was opened and deleted.
+- Top-row energy is now Wh, not kWh as in the nf-co2footprint report, so both rows share a unit.
 
 ## Next steps
 
-1. Rerun the 4.9 runs with buggy data (Ramses parallel-2 runs 2026-10-28_06-01-40/41, Firefly taxprofiler without RAPL), then rebuild post-runs and summaries and regenerate `cpu_usage_vs_error_4.9`.
-2. Decide on remaining cleanup candidates (not done): `scripts/evaluation/summary_stats.py` + its test (used only by the test), `assets/demo_run.yaml`, `experiments_test.yaml`, `pipelines.yaml`, `scripts/visualization/{report_screenshot_figure,ci_energy_memory_plot}.py`, `scripts/measurement/run_turbostress.sh`, the ~1500 commented lines of `assets/4.9.yaml`, track `uv.lock` (currently gitignored).
-3. Investigate open data questions: why two Firefly runs have no RAPL counters (probably `perf_event_paranoid`), why the Ramses wattmeter stopped early on 2026-10-28, the higher power in Ramses rnaseq run 2026-10-15_10-02-59, and the first Firefly idle RAPL value (3.17 kJ vs about 2.95 kJ).
+1. Move the staged figure changes to a new branch and open a PR (the user runs these): `git fetch origin && git switch -c fix/ci-memory-figure-labels origin/main`, commit, push, `gh pr create --base main`. Include `HANDOFF.md` only if wanted.
+2. Rerun the buggy 4.9 runs, then post-runs, summaries and `cpu_usage_vs_error_4.9`.
+3. Investigate open data questions: missing RAPL on two Firefly runs, early wattmeter stop on 2026-10-28, higher power in the rnaseq run, first Firefly idle RAPL value (3.17 kJ vs about 2.95 kJ).
 
 ## Traps
 
-- Never run `git commit`, `push`, `merge`; the user does. Stage and give commands.
-- Run commands from the repo root with `uv run python -m ...`. Post-runs need `NXF_VER=26.04.9`.
-- Summaries need a `background/` folder in the experiment; `summarize -d` skips folders without it.
-- Do not read `.env` files. Do not run `benchmark.py` (needs the remote machine and wattmeter).
-- Plain `pytest` collects only `scripts/` now; the `dependencies/ichnos` tests do not run.
+- Never run `git commit`, `push`, `merge`, `gh pr create`; the user does. Stage and give commands.
+- Run commands from the repo root with `uv run python -m ...`; post-runs need `NXF_VER=26.04.9`.
+- Tests (`test_paper_consistency`, visualization tests) rewrite tracked figure PDFs (metadata only); `git restore` them unless intended.
+- Do not read `.env`. Do not run `benchmark.py` (needs the remote machine and wattmeter).
+- Plain `pytest` collects only `scripts/`.
