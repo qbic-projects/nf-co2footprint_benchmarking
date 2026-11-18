@@ -26,6 +26,7 @@ ENERGY_COLOR = "#F4A21F"
 CI_COLOR = "#0D6A8A"
 ALLOCATED_COLOR = "#0D6A8A"
 HYPOTHETICAL_COLOR = "#E76F51"
+LINE_WIDTH = 1.8  # all step lines
 REPORT_PLOT_BG = "#FCFEFF"
 REPORT_GRID_X = ((36 / 255, 64 / 255, 87 / 255), 0.08)  # (rgb, alpha)
 REPORT_GRID_Y = ((13 / 255, 106 / 255, 140 / 255), 0.12)  # hsla(195, 83%, 30%, 0.12)
@@ -279,9 +280,9 @@ def plot_combined_report(
     units). 13-inch canvas scaled to GigaScience's 170 mm page width.
 
       Row 0 - carbon intensity (left axis, step line) and the energy of the
-              running tasks (right axis, filled step), in kWh as in the report
-      Row 1 - memory energy of the running tasks: allocated (requested
-              memory) vs. hypothetical (1.2 x the process's peak RSS)
+              running tasks (right axis, filled step), in Wh like row 1
+      Row 1 - memory energy of the running tasks: requested
+              memory vs. recommended (1.2 x the process's peak RSS)
 
     Unlike the report, the x-axis is the time since the first task started,
     with the same range in all panels so the runtimes are directly
@@ -322,17 +323,17 @@ def plot_combined_report(
         _report_axes_style(ax_ci)
         _report_axes_style(ax_mem)
 
-        # Energy on the right-hand axis, in kWh as in the report.
+        # Energy on the right-hand axis, in Wh like the memory energy below.
         ax_en = ax_ci.twinx()
         _report_axes_style(ax_en, grid_y=False)
         ax_en.grid(False, axis="x")
         _draw_step(
             ax_en,
             t_energy,
-            [e / 1000 for e in energy["energy"]],
+            energy["energy"],
             ENERGY_COLOR,
             "Energy consumption",
-            linewidth=1.8,
+            linewidth=LINE_WIDTH,
         )
         energy_axes.append(ax_en)
 
@@ -350,7 +351,7 @@ def plot_combined_report(
                 CI_COLOR,
                 "Carbon intensity",
                 fill=False,
-                linewidth=3.0,
+                linewidth=LINE_WIDTH,
             )
 
         # Memory fills at Plotly's default fill opacity, as in the report.
@@ -360,8 +361,8 @@ def plot_combined_report(
             t_mem,
             memory["allocated"],
             ALLOCATED_COLOR,
-            "Allocated energy\nconsumption",
-            linewidth=3.0,
+            "Requested",
+            linewidth=LINE_WIDTH,
             fill_alpha=0.5,
         )
         _draw_step(
@@ -369,8 +370,8 @@ def plot_combined_report(
             t_mem,
             memory["hypothetical"],
             HYPOTHETICAL_COLOR,
-            "Hypothetical energy\nconsumption",
-            linewidth=3.0,
+            "Recommended",
+            linewidth=LINE_WIDTH,
             fill_alpha=0.5,
         )
 
@@ -385,7 +386,7 @@ def plot_combined_report(
     for ax in energy_axes:
         ax.set_ylim(0, en_hi)
     energy_axes[0].tick_params(axis="y", labelright=False)
-    energy_axes[1].set_ylabel("Energy (kWh)", fontsize=17, color="black")
+    energy_axes[1].set_ylabel("Energy (Wh)", fontsize=17, color="black")
     for ax in axes.flat:
         ax.set_xlim(0, t_max)
         ax.xaxis.set_major_locator(MultipleLocator(2))
@@ -400,7 +401,7 @@ def plot_combined_report(
 
     # Legends in the empty upper right of the right panels (the run with
     # reduced requests ends after ~9 h), one per row; the memory labels are
-    # wrapped so that legend stays clear of the curves.
+    # short so that the legend stays clear of the curves.
     _report_legend(
         axes[0, 1],
         [
