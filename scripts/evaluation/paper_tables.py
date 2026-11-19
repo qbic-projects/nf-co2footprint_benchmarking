@@ -33,8 +33,8 @@ ICHNOS_NODE_CONFIG = Path("assets") / "node_config_ichnos.json"
 
 # Default run set used by every table except the all-runs table.
 RUNS = {
-    "ramses": ("4.1", ["standard", "heavy"]),
-    "firefly": ("4.2", ["standard"]),
+    "ramses": ("4.9", ["standard"]),
+    "firefly": ("4.9", ["standard"]),
 }
 
 PIPELINE_ORDER = ["demo", "detaxizer", "taxprofiler", "rnaseq"]
@@ -51,29 +51,27 @@ DEFAULT_MEM_DRAW = 0.3725
 
 # All runs shown in plot_cpu_usage_vs_error / panel (b) of
 # plot_estimation_accuracy_overview: (machine, version, run, TDP plugin
-# summary file, reader-facing run label). Firefly 4.3's live session already
-# reports default-model (TDP) energy directly, so it has no post-run file.
-# 4.3 repeats 4.1/4.2's configuration; Ramses 4.4 reruns rnaseq with reduced
-# per-task memory requests (same CPU requests).
+# summary file, reader-facing run label). All runs are version 4.9; "memory-
+# optimized" runs request the HTML report's recommended memory per process.
 ALL_RUNS_TDP_SPECS = [
-    ("ramses", "4.1", "standard", TDP_FILE, "single"),
-    ("ramses", "4.6", "parallel-2", TDP_FILE, "2× parallel"),
-    ("ramses", "4.6", "parallel-3", TDP_FILE, "3× parallel"),
-    ("ramses", "4.6", "parallel-4", TDP_FILE, "4× parallel"),
-    ("ramses", "4.1", "heavy", TDP_FILE, "single"),
-    ("ramses", "4.3", "heavy", TDP_FILE, "repeat"),
-    ("ramses", "4.4", "heavy", TDP_FILE, "reduced memory requests"),
-    ("firefly", "4.2", "standard", TDP_FILE, "single"),
-    ("firefly", "4.3", "standard", "summary_plugin_runs.tsv", "repeat"),
+    ("ramses", "4.9", "standard", TDP_FILE, "single"),
+    ("ramses", "4.9", "taxprofiler-memory-optimized", TDP_FILE, "memory-optimized"),
+    ("ramses", "4.9", "taxprofiler-memory-optimized-parallel-2", TDP_FILE, "2× parallel (memory-optimized)"),
+    ("ramses", "4.9", "taxprofiler-memory-optimized-parallel-3", TDP_FILE, "3× parallel (memory-optimized)"),
+    ("ramses", "4.9", "taxprofiler-memory-optimized-parallel-4", TDP_FILE, "4× parallel (memory-optimized)"),
+    ("ramses", "4.9", "detaxizer-memory-optimized", TDP_FILE, "memory-optimized"),
+    ("ramses", "4.9", "rnaseq-memory-optimized", TDP_FILE, "memory-optimized"),
+    ("ramses", "4.9", "rnaseq-memory-optimized-parallel-2", TDP_FILE, "2× parallel (memory-optimized)"),
+    ("firefly", "4.9", "standard", TDP_FILE, "single"),
 ]
 
-# Ramses taxprofiler with 1-4 concurrent instances: (run -> version). 4.6 has
-# no standard run of its own, so 4.1's standard run is the 1x baseline.
+# Ramses taxprofiler with 1-4 concurrent instances: (run -> version), all
+# memory-optimized; the single instance is the 1x baseline.
 PARALLEL_RUNS = {
-    "standard": "4.1",
-    "parallel-2": "4.6",
-    "parallel-3": "4.6",
-    "parallel-4": "4.6",
+    "taxprofiler-memory-optimized": "4.9",
+    "taxprofiler-memory-optimized-parallel-2": "4.9",
+    "taxprofiler-memory-optimized-parallel-3": "4.9",
+    "taxprofiler-memory-optimized-parallel-4": "4.9",
 }
 
 _KEYS = ["machine", "run", "pipeline", "replicate"]
@@ -586,8 +584,8 @@ def mape_by_machine(estimates, err_col):
 
 
 def build_mape_summary(comparisons):
-    """MAPE of a baseline and a candidate model per machine and overall
-    (mean of the per-machine MAPEs). `comparisons`: list of
+    """MAPE of a baseline and a candidate model per machine (no average over
+    machines). `comparisons`: list of
     (comparison name, (baseline label, frame, err_col),
     (candidate label, frame, err_col)). Reduction = baseline - candidate."""
     rows = []
@@ -596,9 +594,6 @@ def build_mape_summary(comparisons):
         cand_mape = mape_by_machine(cand, cand_col)
         machines = base_mape.index.intersection(cand_mape.index)
         per_machine = [(m, base_mape[m], cand_mape[m]) for m in machines]
-        per_machine.append(
-            ("overall", base_mape[machines].mean(), cand_mape[machines].mean())
-        )
         for machine, b, c in per_machine:
             rows.append(
                 {
@@ -635,7 +630,10 @@ def load_linear_breakdown(machine, version, run):
     energy is a x used core-hours (dynamic) + b x allocated core-hours
     (idle). The dynamic part is computed from the trace; idle is the
     reported estimate minus dynamic, so the total equals the plugin's
-    reported energy (the model-based split reproduces it to <1%).
+    reported energy. A model-based split (idle = b x requested core-hours)
+    reproduces it to within ~1.1% for 4.9 taxprofiler: the plugin counts a
+    task that uses more than its requested cores (e.g. 114% cpu on 1 core)
+    with the rounded-up core count, which the trace's `cpus` column lacks.
     RAPL: active = baseline-subtracted measurement, idle = the workflow's
     allocated-cores share of the idle baseline (RAPL-pkg-prop)."""
     slope, _ = linear_cpu_model(machine)
@@ -777,17 +775,25 @@ def build_plugin_overhead_table(machine="ramses", version="4.1"):
 # ── 3. Model coverage ─────────────────────────────────────────────────────────
 
 
-def _load_ro_crate_session_energy(path):
+def _load_ro_crate_session_energy(path, tdp_per_core=None):
     """(total, total CPU, total memory, head, head CPU, head memory) energy
     [Wh] from a live RO-Crate co2footprint_data_*.json, whose `hasPart` list
     separates the Nextflow head job from the per-task energy. None if there
-    is no head-job entry."""
+    is no head-job entry.
+
+    With `tdp_per_core` [W], the CPU energy (and so the totals) is rescaled
+    from the power draw the live plugin used (`powerdraw_cpu` in the file;
+    for a CPU missing from its table, the plugin's generic fallback) to this
+    value, as the post-runs do. Memory energy is unchanged."""
     d = json.loads(Path(path).read_text())
+    scale = 1.0 if tdp_per_core is None else tdp_per_core / d["powerdraw_cpu"]["value"]
 
     def _components(entry):
+        total = entry["energy_consumption"]["value"]
+        cpu = entry["raw_energy_processor"]["value"]
         return (
-            entry["energy_consumption"]["value"],
-            entry["raw_energy_processor"]["value"],
+            total + cpu * (scale - 1),
+            cpu * scale,
             entry["raw_energy_memory"]["value"],
         )
 
@@ -804,9 +810,15 @@ def _load_ro_crate_session_energy(path):
     return _components(d) + _components(head)
 
 
-def build_head_overhead_table(machine="firefly", version="4.3", run="standard"):
+def build_head_overhead_table(machine="firefly", version="4.9", run="standard"):
     """Share of session energy attributed to pipeline tasks (coverage) vs.
-    the Nextflow head job, from the live session files."""
+    the Nextflow head job, from the live session files. CPU energy is
+    rescaled to the machine's `tdp_per_core` (machine_config.json), the value
+    the post-run tables use; the Firefly CPU is not in the plugin's table, so
+    the live files used its 11.41 W fallback (~5% more CPU energy)."""
+    tdp_per_core = json.loads((BASE / machine / "machine_config.json").read_text())[
+        "tdp_per_core"
+    ]
     rows = []
     for pipeline_dir in sorted(
         (BASE / machine / version / run / "pipelines").iterdir()
@@ -816,7 +828,7 @@ def build_head_overhead_table(machine="firefly", version="4.3", run="standard"):
         parsed = [
             r
             for f in sorted(pipeline_dir.glob("co2footprint_data_*.json"))
-            if (r := _load_ro_crate_session_energy(f)) is not None
+            if (r := _load_ro_crate_session_energy(f, tdp_per_core)) is not None
         ]
         if not parsed:
             continue

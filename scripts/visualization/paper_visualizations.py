@@ -1915,6 +1915,10 @@ _PARALLEL_RUN_PALETTE = {
     "parallel-2": _GREEN,
     "parallel-3": _ORANGE,
     "parallel-4": _VERMILLION,
+    "taxprofiler-memory-optimized": _BLUE,
+    "taxprofiler-memory-optimized-parallel-2": _GREEN,
+    "taxprofiler-memory-optimized-parallel-3": _ORANGE,
+    "taxprofiler-memory-optimized-parallel-4": _VERMILLION,
 }
 
 
@@ -3004,9 +3008,9 @@ def plot_cpu_usage_vs_error(
     - "N×" labels mark the parallel-N runs;
     - the gray lines are least-squares fits through each model's run means
       (dashed = TDP, solid = linear fit);
-    - the legend gives each model's MAPE: mean absolute per-repeat error per
-      run, averaged over runs (a run counts once regardless of its replicate
-      count).
+    - the legend gives each model's MAPE per machine: mean absolute
+      per-repeat error of each pipeline (repeats pooled across its runs),
+      averaged over the machine's pipelines.
 
     Runs without a linear-fit recomputation get a TDP marker only. Styling
     (font sizes, header+items legend) matches
@@ -3026,26 +3030,34 @@ def plot_cpu_usage_vs_error(
     ax.set_xlabel("CPU utilization [%]", fontsize=18)
     ax.set_ylabel("CPU err. vs. RAPL-pkg-prop [%]", fontsize=18)
 
-    # MAPE as defined in the paper: mean |PE| over a run's repeats, here
-    # averaged over runs (each run counts once regardless of repeat count).
+    # MAPE as defined in the paper: mean |PE| over all repeats of a pipeline on
+    # a machine (pooled across its runs), then averaged over that machine's
+    # pipelines -- one value per machine and model, no average over machines.
     mape = (
         data.assign(abs_err=data["err_pct"].abs())
-        .groupby(keys + ["model"])["abs_err"]
+        .groupby(["model", "machine", "pipeline"])["abs_err"]
         .mean()
-        .groupby("model")
+        .groupby(["model", "machine"])
         .mean()
     )
+
+    def _mape_label(name, model):
+        per_machine = ", ".join(
+            f"{m.capitalize()} {v:.0f}%" for m, v in mape[model].items()
+        )
+        return f"  {name}, MAPE\n  {per_machine}"
+
     model_handles = [
         _legend_marker(
             marker="o", markerfacecolor="white", markeredgecolor="0.3",
-            markeredgewidth=1.8, label=f"  TDP (default), MAPE {mape['TDP']:.0f}%",
+            markeredgewidth=1.8, label=_mape_label("TDP (default)", "TDP"),
         ),
     ]
-    if "Linear fit" in mape:
+    if "Linear fit" in mape.index.get_level_values("model"):
         model_handles.append(
             _legend_marker(
                 marker="o", markerfacecolor="0.3", markeredgecolor="white",
-                label=f"  linear fit, MAPE {mape['Linear fit']:.0f}%",
+                label=_mape_label("linear fit", "Linear fit"),
             )
         )
     pipeline_handles, machine_handles = _pipeline_and_machine_handles(

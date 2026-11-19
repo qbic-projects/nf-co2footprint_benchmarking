@@ -33,12 +33,7 @@ from scripts.visualization import paper_visualizations as pv
 
 VIS_NOTEBOOK = Path("notebooks") / "paper_visualizations.ipynb"
 TOL = 0.05  # percentage points / Wh; everything should match to rounding
-PARALLEL_VERSION = {
-    "standard": "4.1",
-    "parallel-2": "4.6",
-    "parallel-3": "4.6",
-    "parallel-4": "4.6",
-}
+PARALLEL_VERSION = dict(pt.PARALLEL_RUNS)
 
 
 @pytest.fixture(autouse=True)
@@ -66,19 +61,11 @@ def figure_data():
     """Figure-side inputs, loaded as in paper_visualizations.ipynb."""
 
     def _default(loader, **kwargs):
-        return pd.concat(
-            [
-                loader(
-                    version="4.2", machines=["firefly"], runs=["standard"], **kwargs
-                ),
-                loader(
-                    version="4.1",
-                    machines=["ramses"],
-                    runs=["standard", "heavy"],
-                    **kwargs,
-                ),
-            ],
-            ignore_index=True,
+        return loader(
+            version="4.9",
+            machines=["firefly", "ramses"],
+            runs=["standard"],
+            **kwargs,
         )
 
     return {
@@ -167,13 +154,26 @@ def test_cpu_usage_vs_error_matches_tables():
                 ), where
 
 
+def test_scatter_legend_mape_matches_tables(tables):
+    """plot_cpu_usage_vs_error's legend: MAPE per machine, as in the tables
+    (mean |PE| per pipeline over its repeats, then over the machine's
+    pipelines) -- here for the TDP model over the default (standard) runs."""
+    specs = [s[:4] for s in pt.ALL_RUNS_TDP_SPECS if s[2] == "standard"]
+    data = pv.load_cpu_usage_vs_error_data(specs)
+    fig = pv.plot_cpu_usage_vs_error(data)
+    text = " ".join(t.get_text() for t in fig.legends[0].get_texts())
+    expected = pt.mape_by_machine(tables["tdp"], "err_rapl_prop[%]")
+    for machine, value in expected.items():
+        assert f"{machine.capitalize()} {value:.0f}%" in text, (machine, text)
+
+
 @pytest.mark.parametrize("fit_method", ["linear", "minmax"])
 def test_idle_attribution_explainer_matches_tables(tables, figure_data, fit_method):
     """Each dot vs. the table error with the same estimate and reference."""
     fig = pv.plot_idle_attribution_explainer(
         figure_data["model_acc"],
-        runs={"firefly": ["standard"], "ramses": ["standard", "heavy"]},
-        version={"firefly": "4.2", "ramses": "4.1"},
+        runs={"firefly": ["standard"], "ramses": ["standard"]},
+        version={"firefly": "4.9", "ramses": "4.9"},
         fit_method=fit_method,
     )
     ax = fig.axes[0]
@@ -200,8 +200,8 @@ def test_model_comparison_bars_match_tables(tables, figure_data):
         "ramses",
         "rnaseq",
         figure_data["model_acc"],
-        ["standard", "heavy"],
-        "4.1",
+        ["standard"],
+        "4.9",
         pt.BASE,
         pt.TS_DIR,
         "linear",
@@ -302,7 +302,7 @@ def test_memory_errors_match_tables(tables):
     """Panel (b) of plot_calibration_figure: same per-replicate memory errors
     as the calibration table for the default runs."""
     mem = pt.load_memory_error_data()
-    default_runs = mem[mem["version"] == "4.2"]
+    default_runs = mem[mem["run"] == "standard"]
     tdp = tables["tdp"]
     for model, col in [
         ("Default constant", "err_rapl_mem_prop[%]"),
@@ -322,7 +322,7 @@ def test_memory_errors_match_tables(tables):
 def test_parallel_breakdown_totals_match_tables():
     """plot_parallel_energy_breakdown: bar totals are the linear-fit plugin
     estimate and RAPL-pkg-prop, and the model-based dynamic/idle split
-    reproduces the reported plugin energy to within 1%."""
+    reproduces the reported plugin energy to within 2%."""
     data = pt.load_linear_parallel_breakdown()
     _, intercept = pt.linear_cpu_model("ramses")
     for n, (run, version) in enumerate(pt.PARALLEL_RUNS.items(), start=1):
@@ -341,7 +341,7 @@ def test_parallel_breakdown_totals_match_tables():
         trace = trace[trace["pipeline"] == "taxprofiler"].set_index("replicate")
         model_idle = intercept * trace.loc[d["replicate"], "cpu_time[CPUh]"].to_numpy()
         model_total = d["plugin_dynamic[Wh]"].to_numpy() + model_idle
-        assert model_total == pytest.approx(plugin.to_numpy(), rel=0.01), run
+        assert model_total == pytest.approx(plugin.to_numpy(), rel=0.02), run
 
 
 def test_parallel_errors_match_tables():
