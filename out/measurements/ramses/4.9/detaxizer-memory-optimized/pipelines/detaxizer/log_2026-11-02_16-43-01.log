@@ -1,0 +1,725 @@
+Nov-02 16:43:21.526 [main] DEBUG nextflow.cli.Launcher - $> nextflow -log out/pipeline_info/log_2026-11-02_16-43-01.log run nf-core/detaxizer -r 1.3.0 -profile test_full,apptainer -c configs/config_2026-11-02_16-43-01.config --outdir out
+Nov-02 16:43:21.603 [main] DEBUG nextflow.cli.CmdRun - N E X T F L O W  ~  version 26.10.0
+Nov-02 16:43:21.627 [main] DEBUG nextflow.plugin.PluginsFacade - Setting up plugin manager > mode=prod; embedded=false; plugins-dir=/home-link/bbgjc01/.nextflow/plugins; core-plugins: nf-agent-pi@0.6.0,nf-agent@0.2.0,nf-amazon@3.12.0,nf-azure@1.24.1,nf-cloudcache@0.6.2,nf-codecommit@0.6.1,nf-console@1.3.1,nf-google@1.29.0,nf-k8s@1.6.1,nf-seqera@0.26.0,nf-tower@1.32.0,nf-wave@1.22.2
+Nov-02 16:43:21.649 [main] INFO  o.pf4j.DefaultPluginStatusProvider - Enabled plugins: []
+Nov-02 16:43:21.650 [main] INFO  o.pf4j.DefaultPluginStatusProvider - Disabled plugins: []
+Nov-02 16:43:21.653 [main] INFO  org.pf4j.DefaultPluginManager - PF4J version 3.14.1 in 'deployment' mode
+Nov-02 16:43:21.667 [main] DEBUG nextflow.util.RetryConfig - Missing nextflow session - using default retry config
+Nov-02 16:43:21.793 [main] DEBUG nextflow.plugin.PluginUpdater - Using plugin repository: HttpPluginRepository [registry]; url=https://registry.nextflow.io/api
+Nov-02 16:43:21.798 [main] INFO  org.pf4j.AbstractPluginManager - No plugins
+Nov-02 16:43:21.812 [main] DEBUG nextflow.scm.ProviderConfig - Using SCM config path: /home-link/bbgjc01/.nextflow/scm
+Nov-02 16:43:21.828 [main] DEBUG nextflow.scm.AssetManager - Legacy repository detected, selecting legacy strategy
+Nov-02 16:43:22.587 [main] DEBUG nextflow.scm.AssetManager - Git config: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/.git/config; branch: master; remote: origin; url: https://github.com/nf-core/detaxizer.git
+Nov-02 16:43:22.623 [main] DEBUG nextflow.scm.RepositoryFactory - Found Git repository result: [RepositoryFactory]
+Nov-02 16:43:22.633 [main] DEBUG nextflow.scm.AssetManager - Git config: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/.git/config; branch: master; remote: origin; url: https://github.com/nf-core/detaxizer.git
+Nov-02 16:43:22.635 [main] WARN  nextflow.cli.CmdRun - This Nextflow version supports a new Multi-revision strategy for managing the SCM repositories, but 'nf-core/detaxizer:1.3.0' is single-revision legacy strategy - Please consider to update the repository with the 'nextflow pull -migrate' command.
+Nov-02 16:43:23.286 [main] DEBUG nextflow.config.ConfigCmdAdapter - Found config base: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/nextflow.config
+Nov-02 16:43:23.291 [main] DEBUG nextflow.config.ConfigCmdAdapter - User config file: /home/bbgjc01/measurements/configs/config_2026-11-02_16-43-01.config
+Nov-02 16:43:23.293 [main] DEBUG nextflow.config.ConfigCmdAdapter - Parsing config file: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/nextflow.config
+Nov-02 16:43:23.294 [main] DEBUG nextflow.config.ConfigCmdAdapter - Parsing config file: /home/bbgjc01/measurements/configs/config_2026-11-02_16-43-01.config
+Nov-02 16:43:23.304 [main] DEBUG nextflow.config.ConfigBuilder - Applying config profile: `test_full,apptainer`
+Nov-02 16:43:24.509 [main] DEBUG nextflow.config.ConfigBuilder - Applying config profile: `test_full,apptainer`
+Nov-02 16:43:24.571 [main] DEBUG nextflow.config.ConfigBuilder - Available config profiles: [bih, cfc_dev, uzl_omics, ifb_core, embl_hd, mcw_rcc, denbi_qbic, alice, mjolnir_globe, uppmax, giga, verily_workbench, incliva, ilifu, ki_luria, uge, icr_alma, rosalind_uge, lugh, mccleary, unibe_ibu, vai, czbiohub_aws, jax, roslin, iris, tes, unc_longleaf, tigem, tubingen_apg, test_filter_preprocessed, apollo, ipop_up, vsc_calcua, pdc_kth, saga_sigma2, ceci_nic5, ccga_cau, humantechnopole, stjude, daisybio, eddie, medair, biowulf, mahuika, apptainer, bi, bigpurple, adcra, cedars, pawsey_setonix, vsc_kul_uhasselt, purdue_gautschi, rki, ucl_myriad, charliecloud, fred_hutch, seattlechildrens, ceres, purdue_negishi, munin, rosalind, hasta, cfc, emulate_amd64, uzh, shu_bmrc, ebi_codon_slurm, ebc, ccga_dx, crick, ku_sund_danhead, marvin, lrz_cm4, purdue_bell, shifter, biohpc_gen, kelvin2, mana, mamba, york_viking, unc_lccc, wehi, awsbatch, arcc, ceci_dragon2, imperial, maestro, cannon, genotoul, nci_gadi, abims, eva_grace, janelia, nu_genomics, googlebatch, oist, sahmri, kaust, alliance_canada, arm64, mpcdf, leicester, vsc_ugent, create, sage, cambridge, jex, podman, ebi_codon, cheaha, xanadu, nyu_hpc, test, marjorie, palmetto, computerome, ucd_sonic, gpu, seg_globe, mssm, sanger, dkfz, bluebear, pasteur, einstein, ethz_euler, m3c, test_full, imb, ucl_cscluster, tuos_stanage, azurebatch, seadragon, crukmi, csiro_petrichor, naiss, qmul_apocrita, wave, docker, engaging, gis, hypatia, psmn, eva, unity, cropdiversityhpc, nygc, fgcz, conda, crg, singularity, mpcdf_viper, dirac, self_hosted_runner, tufts, uw_hyak_pedslabs, binac2, debug, hki_genie, genouest, cbe, test_blastn, unsw_katana, utd_juno, hazel, phoenix, seawulf, uod_hpc, fub_curta, lovelace, uct_hpc, aws_tower, fsu_draco]
+Nov-02 16:43:24.600 [main] DEBUG nextflow.plugin.PluginsFacade - Plugins declared=[nf-co2footprint@1.4.1, nf-schema@2.8.0]
+Nov-02 16:43:24.601 [main] DEBUG nextflow.plugin.PluginsFacade - Plugins default=[]
+Nov-02 16:43:24.601 [main] DEBUG nextflow.plugin.PluginsFacade - Plugins resolved requirement=[nf-co2footprint@1.4.1, nf-schema@2.8.0]
+Nov-02 16:43:24.603 [main] DEBUG nextflow.plugin.PluginUpdater - Installing plugin nf-co2footprint version: 1.4.1
+Nov-02 16:43:24.619 [main] INFO  org.pf4j.AbstractPluginManager - Plugin 'nf-co2footprint@1.4.1' resolved
+Nov-02 16:43:24.620 [main] INFO  org.pf4j.AbstractPluginManager - Start plugin 'nf-co2footprint@1.4.1'
+Nov-02 16:43:24.846 [main] INFO  n.co2footprint.CO2FootprintPlugin - nf-co2footprint plugin  ~  version 1.4.1
+Nov-02 16:43:25.107 [main] DEBUG nextflow.plugin.BasePlugin - Plugin started nf-co2footprint@1.4.1
+Nov-02 16:43:25.107 [main] DEBUG nextflow.plugin.PluginUpdater - Installing plugin nf-schema version: 2.8.0
+Nov-02 16:43:25.109 [main] INFO  org.pf4j.AbstractPluginManager - Plugin 'nf-schema@2.8.0' resolved
+Nov-02 16:43:25.109 [main] INFO  org.pf4j.AbstractPluginManager - Start plugin 'nf-schema@2.8.0'
+Nov-02 16:43:25.113 [main] DEBUG nextflow.plugin.BasePlugin - Plugin started nf-schema@2.8.0
+Nov-02 16:43:25.120 [main] DEBUG n.secret.LocalSecretsProvider - Secrets store: /home-link/bbgjc01/.nextflow/secrets/store.json
+Nov-02 16:43:25.123 [main] DEBUG nextflow.secret.SecretsLoader - Discovered secrets providers: [nextflow.secret.LocalSecretsProvider@3eb9c575] - activable => nextflow.secret.LocalSecretsProvider@3eb9c575
+Nov-02 16:43:25.124 [main] DEBUG nextflow.cli.CmdRun - Launching `https://github.com/nf-core/detaxizer` [marvelous_golick] - revision: 3586921aa3 [1.3.0]
+Nov-02 16:43:25.169 [main] DEBUG nextflow.Session - Session UUID: 5ed9f1be-2c31-4dad-8f5b-6a6d5f79e2ff
+Nov-02 16:43:25.169 [main] DEBUG nextflow.Session - Run name: marvelous_golick
+Nov-02 16:43:25.170 [main] DEBUG nextflow.Session - Executor pool size: 64
+Nov-02 16:43:25.177 [main] DEBUG nextflow.file.FilePorter - File porter settings maxRetries=3; maxTransfers=50; pollTimeout=null
+Nov-02 16:43:25.180 [main] DEBUG nextflow.util.ThreadPoolBuilder - Creating thread pool 'FileTransfer' minSize=10; maxSize=192; workQueue=LinkedBlockingQueue[-1]; allowCoreThreadTimeout=false
+Nov-02 16:43:25.187 [main] DEBUG nextflow.cli.CmdRun - 
+  Version: 26.10.0 build 14055
+  Created: 12-10-2026 10:48 UTC (12:48 CEST)
+  System: Linux 5.14.0-687.60.1.el9_8.x86_64
+  Runtime: Groovy 4.0.33 on OpenJDK 64-Bit Server VM 17.0.20.1+1-LTS
+  Encoding: UTF-8 (ANSI_X3.4-1968)
+  Process: 3104767@rddsws [134.2.183.38]
+  CPUs: 64 - Mem: 125.1 GB (94.4 GB) - Swap: 8 GB (7.9 GB)
+Nov-02 16:43:25.195 [main] DEBUG nextflow.cache.CacheFactory - Using Nextflow cache factory: nextflow.cache.DefaultCacheFactory
+Nov-02 16:43:25.218 [main] DEBUG nextflow.util.CustomThreadPool - Creating default thread pool > poolSize: 65; maxThreads: 1000
+Nov-02 16:43:25.285 [main] DEBUG nextflow.Session - Work-dir: /home/bbgjc01/measurements/work [xfs]
+Nov-02 16:43:25.318 [main] DEBUG nextflow.executor.ExecutorFactory - Extension executors providers=[K8sExecutor]
+Nov-02 16:43:25.331 [main] DEBUG nextflow.Session - Observer factory (v2): LinObserverFactory
+Nov-02 16:43:25.334 [main] DEBUG nextflow.Session - Observer factory (v2): DefaultObserverFactory
+Nov-02 16:43:25.348 [main] DEBUG nextflow.Session - Observer factory (v2): CO2FootprintFactory
+Nov-02 16:43:25.374 [main] INFO  n.co2footprint.CO2FootprintFactory - 🔕 Repeated task-specific messages (🔁) are only logged once in the console. Further occurrences are logged at DEBUG level, appearing only in the `.nextflow.log` file.
+Nov-02 16:43:26.503 [main] INFO  n.co2footprint.Records.CiRecord - Electricity Maps API key is set. Attempting to retrieve real-time carbon intensity.
+Nov-02 16:43:26.506 [main] DEBUG n.co2footprint.CO2FootprintConfig - No executor found in config under process.executor.
+Nov-02 16:43:26.506 [main] WARN  n.co2footprint.CO2FootprintConfig - Fallback to: `machineType = null`, `pue = 1.0`. To eliminate this warning you can set `machineType` in the config to one of [local, compute cluster, cloud].
+Nov-02 16:43:26.540 [main] DEBUG nextflow.Session - Observer factory (v2): ValidationObserverFactory
+Nov-02 16:43:26.571 [main] DEBUG nextflow.Session - Session start
+Nov-02 16:43:26.576 [main] DEBUG nextflow.trace.TraceFileObserver - Workflow started -- trace file: out/pipeline_info/execution_trace_2026-11-02_16-43-01.txt
+Nov-02 16:43:26.577 [main] DEBUG n.co2footprint.CO2FootprintObserver - Workflow started -- CO2Footprint file instantiated
+Nov-02 16:43:26.590 [Timer-0] DEBUG n.co2footprint.Records.CiRecord - Attempting update of CI value.
+Nov-02 16:43:26.691 [main] DEBUG nextflow.script.ScriptRunner - > Launching execution
+Nov-02 16:43:26.765 [Timer-0] INFO  n.co2footprint.Records.CiRecord - API call successful. CI: 492 gCO₂e/kWh (2026-11-02T15:00:00Z). Response code: 200 (OK).
+Nov-02 16:43:27.666 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsSummaryMap:paramsSummaryMap]; plugin Id: nf-schema
+Nov-02 16:43:27.676 [main] DEBUG n.validation.config.ValidationConfig - Set `validation.monochromeLogs` to false
+Nov-02 16:43:27.678 [main] DEBUG n.validation.config.ValidationConfig - Added the following parameters to the ignored parameters: [genomes]
+Nov-02 16:43:27.965 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsSummaryLog:paramsSummaryLog]; plugin Id: nf-schema
+Nov-02 16:43:27.966 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [validateParameters:validateParameters]; plugin Id: nf-schema
+Nov-02 16:43:27.966 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsHelp:paramsHelp]; plugin Id: nf-schema
+Nov-02 16:43:27.969 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsSummaryMap:paramsSummaryMap]; plugin Id: nf-schema
+Nov-02 16:43:27.969 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [samplesheetToList:samplesheetToList]; plugin Id: nf-schema
+Nov-02 16:43:27.970 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsHelp:paramsHelp]; plugin Id: nf-schema
+Nov-02 16:43:28.977 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsSummaryLog:paramsSummaryLog]; plugin Id: nf-schema
+Nov-02 16:43:28.978 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [validateParameters:validateParameters]; plugin Id: nf-schema
+Nov-02 16:43:28.978 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsHelp:paramsHelp]; plugin Id: nf-schema
+Nov-02 16:43:28.980 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsSummaryMap:paramsSummaryMap]; plugin Id: nf-schema
+Nov-02 16:43:28.981 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [samplesheetToList:samplesheetToList]; plugin Id: nf-schema
+Nov-02 16:43:28.981 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsHelp:paramsHelp]; plugin Id: nf-schema
+Nov-02 16:43:29.112 [main] INFO  nextflow.Nextflow - 
+-[2m----------------------------------------------------[0m-
+                                        [0;32m,--.[0;30m/[0;32m,-.[0m
+[0;34m        ___     __   __   __   ___     [0;32m/,-._.--~'[0m
+[0;34m  |\ | |__  __ /  ` /  \ |__) |__         [0;33m}  {[0m
+[0;34m  | \| |       \__, \__/ |  \ |___     [0;32m\`-._,-`-,[0m
+                                        [0;32m`._,._,'[0m
+[0;35m  nf-core/detaxizer 1.3.0[0m
+-[2m----------------------------------------------------[0m-
+
+Nov-02 16:43:29.140 [main] INFO  nextflow.Nextflow - [1mInput/output options[0m
+  [0;34minput                                : [0;32mhttps://raw.githubusercontent.com/nf-core/test-datasets/detaxizer/samplesheets/samplesheet.full.csv[0m
+  [0;34moutdir                               : [0;32mout[0m
+
+[1mGeneral workflow parameters[0m
+  [0;34mclassification_bbduk                 : [0;32mtrue[0m
+  [0;34mclassification_kraken2               : [0;32mtrue[0m
+  [0;34mclassification_kraken2_post_filtering: [0;32mtrue[0m
+  [0;34moutput_removed_reads                 : [0;32mtrue[0m
+
+[1mbbduk[0m
+  [0;34mfasta_bbduk                          : [0;32ms3://ngi-igenomes/igenomes/Homo_sapiens/NCBI/GRCh38/Sequence/WholeGenomeFasta/genome.fa[0m
+
+[1mkraken2[0m
+  [0;34mkraken2db                            : [0;32mhttps://genome-idx.s3.amazonaws.com/kraken/k2_standard_08gb_20240904.tar.gz[0m
+  [0;34mkraken2confidence                    : [0;32m0.00[0m
+  [0;34mkraken2confidence_filtered           : [0;32m0.00[0m
+  [0;34mkraken2confidence_removed            : [0;32m0.00[0m
+
+[1mDownstream pipeline samplesheet generation options[0m
+  [0;34mgenerate_downstream_samplesheets     : [0;32mtrue[0m
+
+[1mInstitutional config options[0m
+  [0;34mconfig_profile_name                  : [0;32mFull test profile[0m
+  [0;34mconfig_profile_description           : [0;32mFull test dataset to check pipeline function[0m
+
+[1mGeneric options[0m
+  [0;34mtrace_report_suffix                  : [0;32m2026-11-02_16-43-01[0m
+
+[1mCore Nextflow options[0m
+  [0;34mrevision                             : [0;32m1.3.0[0m
+  [0;34mrunName                              : [0;32mmarvelous_golick[0m
+  [0;34mcontainerEngine                      : [0;32mapptainer[0m
+  [0;34mlaunchDir                            : [0;32m/home/bbgjc01/measurements[0m
+  [0;34mworkDir                              : [0;32m/home/bbgjc01/measurements/work[0m
+  [0;34mprojectDir                           : [0;32m/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer[0m
+  [0;34muserName                             : [0;32mbbgjc01[0m
+  [0;34mprofile                              : [0;32mtest_full,apptainer[0m
+  [0;34mconfigFiles                          : [0;32m/home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/nextflow.config, /home/bbgjc01/measurements/configs/config_2026-11-02_16-43-01.config[0m
+
+!! Only displaying parameters that differ from the pipeline defaults !!
+-[2m----------------------------------------------------[0m-
+Nov-02 16:43:29.141 [main] INFO  nextflow.Nextflow - 
+* The pipeline
+    https://doi.org/10.5281/zenodo.10877147
+    https://doi.org/10.1093/nargab/lqaf125
+
+* The nf-core framework
+    https://doi.org/10.1038/s41587-020-0439-x
+
+* Software dependencies
+    https://github.com/nf-core/detaxizer/blob/master/CITATIONS.md
+
+Nov-02 16:43:29.146 [main] DEBUG n.v.parameters.ParameterValidator - Starting parameters validation
+Nov-02 16:43:29.513 [main] DEBUG n.v.v.evaluators.SchemaEvaluator - Started validating /nf-core/test-datasets/detaxizer/samplesheets/samplesheet.full.csv
+Nov-02 16:43:29.580 [main] DEBUG nextflow.file.FileHelper - Detected required plugin 'nf-amazon'
+Nov-02 16:43:29.582 [main] DEBUG nextflow.plugin.PluginUpdater - Installing plugin nf-amazon version: 3.12.0
+Nov-02 16:43:29.590 [main] INFO  org.pf4j.AbstractPluginManager - Plugin 'nf-amazon@3.12.0' resolved
+Nov-02 16:43:29.590 [main] INFO  org.pf4j.AbstractPluginManager - Start plugin 'nf-amazon@3.12.0'
+Nov-02 16:43:29.648 [main] DEBUG nextflow.plugin.BasePlugin - Plugin started nf-amazon@3.12.0
+Nov-02 16:43:29.660 [main] DEBUG nextflow.file.FileHelper - > Added 'S3FileSystemProvider' to list of installed providers [s3]
+Nov-02 16:43:29.660 [main] DEBUG nextflow.file.FileHelper - Started plugin 'nf-amazon' required to handle file: s3://ngi-igenomes/test-data/mag/ERR3201942.fastq.gz
+Nov-02 16:43:29.669 [main] DEBUG nextflow.file.FileHelper - Creating a file system instance for provider: S3FileSystemProvider; config=[:]
+Nov-02 16:43:29.680 [main] DEBUG nextflow.cloud.aws.config.AwsConfig - AWS S3 config properties: {max_error_retry=5}
+Nov-02 16:43:31.802 [main] DEBUG nextflow.cloud.aws.AwsClientFactory - No AWS credentials available - falling back to anonymous access
+Nov-02 16:43:32.516 [main] DEBUG nextflow.cloud.aws.nio.S3Client - Unable to fetch caller account - (Service: S3, Status Code: 307, Request ID: QR6HECHDZMBBPCFA, Extended Request ID: s+p86ycBDpQOsT+jWoLfjQOq3KCdBnVJGXj09M7p/WsyOt0ovTHbu3h4K27HuLxJ50UM7tFfsjE=) (SDK Attempt Count: 1) 
+Nov-02 16:43:34.481 [main] DEBUG n.v.v.evaluators.SchemaEvaluator - Validation of file 'https://raw.githubusercontent.com/nf-core/test-datasets/detaxizer/samplesheets/samplesheet.full.csv' passed!
+Nov-02 16:43:34.813 [main] DEBUG n.v.parameters.ParameterValidator - Finishing parameters validation
+Nov-02 16:43:36.372 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low` matches labels `process_low` for process with name NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE
+Nov-02 16:43:36.375 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE` matches process NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE
+Nov-02 16:43:36.378 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-02 16:43:36.378 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-02 16:43:36.383 [main] DEBUG nextflow.executor.Executor - [warm up] executor > local
+Nov-02 16:43:36.389 [main] DEBUG n.processor.LocalPollingMonitor - Creating local task monitor for executor 'local' > cpus=64; memory=125 GB; capacity=64; pollInterval=100ms; dumpInterval=5m
+Nov-02 16:43:36.394 [main] DEBUG n.processor.TaskPollingMonitor - >>> barrier register (monitor: local)
+Nov-02 16:43:36.408 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE': maxForks=0; fair=false; array=0
+Nov-02 16:43:36.426 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_medium` matches labels `process_medium` for process with name NFCORE_DETAXIZER:FASTQC
+Nov-02 16:43:36.426 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:FASTQC` matches process NFCORE_DETAXIZER:FASTQC
+Nov-02 16:43:36.427 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:NFCORE_DETAXIZER:FASTQC` matches process NFCORE_DETAXIZER:FASTQC
+Nov-02 16:43:36.428 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-02 16:43:36.428 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-02 16:43:36.429 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:FASTQC': maxForks=0; fair=false; array=0
+Nov-02 16:43:36.443 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_high` matches labels `process_high` for process with name NFCORE_DETAXIZER:KRAKEN2PREPARATION
+Nov-02 16:43:36.443 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:NFCORE_DETAXIZER:KRAKEN2PREPARATION` matches process NFCORE_DETAXIZER:KRAKEN2PREPARATION
+Nov-02 16:43:36.446 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-02 16:43:36.446 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-02 16:43:36.446 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:KRAKEN2PREPARATION': maxForks=0; fair=false; array=0
+Nov-02 16:43:36.453 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_high` matches labels `process_high` for process with name NFCORE_DETAXIZER:KRAKEN2_KRAKEN2
+Nov-02 16:43:36.453 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:KRAKEN2_KRAKEN2` matches process NFCORE_DETAXIZER:KRAKEN2_KRAKEN2
+Nov-02 16:43:36.454 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:NFCORE_DETAXIZER:KRAKEN2_KRAKEN2` matches process NFCORE_DETAXIZER:KRAKEN2_KRAKEN2
+Nov-02 16:43:36.455 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-02 16:43:36.455 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-02 16:43:36.455 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:KRAKEN2_KRAKEN2': maxForks=0; fair=false; array=0
+Nov-02 16:43:36.465 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_single` matches labels `process_single` for process with name NFCORE_DETAXIZER:PARSE_KRAKEN2REPORT
+Nov-02 16:43:36.466 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:PARSE_KRAKEN2REPORT` matches process NFCORE_DETAXIZER:PARSE_KRAKEN2REPORT
+Nov-02 16:43:36.466 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:NFCORE_DETAXIZER:PARSE_KRAKEN2REPORT` matches process NFCORE_DETAXIZER:PARSE_KRAKEN2REPORT
+Nov-02 16:43:36.467 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-02 16:43:36.467 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-02 16:43:36.468 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:PARSE_KRAKEN2REPORT': maxForks=0; fair=false; array=0
+Nov-02 16:43:36.479 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low` matches labels `process_low` for process with name NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS
+Nov-02 16:43:36.480 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:ISOLATE_KRAKEN2_IDS` matches process NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS
+Nov-02 16:43:36.480 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS` matches process NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS
+Nov-02 16:43:36.481 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-02 16:43:36.482 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-02 16:43:36.482 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS': maxForks=0; fair=false; array=0
+Nov-02 16:43:36.488 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_high` matches labels `process_high` for process with name NFCORE_DETAXIZER:BBMAP_BBDUK
+Nov-02 16:43:36.489 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BBMAP_BBDUK` matches process NFCORE_DETAXIZER:BBMAP_BBDUK
+Nov-02 16:43:36.489 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:NFCORE_DETAXIZER:BBMAP_BBDUK` matches process NFCORE_DETAXIZER:BBMAP_BBDUK
+Nov-02 16:43:36.490 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-02 16:43:36.490 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-02 16:43:36.491 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:BBMAP_BBDUK': maxForks=0; fair=false; array=0
+Nov-02 16:43:36.497 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low` matches labels `process_low` for process with name NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS
+Nov-02 16:43:36.497 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:ISOLATE_BBDUK_IDS` matches process NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS
+Nov-02 16:43:36.497 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS` matches process NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS
+Nov-02 16:43:36.499 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-02 16:43:36.499 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-02 16:43:36.499 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS': maxForks=0; fair=false; array=0
+Nov-02 16:43:36.510 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_high` matches labels `process_high` for process with name NFCORE_DETAXIZER:MERGE_IDS
+Nov-02 16:43:36.510 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:MERGE_IDS` matches process NFCORE_DETAXIZER:MERGE_IDS
+Nov-02 16:43:36.510 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:NFCORE_DETAXIZER:MERGE_IDS` matches process NFCORE_DETAXIZER:MERGE_IDS
+Nov-02 16:43:36.512 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-02 16:43:36.512 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-02 16:43:36.512 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:MERGE_IDS': maxForks=0; fair=false; array=0
+Nov-02 16:43:36.516 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_single` matches labels `process_single` for process with name NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION
+Nov-02 16:43:36.517 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:SUMMARY_CLASSIFICATION` matches process NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION
+Nov-02 16:43:36.517 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION` matches process NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION
+Nov-02 16:43:36.518 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-02 16:43:36.518 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-02 16:43:36.518 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION': maxForks=0; fair=false; array=0
+Nov-02 16:43:36.527 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_high` matches labels `process_high` for process with name NFCORE_DETAXIZER:FILTER
+Nov-02 16:43:36.527 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:NFCORE_DETAXIZER:FILTER` matches process NFCORE_DETAXIZER:FILTER
+Nov-02 16:43:36.528 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-02 16:43:36.528 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-02 16:43:36.529 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:FILTER': maxForks=0; fair=false; array=0
+Nov-02 16:43:36.542 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_medium` matches labels `process_medium` for process with name NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER
+Nov-02 16:43:36.543 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:RENAME_FASTQ_HEADERS_AFTER` matches process NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER
+Nov-02 16:43:36.543 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER` matches process NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER
+Nov-02 16:43:36.544 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-02 16:43:36.544 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-02 16:43:36.545 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER': maxForks=0; fair=false; array=0
+Nov-02 16:43:36.553 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_high` matches labels `process_high` for process with name NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED
+Nov-02 16:43:36.553 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:KRAKEN2_KRAKEN2` matches process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED
+Nov-02 16:43:36.554 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:KRAKEN2_POST_CLASSIFICATION_FILTERED` matches process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED
+Nov-02 16:43:36.554 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED` matches process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED
+Nov-02 16:43:36.555 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-02 16:43:36.555 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-02 16:43:36.556 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED': maxForks=0; fair=false; array=0
+Nov-02 16:43:36.564 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_high` matches labels `process_high` for process with name NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED
+Nov-02 16:43:36.565 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:KRAKEN2_KRAKEN2` matches process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED
+Nov-02 16:43:36.565 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:KRAKEN2_POST_CLASSIFICATION_REMOVED` matches process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED
+Nov-02 16:43:36.565 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED` matches process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED
+Nov-02 16:43:36.566 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-02 16:43:36.566 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-02 16:43:36.567 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED': maxForks=0; fair=false; array=0
+Nov-02 16:43:36.580 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_single` matches labels `process_single` for process with name NFCORE_DETAXIZER:SUMMARIZER
+Nov-02 16:43:36.580 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:SUMMARIZER` matches process NFCORE_DETAXIZER:SUMMARIZER
+Nov-02 16:43:36.580 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:NFCORE_DETAXIZER:SUMMARIZER` matches process NFCORE_DETAXIZER:SUMMARIZER
+Nov-02 16:43:36.582 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-02 16:43:36.582 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-02 16:43:36.582 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:SUMMARIZER': maxForks=0; fair=false; array=0
+Nov-02 16:43:36.716 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_single` matches labels `process_single` for process with name NFCORE_DETAXIZER:MULTIQC
+Nov-02 16:43:36.717 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:MULTIQC` matches process NFCORE_DETAXIZER:MULTIQC
+Nov-02 16:43:36.718 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:NFCORE_DETAXIZER:MULTIQC` matches process NFCORE_DETAXIZER:MULTIQC
+Nov-02 16:43:36.719 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-02 16:43:36.719 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-02 16:43:36.720 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'NFCORE_DETAXIZER:MULTIQC': maxForks=0; fair=false; array=0
+Nov-02 16:43:36.734 [main] DEBUG nextflow.Session - Config process names validation disabled as requested
+Nov-02 16:43:36.735 [main] DEBUG nextflow.Session - Igniting dataflow network (33)
+Nov-02 16:43:36.746 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE
+Nov-02 16:43:36.746 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:FASTQC
+Nov-02 16:43:36.747 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:KRAKEN2PREPARATION
+Nov-02 16:43:36.747 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:KRAKEN2_KRAKEN2
+Nov-02 16:43:36.747 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:PARSE_KRAKEN2REPORT
+Nov-02 16:43:36.747 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS
+Nov-02 16:43:36.747 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:BBMAP_BBDUK
+Nov-02 16:43:36.747 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS
+Nov-02 16:43:36.747 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:MERGE_IDS
+Nov-02 16:43:36.747 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION
+Nov-02 16:43:36.747 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:FILTER
+Nov-02 16:43:36.747 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER
+Nov-02 16:43:36.747 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED
+Nov-02 16:43:36.747 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED
+Nov-02 16:43:36.747 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:SUMMARIZER
+Nov-02 16:43:36.748 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NFCORE_DETAXIZER:MULTIQC
+Nov-02 16:43:36.749 [main] DEBUG nextflow.script.ScriptRunner - Parsed script files:
+  _nf_script_680a16062f1df98c: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/modules/nf-core/blast/blastn/main.nf
+  _nf_script_ad388b1a697b59d2: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/modules/local/isolate_bbduk_ids.nf
+  _nf_script_b2a4edac81b9727c: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/modules/local/isolate_kraken2_ids.nf
+  _nf_script_ebbf5b51f2529d17: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/subworkflows/local/utils_nfcore_detaxizer_pipeline/main.nf
+  _nf_script_353f905a374dd313: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/modules/local/summary_classification.nf
+  _nf_script_9eeed8cbabb15746: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/modules/nf-core/blast/makeblastdb/main.nf
+  _nf_script_134e90019f9f87ec: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/modules/nf-core/multiqc/main.nf
+  _nf_script_73a0dd8b3a4d52de: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/modules/local/prepare_fasta4blastn.nf
+  _nf_script_a64a54a01f8015c7: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/subworkflows/nf-core/utils_nfschema_plugin/main.nf
+  _nf_script_44114fd62fdc88d5: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/modules/local/summary_blastn.nf
+  _nf_script_f53be0281709ae24: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/main.nf
+  _nf_script_aa6a9861425171b1: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/modules/local/summarizer.nf
+  _nf_script_78caad6b8ea44528: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/modules/nf-core/bbmap/bbduk/main.nf
+  _nf_script_97d4e7f56ee000e3: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/modules/local/map_kraken2seqids_to_fqheaders.nf
+  _nf_script_41e87713c2fa7b84: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/modules/local/kraken2preparation.nf
+  _nf_script_daa8499af78ffdc5: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/modules/nf-core/bbmap/filterbyname/main.nf
+  _nf_script_4f612cfd8c52e8cd: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/subworkflows/nf-core/utils_nextflow_pipeline/main.nf
+  _nf_script_4dbd9707d16ec67d: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/modules/local/merge_ids.nf
+  _nf_script_b00f243f370bd0c4: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/modules/local/filter.nf
+  _nf_script_5eb40187a2d9aef4: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/modules/local/rename_fastq_headers_pre.nf
+  _nf_script_0ec3ccd7cfb17184: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/modules/local/rename_fastq_headers_after.nf
+  _nf_script_1f8784e81dcc7fcf: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/modules/local/parse_kraken2report.nf
+  _nf_script_5bad80985ac4cd43: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/modules/local/filter_blastn_identcov.nf
+  _nf_script_65af6306252bcdd8: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/modules/nf-core/fastp/main.nf
+  _nf_script_bdf2d07b03a508dc: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/subworkflows/local/generate_downstream_samplesheets/main.nf
+  _nf_script_9e61b79b569950a4: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/modules/nf-core/fastqc/main.nf
+  _nf_script_5c4e8d4051efa81e: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/subworkflows/nf-core/utils_nfcore_pipeline/main.nf
+  _nf_script_b19778996aa455c5: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/modules/nf-core/kraken2/kraken2/main.nf
+  _nf_script_18a64e77fd54fa0b: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/workflows/detaxizer.nf
+Nov-02 16:43:36.749 [main] DEBUG nextflow.script.ScriptRunner - > Awaiting termination 
+Nov-02 16:43:36.749 [main] DEBUG nextflow.Session - Session await
+Nov-02 16:43:37.609 [FileTransfer-1] DEBUG nextflow.file.FilePorter - Copying foreign file https://genome-idx.s3.amazonaws.com/kraken/k2_standard_08gb_20240904.tar.gz to work dir: /home/bbgjc01/measurements/work/stage-5ed9f1be-2c31-4dad-8f5b-6a6d5f79e2ff/92/39412f17f783878570e532d5c78994/k2_standard_08gb_20240904.tar.gz
+Nov-02 16:43:37.610 [FileTransfer-2] DEBUG nextflow.file.FilePorter - Copying foreign file s3://ngi-igenomes/test-data/mag/ERR3201942.fastq.gz to work dir: /home/bbgjc01/measurements/work/stage-5ed9f1be-2c31-4dad-8f5b-6a6d5f79e2ff/d3/1d444222d8609d0120e893824a6086/ERR3201942.fastq.gz
+Nov-02 16:43:37.611 [FileTransfer-3] DEBUG nextflow.file.FilePorter - Copying foreign file s3://ngi-igenomes/test-data/mag/ERR3201952.fastq.gz to work dir: /home/bbgjc01/measurements/work/stage-5ed9f1be-2c31-4dad-8f5b-6a6d5f79e2ff/60/d96988d48c5c67faa4e68c7bf9acdd/ERR3201952.fastq.gz
+Nov-02 16:43:37.611 [FileTransfer-4] DEBUG nextflow.file.FilePorter - Copying foreign file s3://ngi-igenomes/test-data/mag/ERR3201938.fastq.gz to work dir: /home/bbgjc01/measurements/work/stage-5ed9f1be-2c31-4dad-8f5b-6a6d5f79e2ff/5b/c4249cc3bd5e97ead61a27645fae7a/ERR3201938.fastq.gz
+Nov-02 16:43:37.656 [FileTransfer-2] DEBUG n.cloud.aws.nio.S3FileSystemProvider - S3 download file from=s3://ngi-igenomes/test-data/mag/ERR3201942.fastq.gz to=/home/bbgjc01/measurements/work/stage-5ed9f1be-2c31-4dad-8f5b-6a6d5f79e2ff/d3/1d444222d8609d0120e893824a6086/ERR3201942.fastq.gz size=4250788051
+Nov-02 16:43:37.675 [FileTransfer-2] DEBUG nextflow.util.ThreadPoolBuilder - Creating thread pool 'S3TransferManager' minSize=10; maxSize=192; workQueue=LinkedBlockingQueue[-1]; allowCoreThreadTimeout=false
+Nov-02 16:43:37.728 [FileTransfer-4] DEBUG n.cloud.aws.nio.S3FileSystemProvider - S3 download file from=s3://ngi-igenomes/test-data/mag/ERR3201938.fastq.gz to=/home/bbgjc01/measurements/work/stage-5ed9f1be-2c31-4dad-8f5b-6a6d5f79e2ff/5b/c4249cc3bd5e97ead61a27645fae7a/ERR3201938.fastq.gz size=8466741650
+Nov-02 16:43:37.746 [FileTransfer-3] DEBUG n.cloud.aws.nio.S3FileSystemProvider - S3 download file from=s3://ngi-igenomes/test-data/mag/ERR3201952.fastq.gz to=/home/bbgjc01/measurements/work/stage-5ed9f1be-2c31-4dad-8f5b-6a6d5f79e2ff/60/d96988d48c5c67faa4e68c7bf9acdd/ERR3201952.fastq.gz size=7118026141
+Nov-02 16:43:37.770 [FileTransfer-5] DEBUG nextflow.file.FilePorter - Copying foreign file s3://ngi-igenomes/test-data/mag/ERR3201928_1.fastq.gz to work dir: /home/bbgjc01/measurements/work/stage-5ed9f1be-2c31-4dad-8f5b-6a6d5f79e2ff/89/a48650f78c9beceda43d718d462c2f/ERR3201928_1.fastq.gz
+Nov-02 16:43:37.771 [FileTransfer-6] DEBUG nextflow.file.FilePorter - Copying foreign file s3://ngi-igenomes/test-data/mag/ERR3201928_2.fastq.gz to work dir: /home/bbgjc01/measurements/work/stage-5ed9f1be-2c31-4dad-8f5b-6a6d5f79e2ff/fb/037c704bca237ed71fc1dbdeab3333/ERR3201928_2.fastq.gz
+Nov-02 16:43:37.772 [FileTransfer-7] DEBUG nextflow.file.FilePorter - Copying foreign file s3://ngi-igenomes/test-data/mag/ERR3201918_1.fastq.gz to work dir: /home/bbgjc01/measurements/work/stage-5ed9f1be-2c31-4dad-8f5b-6a6d5f79e2ff/55/63b3eaff453cc47db2ef6c9447a387/ERR3201918_1.fastq.gz
+Nov-02 16:43:37.772 [FileTransfer-8] DEBUG nextflow.file.FilePorter - Copying foreign file s3://ngi-igenomes/test-data/mag/ERR3201918_2.fastq.gz to work dir: /home/bbgjc01/measurements/work/stage-5ed9f1be-2c31-4dad-8f5b-6a6d5f79e2ff/5b/3a35f0854d0828277fdedd8d2507c6/ERR3201918_2.fastq.gz
+Nov-02 16:43:37.773 [FileTransfer-10] DEBUG nextflow.file.FilePorter - Copying foreign file s3://ngi-igenomes/test-data/mag/ERR3201914_2.fastq.gz to work dir: /home/bbgjc01/measurements/work/stage-5ed9f1be-2c31-4dad-8f5b-6a6d5f79e2ff/9d/115c4e6fa4f377e67ebffa5f78b4f1/ERR3201914_2.fastq.gz
+Nov-02 16:43:37.773 [FileTransfer-9] DEBUG nextflow.file.FilePorter - Copying foreign file s3://ngi-igenomes/test-data/mag/ERR3201914_1.fastq.gz to work dir: /home/bbgjc01/measurements/work/stage-5ed9f1be-2c31-4dad-8f5b-6a6d5f79e2ff/40/18b3bd161387ed7a88114ca3556f8d/ERR3201914_1.fastq.gz
+Nov-02 16:43:37.815 [FileTransfer-5] DEBUG n.cloud.aws.nio.S3FileSystemProvider - S3 download file from=s3://ngi-igenomes/test-data/mag/ERR3201928_1.fastq.gz to=/home/bbgjc01/measurements/work/stage-5ed9f1be-2c31-4dad-8f5b-6a6d5f79e2ff/89/a48650f78c9beceda43d718d462c2f/ERR3201928_1.fastq.gz size=1522113405
+Nov-02 16:43:37.815 [FileTransfer-7] DEBUG n.cloud.aws.nio.S3FileSystemProvider - S3 download file from=s3://ngi-igenomes/test-data/mag/ERR3201918_1.fastq.gz to=/home/bbgjc01/measurements/work/stage-5ed9f1be-2c31-4dad-8f5b-6a6d5f79e2ff/55/63b3eaff453cc47db2ef6c9447a387/ERR3201918_1.fastq.gz size=956905918
+Nov-02 16:43:37.815 [FileTransfer-6] DEBUG n.cloud.aws.nio.S3FileSystemProvider - S3 download file from=s3://ngi-igenomes/test-data/mag/ERR3201928_2.fastq.gz to=/home/bbgjc01/measurements/work/stage-5ed9f1be-2c31-4dad-8f5b-6a6d5f79e2ff/fb/037c704bca237ed71fc1dbdeab3333/ERR3201928_2.fastq.gz size=1545487013
+Nov-02 16:43:37.816 [FileTransfer-8] DEBUG n.cloud.aws.nio.S3FileSystemProvider - S3 download file from=s3://ngi-igenomes/test-data/mag/ERR3201918_2.fastq.gz to=/home/bbgjc01/measurements/work/stage-5ed9f1be-2c31-4dad-8f5b-6a6d5f79e2ff/5b/3a35f0854d0828277fdedd8d2507c6/ERR3201918_2.fastq.gz size=967402278
+Nov-02 16:43:37.886 [FileTransfer-9] DEBUG n.cloud.aws.nio.S3FileSystemProvider - S3 download file from=s3://ngi-igenomes/test-data/mag/ERR3201914_1.fastq.gz to=/home/bbgjc01/measurements/work/stage-5ed9f1be-2c31-4dad-8f5b-6a6d5f79e2ff/40/18b3bd161387ed7a88114ca3556f8d/ERR3201914_1.fastq.gz size=1245179538
+Nov-02 16:43:37.886 [FileTransfer-10] DEBUG n.cloud.aws.nio.S3FileSystemProvider - S3 download file from=s3://ngi-igenomes/test-data/mag/ERR3201914_2.fastq.gz to=/home/bbgjc01/measurements/work/stage-5ed9f1be-2c31-4dad-8f5b-6a6d5f79e2ff/9d/115c4e6fa4f377e67ebffa5f78b4f1/ERR3201914_2.fastq.gz size=1269056416
+Nov-02 16:43:38.042 [Actor Thread 54] DEBUG nextflow.sort.BigSort - Sort completed -- entries: 1; slices: 1; internal sort time: 0.001 s; external sort time: 0.019 s; total time: 0.02 s
+Nov-02 16:43:38.042 [Actor Thread 61] DEBUG nextflow.sort.BigSort - Sort completed -- entries: 1; slices: 1; internal sort time: 0.001 s; external sort time: 0.019 s; total time: 0.02 s
+Nov-02 16:43:38.048 [Actor Thread 54] DEBUG nextflow.file.FileCollector - Saved collect-files list to: /home/bbgjc01/measurements/work/collect-file/e1cec38a09464522bb03c9b5cfaf83d8
+Nov-02 16:43:38.048 [Actor Thread 61] DEBUG nextflow.file.FileCollector - Saved collect-files list to: /home/bbgjc01/measurements/work/collect-file/a900cb045a8a8114f5331de544daad76
+Nov-02 16:43:38.057 [Actor Thread 61] DEBUG nextflow.file.FileCollector - Deleting file collector temp dir: /tmp/nxf-1595596283086262154
+Nov-02 16:43:38.057 [Actor Thread 54] DEBUG nextflow.file.FileCollector - Deleting file collector temp dir: /tmp/nxf-2942801220443132013
+Nov-02 16:43:39.609 [Actor Thread 59] INFO  nextflow.file.FilePorter - Staging foreign file: https://genome-idx.s3.amazonaws.com/kraken/k2_standard_08gb_20240904.tar.gz
+Nov-02 16:43:39.609 [Actor Thread 64] INFO  nextflow.file.FilePorter - Staging foreign file: s3://ngi-igenomes/test-data/mag/ERR3201942.fastq.gz
+Nov-02 16:43:39.610 [Actor Thread 52] INFO  nextflow.file.FilePorter - Staging foreign file: s3://ngi-igenomes/test-data/mag/ERR3201952.fastq.gz
+Nov-02 16:43:39.611 [Actor Thread 51] INFO  nextflow.file.FilePorter - Staging foreign file: s3://ngi-igenomes/test-data/mag/ERR3201938.fastq.gz
+Nov-02 16:43:39.715 [FileTransfer-2] DEBUG nextflow.cloud.aws.AwsClientFactory - No AWS credentials available - falling back to anonymous access
+Nov-02 16:43:39.770 [Actor Thread 63] INFO  nextflow.file.FilePorter - Staging foreign file: s3://ngi-igenomes/test-data/mag/ERR3201928_1.fastq.gz
+Nov-02 16:43:39.772 [Actor Thread 65] INFO  nextflow.file.FilePorter - Staging foreign file: s3://ngi-igenomes/test-data/mag/ERR3201918_1.fastq.gz
+Nov-02 16:43:39.773 [Actor Thread 55] INFO  nextflow.file.FilePorter - Staging foreign file: s3://ngi-igenomes/test-data/mag/ERR3201914_1.fastq.gz
+Nov-02 16:43:41.771 [Actor Thread 63] INFO  nextflow.file.FilePorter - Staging foreign file: s3://ngi-igenomes/test-data/mag/ERR3201928_2.fastq.gz
+Nov-02 16:43:41.772 [Actor Thread 65] INFO  nextflow.file.FilePorter - Staging foreign file: s3://ngi-igenomes/test-data/mag/ERR3201918_2.fastq.gz
+Nov-02 16:43:41.773 [Actor Thread 55] INFO  nextflow.file.FilePorter - Staging foreign file: s3://ngi-igenomes/test-data/mag/ERR3201914_2.fastq.gz
+Nov-02 16:44:37.273 [Actor Thread 54] DEBUG nextflow.container.SingularityCache - Apptainer found local store for image=docker://quay.io/biocontainers/dnaio:1.2.2--py312hf67a6ed_0; path=/home-link/bbgjc01/.nextflow/apptainer_cache/quay.io-biocontainers-dnaio-1.2.2--py312hf67a6ed_0.img
+Nov-02 16:44:37.467 [Actor Thread 55] DEBUG nextflow.util.HashBuilder - Hash asset file sha-256: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin/rename_fastq_headers_pre.py
+Nov-02 16:44:37.577 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:44:37.578 [Task submitter] INFO  nextflow.Session - [9d/37bf9d] Submitted process > NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S7)
+Nov-02 16:45:08.083 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:45:08.084 [Task submitter] INFO  nextflow.Session - [73/46aa5a] Submitted process > NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S11)
+Nov-02 16:45:36.959 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:45:36.960 [Task submitter] INFO  nextflow.Session - [65/a9293d] Submitted process > NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S21)
+Nov-02 16:46:15.975 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:46:15.976 [Task submitter] INFO  nextflow.Session - [bb/8093e9] Submitted process > NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S11_longReads)
+Nov-02 16:47:49.712 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:47:49.713 [Task submitter] INFO  nextflow.Session - [6c/5658b6] Submitted process > NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S21_longReads)
+Nov-02 16:48:07.374 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:48:07.375 [Task submitter] INFO  nextflow.Session - [3a/f6fc53] Submitted process > NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S7_longReads)
+Nov-02 16:48:36.532 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 6 -- submitted tasks are shown below
+~> TaskHandler[id: 5; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S7); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/9d/37bf9dd93c537a01d1a67f472e93a0]
+~> TaskHandler[id: 2; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S11); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/73/46aa5a0cd90fa033933e59085d7a2b]
+~> TaskHandler[id: 4; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S21); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/65/a9293d9e18a590215b8564a2548e92]
+~> TaskHandler[id: 3; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S11_longReads); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/bb/8093e97aeb75685b712a6c56d86c41]
+~> TaskHandler[id: 6; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S21_longReads); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/6c/5658b6fa3775770314e7379b56e84c]
+~> TaskHandler[id: 7; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S7_longReads); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/3a/f6fc53b11767bedd005c7db8f6fa7b]
+Nov-02 16:52:41.112 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 3; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S11_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/bb/8093e97aeb75685b712a6c56d86c41]
+Nov-02 16:52:41.113 [Task monitor] DEBUG nextflow.util.ThreadPoolBuilder - Creating thread pool 'TaskFinalizer' minSize=10; maxSize=192; workQueue=LinkedBlockingQueue[-1]; allowCoreThreadTimeout=false
+Nov-02 16:52:41.134 [Actor Thread 63] DEBUG nextflow.container.SingularityCache - Apptainer found local store for image=docker://quay.io/biocontainers/fastqc:0.12.1--hdfd78af_0; path=/home-link/bbgjc01/.nextflow/apptainer_cache/quay.io-biocontainers-fastqc-0.12.1--hdfd78af_0.img
+Nov-02 16:52:41.144 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:52:41.145 [Task submitter] INFO  nextflow.Session - [0d/5e0068] Submitted process > NFCORE_DETAXIZER:FASTQC (CAPES_S11_longReads)
+Nov-02 16:52:41.255 [FileTransfer-8] DEBUG nextflow.file.FilePorter - Copying foreign file s3://ngi-igenomes/igenomes/Homo_sapiens/NCBI/GRCh38/Sequence/WholeGenomeFasta/genome.fa to work dir: /home/bbgjc01/measurements/work/stage-5ed9f1be-2c31-4dad-8f5b-6a6d5f79e2ff/57/f1015822b0c9e05bfc396f78732dbc/genome.fa
+Nov-02 16:52:41.299 [FileTransfer-8] DEBUG n.cloud.aws.nio.S3FileSystemProvider - S3 download file from=s3://ngi-igenomes/igenomes/Homo_sapiens/NCBI/GRCh38/Sequence/WholeGenomeFasta/genome.fa to=/home/bbgjc01/measurements/work/stage-5ed9f1be-2c31-4dad-8f5b-6a6d5f79e2ff/57/f1015822b0c9e05bfc396f78732dbc/genome.fa size=3144230986
+Nov-02 16:52:43.255 [Actor Thread 55] INFO  nextflow.file.FilePorter - Staging foreign file: s3://ngi-igenomes/igenomes/Homo_sapiens/NCBI/GRCh38/Sequence/WholeGenomeFasta/genome.fa
+Nov-02 16:53:30.253 [Actor Thread 63] DEBUG nextflow.container.SingularityCache - Apptainer found local store for image=docker://community.wave.seqera.io/library/bbmap_pigz:07416fe99b090fa9; path=/home-link/bbgjc01/.nextflow/apptainer_cache/community.wave.seqera.io-library-bbmap_pigz-07416fe99b090fa9.img
+Nov-02 16:53:30.378 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:53:30.379 [Task submitter] INFO  nextflow.Session - [bb/1b9079] Submitted process > NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S11_longReads)
+Nov-02 16:53:36.586 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 7 -- submitted tasks are shown below
+~> TaskHandler[id: 5; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S7); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/9d/37bf9dd93c537a01d1a67f472e93a0]
+~> TaskHandler[id: 2; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S11); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/73/46aa5a0cd90fa033933e59085d7a2b]
+~> TaskHandler[id: 4; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S21); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/65/a9293d9e18a590215b8564a2548e92]
+~> TaskHandler[id: 6; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S21_longReads); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/6c/5658b6fa3775770314e7379b56e84c]
+~> TaskHandler[id: 7; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S7_longReads); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/3a/f6fc53b11767bedd005c7db8f6fa7b]
+~> TaskHandler[id: 9; name: NFCORE_DETAXIZER:FASTQC (CAPES_S11_longReads); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/0d/5e006845c3597556ae64283384d1cd]
+~> TaskHandler[id: 8; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S11_longReads); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/bb/1b90793d830fdcac0008fe1f73e39b]
+Nov-02 16:54:03.830 [Actor Thread 55] DEBUG nextflow.container.SingularityCache - Apptainer found local store for image=docker://quay.io/nf-core/ubuntu:22.04; path=/home-link/bbgjc01/.nextflow/apptainer_cache/quay.io-nf-core-ubuntu-22.04.img
+Nov-02 16:54:04.071 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:54:04.071 [Task submitter] INFO  nextflow.Session - [3c/04306b] Submitted process > NFCORE_DETAXIZER:KRAKEN2PREPARATION (kraken2_db)
+Nov-02 16:54:05.685 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 2; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S11); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/73/46aa5a0cd90fa033933e59085d7a2b]
+Nov-02 16:55:09.498 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 1; name: NFCORE_DETAXIZER:KRAKEN2PREPARATION (kraken2_db); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/3c/04306b8f885027b4552174fff0ad17]
+Nov-02 16:55:09.506 [Actor Thread 57] DEBUG nextflow.container.SingularityCache - Apptainer found local store for image=docker://community.wave.seqera.io/library/kraken2_coreutils_pigz:920ecc6b96e2ba71; path=/home-link/bbgjc01/.nextflow/apptainer_cache/community.wave.seqera.io-library-kraken2_coreutils_pigz-920ecc6b96e2ba71.img
+Nov-02 16:55:10.506 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:55:10.506 [Task submitter] INFO  nextflow.Session - [dd/83a23c] Submitted process > NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S11_longReads)
+Nov-02 16:55:57.191 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 9; name: NFCORE_DETAXIZER:FASTQC (CAPES_S11_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/0d/5e006845c3597556ae64283384d1cd]
+Nov-02 16:55:57.198 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:55:57.198 [Task submitter] INFO  nextflow.Session - [c8/278c86] Submitted process > NFCORE_DETAXIZER:FASTQC (CAPES_S11)
+Nov-02 16:56:21.941 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 5; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S7); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/9d/37bf9dd93c537a01d1a67f472e93a0]
+Nov-02 16:56:30.491 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 12; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S11_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/dd/83a23c65a46c8ea2f61e775921e8bb]
+Nov-02 16:56:30.498 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:56:30.498 [Task submitter] INFO  nextflow.Session - [ac/d56f38] Submitted process > NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S11)
+Nov-02 16:56:30.584 [TaskFinalizer-6] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-02 16:56:30.585 [TaskFinalizer-6] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-02 16:56:30.637 [Actor Thread 59] DEBUG nextflow.container.SingularityCache - Apptainer found local store for image=docker://quay.io/biocontainers/python:3.12; path=/home-link/bbgjc01/.nextflow/apptainer_cache/quay.io-biocontainers-python-3.12.img
+Nov-02 16:56:30.650 [Actor Thread 55] DEBUG nextflow.util.HashBuilder - Hash asset file sha-256: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/bin/parse_kraken2report.py
+Nov-02 16:56:31.512 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:56:31.512 [Task submitter] INFO  nextflow.Session - [df/777f76] Submitted process > NFCORE_DETAXIZER:PARSE_KRAKEN2REPORT (CAPES_S11_longReads)
+Nov-02 16:56:32.299 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 17; name: NFCORE_DETAXIZER:PARSE_KRAKEN2REPORT (CAPES_S11_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/df/777f76a6d1d92d717f98efa754e205]
+Nov-02 16:56:32.308 [Actor Thread 52] DEBUG nextflow.container.SingularityCache - Apptainer found local store for image=docker://quay.io/biocontainers/python:3.10.4; path=/home-link/bbgjc01/.nextflow/apptainer_cache/quay.io-biocontainers-python-3.10.4.img
+Nov-02 16:56:33.306 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:56:33.307 [Task submitter] INFO  nextflow.Session - [fb/37969e] Submitted process > NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS (CAPES_S11_longReads)
+Nov-02 16:56:48.763 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 8; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S11_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/bb/1b90793d830fdcac0008fe1f73e39b]
+Nov-02 16:56:48.769 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:56:48.769 [Task submitter] INFO  nextflow.Session - [d7/b76717] Submitted process > NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S11)
+Nov-02 16:56:48.774 [Actor Thread 57] DEBUG nextflow.container.SingularityCache - Apptainer found local store for image=docker://quay.io/biocontainers/seqkit:2.8.2--h9ee0642_0; path=/home-link/bbgjc01/.nextflow/apptainer_cache/quay.io-biocontainers-seqkit-2.8.2--h9ee0642_0.img
+Nov-02 16:56:48.800 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:56:48.801 [Task submitter] INFO  nextflow.Session - [6f/b02fae] Submitted process > NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S11_longReads)
+Nov-02 16:56:57.600 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 18; name: NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS (CAPES_S11_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/fb/37969ecb6fe477a512d100ca308a6e]
+Nov-02 16:57:06.079 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 19; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S11_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/6f/b02faeb7b7e17a9977522301febaba]
+Nov-02 16:57:06.087 [Actor Thread 63] DEBUG nextflow.container.SingularityCache - Apptainer found local store for image=docker://quay.io/biocontainers/gawk:5.3.0; path=/home-link/bbgjc01/.nextflow/apptainer_cache/quay.io-biocontainers-gawk-5.3.0.img
+Nov-02 16:57:07.085 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:57:07.086 [Task submitter] INFO  nextflow.Session - [39/fac199] Submitted process > NFCORE_DETAXIZER:MERGE_IDS (CAPES_S11_longReads)
+Nov-02 16:57:07.405 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 20; name: NFCORE_DETAXIZER:MERGE_IDS (CAPES_S11_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/39/fac199274bafc6b2b13a68e07281ec]
+Nov-02 16:57:07.412 [Actor Thread 54] DEBUG nextflow.container.SingularityCache - Apptainer found local store for image=docker://quay.io/biocontainers/pandas:1.5.2; path=/home-link/bbgjc01/.nextflow/apptainer_cache/quay.io-biocontainers-pandas-1.5.2.img
+Nov-02 16:57:08.412 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:57:08.413 [Task submitter] INFO  nextflow.Session - [60/30f8d3] Submitted process > NFCORE_DETAXIZER:FILTER (CAPES_S11_longReads)
+Nov-02 16:57:08.420 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:57:08.421 [Task submitter] INFO  nextflow.Session - [ee/672632] Submitted process > NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION (CAPES_S11_longReads)
+Nov-02 16:57:10.114 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 21; name: NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION (CAPES_S11_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/ee/672632bfd87adec00f4a5b044db22c]
+Nov-02 16:57:11.330 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 11; name: NFCORE_DETAXIZER:FASTQC (CAPES_S11); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/c8/278c863a349244a5352ef92cb7d6e4]
+Nov-02 16:57:11.335 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:57:11.335 [Task submitter] INFO  nextflow.Session - [41/32005a] Submitted process > NFCORE_DETAXIZER:FASTQC (CAPES_S7)
+Nov-02 16:57:21.608 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 13; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S11); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/ac/d56f383a258866e112a09daeef1b63]
+Nov-02 16:57:21.611 [TaskFinalizer-4] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-02 16:57:21.611 [TaskFinalizer-4] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-02 16:57:21.612 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:57:21.613 [Task submitter] INFO  nextflow.Session - [12/5e1673] Submitted process > NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S7)
+Nov-02 16:57:21.645 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:57:21.645 [Task submitter] INFO  nextflow.Session - [85/45a97e] Submitted process > NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS (CAPES_S11)
+Nov-02 16:58:21.900 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 15; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S7); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/12/5e1673e87d5c65c6221d9584acb412]
+Nov-02 16:58:21.903 [TaskFinalizer-5] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-02 16:58:21.903 [TaskFinalizer-5] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-02 16:58:22.906 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:58:22.906 [Task submitter] INFO  nextflow.Session - [22/40d39d] Submitted process > NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS (CAPES_S7)
+Nov-02 16:58:36.616 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 8 -- submitted tasks are shown below
+~> TaskHandler[id: 4; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S21); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/65/a9293d9e18a590215b8564a2548e92]
+~> TaskHandler[id: 6; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S21_longReads); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/6c/5658b6fa3775770314e7379b56e84c]
+~> TaskHandler[id: 7; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S7_longReads); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/3a/f6fc53b11767bedd005c7db8f6fa7b]
+~> TaskHandler[id: 10; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S11); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/d7/b7671735ea96058921cc43a6e82f0c]
+~> TaskHandler[id: 22; name: NFCORE_DETAXIZER:FILTER (CAPES_S11_longReads); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/60/30f8d3692b8a0a666a6c1257428e3a]
+~> TaskHandler[id: 16; name: NFCORE_DETAXIZER:FASTQC (CAPES_S7); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/41/32005ad57593ed706c0fc3bc0f39eb]
+~> TaskHandler[id: 23; name: NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS (CAPES_S11); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/85/45a97e01345b4060e94828241c210d]
+~> TaskHandler[id: 24; name: NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS (CAPES_S7); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/22/40d39d7ccd241151dc013610e96f23]
+Nov-02 16:58:40.237 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 16; name: NFCORE_DETAXIZER:FASTQC (CAPES_S7); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/41/32005ad57593ed706c0fc3bc0f39eb]
+Nov-02 16:58:45.883 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 6; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S21_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/6c/5658b6fa3775770314e7379b56e84c]
+Nov-02 16:58:46.888 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:58:46.889 [Task submitter] INFO  nextflow.Session - [d6/b08285] Submitted process > NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S21_longReads)
+Nov-02 16:58:46.894 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:58:46.895 [Task submitter] INFO  nextflow.Session - [1d/8b8e37] Submitted process > NFCORE_DETAXIZER:FASTQC (CAPES_S21_longReads)
+Nov-02 16:59:05.904 [Task submitter] DEBUG n.processor.TaskPollingMonitor - %% executor local > tasks in the submission queue: 2 -- tasks to be submitted are shown below
+~> TaskHandler[id: 14; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S7); status: NEW; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/95/426245257d3d85bccf3c4b0dd49906]
+~> TaskHandler[id: 26; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S21_longReads); status: NEW; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/62/a7ba5a02e798641cf0d7895ae49776]
+Nov-02 16:59:16.200 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 22; name: NFCORE_DETAXIZER:FILTER (CAPES_S11_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/60/30f8d3692b8a0a666a6c1257428e3a]
+Nov-02 16:59:36.221 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 10; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S11); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/d7/b7671735ea96058921cc43a6e82f0c]
+Nov-02 16:59:36.227 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:59:36.227 [Task submitter] INFO  nextflow.Session - [95/426245] Submitted process > NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S7)
+Nov-02 16:59:36.253 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:59:36.254 [Task submitter] INFO  nextflow.Session - [2a/8a109c] Submitted process > NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S11)
+Nov-02 16:59:36.896 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 29; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S11); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/2a/8a109cdf1c820bf7af1120615d8f95]
+Nov-02 16:59:49.778 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 23; name: NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS (CAPES_S11); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/85/45a97e01345b4060e94828241c210d]
+Nov-02 16:59:50.783 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:59:50.783 [Task submitter] INFO  nextflow.Session - [0f/fa12bf] Submitted process > NFCORE_DETAXIZER:MERGE_IDS (CAPES_S11)
+Nov-02 16:59:51.071 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 30; name: NFCORE_DETAXIZER:MERGE_IDS (CAPES_S11); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/0f/fa12bf861656c37eafe90069af01e5]
+Nov-02 16:59:52.076 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:59:52.077 [Task submitter] INFO  nextflow.Session - [63/7b5722] Submitted process > NFCORE_DETAXIZER:FILTER (CAPES_S11)
+Nov-02 16:59:52.081 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 16:59:52.081 [Task submitter] INFO  nextflow.Session - [12/26ff87] Submitted process > NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION (CAPES_S11)
+Nov-02 16:59:53.280 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 31; name: NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION (CAPES_S11); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/12/26ff87d841b36813359fcb3194dafd]
+Nov-02 17:00:03.582 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 7; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S7_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/3a/f6fc53b11767bedd005c7db8f6fa7b]
+Nov-02 17:00:11.505 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 4; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_PRE (CAPES_S21); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/65/a9293d9e18a590215b8564a2548e92]
+Nov-02 17:00:50.960 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 32; name: NFCORE_DETAXIZER:FILTER (CAPES_S11); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/63/7b57228f668e8da126454ea0c6e39d]
+Nov-02 17:00:51.636 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 27; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S21_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/d6/b082853c69b2792a8e913b333b4e5e]
+Nov-02 17:00:51.639 [TaskFinalizer-7] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-02 17:00:51.639 [TaskFinalizer-7] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-02 17:00:51.642 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:00:51.642 [Task submitter] INFO  nextflow.Session - [d0/46b46d] Submitted process > NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S11_longReads)
+Nov-02 17:00:51.674 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:00:51.675 [Task submitter] INFO  nextflow.Session - [b0/ce378b] Submitted process > NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS (CAPES_S21_longReads)
+Nov-02 17:01:27.503 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 40; name: NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS (CAPES_S21_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/b0/ce378bd7a7a13166427d634b743e40]
+Nov-02 17:02:00.321 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 24; name: NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS (CAPES_S7); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/22/40d39d7ccd241151dc013610e96f23]
+Nov-02 17:02:05.087 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 28; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S11_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/d0/46b46d95ab613dbfae163ec1ccb88f]
+Nov-02 17:02:05.094 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:02:05.094 [Task submitter] INFO  nextflow.Session - [de/621fba] Submitted process > NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S7_longReads)
+Nov-02 17:02:05.106 [TaskFinalizer-10] DEBUG nextflow.util.ThreadPoolBuilder - Creating thread pool 'PublishDir' minSize=10; maxSize=192; workQueue=LinkedBlockingQueue[-1]; allowCoreThreadTimeout=false
+Nov-02 17:02:05.130 [Actor Thread 52] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=CAPES_S11 size=2
+Nov-02 17:02:28.177 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 14; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S7); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/95/426245257d3d85bccf3c4b0dd49906]
+Nov-02 17:02:28.182 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:02:28.182 [Task submitter] INFO  nextflow.Session - [62/a7ba5a] Submitted process > NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S21_longReads)
+Nov-02 17:02:28.213 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:02:28.213 [Task submitter] INFO  nextflow.Session - [02/a86c07] Submitted process > NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S7)
+Nov-02 17:02:28.852 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 43; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S7); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/02/a86c0731f2b915f30b7c5460df89ee]
+Nov-02 17:02:29.858 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:02:29.859 [Task submitter] INFO  nextflow.Session - [44/6ea115] Submitted process > NFCORE_DETAXIZER:MERGE_IDS (CAPES_S7)
+Nov-02 17:02:30.156 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 44; name: NFCORE_DETAXIZER:MERGE_IDS (CAPES_S7); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/44/6ea11517f9dd4b8dd946f97e5a3af8]
+Nov-02 17:02:31.161 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:02:31.162 [Task submitter] INFO  nextflow.Session - [de/7220d1] Submitted process > NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION (CAPES_S7)
+Nov-02 17:02:31.169 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:02:31.169 [Task submitter] INFO  nextflow.Session - [55/6ad8ff] Submitted process > NFCORE_DETAXIZER:FILTER (CAPES_S7)
+Nov-02 17:02:32.442 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 45; name: NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION (CAPES_S7); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/de/7220d19d665495cfb0bdd8d2584f0e]
+Nov-02 17:03:36.629 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 4 -- submitted tasks are shown below
+~> TaskHandler[id: 25; name: NFCORE_DETAXIZER:FASTQC (CAPES_S21_longReads); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/1d/8b8e37888ee1de47cdf47e7ccdff55]
+~> TaskHandler[id: 33; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S7_longReads); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/de/621fba9dca9c81a54d3d2bd53109f8]
+~> TaskHandler[id: 26; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S21_longReads); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/62/a7ba5a02e798641cf0d7895ae49776]
+~> TaskHandler[id: 46; name: NFCORE_DETAXIZER:FILTER (CAPES_S7); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/55/6ad8ffd2d63e41fd8c3aee191bbd72]
+Nov-02 17:03:47.619 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 46; name: NFCORE_DETAXIZER:FILTER (CAPES_S7); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/55/6ad8ffd2d63e41fd8c3aee191bbd72]
+Nov-02 17:04:06.630 [Task submitter] DEBUG n.processor.TaskPollingMonitor - %% executor local > tasks in the submission queue: 9 -- tasks to be submitted are shown below
+~> TaskHandler[id: 34; name: NFCORE_DETAXIZER:FASTQC (CAPES_S7_longReads); status: NEW; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/0a/13afb1e52e6d1fd0432fc4084c6d45]
+~> TaskHandler[id: 35; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S7_longReads); status: NEW; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/c1/fe5fad1c76068cc7e139a55a02707a]
+~> TaskHandler[id: 37; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S21); status: NEW; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/0f/13aa36d5741e8465fa9625d3f19378]
+~> TaskHandler[id: 38; name: NFCORE_DETAXIZER:FASTQC (CAPES_S21); status: NEW; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/88/4366d4b891a95071890c3c6428480d]
+~> TaskHandler[id: 36; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S21); status: NEW; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/43/1c7be879f5a105c90eece30e189433]
+~> TaskHandler[id: 39; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S11); status: NEW; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/e1/47ea0067dd8f577b754fbc0f42f870]
+~> TaskHandler[id: 41; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S11_longReads); status: NEW; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/a5/df3729f4fbb6d753b8a791367e5e72]
+~> TaskHandler[id: 42; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S11_longReads); status: NEW; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/fe/d6756ba4c4cc4498fe65ccdbd3117f]
+~> TaskHandler[id: 47; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S7); status: NEW; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/9f/28c5f43238f766f3bfa06d3cbc04e4]
+Nov-02 17:04:27.107 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 33; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S7_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/de/621fba9dca9c81a54d3d2bd53109f8]
+Nov-02 17:04:27.110 [TaskFinalizer-6] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-02 17:04:27.110 [TaskFinalizer-6] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-02 17:04:27.111 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:04:27.111 [Task submitter] INFO  nextflow.Session - [0f/13aa36] Submitted process > NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S21)
+Nov-02 17:04:28.117 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:04:28.118 [Task submitter] INFO  nextflow.Session - [6e/837444] Submitted process > NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS (CAPES_S7_longReads)
+Nov-02 17:05:15.500 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 25; name: NFCORE_DETAXIZER:FASTQC (CAPES_S21_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/1d/8b8e37888ee1de47cdf47e7ccdff55]
+Nov-02 17:05:15.506 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:05:15.506 [Task submitter] INFO  nextflow.Session - [0a/13afb1] Submitted process > NFCORE_DETAXIZER:FASTQC (CAPES_S7_longReads)
+Nov-02 17:05:23.859 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 48; name: NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS (CAPES_S7_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/6e/83744452256f0a16c8e29fcdd5a445]
+Nov-02 17:05:41.579 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 37; name: NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 (CAPES_S21); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/0f/13aa36d5741e8465fa9625d3f19378]
+Nov-02 17:05:41.583 [TaskFinalizer-9] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-02 17:05:41.584 [TaskFinalizer-9] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_KRAKEN2 > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-02 17:05:41.584 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:05:41.584 [Task submitter] INFO  nextflow.Session - [e1/47ea00] Submitted process > NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S11)
+Nov-02 17:05:42.590 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:05:42.590 [Task submitter] INFO  nextflow.Session - [10/1e8365] Submitted process > NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS (CAPES_S21)
+Nov-02 17:06:21.494 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 26; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S21_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/62/a7ba5a02e798641cf0d7895ae49776]
+Nov-02 17:06:21.498 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:06:21.499 [Task submitter] INFO  nextflow.Session - [c1/fe5fad] Submitted process > NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S7_longReads)
+Nov-02 17:06:21.525 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:06:21.525 [Task submitter] INFO  nextflow.Session - [95/33de1c] Submitted process > NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S21_longReads)
+Nov-02 17:07:34.026 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 50; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S21_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/95/33de1cd8b2f3c2a4afc51c852df51e]
+Nov-02 17:07:35.031 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:07:35.031 [Task submitter] INFO  nextflow.Session - [70/2a76ba] Submitted process > NFCORE_DETAXIZER:MERGE_IDS (CAPES_S21_longReads)
+Nov-02 17:07:35.657 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 51; name: NFCORE_DETAXIZER:MERGE_IDS (CAPES_S21_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/70/2a76baaaa32f6d19b730915987a463]
+Nov-02 17:07:36.662 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:07:36.662 [Task submitter] INFO  nextflow.Session - [c6/dbdb05] Submitted process > NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION (CAPES_S21_longReads)
+Nov-02 17:07:36.669 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:07:36.670 [Task submitter] INFO  nextflow.Session - [17/10bb69] Submitted process > NFCORE_DETAXIZER:FILTER (CAPES_S21_longReads)
+Nov-02 17:07:37.899 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 52; name: NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION (CAPES_S21_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/c6/dbdb0547425f093907caa4561cdad8]
+Nov-02 17:08:02.802 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 39; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S11); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/e1/47ea0067dd8f577b754fbc0f42f870]
+Nov-02 17:08:02.806 [Actor Thread 58] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=CAPES_S11 size=2
+Nov-02 17:08:02.807 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:08:02.808 [Task submitter] INFO  nextflow.Session - [a5/df3729] Submitted process > NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S11_longReads)
+Nov-02 17:08:19.288 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 41; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S11_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/a5/df3729f4fbb6d753b8a791367e5e72]
+Nov-02 17:08:19.299 [TaskFinalizer-5] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-02 17:08:19.299 [TaskFinalizer-5] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-02 17:08:19.300 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:08:19.301 [Task submitter] INFO  nextflow.Session - [fe/d6756b] Submitted process > NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S11_longReads)
+Nov-02 17:08:36.704 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 5 -- submitted tasks are shown below
+~> TaskHandler[id: 34; name: NFCORE_DETAXIZER:FASTQC (CAPES_S7_longReads); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/0a/13afb1e52e6d1fd0432fc4084c6d45]
+~> TaskHandler[id: 49; name: NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS (CAPES_S21); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/10/1e836582be4bda9f86f0da863974b5]
+~> TaskHandler[id: 35; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S7_longReads); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/c1/fe5fad1c76068cc7e139a55a02707a]
+~> TaskHandler[id: 53; name: NFCORE_DETAXIZER:FILTER (CAPES_S21_longReads); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/17/10bb69b48390e56b803e165938adcd]
+~> TaskHandler[id: 42; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S11_longReads); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/fe/d6756ba4c4cc4498fe65ccdbd3117f]
+Nov-02 17:09:07.315 [Task submitter] DEBUG n.processor.TaskPollingMonitor - %% executor local > tasks in the submission queue: 5 -- tasks to be submitted are shown below
+~> TaskHandler[id: 38; name: NFCORE_DETAXIZER:FASTQC (CAPES_S21); status: NEW; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/88/4366d4b891a95071890c3c6428480d]
+~> TaskHandler[id: 36; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S21); status: NEW; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/43/1c7be879f5a105c90eece30e189433]
+~> TaskHandler[id: 47; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S7); status: NEW; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/9f/28c5f43238f766f3bfa06d3cbc04e4]
+~> TaskHandler[id: 55; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S11); status: NEW; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/9b/26a6c2940cb83b95eb49e61b2f26f6]
+~> TaskHandler[id: 54; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S11); status: NEW; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/57/556656054d832e48b22c55f60b4986]
+Nov-02 17:09:37.452 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 42; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S11_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/fe/d6756ba4c4cc4498fe65ccdbd3117f]
+Nov-02 17:09:37.458 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:09:37.458 [Task submitter] INFO  nextflow.Session - [9f/28c5f4] Submitted process > NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S7)
+Nov-02 17:09:37.458 [TaskFinalizer-6] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-02 17:09:37.459 [TaskFinalizer-6] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-02 17:10:10.720 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 49; name: NFCORE_DETAXIZER:ISOLATE_KRAKEN2_IDS (CAPES_S21); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/10/1e836582be4bda9f86f0da863974b5]
+Nov-02 17:10:39.714 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 35; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S7_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/c1/fe5fad1c76068cc7e139a55a02707a]
+Nov-02 17:10:39.721 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:10:39.722 [Task submitter] INFO  nextflow.Session - [88/4366d4] Submitted process > NFCORE_DETAXIZER:FASTQC (CAPES_S21)
+Nov-02 17:10:39.765 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:10:39.765 [Task submitter] INFO  nextflow.Session - [9b/26a6c2] Submitted process > NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S11)
+Nov-02 17:10:39.769 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:10:39.770 [Task submitter] INFO  nextflow.Session - [57/556656] Submitted process > NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S11)
+Nov-02 17:10:39.774 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:10:39.775 [Task submitter] INFO  nextflow.Session - [f6/6f420e] Submitted process > NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S7_longReads)
+Nov-02 17:10:45.844 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 54; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S11); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/57/556656054d832e48b22c55f60b4986]
+Nov-02 17:10:45.847 [TaskFinalizer-9] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-02 17:10:45.847 [TaskFinalizer-9] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-02 17:11:17.093 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 53; name: NFCORE_DETAXIZER:FILTER (CAPES_S21_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/17/10bb69b48390e56b803e165938adcd]
+Nov-02 17:11:18.098 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:11:18.098 [Task submitter] INFO  nextflow.Session - [e2/de6f6c] Submitted process > NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S21_longReads)
+Nov-02 17:11:35.424 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 34; name: NFCORE_DETAXIZER:FASTQC (CAPES_S7_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/0a/13afb1e52e6d1fd0432fc4084c6d45]
+Nov-02 17:11:35.948 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 56; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S7_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/f6/6f420eefd0588b2e0aaf2545d69938]
+Nov-02 17:11:36.953 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:11:36.953 [Task submitter] INFO  nextflow.Session - [2f/c3df0b] Submitted process > NFCORE_DETAXIZER:MERGE_IDS (CAPES_S7_longReads)
+Nov-02 17:11:37.340 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 58; name: NFCORE_DETAXIZER:MERGE_IDS (CAPES_S7_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/2f/c3df0b0bbd37657cd7c9fa1414570e]
+Nov-02 17:11:38.345 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:11:38.345 [Task submitter] INFO  nextflow.Session - [b3/49921c] Submitted process > NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION (CAPES_S7_longReads)
+Nov-02 17:11:38.349 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:11:38.350 [Task submitter] INFO  nextflow.Session - [b0/af4055] Submitted process > NFCORE_DETAXIZER:FILTER (CAPES_S7_longReads)
+Nov-02 17:11:39.022 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 55; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S11); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/9b/26a6c2940cb83b95eb49e61b2f26f6]
+Nov-02 17:11:39.025 [TaskFinalizer-4] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-02 17:11:39.026 [TaskFinalizer-4] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-02 17:11:39.613 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 59; name: NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION (CAPES_S7_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/b3/49921c651874de567f6f9dfb2417cf]
+Nov-02 17:12:25.733 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 38; name: NFCORE_DETAXIZER:FASTQC (CAPES_S21); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/88/4366d4b891a95071890c3c6428480d]
+Nov-02 17:12:25.737 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:12:25.738 [Task submitter] INFO  nextflow.Session - [43/1c7be8] Submitted process > NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S21)
+Nov-02 17:12:28.147 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 47; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S7); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/9f/28c5f43238f766f3bfa06d3cbc04e4]
+Nov-02 17:12:28.151 [Actor Thread 63] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=CAPES_S7 size=2
+Nov-02 17:12:28.161 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:12:28.161 [Task submitter] INFO  nextflow.Session - [ba/09c59f] Submitted process > NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S7)
+Nov-02 17:12:28.187 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:12:28.187 [Task submitter] INFO  nextflow.Session - [79/dd32ec] Submitted process > NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S7)
+Nov-02 17:12:30.437 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 61; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S7); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/79/dd32ecd7819e4a405d572645d16abf]
+Nov-02 17:12:30.448 [TaskFinalizer-8] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-02 17:12:30.449 [TaskFinalizer-8] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-02 17:13:24.464 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 57; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S21_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/e2/de6f6c2204ea8dd520e9a4c5697031]
+Nov-02 17:13:24.468 [Actor Thread 51] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=CAPES_S21 size=2
+Nov-02 17:13:24.478 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:13:24.479 [Task submitter] INFO  nextflow.Session - [77/e78231] Submitted process > NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S21_longReads)
+Nov-02 17:13:24.501 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:13:24.502 [Task submitter] INFO  nextflow.Session - [22/cc9e74] Submitted process > NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S21_longReads)
+Nov-02 17:13:36.731 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 5 -- submitted tasks are shown below
+~> TaskHandler[id: 60; name: NFCORE_DETAXIZER:FILTER (CAPES_S7_longReads); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/b0/af4055ed4866cd262715333cf2599c]
+~> TaskHandler[id: 36; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S21); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/43/1c7be879f5a105c90eece30e189433]
+~> TaskHandler[id: 62; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S7); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/ba/09c59fcb9ce8ec25248d2972291f33]
+~> TaskHandler[id: 64; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S21_longReads); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/77/e78231987a8c53e690f21beee2fdcd]
+~> TaskHandler[id: 63; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S21_longReads); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/22/cc9e74f1df1dcf56ed6eae98616add]
+Nov-02 17:13:36.736 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 62; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S7); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/ba/09c59fcb9ce8ec25248d2972291f33]
+Nov-02 17:13:36.754 [TaskFinalizer-10] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-02 17:13:36.754 [TaskFinalizer-10] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-02 17:13:56.707 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 64; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S21_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/77/e78231987a8c53e690f21beee2fdcd]
+Nov-02 17:13:56.718 [TaskFinalizer-1] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-02 17:13:56.718 [TaskFinalizer-1] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-02 17:15:15.594 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 63; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S21_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/22/cc9e74f1df1dcf56ed6eae98616add]
+Nov-02 17:15:15.615 [TaskFinalizer-2] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-02 17:15:15.616 [TaskFinalizer-2] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-02 17:15:27.527 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 36; name: NFCORE_DETAXIZER:BBMAP_BBDUK (CAPES_S21); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/43/1c7be879f5a105c90eece30e189433]
+Nov-02 17:15:27.556 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:15:27.556 [Task submitter] INFO  nextflow.Session - [25/0a378d] Submitted process > NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S21)
+Nov-02 17:15:28.374 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 65; name: NFCORE_DETAXIZER:ISOLATE_BBDUK_IDS (CAPES_S21); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/25/0a378d91a2163d85f430841c3f66e5]
+Nov-02 17:15:28.392 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:15:28.392 [Task submitter] INFO  nextflow.Session - [1a/6f8439] Submitted process > NFCORE_DETAXIZER:MERGE_IDS (CAPES_S21)
+Nov-02 17:15:28.683 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 66; name: NFCORE_DETAXIZER:MERGE_IDS (CAPES_S21); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/1a/6f8439217225d8d2ec6a4846fbb37f]
+Nov-02 17:15:28.692 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:15:28.692 [Task submitter] INFO  nextflow.Session - [4c/376f89] Submitted process > NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION (CAPES_S21)
+Nov-02 17:15:28.706 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:15:28.707 [Task submitter] INFO  nextflow.Session - [de/190a00] Submitted process > NFCORE_DETAXIZER:FILTER (CAPES_S21)
+Nov-02 17:15:29.885 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 67; name: NFCORE_DETAXIZER:SUMMARY_CLASSIFICATION (CAPES_S21); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/4c/376f89cade4b43eb9d3c4cefce98a8]
+Nov-02 17:15:29.913 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:15:29.914 [Task submitter] INFO  nextflow.Session - [56/8b99ab] Submitted process > NFCORE_DETAXIZER:SUMMARIZER (summary_of_classification)
+Nov-02 17:15:31.052 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 69; name: NFCORE_DETAXIZER:SUMMARIZER (summary_of_classification); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/56/8b99ab5d547d226c69b519e3385fe6]
+Nov-02 17:15:31.087 [Actor Thread 61] DEBUG nextflow.sort.BigSort - Sort completed -- entries: 15; slices: 1; internal sort time: 0.009 s; external sort time: 0.003 s; total time: 0.012 s
+Nov-02 17:15:31.093 [Actor Thread 61] DEBUG nextflow.file.FileCollector - Saved collect-files list to: /home/bbgjc01/measurements/work/collect-file/7949b3090bd3550d342fe910161fa355
+Nov-02 17:15:31.101 [Actor Thread 61] DEBUG nextflow.file.FileCollector - Deleting file collector temp dir: /tmp/nxf-13011193117085408408
+Nov-02 17:15:31.106 [Actor Thread 61] DEBUG nextflow.container.SingularityCache - Apptainer found local store for image=docker://community.wave.seqera.io/library/multiqc:1.32--d58f60e4deb769bf; path=/home-link/bbgjc01/.nextflow/apptainer_cache/community.wave.seqera.io-library-multiqc-1.32--d58f60e4deb769bf.img
+Nov-02 17:15:31.109 [Actor Thread 57] DEBUG nextflow.util.HashBuilder - Hash asset file sha-256: /home-link/bbgjc01/.nextflow/assets/nf-core/detaxizer/assets/multiqc_config.yml
+Nov-02 17:15:31.122 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:15:31.122 [Task submitter] INFO  nextflow.Session - [8d/d166c3] Submitted process > NFCORE_DETAXIZER:MULTIQC
+Nov-02 17:15:32.606 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 60; name: NFCORE_DETAXIZER:FILTER (CAPES_S7_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/b0/af4055ed4866cd262715333cf2599c]
+Nov-02 17:15:32.619 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:15:32.619 [Task submitter] INFO  nextflow.Session - [9d/def9df] Submitted process > NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S7_longReads)
+Nov-02 17:15:42.358 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 70; name: NFCORE_DETAXIZER:MULTIQC; status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/8d/d166c34b0043bc69dea61ceb4dc4f9]
+Nov-02 17:17:02.684 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 68; name: NFCORE_DETAXIZER:FILTER (CAPES_S21); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/de/190a00a2a358fc87b38a86b8debd4f]
+Nov-02 17:17:02.699 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:17:02.700 [Task submitter] INFO  nextflow.Session - [47/78084e] Submitted process > NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S21)
+Nov-02 17:17:39.942 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 71; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S7_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/9d/def9dfd9517393eadd6424c39de173]
+Nov-02 17:17:39.944 [Actor Thread 51] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=CAPES_S7 size=2
+Nov-02 17:17:39.956 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:17:39.956 [Task submitter] INFO  nextflow.Session - [74/b76b60] Submitted process > NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S7_longReads)
+Nov-02 17:17:39.971 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:17:39.971 [Task submitter] INFO  nextflow.Session - [1d/a25684] Submitted process > NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S7_longReads)
+Nov-02 17:18:01.381 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 73; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S7_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/74/b76b60f93d45ba3d7269b259696fdc]
+Nov-02 17:18:01.390 [TaskFinalizer-2] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-02 17:18:01.390 [TaskFinalizer-2] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-02 17:18:36.817 [Task monitor] DEBUG n.processor.TaskPollingMonitor - !! executor local > tasks to be completed: 2 -- submitted tasks are shown below
+~> TaskHandler[id: 72; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S21); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/47/78084efae1935eecc91b1050085556]
+~> TaskHandler[id: 74; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S7_longReads); status: RUNNING; exit: -; error: -; workDir: /home/bbgjc01/measurements/work/1d/a25684cba1efc8e83ff92e7f16ad41]
+Nov-02 17:19:34.222 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 74; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S7_longReads); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/1d/a25684cba1efc8e83ff92e7f16ad41]
+Nov-02 17:19:34.226 [TaskFinalizer-3] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-02 17:19:34.226 [TaskFinalizer-3] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-02 17:20:31.432 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 72; name: NFCORE_DETAXIZER:RENAME_FASTQ_HEADERS_AFTER (CAPES_S21); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/47/78084efae1935eecc91b1050085556]
+Nov-02 17:20:31.442 [Actor Thread 65] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=CAPES_S21 size=2
+Nov-02 17:20:31.455 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:20:31.455 [Task submitter] INFO  nextflow.Session - [a0/f0b4b9] Submitted process > NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S21)
+Nov-02 17:20:31.459 [Actor Thread 52] DEBUG nextflow.file.FileCollector - Deleting file collector temp dir: /tmp/nxf-4819665952321359920
+Nov-02 17:20:31.460 [Actor Thread 64] DEBUG nextflow.file.FileCollector - Deleting file collector temp dir: /tmp/nxf-14894212989636926640
+Nov-02 17:20:31.470 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-02 17:20:31.470 [Task submitter] INFO  nextflow.Session - [81/3ffbaf] Submitted process > NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S21)
+Nov-02 17:20:33.625 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 76; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED (CAPES_S21); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/a0/f0b4b9364046f274e059d2286da3b5]
+Nov-02 17:20:33.628 [TaskFinalizer-5] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-02 17:20:33.628 [TaskFinalizer-5] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_REMOVED > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-02 17:21:51.530 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 75; name: NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED (CAPES_S21); status: COMPLETED; exit: 0; error: -; workDir: /home/bbgjc01/measurements/work/81/3ffbaf585eb3441d9f79f14fda461a]
+Nov-02 17:21:51.533 [TaskFinalizer-6] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED > Skipping output binding because one or more optional files are missing: fileoutparam<0:1>
+Nov-02 17:21:51.534 [TaskFinalizer-6] DEBUG nextflow.processor.TaskProcessor - Process NFCORE_DETAXIZER:KRAKEN2_POST_CLASSIFICATION_FILTERED > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Nov-02 17:21:51.542 [main] DEBUG nextflow.Session - Session await > all processes finished
+Nov-02 17:21:51.630 [Task monitor] DEBUG n.processor.TaskPollingMonitor - <<< barrier arrives (monitor: local) - terminating tasks monitor poll loop
+Nov-02 17:21:51.631 [main] DEBUG nextflow.Session - Session await > all barriers passed
+Nov-02 17:21:51.647 [main] DEBUG nextflow.util.ThreadPoolManager - Thread pool 'TaskFinalizer' shutdown completed (hard=false)
+Nov-02 17:21:52.883 [main] DEBUG nextflow.util.ThreadPoolManager - Thread pool 'PublishDir' shutdown completed (hard=false)
+Nov-02 17:21:52.911 [main] INFO  nextflow.Nextflow - -[0;35m[nf-core/detaxizer][0;32m Pipeline completed successfully[0m-
+Nov-02 17:21:52.961 [main] DEBUG n.trace.WorkflowStatsObserver - Workflow completed > WorkflowStats[succeededCount=76; failedCount=0; ignoredCount=0; cachedCount=0; pendingCount=0; submittedCount=0; runningCount=0; retriesCount=0; abortedCount=0; succeedDuration=16h 48m 45s; failedDuration=0ms; cachedDuration=0ms;loadCpus=0; loadMemory=0; peakRunning=8; peakCpus=60; peakMemory=125 GB; ]
+Nov-02 17:21:53.128 [main] DEBUG nextflow.trace.ReportObserver - Workflow completed -- rendering execution report
+Nov-02 17:21:53.564 [main] DEBUG nextflow.trace.TimelineObserver - Workflow completed -- rendering execution timeline
+Nov-02 17:21:53.636 [main] DEBUG nextflow.trace.TraceFileObserver - Workflow completed -- saving trace file
+Nov-02 17:21:53.638 [main] DEBUG n.co2footprint.CO2FootprintObserver - Workflow completed -- rendering & saving files
+Nov-02 17:21:54.382 [main] INFO  n.co2footprint.CO2FootprintObserver - 🌱 The workflow run used 42.19 Wh of electricity, resulting in the release of 20.76 g of CO₂ equivalents into the atmosphere.
+Nov-02 17:21:54.386 [main] DEBUG nextflow.cache.CacheDB - Closing CacheDB done
+Nov-02 17:21:54.408 [main] INFO  org.pf4j.AbstractPluginManager - Stop plugin 'nf-amazon@3.12.0'
+Nov-02 17:21:54.408 [main] DEBUG nextflow.plugin.BasePlugin - Plugin stopped nf-amazon
+Nov-02 17:21:54.408 [main] INFO  org.pf4j.AbstractPluginManager - Stop plugin 'nf-schema@2.8.0'
+Nov-02 17:21:54.408 [main] DEBUG nextflow.plugin.BasePlugin - Plugin stopped nf-schema
+Nov-02 17:21:54.409 [main] INFO  org.pf4j.AbstractPluginManager - Stop plugin 'nf-co2footprint@1.4.1'
+Nov-02 17:21:55.506 [main] DEBUG nextflow.plugin.BasePlugin - Plugin stopped nf-co2footprint
+Nov-02 17:21:55.514 [main] DEBUG nextflow.util.ThreadPoolManager - Thread pool 'FileTransfer' shutdown completed (hard=false)
+Nov-02 17:21:55.515 [main] DEBUG nextflow.util.ThreadPoolManager - Thread pool 'S3TransferManager' shutdown completed (hard=false)
+Nov-02 17:21:55.515 [main] DEBUG nextflow.script.ScriptRunner - > Execution complete -- Goodbye

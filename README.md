@@ -50,9 +50,8 @@ The following measurement versions are retained in
 - `out/figures/resource_utilization/` holds per-run CPU/memory utilization
   plots, made with `scripts/evaluation/resource_stats.py`.
 
-**Known problems in the `4.9` data** (wattmeter gaps on Firefly, two Ramses
-runs with a truncated wattmeter recording, `realtime = 0` tasks in the traces,
-shared meter in parallel runs, and others) are listed in
+**Known problems in the `4.9` data** (wattmeter gaps on Firefly, shared meter
+in parallel runs, and others; runs with bad data were rerun) are listed in
 [out/measurements/KNOWN_ISSUES.md](out/measurements/KNOWN_ISSUES.md). Read it
 before using these runs for energy values.
 
