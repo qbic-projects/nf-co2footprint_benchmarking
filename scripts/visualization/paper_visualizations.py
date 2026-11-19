@@ -2763,14 +2763,14 @@ def _draw_energy_components_panel(ax, acc, trace_df, machine, pipeline_order):
             (
                 "RAPL pkg",
                 [
-                    _patch(rapl, a(1.00), "  active"),
+                    _patch(rapl, a(1.00), "  workflow"),
                     _patch(rapl, a(0.30), "  idle (pkg_prop)"),
                 ],
             ),
             (
                 "RAPL ram",
                 [
-                    _patch(rapl, a(1.00), "  active", hatch="////"),
+                    _patch(rapl, a(1.00), "  workflow", hatch="////"),
                     _patch(rapl, a(0.30), "  idle (ram_prop)", hatch="////"),
                 ],
             ),
@@ -3396,7 +3396,7 @@ def plot_parallel_energy_breakdown(
     plugin_header = "nf-co2footprint\n(linear fit)"
     handles = [
         _legend_header("RAPL pkg"),
-        _patch(METHOD_COLOR["RAPL"], a(1.00), "  active"),
+        _patch(METHOD_COLOR["RAPL"], a(1.00), "  workflow"),
         _patch(METHOD_COLOR["RAPL"], a(0.30), "  idle (pkg_prop)"),
         _legend_header(plugin_header),
         _patch(_ORANGE, a(1.00), "  dynamic"),
@@ -3574,7 +3574,7 @@ def plot_idle_attribution_comparison(
     blocks = [
         (
             "Energy (a)",
-            [_patch("0.45", 0.95, "  active / dynamic"), _patch("0.45", 0.3, "  idle")],
+            [_patch("0.45", 0.95, "  workflow / dynamic"), _patch("0.45", 0.3, "  idle")],
             0.07,
         ),
         (
