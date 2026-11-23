@@ -1216,7 +1216,7 @@ def summarize_run_summary_tables(
         background_path, summarize_rapl, is_background_rapl_file, "_cores"
     )
 
-    background_rapl_ram_W = determine_baseline(
+    background_rapl_mem_W = determine_baseline(
         background_path, summarize_rapl, is_background_rapl_file, "_memory"
     )
 
@@ -1303,7 +1303,7 @@ def summarize_run_summary_tables(
                 pipeline=pipeline,
                 background_W=background_rapl_W,
                 background_cores_W=background_rapl_cores_W,
-                background_ram_W=background_rapl_ram_W,
+                background_ram_W=background_rapl_mem_W,
             ),
         }
 

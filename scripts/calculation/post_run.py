@@ -188,7 +188,7 @@ def fit_cpu_power_model(
     If proportional_idle is True, the idle (load=0) power is redistributed
     proportionally to coreUsage before fitting: y_prop = y - y_idle + y_idle * coreUsage.
     This matches the proportional-idle-attribution spline used elsewhere for RAPL/
-    turbostress comparisons (see plot_power_model_curves), and is appropriate for a
+    turbostress comparisons (see plot_cpu_power_fits), and is appropriate for a
     model meant to attribute power fairly to workflows sharing a cluster node, rather
     than assuming (as Ichnos+ does) that a job owns the whole machine's idle draw.
 
