@@ -563,7 +563,7 @@ def load_memory_error_data(specs=ALL_RUNS_TDP_SPECS):
 # ── 2. Overhead ───────────────────────────────────────────────────────────────
 
 
-def build_plugin_overhead_table(machine="ramses", version="4.1"):
+def build_plugin_overhead_table(machine="ramses", version="4.9"):
     """Mean runtime and total energy with vs. without the plugin enabled
     (`standard` vs. `without-plugin` runs), as % change."""
 
