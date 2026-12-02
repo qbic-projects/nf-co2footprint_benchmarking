@@ -76,18 +76,27 @@ def _extract_events(data: dict[str, Any], powerdraw_memory: float | None = None)
         # local wall-clock hours without an offset; the offset is the one of
         # the run's machine, read off the session start (UTC value vs. local
         # "readable" time) instead of being hard-coded.
-        shift = _local_utc_offset(data)
-        raw_ci_records = sorted(
-            [
-                (
-                    _parse_iso(time + ":00.000Z", shift)
-                    if isinstance(time, str)
-                    else time,
-                    ci,
-                )
-                for time, ci in _find(data, "carbon_intensity_records").items()
-            ]
-        )
+        raw_records = _find(data, "carbon_intensity_records")
+        if "itemListElement" in raw_records:
+            # Newer plugin versions (RO-Crate ItemList of observations) store
+            # UTC timestamps ("...Z") directly.
+            raw_ci_records = sorted(
+                (_parse_iso(item["item"]["observationDate"]), item["item"]["value"])
+                for item in raw_records["itemListElement"]
+            )
+        else:
+            shift = _local_utc_offset(data)
+            raw_ci_records = sorted(
+                [
+                    (
+                        _parse_iso(time + ":00.000Z", shift)
+                        if isinstance(time, str)
+                        else time,
+                        ci,
+                    )
+                    for time, ci in raw_records.items()
+                ]
+            )
         prev_ci = raw_ci_records[0][1]
         for time, ci in raw_ci_records:
             ci_records["time"].append(time)

@@ -14,14 +14,12 @@ memory_concurrent / total memory) to the baseline-subtracted measurement.
 """
 
 import json
-import re
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from scripts.visualization.paper_visualizations import _load_ts_points
 
 # ── Configuration ─────────────────────────────────────────────────────────────
 
@@ -33,8 +31,8 @@ ICHNOS_NODE_CONFIG = Path("assets") / "node_config_ichnos.json"
 
 # Default run set used by every table except the all-runs table.
 RUNS = {
-    "ramses": ("4.1", ["standard", "heavy"]),
-    "firefly": ("4.2", ["standard"]),
+    "ramses": ("4.9", ["standard"]),
+    "firefly": ("4.9", ["standard"]),
 }
 
 PIPELINE_ORDER = ["demo", "detaxizer", "taxprofiler", "rnaseq"]
@@ -44,36 +42,32 @@ MACHINE_MEMORY_GB = {"ramses": 128, "firefly": 128}
 TDP_FILE = "summary_plugin_post_run_runs.tsv"
 LINEAR_FILE = "summary_plugin_post_run_linear_fit_runs.tsv"
 ICHNOS_LINEAR_FILE = "summary_ichnos_linear_runs.tsv"
-ICHNOS_MINMAX_FILE = "summary_ichnos_minmax_runs.tsv"
 
 # Plugin default memory power draw [W/GB] (post_run.py default).
 DEFAULT_MEM_DRAW = 0.3725
 
-# All runs shown in plot_cpu_usage_vs_error / panel (b) of
-# plot_estimation_accuracy_overview: (machine, version, run, TDP plugin
-# summary file, reader-facing run label). Firefly 4.3's live session already
-# reports default-model (TDP) energy directly, so it has no post-run file.
-# 4.3 repeats 4.1/4.2's configuration; Ramses 4.4 reruns rnaseq with reduced
-# per-task memory requests (same CPU requests).
+# All runs shown in panel (b) of plot_estimation_accuracy_overview: (machine, version, run, TDP plugin
+# summary file, reader-facing run label). All runs are version 4.9; "memory-
+# optimized" runs request the HTML report's recommended memory per process.
 ALL_RUNS_TDP_SPECS = [
-    ("ramses", "4.1", "standard", TDP_FILE, "single"),
-    ("ramses", "4.6", "parallel-2", TDP_FILE, "2× parallel"),
-    ("ramses", "4.6", "parallel-3", TDP_FILE, "3× parallel"),
-    ("ramses", "4.6", "parallel-4", TDP_FILE, "4× parallel"),
-    ("ramses", "4.1", "heavy", TDP_FILE, "single"),
-    ("ramses", "4.3", "heavy", TDP_FILE, "repeat"),
-    ("ramses", "4.4", "heavy", TDP_FILE, "reduced memory requests"),
-    ("firefly", "4.2", "standard", TDP_FILE, "single"),
-    ("firefly", "4.3", "standard", "summary_plugin_runs.tsv", "repeat"),
+    ("ramses", "4.9", "standard", TDP_FILE, "single"),
+    ("ramses", "4.9", "taxprofiler-memory-optimized", TDP_FILE, "memory-optimized"),
+    ("ramses", "4.9", "taxprofiler-memory-optimized-parallel-2", TDP_FILE, "2× parallel (memory-optimized)"),
+    ("ramses", "4.9", "taxprofiler-memory-optimized-parallel-3", TDP_FILE, "3× parallel (memory-optimized)"),
+    ("ramses", "4.9", "taxprofiler-memory-optimized-parallel-4", TDP_FILE, "4× parallel (memory-optimized)"),
+    ("ramses", "4.9", "detaxizer-memory-optimized", TDP_FILE, "memory-optimized"),
+    ("ramses", "4.9", "rnaseq-memory-optimized", TDP_FILE, "memory-optimized"),
+    ("ramses", "4.9", "rnaseq-memory-optimized-parallel-2", TDP_FILE, "2× parallel (memory-optimized)"),
+    ("firefly", "4.9", "standard", TDP_FILE, "single"),
 ]
 
-# Ramses taxprofiler with 1-4 concurrent instances: (run -> version). 4.6 has
-# no standard run of its own, so 4.1's standard run is the 1x baseline.
+# Ramses taxprofiler with 1-4 concurrent instances: (run -> version), all
+# memory-optimized; the single instance is the 1x baseline.
 PARALLEL_RUNS = {
-    "standard": "4.1",
-    "parallel-2": "4.6",
-    "parallel-3": "4.6",
-    "parallel-4": "4.6",
+    "taxprofiler-memory-optimized": "4.9",
+    "taxprofiler-memory-optimized-parallel-2": "4.9",
+    "taxprofiler-memory-optimized-parallel-3": "4.9",
+    "taxprofiler-memory-optimized-parallel-4": "4.9",
 }
 
 _KEYS = ["machine", "run", "pipeline", "replicate"]
@@ -221,8 +215,8 @@ def load_references(machine, version, run):
 def load_estimates(machine, version, run, filename):
     """Per-replicate energy estimates from one summary file (plugin or
     Ichnos+), joined with that run's references and errors against them:
-    CPU vs. RAPL-pkg-prop and RAPL-pkg-total, total vs. WM-prop, memory vs.
-    RAPL-ram-prop."""
+    CPU vs. RAPL-cpu-prop and RAPL-cpu-total, total vs. WM-prop, memory vs.
+    RAPL-mem-prop."""
     est = read_summary(machine, version, run, filename)
     if est.empty:
         return pd.DataFrame()
@@ -256,7 +250,7 @@ def load_default_runs(filename):
 def add_machine_specific_memory(estimates):
     """Add the memory estimate with a machine-specific W/GB constant (Ichnos's
     per-machine calibration, assets/node_config_ichnos.json) instead of the
-    plugin default, and its error vs. RAPL-ram-prop. Both models scale
+    plugin default, and its error vs. RAPL-mem-prop. Both models scale
     linearly with GB x runtime, so this is the default estimate rescaled by
     the ratio of constants."""
     node_cfg = json.loads(ICHNOS_NODE_CONFIG.read_text())
@@ -271,47 +265,6 @@ def add_machine_specific_memory(estimates):
         d["memory_machine_const[Wh]"], d["rapl_mem_prop[Wh]"]
     )
     return d
-
-
-def ichnos_fit(machine, kind):
-    """(W per core, idle W) of Ichnos's CPU power model fitted to the raw
-    turbostress curve: "linear" = least-squares line, "minmax" = line through
-    the idle and full-load points."""
-    threads = MACHINE_CORES[machine]
-    _, ts_avg = _load_ts_points(machine, threads, TS_DIR)
-    xs = ts_avg["n_cores"].values.astype(float)
-    ys = ts_avg["total_power_mean"].values.astype(float)
-    if kind == "linear":
-        slope, intercept = np.polyfit(xs / threads, ys, 1)
-        return slope / threads, intercept
-    min_watts = float(ys[xs == 0][0]) if 0 in xs else float(ys.min())
-    max_watts = float(ys[xs == threads][0]) if threads in xs else float(ys.max())
-    return (max_watts - min_watts) / threads, min_watts
-
-
-def load_ichnos_alloc_idle(kind):
-    """Ichnos-slope CPU estimate with idle attributed by allocated cores, for
-    every run in RUNS: dynamic = Ichnos slope x measured CPU usage time,
-    idle = Ichnos idle power per core x allocated core time (instead of
-    Ichnos's full idle over the active time). Error vs. RAPL-pkg-prop."""
-    frames = []
-    for machine, (version, runs) in RUNS.items():
-        watts_per_core, idle_watts = ichnos_fit(machine, kind)
-        idle_per_core = idle_watts / MACHINE_CORES[machine]
-        for run in runs:
-            t = read_summary(machine, version, run, "summary_execution_trace_runs.tsv")
-            t["energy_consumption CPU[Wh]"] = (
-                watts_per_core * t["cpu_usage_time[CPUh]"]
-                + idle_per_core * t["cpu_time[CPUh]"]
-            )
-            d = t[_KEYS + ["energy_consumption CPU[Wh]"]].merge(
-                load_references(machine, version, run), on=_KEYS, how="left"
-            )
-            d["err_rapl_prop[%]"] = _pct_err(
-                d["energy_consumption CPU[Wh]"], d["rapl_prop[Wh]"]
-            )
-            frames.append(d)
-    return pd.concat(frames, ignore_index=True)
 
 
 # ── 1.1 Accuracy under default configuration ─────────────────────────────────
@@ -345,13 +298,13 @@ def build_all_runs_tdp_table(specs=ALL_RUNS_TDP_SPECS):
                     "Energy [Wh]": fmt_mean_sd(p["energy_consumption[Wh]"]),
                     "CPU [Wh]": fmt_mean_sd(p["energy_consumption CPU[Wh]"]),
                     "Mem. [Wh]": fmt_mean_sd(p["energy_consumption memory[Wh]"]),
-                    "RAPL-pkg-prop [Wh]": fmt_mean_sd(p["rapl_prop[Wh]"]),
+                    "RAPL-cpu-prop [Wh]": fmt_mean_sd(p["rapl_prop[Wh]"]),
                     "WM-prop [Wh]": fmt_mean_sd(p["wm_prop[Wh]"]),
-                    "CPU err. vs. RAPL-pkg-prop [%]": fmt_mean_sd(
+                    "CPU err. vs. RAPL-cpu-prop [%]": fmt_mean_sd(
                         p["err_rapl_prop[%]"]
                     ),
                     "Tot. err. vs. WM-prop [%]": fmt_mean_sd(p["err_wm_prop[%]"]),
-                    "Mem. err. vs. RAPL-ram-prop [%]": fmt_mean_sd(
+                    "Mem. err. vs. RAPL-mem-prop [%]": fmt_mean_sd(
                         p["err_rapl_mem_prop[%]"]
                     ),
                 }
@@ -366,73 +319,46 @@ def build_all_runs_tdp_table(specs=ALL_RUNS_TDP_SPECS):
     )
 
 
-# ── Error summaries per (machine, pipeline) ───────────────────────────────────
-
-
-def error_column(estimates, err_col, label):
-    """Table column with "mean ± sd" of `err_col` per (machine, pipeline)."""
-    g = (
-        estimates.groupby(["machine", "pipeline"])[err_col]
-        .apply(fmt_mean_sd)
-        .rename(label)
-        .reset_index()
-        .rename(columns={"machine": "Machine", "pipeline": "Pipeline"})
-    )
-    return g
-
-
-def merge_columns(*columns):
-    """Outer-join error_column tables on (Machine, Pipeline)."""
-    out = columns[0]
-    for c in columns[1:]:
-        out = out.merge(c, on=["Machine", "Pipeline"], how="outer")
-    return sort_pipelines(out.fillna("-"))
-
-
 # ── 1.2 Machine-specific calibration and comparison to Ichnos+ ───────────────
 
 CALIBRATION_COLUMNS = {
-    "cpu_tdp": "CPU: TDP (default) vs. RAPL-pkg-prop [%]",
-    "cpu_linear": "CPU: linear fit (calibrated) vs. RAPL-pkg-prop [%]",
-    "cpu_ichnos": "CPU: Ichnos+ (linear) vs. RAPL-pkg-total [%]",
-    "mem_default": "Mem: default constant vs. RAPL-ram-prop [%]",
-    "mem_machine": "Mem: machine-specific constant vs. RAPL-ram-prop [%]",
+    "cpu_tdp": "CPU: TDP (default) vs. RAPL-cpu-prop [%]",
+    "cpu_linear": "CPU: linear fit (calibrated) vs. RAPL-cpu-prop [%]",
+    "cpu_ichnos": "CPU: Ichnos+ (linear) vs. RAPL-cpu-total [%]",
+    "mem_default": "Mem: default constant vs. RAPL-mem-prop [%]",
+    "mem_machine": "Mem: machine-specific constant vs. RAPL-mem-prop [%]",
 }
 
 
-def build_calibration_ichnos_table(specs=ALL_RUNS_TDP_SPECS):
-    """Errors (mean ± SD over the repeats) per machine, pipeline and run for
-    every run in `specs` (same runs as plot_calibration_figure): the default
-    and machine-specific calibrated estimates (CPU: TDP vs. linear fit, both
-    vs. RAPL-pkg-prop; memory: default vs. machine-specific constant, both
-    vs. RAPL-ram-prop) next to Ichnos+'s linear fit (vs. RAPL-pkg-total).
-    Ichnos+ assumes exclusive use of the machine, so it is left out ("-")
-    for the parallel runs.
-
-    Each machine ends with two Macro-MAPE rows: "single runs" (the values
-    quoted in the text) and "all runs" (all repeats of a pipeline pooled
-    across run types, as in plot_calibration_figure; for Ichnos+ single and
-    repeat runs only)."""
-    rows, frames = [], {key: [] for key in CALIBRATION_COLUMNS}
+def _build_calibration_table(keys, specs, all_runs_mape):
+    """Errors (mean ± SD over the replicates) per machine, pipeline and run
+    for every run in `specs`, restricted to the columns `keys` of
+    CALIBRATION_COLUMNS. Each machine ends with a Macro-MAPE row for the
+    single runs (quoted in the text) and, with `all_runs_mape`, one for all
+    runs (replicates of a pipeline pooled across run types, as in
+    plot_calibration_figure)."""
+    columns = {key: CALIBRATION_COLUMNS[key] for key in keys}
+    rows, frames = [], {key: [] for key in columns}
     for order, (machine, version, run, filename, label) in enumerate(specs):
         tdp = load_estimates(machine, version, run, filename)
         if tdp.empty:
             print(f"Skipping missing: {machine}/{version}/{run}/{filename}")
             continue
         tdp = add_machine_specific_memory(tdp)
-        linear = load_estimates(machine, version, run, LINEAR_FILE)
-        ichnos = (
-            pd.DataFrame()
-            if run.startswith("parallel")
-            else load_estimates(machine, version, run, ICHNOS_LINEAR_FILE)
-        )
         sources = {
             "cpu_tdp": (tdp, "err_rapl_prop[%]"),
-            "cpu_linear": (linear, "err_rapl_prop[%]"),
-            "cpu_ichnos": (ichnos, "err_rapl_total[%]"),
+            "cpu_linear": (
+                load_estimates(machine, version, run, LINEAR_FILE),
+                "err_rapl_prop[%]",
+            ),
+            "cpu_ichnos": (
+                load_estimates(machine, version, run, ICHNOS_LINEAR_FILE),
+                "err_rapl_total[%]",
+            ),
             "mem_default": (tdp, "err_rapl_mem_prop[%]"),
             "mem_machine": (tdp, "err_mem_machine_const[%]"),
         }
+        sources = {key: sources[key] for key in keys}
         for key, (frame, col) in sources.items():
             if not frame.empty:
                 frames[key].append(
@@ -451,7 +377,7 @@ def build_calibration_ichnos_table(specs=ALL_RUNS_TDP_SPECS):
                     if not frame.empty
                     else pd.Series(dtype=float)
                 )
-                row[CALIBRATION_COLUMNS[key]] = fmt_mean_sd(values)
+                row[columns[key]] = fmt_mean_sd(values)
             rows.append(row)
 
     table = pd.DataFrame(rows)
@@ -467,7 +393,7 @@ def build_calibration_ichnos_table(specs=ALL_RUNS_TDP_SPECS):
             "Pipeline": "Macro-MAPE",
             "Run": "single runs" if single_only else "all runs",
         }
-        for key, label in CALIBRATION_COLUMNS.items():
+        for key, label in columns.items():
             if not frames[key]:
                 out[label] = "-"
                 continue
@@ -483,95 +409,38 @@ def build_calibration_ichnos_table(specs=ALL_RUNS_TDP_SPECS):
     for machine, group in table.groupby("Machine", sort=True):
         out_rows.extend(group.to_dict("records"))
         out_rows.append(_macro(machine, single_only=True))
-        out_rows.append(_macro(machine, single_only=False))
+        if all_runs_mape:
+            out_rows.append(_macro(machine, single_only=False))
     out = pd.DataFrame(out_rows)
     out["Machine"] = out["Machine"].str.capitalize()
     return with_nf_core_prefix(out)
 
 
-def build_calibration_plot_data(tdp_mem, linear):
-    """Unformatted mean errors behind the CPU (TDP, linear fit) and memory
-    columns of build_calibration_ichnos_table, for
-    plot_calibration_comparison: (cpu, mem) tables."""
-
-    def _means(frame, err_col, label):
-        return (
-            frame.groupby(["machine", "pipeline"])[err_col]
-            .mean()
-            .rename(label)
-            .reset_index()
-            .rename(columns={"machine": "Machine", "pipeline": "Pipeline"})
-        )
-
-    cpu = sort_pipelines(
-        _means(tdp_mem, "err_rapl_prop[%]", "CPU: default (TDP) [%]").merge(
-            _means(linear, "err_rapl_prop[%]", "CPU: calibrated (linear fit) [%]"),
-            on=["Machine", "Pipeline"],
-            how="outer",
-        )
+def build_calibration_table(specs=ALL_RUNS_TDP_SPECS):
+    """Table S9, machine-specific calibration: CPU (TDP default vs. linear
+    fit, both vs. RAPL-cpu-prop) and memory (default vs. machine-specific
+    constant, both vs. RAPL-mem-prop; Firefly only, where RAPL reports
+    DRAM). One row per machine, pipeline and run type; Macro-MAPE rows for the
+    single runs and for all runs."""
+    return _build_calibration_table(
+        ["cpu_tdp", "cpu_linear", "mem_default", "mem_machine"],
+        specs,
+        all_runs_mape=True,
     )
-    mem = (
-        sort_pipelines(
-            _means(tdp_mem, "err_rapl_mem_prop[%]", "Mem: default constant [%]").merge(
-                _means(
-                    tdp_mem,
-                    "err_mem_machine_const[%]",
-                    "Mem: machine-specific constant [%]",
-                ),
-                on=["Machine", "Pipeline"],
-            )
-        )
-        .dropna()
-        .reset_index(drop=True)
+
+
+def build_ichnos_comparison_table(specs=ALL_RUNS_TDP_SPECS):
+    """Comparison to Ichnos+: nf-co2footprint's linear fit (vs. RAPL-cpu-prop)
+    next to Ichnos+'s linear fit (vs. RAPL-cpu-total, its single-user
+    assumption). One row per machine, pipeline and run type, including the
+    parallel runs, where applying Ichnos+ is a hypothetical use outside its
+    intended one. Macro-MAPE rows for the single runs only."""
+    return _build_calibration_table(
+        ["cpu_linear", "cpu_ichnos"], specs, all_runs_mape=False
     )
-    return cpu, mem
 
 
-# ── 1.3 Extended Ichnos+ comparison (CSV only) ──────────────────────────────
-
-
-def build_extended_ichnos_table(
-    linear, ichnos_linear, ichnos_minmax, alloc_linear, alloc_minmax
-):
-    """Linear-fit plugin and Ichnos+ (linear, min-max), plus the Ichnos-slope
-    estimates with allocation-scaled idle (load_ichnos_alloc_idle)."""
-    n = (
-        linear.groupby(["machine", "pipeline"])
-        .size()
-        .rename("n")
-        .reset_index()
-        .rename(columns={"machine": "Machine", "pipeline": "Pipeline"})
-    )
-    return with_nf_core_prefix(
-        merge_columns(
-            n,
-            error_column(
-                linear,
-                "err_rapl_prop[%]",
-                "Plugin (linear) CPU err. vs. RAPL-pkg-prop [%]",
-            ),
-            error_column(
-                ichnos_linear,
-                "err_rapl_total[%]",
-                "Ichnos+ (linear) CPU err. vs. RAPL-pkg-total [%]",
-            ),
-            error_column(
-                ichnos_minmax,
-                "err_rapl_total[%]",
-                "Ichnos+ (min-max) CPU err. vs. RAPL-pkg-total [%]",
-            ),
-            error_column(
-                alloc_linear,
-                "err_rapl_prop[%]",
-                "Ichnos+-slope, alloc-idle CPU err. vs. RAPL-pkg-prop [%]",
-            ),
-            error_column(
-                alloc_minmax,
-                "err_rapl_prop[%]",
-                "Ichnos+-minmax-slope, alloc-idle CPU err. vs. RAPL-pkg-prop [%]",
-            ),
-        )
-    )
+# ── MAPE summaries and data behind the figures ───────────────────────────────
 
 
 def mape_by_machine(estimates, err_col):
@@ -586,8 +455,8 @@ def mape_by_machine(estimates, err_col):
 
 
 def build_mape_summary(comparisons):
-    """MAPE of a baseline and a candidate model per machine and overall
-    (mean of the per-machine MAPEs). `comparisons`: list of
+    """MAPE of a baseline and a candidate model per machine (no average over
+    machines). `comparisons`: list of
     (comparison name, (baseline label, frame, err_col),
     (candidate label, frame, err_col)). Reduction = baseline - candidate."""
     rows = []
@@ -596,9 +465,6 @@ def build_mape_summary(comparisons):
         cand_mape = mape_by_machine(cand, cand_col)
         machines = base_mape.index.intersection(cand_mape.index)
         per_machine = [(m, base_mape[m], cand_mape[m]) for m in machines]
-        per_machine.append(
-            ("overall", base_mape[machines].mean(), cand_mape[machines].mean())
-        )
         for machine, b, c in per_machine:
             rows.append(
                 {
@@ -615,54 +481,9 @@ def build_mape_summary(comparisons):
     return pd.DataFrame(rows)
 
 
-def linear_cpu_model(machine):
-    """(W per core at full usage above idle, idle W per allocated core) of
-    the plugin's linear-fit CPU power model in the machine config
-    ("{coreUsage -> a*coreUsage + b}")."""
-    config = json.loads((BASE / machine / "machine_config.json").read_text())
-    slope, intercept = re.fullmatch(
-        r"\{coreUsage -> ([\d.]+)\*coreUsage \+ ([\d.]+)\}",
-        config["cpu_power_model_linear"],
-    ).groups()
-    return float(slope), float(intercept)
-
-
-def load_linear_breakdown(machine, version, run):
-    """Per-replicate dynamic/idle split of one run's linear-fit plugin CPU
-    estimate and of its RAPL-pkg-prop reference.
-
-    Plugin: per allocated core the model draws a x core usage + b, so its
-    energy is a x used core-hours (dynamic) + b x allocated core-hours
-    (idle). The dynamic part is computed from the trace; idle is the
-    reported estimate minus dynamic, so the total equals the plugin's
-    reported energy (the model-based split reproduces it to <1%).
-    RAPL: active = baseline-subtracted measurement, idle = the workflow's
-    allocated-cores share of the idle baseline (RAPL-pkg-prop)."""
-    slope, _ = linear_cpu_model(machine)
-    est = load_estimates(machine, version, run, LINEAR_FILE)
-    trace = read_summary(machine, version, run, "summary_execution_trace_runs.tsv")
-    d = est.merge(trace[_KEYS + ["cpu_usage_time[CPUh]"]], on=_KEYS)
-    d["plugin_dynamic[Wh]"] = slope * d["cpu_usage_time[CPUh]"]
-    d["plugin_idle[Wh]"] = d["energy_consumption CPU[Wh]"] - d["plugin_dynamic[Wh]"]
-    d["rapl_idle_prop[Wh]"] = d["rapl_prop[Wh]"] - d["rapl_workflow[Wh]"]
-    return d
-
-
-def load_linear_parallel_breakdown(
-    machine="ramses", pipeline="taxprofiler", runs=PARALLEL_RUNS
-):
-    """load_linear_breakdown for the parallel runs of one pipeline, with the
-    number of concurrent instances."""
-    frames = []
-    for n_instances, (run, version) in enumerate(runs.items(), start=1):
-        d = load_linear_breakdown(machine, version, run)
-        frames.append(d[d["pipeline"] == pipeline].assign(instances=n_instances))
-    return pd.concat(frames, ignore_index=True)
-
-
 def load_parallel_errors(machine="ramses", pipeline="taxprofiler", runs=PARALLEL_RUNS):
-    """Per-replicate CPU errors of the linear-fit plugin (vs. RAPL-pkg-prop)
-    and Ichnos+ (vs. RAPL-pkg-total) for 1..N concurrent instances, in long
+    """Per-replicate CPU errors of the linear-fit plugin (vs. RAPL-cpu-prop)
+    and Ichnos+ (vs. RAPL-cpu-total) for 1..N concurrent instances, in long
     format: instances, model ("Linear fit" / "Ichnos+"), err_pct."""
     frames = []
     for n_instances, (run, version) in enumerate(runs.items(), start=1):
@@ -686,7 +507,7 @@ def load_parallel_errors(machine="ramses", pipeline="taxprofiler", runs=PARALLEL
 
 def load_run_power(machine, run_label="single", specs=ALL_RUNS_TDP_SPECS):
     """Average power per run of `machine` whose spec label is `run_label`:
-    measured RAPL-pkg-prop and the linear-fit plugin estimate, each energy
+    measured RAPL-cpu-prop and the linear-fit plugin estimate, each energy
     divided by the RAPL measurement window and averaged over the repeats,
     with the run's CPU utilization and reserved share [%]."""
     rows = []
@@ -716,12 +537,12 @@ def load_run_power(machine, run_label="single", specs=ALL_RUNS_TDP_SPECS):
 
 
 def load_memory_error_data(specs=ALL_RUNS_TDP_SPECS):
-    """Per-replicate memory error vs. RAPL-ram-prop of the default and the
+    """Per-replicate memory error vs. RAPL-mem-prop of the default and the
     machine-specific memory constant, for every run in `specs` with a RAPL
     memory reference, in long format like load_cpu_usage_vs_error_data:
     model ("Default constant" / "Machine-specific constant"), requested
     memory [%] (mean requested concurrent memory / machine memory, the
-    scale behind RAPL-ram-prop) and err_pct."""
+    scale behind RAPL-mem-prop) and err_pct."""
     frames = []
     for machine, version, run, filename, _ in specs:
         d = load_estimates(machine, version, run, filename)
@@ -742,7 +563,7 @@ def load_memory_error_data(specs=ALL_RUNS_TDP_SPECS):
 # ── 2. Overhead ───────────────────────────────────────────────────────────────
 
 
-def build_plugin_overhead_table(machine="ramses", version="4.1"):
+def build_plugin_overhead_table(machine="ramses", version="4.9"):
     """Mean runtime and total energy with vs. without the plugin enabled
     (`standard` vs. `without-plugin` runs), as % change."""
 
@@ -762,7 +583,7 @@ def build_plugin_overhead_table(machine="ramses", version="4.1"):
         {
             "Pipeline": pipeline,
             "Runtime [%]": _change(wm_w, wm_wo, "runtime[s]", pipeline),
-            "RAPL-pkg-total [%]": _change(
+            "RAPL-cpu-total [%]": _change(
                 rapl_w, rapl_wo, "total_energy_consumption[Wh]", pipeline
             ),
             "WM-total [%]": _change(
@@ -777,17 +598,25 @@ def build_plugin_overhead_table(machine="ramses", version="4.1"):
 # ── 3. Model coverage ─────────────────────────────────────────────────────────
 
 
-def _load_ro_crate_session_energy(path):
+def _load_ro_crate_session_energy(path, tdp_per_core=None):
     """(total, total CPU, total memory, head, head CPU, head memory) energy
     [Wh] from a live RO-Crate co2footprint_data_*.json, whose `hasPart` list
     separates the Nextflow head job from the per-task energy. None if there
-    is no head-job entry."""
+    is no head-job entry.
+
+    With `tdp_per_core` [W], the CPU energy (and so the totals) is rescaled
+    from the power draw the live plugin used (`powerdraw_cpu` in the file;
+    for a CPU missing from its table, the plugin's generic fallback) to this
+    value, as the post-runs do. Memory energy is unchanged."""
     d = json.loads(Path(path).read_text())
+    scale = 1.0 if tdp_per_core is None else tdp_per_core / d["powerdraw_cpu"]["value"]
 
     def _components(entry):
+        total = entry["energy_consumption"]["value"]
+        cpu = entry["raw_energy_processor"]["value"]
         return (
-            entry["energy_consumption"]["value"],
-            entry["raw_energy_processor"]["value"],
+            total + cpu * (scale - 1),
+            cpu * scale,
             entry["raw_energy_memory"]["value"],
         )
 
@@ -804,41 +633,41 @@ def _load_ro_crate_session_energy(path):
     return _components(d) + _components(head)
 
 
-def build_head_overhead_table(machine="firefly", version="4.3", run="standard"):
+def build_head_overhead_table(machines=("ramses", "firefly"), version="4.9", run="standard"):
     """Share of session energy attributed to pipeline tasks (coverage) vs.
-    the Nextflow head job, from the live session files."""
+    the Nextflow head job, from the live session files of each machine. CPU energy is
+    rescaled to the machine's `tdp_per_core` (machine_config.json), the value
+    the post-run tables use; the Firefly CPU is not in the plugin's table, so
+    the live files used its 11.41 W fallback (~5% more CPU energy)."""
     rows = []
-    for pipeline_dir in sorted(
-        (BASE / machine / version / run / "pipelines").iterdir()
-    ):
-        if pipeline_dir.name == "demo" or not pipeline_dir.is_dir():
-            continue
-        parsed = [
-            r
-            for f in sorted(pipeline_dir.glob("co2footprint_data_*.json"))
-            if (r := _load_ro_crate_session_energy(f)) is not None
-        ]
-        if not parsed:
-            continue
-        total, total_cpu, total_mem, head, head_cpu, head_mem = (
-            np.array(x) for x in zip(*parsed)
-        )
+    for machine in machines:
+        tdp_per_core = json.loads(
+            (BASE / machine / "machine_config.json").read_text()
+        )["tdp_per_core"]
+        for pipeline_dir in sorted(
+            (BASE / machine / version / run / "pipelines").iterdir()
+        ):
+            if pipeline_dir.name == "demo" or not pipeline_dir.is_dir():
+                continue
+            parsed = [
+                r
+                for f in sorted(pipeline_dir.glob("co2footprint_data_*.json"))
+                if (r := _load_ro_crate_session_energy(f, tdp_per_core)) is not None
+            ]
+            if not parsed:
+                continue
+            total, _, _, head, _, _ = (np.array(x) for x in zip(*parsed))
 
-        def _coverage(head_part, total_part):
-            return fmt_mean_sd(100 * (total_part - head_part) / total_part)
+            def _coverage(head_part, total_part):
+                return fmt_mean_sd(100 * (total_part - head_part) / total_part)
 
-        rows.append(
-            {
-                "Pipeline": pipeline_dir.name,
-                "n": len(total),
-                "Session total [Wh]": fmt_mean_sd(total),
-                "Head job [Wh]": fmt_mean_sd(head),
-                "Tasks [Wh]": fmt_mean_sd(total - head),
-                "Coverage [%]": _coverage(head, total),
-                "Head job CPU [Wh]": fmt_mean_sd(head_cpu),
-                "Coverage CPU [%]": _coverage(head_cpu, total_cpu),
-                "Head job Mem [Wh]": fmt_mean_sd(head_mem),
-                "Coverage Mem [%]": _coverage(head_mem, total_mem),
-            }
-        )
+            rows.append(
+                {
+                    "Machine": machine.capitalize(),
+                    "Pipeline": pipeline_dir.name,
+                    "n": len(total),
+                    "Head job [Wh]": fmt_mean_sd(head),
+                    "Coverage [%]": _coverage(head, total),
+                }
+            )
     return with_nf_core_prefix(sort_pipelines(pd.DataFrame(rows)))

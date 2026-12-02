@@ -33,12 +33,6 @@ from scripts.visualization import paper_visualizations as pv
 
 VIS_NOTEBOOK = Path("notebooks") / "paper_visualizations.ipynb"
 TOL = 0.05  # percentage points / Wh; everything should match to rounding
-PARALLEL_VERSION = {
-    "standard": "4.1",
-    "parallel-2": "4.6",
-    "parallel-3": "4.6",
-    "parallel-4": "4.6",
-}
 
 
 @pytest.fixture(autouse=True)
@@ -57,7 +51,6 @@ def tables():
         "tdp": pt.add_machine_specific_memory(pt.load_default_runs(pt.TDP_FILE)),
         "linear": pt.load_default_runs(pt.LINEAR_FILE),
         "ichnos_linear": pt.load_default_runs(pt.ICHNOS_LINEAR_FILE),
-        "ichnos_minmax": pt.load_default_runs(pt.ICHNOS_MINMAX_FILE),
     }
 
 
@@ -66,19 +59,11 @@ def figure_data():
     """Figure-side inputs, loaded as in paper_visualizations.ipynb."""
 
     def _default(loader, **kwargs):
-        return pd.concat(
-            [
-                loader(
-                    version="4.2", machines=["firefly"], runs=["standard"], **kwargs
-                ),
-                loader(
-                    version="4.1",
-                    machines=["ramses"],
-                    runs=["standard", "heavy"],
-                    **kwargs,
-                ),
-            ],
-            ignore_index=True,
+        return loader(
+            version="4.9",
+            machines=["firefly", "ramses"],
+            runs=["standard"],
+            **kwargs,
         )
 
     return {
@@ -117,7 +102,7 @@ def test_cpu_usage_vs_error_runs_match_all_runs_table():
 
 
 def test_energy_components_match_tables(tables, figure_data):
-    """energy_components / panel (a) of estimation_accuracy_overview."""
+    """Panel (a) of estimation_accuracy_overview."""
     scaled = pv._scale_energy_components_proportional(
         figure_data["energy"], figure_data["trace"]
     )
@@ -143,7 +128,7 @@ def test_energy_components_match_tables(tables, figure_data):
 
 
 def test_cpu_usage_vs_error_matches_tables():
-    """plot_cpu_usage_vs_error / panel (b) of estimation_accuracy_overview."""
+    """Panel (b) of estimation_accuracy_overview."""
     data = pv.load_cpu_usage_vs_error_data([s[:4] for s in pt.ALL_RUNS_TDP_SPECS])
     for machine, version, run, filename, _ in pt.ALL_RUNS_TDP_SPECS:
         for model, file in [("TDP", filename), ("Linear fit", pt.LINEAR_FILE)]:
@@ -167,41 +152,14 @@ def test_cpu_usage_vs_error_matches_tables():
                 ), where
 
 
-@pytest.mark.parametrize("fit_method", ["linear", "minmax"])
-def test_idle_attribution_explainer_matches_tables(tables, figure_data, fit_method):
-    """Each dot vs. the table error with the same estimate and reference."""
-    fig = pv.plot_idle_attribution_explainer(
-        figure_data["model_acc"],
-        runs={"firefly": ["standard"], "ramses": ["standard", "heavy"]},
-        version={"firefly": "4.2", "ramses": "4.1"},
-        fit_method=fit_method,
-    )
-    ax = fig.axes[0]
-    labels = [t.get_text() for t in ax.get_yticklabels()]
-    ichnos = tables["ichnos_linear" if fit_method == "linear" else "ichnos_minmax"]
-    # Dots are drawn per row in convention order: Ichnos+, allocated cores, TDP.
-    expected = [
-        _mean(ichnos, "err_rapl_total[%]"),
-        _mean(tables["linear"], "err_rapl_prop[%]"),
-        _mean(tables["tdp"], "err_rapl_prop[%]"),
-    ]
-    dots = [c.get_offsets()[0] for c in ax.collections]
-    assert len(dots) == 3 * len(labels)
-    for i, (x, y) in enumerate(dots):
-        label = labels[round(y)]
-        machine, pipeline = label.split(" / ")
-        key = (machine.lower(), pipeline.removeprefix("nf-core/"))
-        assert x == pytest.approx(expected[i % 3][key], abs=TOL), (label, i % 3)
-
-
 def test_model_comparison_bars_match_tables(tables, figure_data):
-    """plot_model_comparison_bars (Ramses rnaseq)."""
+    """Panel (a) of plot_idle_attribution_comparison (Ramses rnaseq)."""
     row = pv._compute_single_run_model_data(
         "ramses",
         "rnaseq",
         figure_data["model_acc"],
-        ["standard", "heavy"],
-        "4.1",
+        ["standard"],
+        "4.9",
         pt.BASE,
         pt.TS_DIR,
         "linear",
@@ -226,51 +184,15 @@ def test_model_comparison_bars_match_tables(tables, figure_data):
         assert value == pytest.approx(_mean(frame, col)[key], abs=TOL), col
 
 
-def test_parallel_scaling_figure_matches_tables():
-    """plot_parallel_combined (TDP vs. RAPL-pkg-total and RAPL-pkg-prop)."""
-    runs = list(PARALLEL_VERSION)
-    energy = pd.concat(
-        [
-            load_all_energy_data(
-                version=v, machines=["ramses"], runs=[r], exclude_pipelines=["demo"]
-            )
-            for r, v in PARALLEL_VERSION.items()
-        ],
-        ignore_index=True,
-    )
-    energy = energy[energy["pipeline"] == "taxprofiler"]
-    fig = pv.plot_parallel_combined(
-        energy_df=energy, runs=runs, version=PARALLEL_VERSION
-    )
-    columns = {
-        "Plugin CPU vs. RAPL-pkg-total": "err_rapl_total[%]",
-        "Plugin CPU vs. RAPL-pkg-prop": "err_rapl_prop[%]",
-    }
-    lines = [l for l in fig.axes[0].get_lines() if l.get_label() in columns]
-    assert len(lines) == len(columns)
-    for line in lines:
-        for run, y in zip(runs, line.get_ydata()):
-            est = pt.load_estimates("ramses", PARALLEL_VERSION[run], run, pt.TDP_FILE)
-            est = est[est["pipeline"] == "taxprofiler"]
-            assert y == pytest.approx(est[columns[line.get_label()]].mean(), abs=TOL), (
-                line.get_label(),
-                run,
-            )
-
-
 # ── Saved outputs are up to date ──────────────────────────────────────────────
 
 
 def test_saved_table_csvs_are_up_to_date(tables):
-    """out/tables/csv matches what paper_tables.ipynb would write now
-    (including the calibration data read by plot_calibration_comparison)."""
-    tdp, linear = tables["tdp"], tables["linear"]
-    cpu, mem = pt.build_calibration_plot_data(tdp, linear)
+    """out/tables/csv matches what paper_tables.ipynb would write now."""
     fresh = {
         "all_runs_tdp": pt.build_all_runs_tdp_table(),
-        "calibration_ichnos": pt.build_calibration_ichnos_table(),
-        "calibration_cpu": cpu,
-        "calibration_mem": mem,
+        "calibration": pt.build_calibration_table(),
+        "ichnos_comparison": pt.build_ichnos_comparison_table(),
         "plugin_overhead": pt.build_plugin_overhead_table(),
         "plugin_coverage": pt.build_head_overhead_table(),
     }
@@ -302,7 +224,7 @@ def test_memory_errors_match_tables(tables):
     """Panel (b) of plot_calibration_figure: same per-replicate memory errors
     as the calibration table for the default runs."""
     mem = pt.load_memory_error_data()
-    default_runs = mem[mem["version"] == "4.2"]
+    default_runs = mem[mem["run"] == "standard"]
     tdp = tables["tdp"]
     for model, col in [
         ("Default constant", "err_rapl_mem_prop[%]"),
@@ -317,31 +239,6 @@ def test_memory_errors_match_tables(tables):
         pd.testing.assert_series_equal(
             fig_side, table_side, check_names=False, atol=TOL
         )
-
-
-def test_parallel_breakdown_totals_match_tables():
-    """plot_parallel_energy_breakdown: bar totals are the linear-fit plugin
-    estimate and RAPL-pkg-prop, and the model-based dynamic/idle split
-    reproduces the reported plugin energy to within 1%."""
-    data = pt.load_linear_parallel_breakdown()
-    _, intercept = pt.linear_cpu_model("ramses")
-    for n, (run, version) in enumerate(pt.PARALLEL_RUNS.items(), start=1):
-        d = data[data["instances"] == n]
-        est = pt.load_estimates("ramses", version, run, pt.LINEAR_FILE)
-        est = est[est["pipeline"] == "taxprofiler"]
-        plugin = d["plugin_dynamic[Wh]"] + d["plugin_idle[Wh]"]
-        rapl = d["rapl_workflow[Wh]"] + d["rapl_idle_prop[Wh]"]
-        assert plugin.mean() == pytest.approx(
-            est["energy_consumption CPU[Wh]"].mean(), abs=TOL
-        ), run
-        assert rapl.mean() == pytest.approx(est["rapl_prop[Wh]"].mean(), abs=TOL), run
-        trace = pt.read_summary(
-            "ramses", version, run, "summary_execution_trace_runs.tsv"
-        )
-        trace = trace[trace["pipeline"] == "taxprofiler"].set_index("replicate")
-        model_idle = intercept * trace.loc[d["replicate"], "cpu_time[CPUh]"].to_numpy()
-        model_total = d["plugin_dynamic[Wh]"].to_numpy() + model_idle
-        assert model_total == pytest.approx(plugin.to_numpy(), rel=0.01), run
 
 
 def test_parallel_errors_match_tables():
