@@ -34,7 +34,7 @@ runs:
     threads: 20
 
   - run_name: "parallel-4"
-  repetitions: 1
+    repetitions: 1
     pipeline_runs: [{"name": "taxprofiler", "revision": "1.2.6"}]
     parallel_runs: 4
     config_additions: "\nprocess.memory = '31.25G'"
