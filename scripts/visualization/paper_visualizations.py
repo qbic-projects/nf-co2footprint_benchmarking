@@ -144,7 +144,8 @@ def _save_fig(
     dpi: int = FIGURE_DPI,
     max_width_mm: float | None = None,
 ) -> None:
-    """Create save_dir if needed and write fig to {save_dir}/{filename}.pdf.
+    """Create save_dir if needed and write fig to {save_dir}/{filename}.pdf,
+    plus a PNG ({filename}.png, 300 dpi, unscaled) next to it for slides.
 
     max_width_mm: if given, uniformly scale the saved page down to this width
     (see _scale_pdf_to_width) -- only use on figures already verified to stay
@@ -154,6 +155,7 @@ def _save_fig(
     os.makedirs(save_dir, exist_ok=True)
     path = os.path.join(save_dir, f"{filename}.pdf")
     fig.savefig(path, dpi=dpi, bbox_inches="tight")
+    fig.savefig(os.path.join(save_dir, f"{filename}.png"), dpi=300, bbox_inches="tight")
     if max_width_mm is not None:
         _scale_pdf_to_width(path, max_width_mm)
 
@@ -189,7 +191,7 @@ def _panel_label(
 
 
 def _draw_stacked_bars(ax, df, x_col, x_vals, bar_groups, orientation="vertical"):
-    """Draw grouped stacked bars with scatter points for individual observations.
+    """Draw grouped stacked bars of the mean of each segment column.
 
     bar_groups: list of dicts with keys:
         label:    str
@@ -220,7 +222,6 @@ def _draw_stacked_bars(ax, df, x_col, x_vals, bar_groups, orientation="vertical"
             xpos = x[j] + offsets[i]
 
             running_stack = 0.0
-            total_vals = None
             first = True
 
             for col, alpha, hatch in segments:
@@ -238,26 +239,6 @@ def _draw_stacked_bars(ax, df, x_col, x_vals, bar_groups, orientation="vertical"
                 )
                 running_stack += seg_mean
                 first = False
-                total_vals = (
-                    pdf[col].fillna(0)
-                    if total_vals is None
-                    else total_vals + pdf[col].fillna(0)
-                )
-
-            if total_vals is not None:
-                scatter_xy = (
-                    ([xpos] * len(total_vals), total_vals)
-                    if orientation == "vertical"
-                    else (total_vals, [xpos] * len(total_vals))
-                )
-                ax.scatter(
-                    *scatter_xy,
-                    color="0.15",
-                    s=20,
-                    alpha=0.7,
-                    zorder=3,
-                    linewidths=0,
-                )
     return x
 
 
@@ -476,6 +457,13 @@ def _load_ts_points(machine: str, threads: int, ts_dir: Path) -> tuple:
     return all_runs, avg
 
 
+# stress-ng memory calibration per machine (Ichnos's measure-memory.sh,
+# RAPL dram domain), relative to the turbostress directory.
+MEMORY_CALIBRATION_FILES = {
+    "firefly": Path("2026-12-07") / "memory.csv",
+}
+
+
 def plot_dram_power_curve(
     machine: str = "firefly",
     ts_dir: Path | None = None,
@@ -483,36 +471,27 @@ def plot_dram_power_curve(
     save_dir: str = "out/figures",
 ) -> plt.Figure:
     """
-    Turbostat DRAM power (RAMWatt) vs. CPU utilization, averaged across the
-    3 CPUStress calibration runs for one machine — supports the claim that
-    DRAM power draw is largely load-independent above light utilization.
-    Half-width figure (85 mm) in the style of the other paper figures.
+    RAPL DRAM power vs. stressed memory from the stress-ng memory
+    calibration (Ichnos's measure-memory.sh: one `stress-ng --vm` worker
+    holding 0-100% of the usable memory, 30 s per step, one run). The
+    0 GB point is idle. Half-width figure (85 mm) in the style of the other
+    paper figures.
     """
     if ts_dir is None:
         ts_dir = Path("dependencies") / "ichnos" / "data" / "ts"
-
-    frames = []
-    for i in range(1, 4):
-        path = ts_dir / f"ts-{machine}-{i}.csv"
-        if not path.exists():
-            continue
-        df = pd.read_csv(path)
-        frames.append(df[df["test"] == "CPUStress"][["load", "RAMWatt"]])
-    all_runs = pd.concat(frames, ignore_index=True)
-    avg = all_runs.groupby("load")["RAMWatt"].agg(["mean", "std"]).reset_index()
+    df = pd.read_csv(ts_dir / MEMORY_CALIBRATION_FILES[machine])
 
     # Half-width figure in the style of the other paper figures: 6.5-inch
     # canvas scaled to GigaScience's 85 mm column width, 16-19 pt fonts,
-    # turbostress measurements in gray as in plot_cpu_power_fits.
+    # calibration measurements in gray as in plot_cpu_power_fits.
     fig, ax = plt.subplots(figsize=(6.5, 5.6))
-    ax.errorbar(
-        avg["load"], avg["mean"], yerr=avg["std"], color="0.3", linewidth=1.6,
+    ax.plot(
+        df["ram"], df["watts"], color="0.3", linewidth=1.6,
         marker="o", markersize=7, markeredgecolor="white", markeredgewidth=0.8,
-        elinewidth=1.4, capsize=5, capthick=1.4,
     )
-    ax.set_xlim(-3, 103)
+    ax.set_xlim(left=-0.03 * df["ram"].max(), right=1.03 * df["ram"].max())
     ax.set_ylim(bottom=0)
-    ax.set_xlabel("CPU utilization [%]", fontsize=18)
+    ax.set_xlabel("Stressed memory [GB]", fontsize=18)
     ax.set_ylabel("DRAM power [W]", fontsize=18)
     ax.tick_params(axis="both", labelsize=17)
     ax.set_title(machine.capitalize(), fontsize=19)
@@ -628,6 +607,51 @@ def plot_cpu_power_fits(
 
     if save:
         _save_fig(fig, "cpu_power_fits", save_dir, max_width_mm=170)
+    return fig
+
+
+def plot_cpu_power_fit_single(
+    machine: str = "firefly",
+    base_dir: Path | None = None,
+    ts_dir: Path | None = None,
+    save: bool = False,
+    save_dir: str = "out/figures",
+) -> plt.Figure:
+    """
+    One-machine version of plot_cpu_power_fits for presentation slides:
+    measured CPU power, the calibrated linear fit and the default TDP model,
+    with generic labels and no title, legend inside the axes. Saved as cpu_power_fit_<machine>.pdf/.png.
+    """
+    if base_dir is None:
+        base_dir = Path("out") / "measurements"
+    if ts_dir is None:
+        ts_dir = Path("dependencies") / "ichnos" / "data" / "ts"
+
+    cfg = json.loads((base_dir / machine / "machine_config.json").read_text())
+    threads = cfg["logical_cores"]
+    linear_fn = _parse_model(cfg["cpu_power_model_linear"])
+    b, a = linear_fn(0.0), linear_fn(1.0) - linear_fn(0.0)
+    readings, _ = _load_ts_points(machine, threads, ts_dir)
+    u = np.linspace(0, 1, 301)
+
+    fig, ax = plt.subplots(figsize=(8, 5.6))
+    ax.scatter(readings["load"], readings["PkgWatt"], s=60, color="0.3",
+               edgecolors="none", alpha=0.55, zorder=4,
+               label="measured")
+    ax.plot(100 * u, threads * (a * u + b), color=_ORANGE, linewidth=2.4, zorder=3,
+            label="calibrated model (fit to measurements)")
+    ax.plot(100 * u, cfg["tdp_per_core"] * threads * u, color=MODEL_COLOR["TDP"],
+            linewidth=2.4, zorder=3, label="default model (based on TDP)")
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, None)
+    ax.set_xlabel("CPU utilization [%]", fontsize=18)
+    ax.set_ylabel("CPU power [W]", fontsize=18)
+    ax.tick_params(axis="both", labelsize=17)
+    ax.legend(loc="upper left", fontsize=16, frameon=False, handlelength=1.8)
+    fig.tight_layout()
+
+    if save:
+        _save_fig(fig, f"cpu_power_fit_{machine}", save_dir)
     return fig
 
 
@@ -1150,6 +1174,57 @@ def _default_and_calibrated_handles(
 # ── Combined estimation-accuracy overview (panels a + b) ──────────────────────
 
 
+def _draw_cpu_usage_error_panel(ax, data):
+    """CPU utilization vs. TDP CPU-energy error, one point per run; returns
+    the legend handles (pipelines, machines)."""
+    # TDP rows only (the linear fit is shown in plot_calibration_figure).
+    # One point per run (mean over its replicates).
+    run_means = (
+        data[data["model"] == "TDP"]
+        .groupby(["machine", "version", "run", "pipeline"])[
+            ["cpu_utilization_pct", "err_pct"]
+        ]
+        .mean()
+        .reset_index()
+    )
+    for (m, pipeline), sub in run_means.groupby(["machine", "pipeline"]):
+        ax.scatter(
+            sub["cpu_utilization_pct"],
+            sub["err_pct"],
+            color=MACHINE_PALETTE[m.capitalize()],
+            marker=PIPELINE_MARKERS.get(pipeline, "o"),
+            s=110,
+            alpha=0.9,
+            edgecolor="white",
+            linewidth=0.8,
+        )
+    _draw_trend_line(
+        ax, run_means["cpu_utilization_pct"], run_means["err_pct"], "TDP trend"
+    )
+    _zero_line(ax)
+    ax.set_xlabel("CPU utilization [%]", fontsize=18)
+    ax.set_ylabel("CPU err. vs. RAPL-cpu-prop [%]", fontsize=18)
+    ax.tick_params(axis="both", labelsize=17)
+
+    machine_handles = [
+        Line2D(
+            [0], [0], marker="o", linestyle="none", markersize=8,
+            markerfacecolor=color, markeredgecolor="white", label=f"  {mach}",
+        )
+        for mach, color in MACHINE_PALETTE.items()
+    ]
+    pipeline_handles = [
+        Line2D(
+            [0], [0], marker=marker, linestyle="none", markersize=8,
+            markerfacecolor="0.4", markeredgecolor="white",
+            label=f"  {_pipeline_label(pipeline)}",
+        )
+        for pipeline, marker in PIPELINE_MARKERS.items()
+        if pipeline in data["pipeline"].unique()
+    ]
+    return pipeline_handles, machine_handles
+
+
 def plot_estimation_accuracy_overview(
     acc: pd.DataFrame,
     trace_df: pd.DataFrame,
@@ -1205,51 +1280,10 @@ def plot_estimation_accuracy_overview(
     _bold_headers(leg_a, headers_a)
 
     # ── Panel (b): CPU utilization vs. error, all runs ──────────────────────
-    # TDP rows only (the linear fit is shown in plot_calibration_figure).
-    # One point per run (mean over its replicates).
-    run_means = (
-        cpu_usage_vs_error_data[cpu_usage_vs_error_data["model"] == "TDP"]
-        .groupby(["machine", "version", "run", "pipeline"])[
-            ["cpu_utilization_pct", "err_pct"]
-        ]
-        .mean()
-        .reset_index()
+    pipeline_handles, machine_handles = _draw_cpu_usage_error_panel(
+        ax_b, cpu_usage_vs_error_data
     )
-    for (m, pipeline), sub in run_means.groupby(["machine", "pipeline"]):
-        ax_b.scatter(
-            sub["cpu_utilization_pct"],
-            sub["err_pct"],
-            color=MACHINE_PALETTE[m.capitalize()],
-            marker=PIPELINE_MARKERS.get(pipeline, "o"),
-            s=110,
-            alpha=0.9,
-            edgecolor="white",
-            linewidth=0.8,
-        )
-    _draw_trend_line(
-        ax_b, run_means["cpu_utilization_pct"], run_means["err_pct"], "TDP trend"
-    )
-    _zero_line(ax_b)
-    ax_b.set_xlabel("CPU utilization [%]", fontsize=18)
-    ax_b.set_ylabel("CPU err. vs. RAPL-cpu-prop [%]", fontsize=18)
-    ax_b.tick_params(axis="both", labelsize=17)
 
-    machine_handles = [
-        Line2D(
-            [0], [0], marker="o", linestyle="none", markersize=8,
-            markerfacecolor=color, markeredgecolor="white", label=f"  {mach}",
-        )
-        for mach, color in MACHINE_PALETTE.items()
-    ]
-    pipeline_handles = [
-        Line2D(
-            [0], [0], marker=marker, linestyle="none", markersize=8,
-            markerfacecolor="0.4", markeredgecolor="white",
-            label=f"  {_pipeline_label(pipeline)}",
-        )
-        for pipeline, marker in PIPELINE_MARKERS.items()
-        if pipeline in cpu_usage_vs_error_data["pipeline"].unique()
-    ]
     # One two-column legend in the same header+items style as panel (a):
     # Pipeline (header + 3) fills the first column, Machine (header + 2) the
     # second -- matplotlib fills column-major, so no blank filler cells.
@@ -1275,6 +1309,37 @@ def plot_estimation_accuracy_overview(
     if save:
         _save_fig(fig, save_name, save_dir, max_width_mm=170)
 
+    return fig
+
+
+def plot_cpu_usage_vs_error(
+    cpu_usage_vs_error_data: pd.DataFrame,
+    save: bool = False,
+    save_dir: str = "out/figures",
+    save_name: str = "cpu_utilization_vs_tdp_error",
+) -> plt.Figure:
+    """Panel (b) of plot_estimation_accuracy_overview on its own, without
+    title, wide, with the legend inside the axes (empty lower right), for
+    presentation slides. Saved as .pdf and .png."""
+    fig, ax = plt.subplots(figsize=(11, 5.6))
+    pipeline_handles, machine_handles = _draw_cpu_usage_error_panel(
+        ax, cpu_usage_vs_error_data
+    )
+    # Plainer than the paper's "RAPL-cpu-prop" for a talk.
+    ax.set_ylabel("CPU error vs. RAPL reference [%]", fontsize=18)
+    leg = ax.legend(
+        handles=[
+            _legend_header("Pipeline"), *pipeline_handles,
+            _legend_header("Machine"), *machine_handles,
+        ],
+        loc="lower right", ncol=2, columnspacing=1.4, handlelength=1.2,
+        fontsize=15, frameon=False,
+    )
+    _bold_headers(leg, {"Pipeline", "Machine"})
+    fig.tight_layout()
+
+    if save:
+        _save_fig(fig, save_name, save_dir)
     return fig
 
 
