@@ -610,51 +610,6 @@ def plot_cpu_power_fits(
     return fig
 
 
-def plot_cpu_power_fit_single(
-    machine: str = "firefly",
-    base_dir: Path | None = None,
-    ts_dir: Path | None = None,
-    save: bool = False,
-    save_dir: str = "out/figures",
-) -> plt.Figure:
-    """
-    One-machine version of plot_cpu_power_fits for presentation slides:
-    measured CPU power, the calibrated linear fit and the default TDP model,
-    with generic labels and no title, legend inside the axes. Saved as cpu_power_fit_<machine>.pdf/.png.
-    """
-    if base_dir is None:
-        base_dir = Path("out") / "measurements"
-    if ts_dir is None:
-        ts_dir = Path("dependencies") / "ichnos" / "data" / "ts"
-
-    cfg = json.loads((base_dir / machine / "machine_config.json").read_text())
-    threads = cfg["logical_cores"]
-    linear_fn = _parse_model(cfg["cpu_power_model_linear"])
-    b, a = linear_fn(0.0), linear_fn(1.0) - linear_fn(0.0)
-    readings, _ = _load_ts_points(machine, threads, ts_dir)
-    u = np.linspace(0, 1, 301)
-
-    fig, ax = plt.subplots(figsize=(8, 5.6))
-    ax.scatter(readings["load"], readings["PkgWatt"], s=60, color="0.3",
-               edgecolors="none", alpha=0.55, zorder=4,
-               label="measured")
-    ax.plot(100 * u, threads * (a * u + b), color=_ORANGE, linewidth=2.4, zorder=3,
-            label="calibrated model (fit to measurements)")
-    ax.plot(100 * u, cfg["tdp_per_core"] * threads * u, color=MODEL_COLOR["TDP"],
-            linewidth=2.4, zorder=3, label="default model (based on TDP)")
-    ax.set_xlim(0, 100)
-    ax.set_ylim(0, None)
-    ax.set_xlabel("CPU utilization [%]", fontsize=18)
-    ax.set_ylabel("CPU power [W]", fontsize=18)
-    ax.tick_params(axis="both", labelsize=17)
-    ax.legend(loc="upper left", fontsize=16, frameon=False, handlelength=1.8)
-    fig.tight_layout()
-
-    if save:
-        _save_fig(fig, f"cpu_power_fit_{machine}", save_dir)
-    return fig
-
-
 def plot_cpu_power_requested_cores(
     run_power: pd.DataFrame | None = None,
     base_dir: Path | None = None,
@@ -1309,37 +1264,6 @@ def plot_estimation_accuracy_overview(
     if save:
         _save_fig(fig, save_name, save_dir, max_width_mm=170)
 
-    return fig
-
-
-def plot_cpu_usage_vs_error(
-    cpu_usage_vs_error_data: pd.DataFrame,
-    save: bool = False,
-    save_dir: str = "out/figures",
-    save_name: str = "cpu_utilization_vs_tdp_error",
-) -> plt.Figure:
-    """Panel (b) of plot_estimation_accuracy_overview on its own, without
-    title, wide, with the legend inside the axes (empty lower right), for
-    presentation slides. Saved as .pdf and .png."""
-    fig, ax = plt.subplots(figsize=(11, 5.6))
-    pipeline_handles, machine_handles = _draw_cpu_usage_error_panel(
-        ax, cpu_usage_vs_error_data
-    )
-    # Plainer than the paper's "RAPL-cpu-prop" for a talk.
-    ax.set_ylabel("CPU error vs. RAPL reference [%]", fontsize=18)
-    leg = ax.legend(
-        handles=[
-            _legend_header("Pipeline"), *pipeline_handles,
-            _legend_header("Machine"), *machine_handles,
-        ],
-        loc="lower right", ncol=2, columnspacing=1.4, handlelength=1.2,
-        fontsize=15, frameon=False,
-    )
-    _bold_headers(leg, {"Pipeline", "Machine"})
-    fig.tight_layout()
-
-    if save:
-        _save_fig(fig, save_name, save_dir)
     return fig
 
 
