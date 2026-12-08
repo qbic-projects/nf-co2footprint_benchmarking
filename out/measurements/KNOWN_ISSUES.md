@@ -4,7 +4,7 @@ Checked on 2026-11-09 (updated 2026-11-25 after the reruns and the `without-plug
 
 ## Replaced by reruns
 
-These runs had data problems and were rerun. The faulty runs are in `out/archive/failed/` (see `out/archive/README.md`) and are not part of the 4.9 data.
+These runs had data problems and were rerun. The faulty runs are not part of the data.
 
 - **Ramses `taxprofiler-memory-optimized-parallel-2`, runs 2026-10-28_06-01-40/41:** the wattmeter stopped about 31-33 min before the pipeline ended. Rerun 2026-11-18.
 - **Firefly taxprofiler 2026-11-06_10-09-29 and 15-20-57:** no RAPL values (`perf stat` counters `<not supported>`, cause unknown). Rerun 2026-11-11.

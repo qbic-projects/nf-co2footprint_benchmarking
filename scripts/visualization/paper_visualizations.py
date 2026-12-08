@@ -736,10 +736,7 @@ def load_cpu_usage_vs_error_data(
     Per-replicate TDP CPU-energy error vs. RAPL-cpu-prop, paired with that
     replicate's measured concurrent CPU usage -- across an arbitrary set of
     (machine, version, run) triples, each read with its own plugin summary
-    filename (most runs use "summary_plugin_post_run_runs.tsv"; Firefly 4.3
-    reports its default-model CPU energy directly in
-    "summary_plugin_runs.tsv" since its live session already separates
-    head-job energy, so no post-run recomputation step was needed for it).
+    filename (usually "summary_plugin_post_run_runs.tsv").
 
     `specs`: list of (machine, version, run, plugin_filename).
 
@@ -1381,7 +1378,7 @@ def plot_idle_attribution_comparison(
     machine: str = "ramses",
     pipeline: str = "rnaseq",
     runs: list[str] | None = None,
-    version: str = "4.1",
+    version: str = "4.9",
     base_dir: Path | None = None,
     ts_dir: Path | None = None,
     save: bool = False,
