@@ -54,8 +54,14 @@ before using these runs for energy values.
 Each pipeline was run with its `test_full` profile. `data_provenance/` pins exactly
 which upstream data snapshots those runs pulled, for reproducibility:
 
-- `test-datasets_versions.tsv` — the `nf-core/test-datasets` git commit hash
-  used per pipeline (`demo`, `detaxizer`, `taxprofiler`, `rnaseq`).
+- `test-datasets_versions.tsv` — the `nf-core/test-datasets` commit hash for
+  pipelines whose `test_full` input points to a branch rather than a fixed
+  commit (`detaxizer`, `taxprofiler`), with the date range in which each
+  commit was the branch head. rnaseq is not listed: its `test_full` input
+  already names fixed commits (see its `params.json`).
+- `out/measurements/<machine>/4.9/<experiment>/pipelines/<pipeline>/params.json`
+  — the resolved pipeline parameters of one run in that folder (its
+  `trace_report_suffix` names the run).
 - `genome-idx-versions.json` / `ngi-igenomes-versions.json` — S3
   object-version metadata (`ETag`, size, `VersionId`, last-modified) for the
   reference genome/index files each pipeline pulled from the nf-core
