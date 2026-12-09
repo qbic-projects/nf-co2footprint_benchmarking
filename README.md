@@ -26,18 +26,12 @@ domain where exposed) and **Wattmeter** (whole-machine power draw) — while run
 [nf-core](https://nf-co.re/) pipelines with the `nf-co2footprint` Nextflow
 plugin enabled.
 
-The following measurement versions are retained in
-`out/measurements/<machine>/<version>/`; each has a distinct role:
+The measurements are in `out/measurements/<machine>/4.9/`:
 
-| Machine | Version | Runs | Used for |
-|---|---|---|---|
-| Ramses | `4.1` | `standard`, `heavy`, `without-plugin` | Workflow accuracy and machine-specific calibration |
-| Ramses | `4.6` | `parallel-2`, `parallel-3`, `parallel-4` | Parallel-scaling analysis |
-| Ramses | `4.3`, `4.4` | `heavy` (rnaseq) | Runs used for Application Case |
-| Firefly | `4.2` | `standard` | Workflow accuracy, machine-specific calibration |
-| Firefly | `4.3` | `standard` | Head-node overhead analysis |
-| Ramses | `4.9` | `standard`, `<pipeline>-memory-optimized`, `<pipeline>-memory-optimized-parallel-N` | Newer Nextflow/plugin versions with memory-optimized and parallel runs |
-| Firefly | `4.9` | `standard` | Newer Nextflow/plugin versions on the second machine (taxprofiler, detaxizer) |
+| Machine | Version | Runs |
+|---|---|---|
+| Ramses | `4.9` | `standard`, `without-plugin`, `<pipeline>-memory-optimized`, `<pipeline>-memory-optimized-parallel-N` |
+| Firefly | `4.9` | `standard` |
 
 `parallel-N` runs N instances of a pipeline concurrently on one machine.
 
@@ -46,7 +40,7 @@ The following measurement versions are retained in
 [out/measurements/RUNS_4.9.md](out/measurements/RUNS_4.9.md).
 
 - **Post-runs:** redone for all `4.9` runs with Nextflow `26.04.9` and plugin `1.4.1` (`post_run.py --plugin-id`); `26.10.0` fails in `postRun` with 1.4.1.
-- **Idle:** `4.9` has its own idle measurements (Ramses 29 Oct, Firefly 4 Nov). Earlier idle files are in `out/archive/old/idle/`.
+- **Idle:** Ramses 29 Oct, Firefly 4 Nov (`out/measurements/<machine>/idle/`, copied into each run folder).
 - `out/figures/resource_utilization/` holds per-run CPU/memory utilization
   plots, made with `scripts/evaluation/resource_stats.py`.
 
@@ -54,10 +48,6 @@ The following measurement versions are retained in
 in parallel runs, and others; runs with bad data were rerun) are listed in
 [out/measurements/KNOWN_ISSUES.md](out/measurements/KNOWN_ISSUES.md). Read it
 before using these runs for energy values.
-
-### Archive
-
-Failed runs and replaced idle measurements are kept in [out/archive/](out/archive/README.md), outside `out/measurements/`, so that summaries and analyses skip them.
 
 ### Provenance
 

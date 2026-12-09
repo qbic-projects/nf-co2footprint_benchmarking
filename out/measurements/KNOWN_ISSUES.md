@@ -4,7 +4,7 @@ Checked on 2026-11-09 (updated 2026-11-25 after the reruns and the `without-plug
 
 ## Replaced by reruns
 
-These runs had data problems and were rerun. The faulty runs are in `out/archive/failed/` (see `out/archive/README.md`) and are not part of the 4.9 data.
+These runs had data problems and were rerun. The faulty runs are not part of the data.
 
 - **Ramses `taxprofiler-memory-optimized-parallel-2`, runs 2026-10-28_06-01-40/41:** the wattmeter stopped about 31-33 min before the pipeline ended. Rerun 2026-11-18.
 - **Firefly taxprofiler 2026-11-06_10-09-29 and 15-20-57:** no RAPL values (`perf stat` counters `<not supported>`, cause unknown). Rerun 2026-11-11.
@@ -20,6 +20,8 @@ These runs had data problems and were rerun. The faulty runs are in `out/archive
 - **Fewer repetitions.** Ramses rnaseq memory-optimized has 1 run (2 in parallel-2), standard has 3. Ramses `without-plugin` rnaseq has 1 run (17 h), taxprofiler and detaxizer have 3.
 
 ## Notes, no action needed
+
+- **Firefly usable memory.** Firefly has 128 GB, but only about 122 GB can currently be used. The memory calibration (stress-ng, RAPL `dram`, `dependencies/ichnos/data/ts/2026-12-07/memory.csv`) therefore ran with 122 GB as total memory, giving `mem_draw` = 0.0907 W/GB. The configs keep 128 GB as machine memory.
 
 - **Timestamp without fractional seconds.** `ramses/4.9/taxprofiler-memory-optimized-parallel-4/pipelines/taxprofiler/wattmeter_2026-10-17_00-33-24.tsv` has one timestamp without fractional seconds. When reading raw wattmeter files, use `pd.to_datetime(..., format="ISO8601")`.
 - **Wattmeter coverage.** In the 63 runs checked on 2026-11-09 the wattmeter started 31-303 s before the first task and ended 4-23 s after the last task (the two truncated runs excepted, now replaced). For the reruns, the time-span check in `measurement_sanity.py` shows that Wattmeter, RAPL and provenance spans agree. The recording starts together with the Nextflow launch, so the energy over the full file includes Nextflow startup and shutdown.
