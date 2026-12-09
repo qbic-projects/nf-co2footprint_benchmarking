@@ -20,6 +20,7 @@ def fetch_timestamped(
     remote_root: str,
     target_prefix: str,
     timestamped_file_prefix: str | None,
+    resolution: int = 6,
 ):
     """
     Fetch timestamped data from remote machines.
@@ -29,6 +30,7 @@ def fetch_timestamped(
         remote_root: Directory to search for the target file (prefix + timestamp), includes sub-directories
         target_prefix: Prefix of files that are searched for on the remote machine
         timestamped_file_prefix: Prefix of files that are matched locally to extract timestamps, defaults to "execution_trace_"
+        resolution: Number of positions in timestamp that must match (6 includes year, month, day, hour, minute, second)
     """
     if not timestamped_file_prefix:
         timestamped_file_prefix = "execution_trace_"
@@ -52,15 +54,19 @@ def fetch_timestamped(
                 timestamp = ".".join(
                     file.removeprefix(timestamped_file_prefix).split(".")[:-1]
                 )
-                try:
-                    #timestamp = "_".join(
-                    #    timestamp.split("_")[:-1]
-                    #)  # Uncomment to match params.json (does not adhere to set timestamp, but roughly correlates)
-                    runner.fetch_remote_files(
-                        root, [f"{remote_root}/**{target_prefix}*{timestamp}*"]
-                    )
-                except Exception:
-                    pass
+
+                timestamp_parts = timestamp.replace("_", "-").split("-")[:resolution]
+                
+                timestamp = "_".join(
+                    [
+                        "-".join( timestamp_parts[:3] ),
+                        "-".join( timestamp_parts[3:resolution] )
+                    ]
+                )
+
+                runner.fetch_remote_files(
+                    root, [f"{remote_root}/**{target_prefix}*{timestamp}*"]
+                )
 
 
 def fetch_timestamp(
@@ -102,6 +108,7 @@ argparser.add_argument("-rd", "--remote_dir")
 argparser.add_argument("-tp", "--target_prefix", default="")
 argparser.add_argument("-lp", "--local_prefix", default="wattmeter_")
 argparser.add_argument("-ts", "--timestamp")
+argparser.add_argument("-rs", "--resolution", default=6, type=int)
 
 if __name__ == "__main__":
     args = argparser.parse_args()
@@ -110,5 +117,5 @@ if __name__ == "__main__":
         fetch_timestamp(args.local_dir, args.remote_dir, args.timestamp)
     else:
         fetch_timestamped(
-            args.local_dir, args.remote_dir, args.target_prefix, args.local_prefix
+            args.local_dir, args.remote_dir, args.target_prefix, args.local_prefix, args.resolution
         )
