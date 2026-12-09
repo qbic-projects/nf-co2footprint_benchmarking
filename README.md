@@ -12,8 +12,8 @@ workstations, combining four measurement sources:
 ## Installation
 
 ```bash
-git clone https://github.com/qbic-projects/EnergyMeasurements.git
-cd EnergyMeasurements
+git clone https://github.com/qbic-projects/nf-co2footprint_benchmarking.git
+cd nf-co2footprint_benchmarking
 git submodule update --init --recursive
 uv sync
 ```
