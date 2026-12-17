@@ -37,7 +37,11 @@ RUNS = {
 
 PIPELINE_ORDER = ["demo", "detaxizer", "taxprofiler", "rnaseq"]
 MACHINE_CORES = {"ramses": 64, "firefly": 12}
-MACHINE_MEMORY_GB = {"ramses": 128, "firefly": 128}
+# Installed memory in decimal GB, the unit of memory_concurrent[GB]
+# (bytes / 10^9). Firefly: 128 GiB (lsmem; sold as "128 GB"). Ramses: 130 GiB
+# per the user, not verified; it has no RAPL memory domain, so its value does
+# not enter any result.
+MACHINE_MEMORY_GB = {"ramses": 130 * 2**30 / 10**9, "firefly": 128 * 2**30 / 10**9}
 
 TDP_FILE = "summary_plugin_post_run_runs.tsv"
 LINEAR_FILE = "summary_plugin_post_run_linear_fit_runs.tsv"
@@ -45,6 +49,10 @@ ICHNOS_LINEAR_FILE = "summary_ichnos_linear_runs.tsv"
 
 # Plugin default memory power draw [W/GB] (post_run.py default).
 DEFAULT_MEM_DRAW = 0.3725
+
+# The plugin counts memory in decimal GB (bytes / 10^9); Ichnos's mem_draw
+# (and the stress-ng calibration behind it) is per GiB (bytes / 2^30).
+GB_PER_GIB = 2**30 / 10**9
 
 # All runs shown in panel (b) of plot_estimation_accuracy_overview: (machine, version, run, TDP plugin
 # summary file, reader-facing run label). All runs are version 4.9; "memory-
@@ -248,13 +256,16 @@ def load_default_runs(filename):
 
 
 def add_machine_specific_memory(estimates):
-    """Add the memory estimate with a machine-specific W/GB constant (Ichnos's
+    """Add the memory estimate with a machine-specific constant (Ichnos's
     per-machine calibration, assets/node_config_ichnos.json) instead of the
     plugin default, and its error vs. RAPL-mem-prop. Both models scale
-    linearly with GB x runtime, so this is the default estimate rescaled by
-    the ratio of constants."""
+    linearly with memory x runtime, so this is the default estimate rescaled
+    by the ratio of constants. mem_draw is W/GiB and the plugin estimate uses
+    decimal GB, so mem_draw is first converted to W/GB."""
     node_cfg = json.loads(ICHNOS_NODE_CONFIG.read_text())
-    mem_draw = {m: cfg["default"]["mem_draw"] for m, cfg in node_cfg.items()}
+    mem_draw = {
+        m: cfg["default"]["mem_draw"] / GB_PER_GIB for m, cfg in node_cfg.items()
+    }
     d = estimates.copy()
     d["memory_machine_const[Wh]"] = (
         d["energy_consumption memory[Wh]"]

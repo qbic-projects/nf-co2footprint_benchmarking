@@ -250,9 +250,11 @@ MACHINE_CORES = {
     "firefly": 12,
 }
 
+# Installed memory in decimal GB, the unit of memory_concurrent[GB]; same
+# values as paper_tables.MACHINE_MEMORY_GB (128 GiB Firefly, 130 GiB Ramses).
 MACHINE_MEMORY_GB = {
-    "ramses": 128,
-    "firefly": 128,
+    "ramses": 130 * 2**30 / 10**9,
+    "firefly": 128 * 2**30 / 10**9,
 }
 
 
@@ -474,7 +476,7 @@ def plot_dram_power_curve(
     RAPL DRAM power vs. stressed memory from the stress-ng memory
     calibration (Ichnos's measure-memory.sh: one `stress-ng --vm` worker
     holding 0-100% of the usable memory, 30 s per step, one run). The
-    0 GB point is idle. Half-width figure (85 mm) in the style of the other
+    0 GiB point is idle. Half-width figure (85 mm) in the style of the other
     paper figures.
     """
     if ts_dir is None:
@@ -491,7 +493,7 @@ def plot_dram_power_curve(
     )
     ax.set_xlim(left=-0.03 * df["ram"].max(), right=1.03 * df["ram"].max())
     ax.set_ylim(bottom=0)
-    ax.set_xlabel("Stressed memory [GB]", fontsize=18)
+    ax.set_xlabel("Stressed memory [GiB]", fontsize=18)
     ax.set_ylabel("DRAM power [W]", fontsize=18)
     ax.tick_params(axis="both", labelsize=17)
     ax.set_title(machine.capitalize(), fontsize=19)
